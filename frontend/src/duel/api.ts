@@ -69,6 +69,7 @@ export type RewardLine = { key: string; label: string; dp: number };
 export type Rewards = {
   lines: RewardLine[];
   cuts: RewardLine[];
+  daily?: RewardLine[];
   level_ups: RewardLine[];
   challenges?: { number: number; label: string }[];
   missions?: { name: string; card: string | null; packs: string[] }[];

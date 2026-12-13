@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../account/session.ts";
 import { request } from "../api.ts";
+import { formatNumber } from "../format.ts";
 import { LoadError, SignInFirst } from "../PageNotice.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { useChallenges } from "./api.ts";
@@ -17,6 +18,17 @@ type Mission = {
   repeats: boolean;
 };
 
+type DailyMission = {
+  id: string;
+  name: string;
+  difficulty: "facil" | "media" | "dificil";
+  difficulty_label: string;
+  dp: number;
+  progress: number;
+  target: number;
+  done: boolean;
+};
+
 export function ChallengesPage() {
   const session = useSession();
   const user = session.data?.user;
@@ -26,6 +38,14 @@ export function ChallengesPage() {
   const missions = useQuery({
     queryKey: queryKeys.missions,
     queryFn: () => request<{ data: Mission[]; meta: { hint: string } }>("GET", "/api/missions"),
+    select: (body) => ({ list: body.data, hint: body.meta.hint }),
+    enabled: Boolean(user),
+  });
+
+  const daily = useQuery({
+    queryKey: queryKeys.dailyMissions,
+    queryFn: () =>
+      request<{ data: DailyMission[]; meta: { hint: string } }>("GET", "/api/daily_missions"),
     select: (body) => ({ list: body.data, hint: body.meta.hint }),
     enabled: Boolean(user),
   });
@@ -44,6 +64,13 @@ export function ChallengesPage() {
   return (
     <main className="page challenges-page">
       <h1>Missões e desafios</h1>
+      {daily.isError && (
+        <LoadError
+          what="as missões de hoje"
+          error={daily.error}
+          onRetry={() => void daily.refetch()}
+        />
+      )}
       {missions.isError && (
         <LoadError
           what="as missões"
@@ -58,8 +85,35 @@ export function ChallengesPage() {
           onRetry={() => void challenges.refetch()}
         />
       )}
-      {user && (missions.isPending || challenges.isPending) && (
+      {user && (daily.isPending || missions.isPending || challenges.isPending) && (
         <p role="status">Carregando as missões e os desafios…</p>
+      )}
+      {daily.data && (
+        <section aria-labelledby="daily-title">
+          <h2 id="daily-title">Missões de hoje</h2>
+          <ul className="missions daily-missions">
+            {daily.data.list.map((mission) => (
+              <li key={mission.id} className={mission.done ? "done" : undefined}>
+                <p className="daily-head">
+                  <span className={`difficulty difficulty-${mission.difficulty}`}>
+                    {mission.difficulty_label}
+                  </span>
+                  <span className="daily-dp">+{formatNumber(mission.dp)} DP</span>
+                </p>
+                <h3>{mission.name}</h3>
+                <p className="mission-progress">
+                  <progress value={mission.progress} max={mission.target} aria-hidden="true" />
+                  <span>
+                    {mission.done
+                      ? "Concluída"
+                      : `${formatNumber(mission.progress)} de ${formatNumber(mission.target)}`}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">{daily.data.hint}</p>
+        </section>
       )}
       {missions.data && (
         <section aria-labelledby="missions-title">

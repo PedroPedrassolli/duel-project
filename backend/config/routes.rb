@@ -33,6 +33,7 @@ Rails.application.routes.draw do
       post :conversions, action: :conversion
     end
     resources :missions, only: :index
+    resources :daily_missions, only: :index
     post "realtime/token" => "realtime_tokens#create", as: :realtime_token
     resources :bug_reports, only: :create
     resources :vitals, only: :create

@@ -16,6 +16,19 @@ module Economy
       { total:, cuts: }
     end
 
+    def short?(match)
+      return true if match.bot && %w[surrender timeout].include?(match.finish_reason)
+
+      rules = GameSettings.anti_farm
+      match.turn < rules["short_turns"] || (match.finished_at - match.started_at) < rules["short_minutes"].minutes
+    end
+
+    def daily_hint
+      rule = short_rule(GameSettings.anti_farm, " e ")
+      counted = rule.empty? ? "Contam todos os duelos do dia" : "Contam os duelos do dia com pelo menos #{rule}"
+      "#{counted}. Missões novas à meia-noite (horário de Brasília)."
+    end
+
     def mission_hint
       rule = short_rule(GameSettings.anti_farm, " e ")
       rule.empty? ? "Conta a vitória de todo duelo." : "Conta a vitória de todo duelo com pelo menos #{rule}."

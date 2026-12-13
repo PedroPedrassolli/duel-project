@@ -11,7 +11,10 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
   let(:jaden) { player("Jaden", created_at: 30.days.ago) }
   let(:syrus) { player("Syrus", created_at: 30.days.ago) }
 
-  before { load_starter_deck_cards }
+  before do
+    load_starter_deck_cards
+    Economy::DailyMissions.stubs(:of_day).returns([])
+  end
 
   def match(turns: 6, minutes: 10)
     @room ||= Room.create!(owner: jaden, code: Room.new_code).tap do |room|
@@ -93,6 +96,18 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     assert_equal [ { "key" => "level_up", "label" => "Subiu para o nível 3", "dp" => 200 } ], rewards(jaden, played)["level_ups"]
     assert_equal [ 894, 3, 894, 2_994 ], [ rewards(jaden, played)["total"], jaden.reload.level, Economy::Ledger.balance(jaden), jaden.dp_earned ]
     assert_equal 2_400, jaden.level_started_dp
+  end
+
+  it "a missão do dia concluída no duelo paga o DP, entra no resultado e conta para o nível" do
+    mission = Economy::DailyMissions.all.find { |item| item["id"] == "vencer_1" }
+    Economy::DailyMissions.stubs(:of_day).returns([ mission ])
+    jaden.update!(dp_earned: 1_000)
+    played = match
+    surrender(played)
+
+    assert_equal [ { "key" => "daily_mission", "label" => "Missão de hoje: Vencer 1 duelo", "dp" => 100 } ], rewards(jaden, played)["daily"]
+    assert_equal [ [], 694 ], rewards(syrus, played).values_at("daily", "total").then { |daily, total| [ daily, total - 318 + 694 ] }
+    assert_equal [ 694 + 100 + 100, 2, 1_794 ], [ rewards(jaden, played)["total"], jaden.reload.level, jaden.dp_earned ]
   end
 
   it "cada nível custa 1.200 DP a partir do nível atual, em qualquer nível" do

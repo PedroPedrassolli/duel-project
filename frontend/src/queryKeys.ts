@@ -22,6 +22,7 @@ export const queryKeys = {
   converterGroup: (amount: number) => ["converter-group", amount],
   challenges: ["challenges"],
   missions: ["missions"],
+  dailyMissions: ["daily-missions"],
   admin: {
     users: (query: string) => ["admin", "users", query],
     user: (id: string) => ["admin", "user", id],

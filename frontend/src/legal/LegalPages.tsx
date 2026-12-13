@@ -142,9 +142,12 @@ export function PrivacyPage() {
       <h2>Desempenho</h2>
       <p>
         Para saber se o site está rápido, o navegador manda, quando você sai de uma página, quanto
-        tempo a tela levou para aparecer e responder (as métricas Web Vitals), com a tela sem os
-        números de duelo ou de sala e o tipo de aparelho (celular ou computador). Essas medidas não
-        ficam ligadas à sua conta nem ao IP e somem em 28 dias.
+        tempo a tela levou para aparecer e responder (as métricas Web Vitals), quanto durou cada
+        parte da resposta (espera, DNS, conexão e resposta), se a página abriu de novo, foi
+        recarregada ou veio do botão voltar, e qual parte da tela demorou mais ou pulou, pelo nome
+        técnico do elemento (como <code>img.hero-card</code>), nunca pelo que está escrito nela. Vão
+        junto a tela, sem os números de duelo ou de sala, e o tipo de aparelho (celular ou
+        computador). Essas medidas não ficam ligadas à sua conta nem ao IP e somem em 28 dias.
       </p>
 
       <h2>Cookies</h2>

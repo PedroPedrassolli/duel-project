@@ -123,6 +123,29 @@ test("o perfil mostra o nível, os duelos, o progresso, o extrato e a conta", as
   await expectAccessible(page);
 });
 
+test("o perfil só aparece com o extrato junto, para a conta não pular quando ele chega", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockProfile(page, PROFILE);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/me/dp**", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto("/perfil");
+
+  await expect(page.getByText("Carregando o perfil…")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Conta" })).toHaveCount(0);
+  release();
+  await expect(page.getByText("+250 DP: Missão de hoje")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Conta" })).toBeVisible();
+  await expect(page.getByText("Carregando o perfil…")).toHaveCount(0);
+});
+
 test("sem conexão, o perfil e o extrato dizem o que houve e tentam de novo", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await mockProfile(page, PROFILE);

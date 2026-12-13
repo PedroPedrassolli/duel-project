@@ -1,7 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, mockCatalog, mockSession } from "./support.ts";
 
-type Beacon = { route: string; device: string; metrics: Record<string, number> };
+type Beacon = {
+  route: string;
+  device: string;
+  metrics: Record<string, number>;
+  details: Record<string, string | number>;
+};
 
 async function asPlayer(page: Page) {
   await page.addInitScript(() =>
@@ -47,6 +52,27 @@ test("ao sair da página, manda num pedido só as medidas da tela de entrada, se
   expect([beacon?.route, beacon?.device]).toEqual(["/duelo/:id", "desktop"]);
   expect(Object.keys(beacon?.metrics ?? {})).toEqual(expect.arrayContaining(["FCP", "TTFB"]));
   for (const value of Object.values(beacon?.metrics ?? {})) expect(value).toBeGreaterThanOrEqual(0);
+  expect(beacon?.details.navigation).toBe("navigate");
+  for (const part of ["ttfb_wait", "ttfb_dns", "ttfb_connection", "ttfb_request"]) {
+    expect(beacon?.details[part]).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test("a recarga vai marcada, para separar do primeiro acesso", async ({ page }) => {
+  await asPlayer(page);
+  await mockSession(page);
+  const sent = await catchBeacons(page);
+  await page.goto("/duelo/5");
+  await expect(page.getByRole("link", { name: "Entre na sua conta" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Entre na sua conta" })).toBeVisible();
+
+  await expect
+    .poll(async () => {
+      await leave(page);
+      return sent.map((beacon) => beacon.details.navigation);
+    })
+    .toContain("reload");
 });
 
 test.describe("no celular", () => {
@@ -92,6 +118,15 @@ const VITALS = [
       fcp: { p75: 1200, count: 120 },
       ttfb: { p75: null, count: 0 },
     },
+    parts: {
+      ttfb_wait: 40,
+      ttfb_dns: 3210,
+      ttfb_connection: null,
+      ttfb_request: 120,
+      lcp_render: 1900,
+    },
+    navigations: { navigate: 100, reload: 20 },
+    targets: { lcp_target: "main>img.hero-card", cls_target: null },
   },
 ];
 
@@ -120,6 +155,11 @@ test("o admin vê o percentil 75 de cada medida por tela, por período e aparelh
   await expect(item).toContainText("240 ms, precisa melhorar (60 medidas)");
   await expect(item).toContainText("0,012, bom (118 medidas)");
   await expect(item).toContainText("sem medida");
+  await expect(item).toContainText("Como a página abriunova: 100, recarga: 20");
+  await expect(item).toContainText("TTFB por parteespera 40 ms, DNS 3,2 s, resposta 120 ms");
+  await expect(item).toContainText("LCP esperando para desenhar1,9 s");
+  await expect(item).toContainText("Elemento do LCPmain>img.hero-card");
+  await expect(item).not.toContainText("Elemento que mais pulou");
   await expectAccessible(page);
 
   await page.getByLabel("Aparelho").selectOption("Celular");

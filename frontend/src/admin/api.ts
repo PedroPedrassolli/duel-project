@@ -117,10 +117,19 @@ export type Setting = {
 
 export type VitalMetric = "lcp" | "inp" | "cls" | "fcp" | "ttfb";
 
+export type VitalPart =
+  "ttfb_wait" | "ttfb_dns" | "ttfb_connection" | "ttfb_request" | "lcp_render";
+
+export type VitalNavigation =
+  "navigate" | "reload" | "back-forward" | "back-forward-cache" | "prerender" | "restore";
+
 export type VitalRow = {
   route: string;
   visits: number;
   metrics: Record<VitalMetric, { p75: number | null; count: number }>;
+  parts: Record<VitalPart, number | null>;
+  navigations: Partial<Record<VitalNavigation, number>>;
+  targets: { lcp_target: string | null; cls_target: string | null };
 };
 
 export function useVitals(days: number, device: string) {

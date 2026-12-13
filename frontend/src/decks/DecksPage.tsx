@@ -1,13 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
-import { ApiError, request } from "../api.ts";
-import { useSession } from "../account/session.ts";
-import { useDecks, type Deck } from "./api.ts";
-import { SignInFirst } from "../PageNotice.tsx";
+import { ApiError } from "../api.ts";
+import { useSession } from "../account/api.ts";
+import { useDecks, createDeck, importDeckList, type CreatedDeck } from "./api.ts";
+import { SignInFirst } from "../SignInFirst.tsx";
 import { queryKeys } from "../queryKeys.ts";
-
-type Created = { data: Deck; meta?: { warnings: string[] } };
 
 const DECK_LIMIT = 50;
 
@@ -20,16 +18,16 @@ export function DecksPage() {
   const [kind, setKind] = useState("text");
   const [content, setContent] = useState("");
 
-  const open = ({ data, meta }: Created) => {
+  const open = ({ data, meta }: CreatedDeck) => {
     client.invalidateQueries({ queryKey: queryKeys.decks });
     navigate(`/decks/${data.id}`, { state: { warnings: meta?.warnings ?? [] } });
   };
   const create = useMutation({
-    mutationFn: () => request<Created>("POST", "/api/decks", { name: "Deck novo", cards: [] }),
+    mutationFn: createDeck,
     onSuccess: open,
   });
   const importDeck = useMutation({
-    mutationFn: () => request<Created>("POST", "/api/decks/import", { name: "", kind, content }),
+    mutationFn: () => importDeckList(kind, content),
     onSuccess: open,
   });
   const failure = create.error ?? importDeck.error;

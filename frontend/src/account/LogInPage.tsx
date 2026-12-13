@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { ApiError } from "../api.ts";
-import { useLogIn } from "./session.ts";
+import { useLogIn } from "./api.ts";
 import { TextField } from "./TextField.tsx";
 import { returnPath } from "./returnPath.ts";
 

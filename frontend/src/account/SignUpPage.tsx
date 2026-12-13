@@ -1,9 +1,11 @@
 import { useId, useState, type FormEvent } from "react";
-import { MaintenanceNotice, useMaintenance } from "../Maintenance.tsx";
+import { MaintenanceNotice } from "../Maintenance.tsx";
+import { useMaintenance } from "../useMaintenance.ts";
 import { Link } from "react-router";
 import { ApiError } from "../api.ts";
-import { useSignUp } from "./session.ts";
-import { TextField, useFirstErrorFocus } from "./TextField.tsx";
+import { useSignUp } from "./api.ts";
+import { TextField } from "./TextField.tsx";
+import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { sentence } from "../format.ts";
 import { SPAM_HINT } from "./spamHint.ts";
 

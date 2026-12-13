@@ -1,7 +1,7 @@
-import { CardImage } from "../catalog/CardImage.tsx";
-import { displayName, type CardSummary, type Language } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
+import { type Language, displayName } from "../catalog/cards.ts";
 import type { Prompt } from "./api.ts";
-import { onField, placeLabel } from "./zones.ts";
+import { placeLabel, onField } from "./zones.ts";
 
 export type Answer = (response: Record<string, unknown>) => void;
 
@@ -41,32 +41,5 @@ export function cardName(card: PromptCard, props: Pick<PromptProps, "cards" | "l
   return data ? displayName(data, props.language) : `Carta ${card.code}`;
 }
 
-export function CardThumb(props: { card: PromptCard; cards: Map<number, CardSummary> }) {
-  if (props.card.code === 0) return <span className="pick-thumb back" aria-hidden="true" />;
-  return (
-    <CardImage
-      card={props.cards.get(props.card.code)}
-      size="p"
-      width={28}
-      height={41}
-      className="pick-thumb"
-    />
-  );
-}
-
 export const list = (prompt: Prompt, key: string) =>
   (prompt[key] as PromptCard[] | undefined) ?? [];
-
-export function Choice(props: {
-  label: string;
-  detail?: string | null;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button type="button" disabled={props.disabled} onClick={props.onClick}>
-      {props.label}
-      {props.detail && <span className="choice-detail">{props.detail}</span>}
-    </button>
-  );
-}

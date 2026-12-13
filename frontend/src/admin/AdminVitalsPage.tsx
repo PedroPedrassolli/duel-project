@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router";
-import { LoadError } from "../PageNotice.tsx";
-import { AdminNav, AdminOnly } from "./AdminPages.tsx";
+import { LoadError } from "../LoadError.tsx";
+import { AdminNav } from "./AdminNav.tsx";
+import { AdminOnly } from "./AdminOnly.tsx";
 import { useVitals, type VitalRow } from "./api.ts";
 import { VITALS, ttfbParts, vitalNavigations, vitalRating, vitalValue } from "./format.ts";
 import { formatNumber } from "../format.ts";

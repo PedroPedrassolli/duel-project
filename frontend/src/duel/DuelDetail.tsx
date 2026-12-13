@@ -1,5 +1,7 @@
-import type { CardDetail, CardSummary, Language } from "../catalog/cards.ts";
-import { CardPanel, useMediaQuery } from "../catalog/CardPanel.tsx";
+import type { CardDetail, CardSummary } from "../catalog/api.ts";
+import type { Language } from "../catalog/cards.ts";
+import { CardPanel } from "../catalog/CardPanel.tsx";
+import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 
 export function DuelDetail(props: {
   code: number | null;

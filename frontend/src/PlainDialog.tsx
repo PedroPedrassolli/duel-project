@@ -1,15 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
-
-export function useModal(open: boolean) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (open && !element.open) element.showModal();
-    if (!open && element.open) element.close();
-  }, [open]);
-  return dialog;
-}
+import type { ReactNode } from "react";
+import { useModal } from "./useModal.ts";
 
 export function PlainDialog(props: {
   id: string;

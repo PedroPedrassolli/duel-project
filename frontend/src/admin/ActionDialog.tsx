@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ApiError } from "../api.ts";
 import { TextField } from "../account/TextField.tsx";
 import { PlainDialog } from "../PlainDialog.tsx";
-import { confirmPassword } from "./api.ts";
+import { PasswordForm } from "./PasswordForm.tsx";
 
 export type ActionField = {
   name: string;
@@ -79,47 +79,5 @@ export function ActionDialog<T>(props: {
         </form>
       )}
     </PlainDialog>
-  );
-}
-
-export function PasswordDialog(props: { onConfirmed: () => void; onClose: () => void }) {
-  return (
-    <PlainDialog id="admin-password-title" title="Confirme sua senha" open onClose={props.onClose}>
-      <PasswordForm onConfirmed={props.onConfirmed} />
-    </PlainDialog>
-  );
-}
-
-function PasswordForm(props: { onConfirmed: () => void }) {
-  const [password, setPassword] = useState("");
-  const confirm = useMutation({
-    mutationFn: () => confirmPassword(password),
-    onSuccess: props.onConfirmed,
-  });
-  return (
-    <form
-      className="form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        confirm.mutate();
-      }}
-    >
-      <p>Faz mais de 15 minutos que você digitou a senha. Confirme para continuar.</p>
-      <TextField
-        label="Sua senha"
-        type="password"
-        autoComplete="current-password"
-        value={password}
-        onChange={setPassword}
-      />
-      {confirm.error && (
-        <p role="alert" className="form-error">
-          {confirm.error.message}
-        </p>
-      )}
-      <button type="submit" className="cta" disabled={confirm.isPending || password === ""}>
-        Confirmar a senha
-      </button>
-    </form>
   );
 }

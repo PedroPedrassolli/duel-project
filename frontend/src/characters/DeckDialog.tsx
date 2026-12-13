@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
-import { useSession } from "../account/session.ts";
+import { useSession } from "../account/api.ts";
 import { type DeckSummary } from "../decks/api.ts";
 import { deckSizeProblem } from "../decks/deck.ts";
 import { startDuel, type Character } from "./api.ts";

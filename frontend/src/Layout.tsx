@@ -1,21 +1,21 @@
 import {
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
   useState,
-  type MouseEvent,
+  useEffect,
+  Suspense,
   type ReactNode,
+  useRef,
+  useLayoutEffect,
+  type MouseEvent,
 } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Link, Outlet, useLocation, useMatches } from "react-router";
-import { request, type User } from "./api.ts";
-import { useSession } from "./account/session.ts";
+import { useLocation, useMatches, Link, Outlet } from "react-router";
+import { type User } from "./api.ts";
+import { useSession, resendVerification } from "./account/api.ts";
 import { SPAM_HINT } from "./account/spamHint.ts";
-import { focusHeading, markNavigation, routeTitle } from "./pageTitle.ts";
+import { markNavigation, routeTitle, focusHeading } from "./pageTitle.ts";
 import { AvatarBadge } from "./account/AvatarBadge.tsx";
 import { ErrorBoundary } from "./report/ErrorBoundary.tsx";
-import { FloatingReportButton } from "./report/ReportButtons.tsx";
+import { FloatingReportButton } from "./report/FloatingReportButton.tsx";
 import { ReportRoot } from "./report/ReportDialog.tsx";
 import { ExternalLink } from "./ExternalLink.tsx";
 import { readHomeSnapshot } from "./homeSnapshot.ts";
@@ -307,7 +307,7 @@ function SiteFooter() {
 }
 
 function ConfirmEmailNotice({ user }: { user: User }) {
-  const resend = useMutation({ mutationFn: () => request("POST", "/api/email_verification") });
+  const resend = useMutation({ mutationFn: resendVerification });
 
   return (
     <p className="notice" role="status">
@@ -326,17 +326,6 @@ function ConfirmEmailNotice({ user }: { user: User }) {
       )}
       {resend.error && " Não deu para mandar agora; tente daqui a pouco."}
     </p>
-  );
-}
-
-export function NotFound() {
-  return (
-    <main className="page narrow">
-      <h1>Página não encontrada</h1>
-      <p>
-        <Link to="/">Voltar para o começo</Link>
-      </p>
-    </main>
   );
 }
 

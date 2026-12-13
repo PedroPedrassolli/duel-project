@@ -1,5 +1,5 @@
 import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { useSession } from "../account/session.ts";
+import { useSession } from "../account/api.ts";
 import {
   EMPTY_FILTERS,
   FIRST_TILES,
@@ -7,14 +7,15 @@ import {
   visibleCards,
   type Filters,
 } from "../catalog/cards.ts";
-import { CardPanel, WIDE, useMediaQuery } from "../catalog/CardPanel.tsx";
-import { NO_PACKS, useCatalog, usePackRarities } from "../catalog/data.ts";
+import { CardPanel, WIDE } from "../catalog/CardPanel.tsx";
+import { useMediaQuery } from "../catalog/useMediaQuery.ts";
+import { NO_PACKS, useCatalog, usePackRarities } from "../catalog/api.ts";
 import { CatalogFilters } from "../catalog/Filters.tsx";
 import { currentQuery, filtersFromQuery, filtersQuery, replaceQuery } from "../catalog/query.ts";
 import { useCardLanguage } from "../catalog/language.ts";
-import { CardTile } from "../catalog/parts.tsx";
+import { CardTile } from "../catalog/CardTile.tsx";
 import { useCollection, useMarkSeen, type Progress } from "./api.ts";
-import { SignInFirst } from "../PageNotice.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
 
 const PAGE = 60;
 const percent = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });

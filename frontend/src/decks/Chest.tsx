@@ -4,15 +4,13 @@ import {
   displayName,
   filtersChanged,
   visibleCards,
-  type CardSummary,
   type Filters,
   type Language,
-  type Pack,
 } from "../catalog/cards.ts";
-import { usePackRarities } from "../catalog/data.ts";
+import { type CardSummary, type Pack, usePackRarities } from "../catalog/api.ts";
 import { useCollection, useMarkSeen } from "../collection/api.ts";
 import { CatalogFilters } from "../catalog/Filters.tsx";
-import { CardTile } from "../catalog/parts.tsx";
+import { CardTile } from "../catalog/CardTile.tsx";
 import { addBlocked, copies, goesToExtra, type DeckRow, type Section } from "./deck.ts";
 import { allowDrop, dragCard, droppedRow } from "./drag.ts";
 

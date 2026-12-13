@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import { useSession } from "../account/session.ts";
-import { catalogQuery } from "../catalog/data.ts";
+import { useSession } from "../account/api.ts";
+import { catalogQuery } from "../catalog/api.ts";
 import { useDecks } from "../decks/api.ts";
-import { LoadError, SignInFirst } from "../PageNotice.tsx";
-import { MaintenanceNotice, useMaintenance } from "../Maintenance.tsx";
+import { LoadError } from "../LoadError.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
+import { MaintenanceNotice } from "../Maintenance.tsx";
+import { useMaintenance } from "../useMaintenance.ts";
 import { LeaveRoomDialog } from "../rooms/LeaveRoomDialog.tsx";
 import { byGroup, nextCharacter, useCharacters, type Character } from "./api.ts";
 import { preloadDuelPage } from "../duel/preload.ts";

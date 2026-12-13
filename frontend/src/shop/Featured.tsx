@@ -1,5 +1,6 @@
 import { CardImage } from "../catalog/CardImage.tsx";
-import { IMAGE_WIDTHS, type CardSummary } from "../catalog/cards.ts";
+import { IMAGE_WIDTHS } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import { RARITIES, label } from "../catalog/labels.ts";
 
 export function FeaturedCard(props: {

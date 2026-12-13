@@ -1,32 +1,5 @@
+import type { CardDetail, CardSummary } from "./api.ts";
 import { CARD_TYPES, MONSTER_TYPES, PROPERTIES, RACES, label } from "./labels.ts";
-
-export type CardSummary = {
-  id: number;
-  code?: number;
-  name: string;
-  name_pt?: string;
-  card_type?: "Monster" | "Spell" | "Trap";
-  property?: string;
-  attribute?: string;
-  race?: string;
-  monster_types?: string[];
-  level?: number;
-  atk?: number;
-  def?: number;
-  banlist?: "forbidden" | "limited" | "semi_limited";
-  rarity?: string;
-  image?: number;
-};
-
-export type CardDetail = CardSummary & {
-  passcode?: number;
-  name_in_game?: string;
-  text?: string;
-  text_pt?: string;
-  text_pt_unofficial?: boolean;
-  packs?: { id: number; rarity: string }[];
-  source?: string;
-};
 
 export function cardText(card: CardDetail, language: Language): { text?: string; note?: string } {
   if (language === "en") return { text: card.text };
@@ -38,15 +11,6 @@ export function cardText(card: CardDetail, language: Language): { text?: string;
   }
   return { text: card.text_pt };
 }
-
-export type Pack = {
-  id: number;
-  name: string;
-  position: number;
-  card_count: number;
-  cover?: number;
-  cover_image?: number;
-};
 
 export type Language = "pt" | "en";
 export type SortKey = "name" | "atk" | "def" | "level" | "type";

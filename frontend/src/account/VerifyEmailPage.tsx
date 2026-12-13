@@ -1,14 +1,15 @@
 import { useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router";
-import { ApiError, request } from "../api.ts";
+import { ApiError } from "../api.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { verifyEmail } from "./api.ts";
 
 export function VerifyEmailPage() {
   const [params] = useSearchParams();
   const client = useQueryClient();
   const confirm = useMutation({
-    mutationFn: (token: string) => request("PATCH", "/api/email_verification", { token }),
+    mutationFn: verifyEmail,
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.session }),
   });
   const token = params.get("token") ?? "";

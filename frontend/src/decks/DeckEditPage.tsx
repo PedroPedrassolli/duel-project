@@ -8,16 +8,17 @@ import {
   useNavigate,
   useParams,
 } from "react-router";
-import { ApiError, request } from "../api.ts";
-import { useSession } from "../account/session.ts";
-import { displayName, type CardSummary, type Language, type Pack } from "../catalog/cards.ts";
+import { ApiError } from "../api.ts";
+import { useSession } from "../account/api.ts";
+import { displayName, type Language } from "../catalog/cards.ts";
+import { type CardSummary, type Pack, useCatalog } from "../catalog/api.ts";
 import { CardPanel } from "../catalog/CardPanel.tsx";
-import { useCatalog } from "../catalog/data.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { useCollection } from "../collection/api.ts";
-import { useDeck, type Deck } from "./api.ts";
+import { useDeck, type Deck, saveDeck, deleteDeck } from "./api.ts";
 import { Chest } from "./Chest.tsx";
-import { CardActions, DeckSection } from "./DeckGrid.tsx";
+import { CardActions } from "./CardActions.tsx";
+import { DeckSection } from "./DeckSection.tsx";
 import { allowDrop, droppedCard } from "./drag.ts";
 import {
   deckErrors,
@@ -105,8 +106,7 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
   });
 
   const save = useMutation({
-    mutationFn: () =>
-      request<{ data: Deck }>("PATCH", `/api/decks/${deck.id}`, { name, cards: rows }),
+    mutationFn: () => saveDeck(deck.id, name, rows),
     onSuccess: ({ data }) => {
       setUndo(null);
       client.setQueryData(queryKeys.deck(deck.id), data);
@@ -114,7 +114,7 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
     },
   });
   const remove = useMutation({
-    mutationFn: () => request("DELETE", `/api/decks/${deck.id}`),
+    mutationFn: () => deleteDeck(deck.id),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: queryKeys.decks });
       leaving.current = true;

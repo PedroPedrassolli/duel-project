@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import { type CardSummary, type Language } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
+import type { Language } from "../catalog/cards.ts";
 import type { ChainLink, DuelEvent, HandCard, View } from "./api.ts";
 
 export type Props = {

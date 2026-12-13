@@ -1,21 +1,10 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import type { CardDetail, Language } from "./cards.ts";
-import { useCardDetail, useCatalog } from "./data.ts";
-import { Detail } from "./parts.tsx";
-import { ReportLink } from "../report/ReportButtons.tsx";
+import { type ReactNode, useRef, useEffect } from "react";
+import { type CardDetail, useCardDetail, useCatalog } from "./api.ts";
+import type { Language } from "./cards.ts";
+import { Detail } from "./Detail.tsx";
+import { ReportLink } from "../report/ReportLink.tsx";
 
 export const WIDE = "(width >= 60rem)";
-
-export function useMediaQuery(query: string) {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = matchMedia(query);
-      list.addEventListener("change", onChange);
-      return () => list.removeEventListener("change", onChange);
-    },
-    () => matchMedia(query).matches,
-  );
-}
 
 type Props = {
   cardId: number;

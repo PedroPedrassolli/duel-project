@@ -73,4 +73,11 @@ continua no `CONTRIBUTING.md`.
 - Uma página só para ler antes do primeiro PR, junto do `CONTRIBUTING.md`.
 - Quem foge da convenção escreve o motivo no PR ou numa ADR.
 - O que as ferramentas já conferem (RuboCop, ESLint, Prettier, TypeScript, React Compiler,
-  `styles.test.ts`, cobertura e axe) não depende de ninguém lembrar.
+  `styles.test.ts`, `conventions.test.ts`, cobertura e axe) não depende de ninguém lembrar.
+- GXP-223 (13/12/2026): o front antigo entrou no item 4. Os 16 arquivos com mais de um
+  componente exportado viraram um arquivo por componente; os 5 hooks que moravam em `.tsx`
+  foram para `.ts`; e as chamadas e os tipos da API foram para o `api.ts` de cada área
+  (`account/api.ts` junta a sessão e o perfil, `catalog/api.ts` é o antigo `data.ts` com os
+  tipos das cartas, e `report/` e `realtime/` ganharam o seu). O `POLL_MS` saiu do
+  `useRealtime.ts` para `realtime/poll.ts`, para a lista de replays não carregar o realtime.
+  O `conventions.test.ts` confere as três regras.

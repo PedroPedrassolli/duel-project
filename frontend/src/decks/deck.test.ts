@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { CardSummary } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import {
   addBlocked,
   deckErrors,

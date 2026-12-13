@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { BaseRealtime, FetchRequest, WebSocketTransport } from "ably/modular";
 import type { TokenRequest } from "ably";
-import { request } from "../api.ts";
 import { noteRealtime } from "../report/journal.ts";
+import { realtimeToken } from "./api.ts";
 
 export type RealtimeMode = "connecting" | "live" | "polling";
 
-export const POLL_MS = 2000;
 const HIDDEN_CLOSE_MS = 2 * 60 * 1000;
-
-const tokenRequest = async () =>
-  (await request<{ data: TokenRequest }>("POST", "/api/realtime/token")).data;
 
 export function useRealtime(
   userId: number | undefined,
@@ -30,13 +26,13 @@ export function useRealtime(
     let hiddenTimer: number | undefined;
     let stopped = false;
 
-    tokenRequest().then(
+    realtimeToken().then(
       (first) => {
         if (stopped) return;
         let pending: TokenRequest | undefined = first;
         client = new BaseRealtime({
           authCallback: (_params, callback) => {
-            const next = pending ? Promise.resolve(pending) : tokenRequest();
+            const next = pending ? Promise.resolve(pending) : realtimeToken();
             pending = undefined;
             next.then(
               (value) => callback(null, value),

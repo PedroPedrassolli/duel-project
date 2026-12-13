@@ -1,4 +1,5 @@
-import { displayName, type CardSummary, type Language } from "../catalog/cards.ts";
+import { displayName, type Language } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import type { ChainLink, DuelEvent, Place } from "./api.ts";
 
 export type Context = {

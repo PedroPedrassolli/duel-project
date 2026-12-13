@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { User } from "./api.ts";
-import { useSession } from "./account/session.ts";
+import { useSession } from "./account/api.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
-import type { CardSummary } from "./catalog/cards.ts";
+import type { CardSummary } from "./catalog/api.ts";
 import { useCharacters } from "./characters/api.ts";
 import { ChallengerHero } from "./play/ChallengerHero.tsx";
 import { useCollection } from "./collection/api.ts";

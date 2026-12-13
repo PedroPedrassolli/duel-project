@@ -1,4 +1,5 @@
-import { displayName, type CardSummary, type Language } from "../catalog/cards.ts";
+import { displayName, type Language } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 
 export type Section = "main" | "extra";
 export type DeckRow = { card_id: number; section: Section; quantity: number; destiny: boolean };

@@ -1,60 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useSearchParams } from "react-router";
-import { ApiError, request } from "../api.ts";
-import { TextField, useFirstErrorFocus } from "./TextField.tsx";
-import { SPAM_HINT } from "./spamHint.ts";
-
-function errorMessage(error: Error) {
-  return error instanceof ApiError ? error.message : "Sem conexão. Tente de novo.";
-}
-
-export function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const ask = useMutation({ mutationFn: () => request("POST", "/api/password", { email }) });
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    ask.mutate();
-  }
-
-  return (
-    <main className="page narrow">
-      <h1>Esqueci a senha</h1>
-      {ask.isSuccess ? (
-        <p role="status">
-          Se <strong>{email}</strong> tiver conta, mandamos um link para criar uma senha nova. Ele
-          vale por 1 hora. {SPAM_HINT}
-        </p>
-      ) : (
-        <form className="form" onSubmit={submit} noValidate>
-          <TextField
-            label="E-mail"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={setEmail}
-          />
-          {ask.error && (
-            <p role="alert" className="form-error">
-              {errorMessage(ask.error)}
-            </p>
-          )}
-          <button type="submit" className="cta" disabled={ask.isPending}>
-            Mandar o link
-          </button>
-        </form>
-      )}
-    </main>
-  );
-}
+import { useSearchParams, Link } from "react-router";
+import { ApiError } from "../api.ts";
+import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
+import { TextField } from "./TextField.tsx";
+import { errorMessage } from "./errorMessage.ts";
+import { resetPassword } from "./api.ts";
 
 export function NewPasswordPage() {
   const [params] = useSearchParams();
   const [password, setPassword] = useState("");
   const reset = useMutation({
-    mutationFn: () =>
-      request("PATCH", "/api/password", { token: params.get("token") ?? "", password }),
+    mutationFn: () => resetPassword(params.get("token") ?? "", password),
   });
   const fields = reset.error instanceof ApiError ? reset.error.fields : {};
   const form = useFirstErrorFocus(reset.error);

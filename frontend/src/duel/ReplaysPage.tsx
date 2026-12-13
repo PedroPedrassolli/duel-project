@@ -1,17 +1,11 @@
 import { Link, useSearchParams } from "react-router";
 import { moment } from "../dates.ts";
 import { AvatarBadge } from "../account/AvatarBadge.tsx";
-import { useSession } from "../account/session.ts";
+import { useSession } from "../account/api.ts";
 import { imageUrl } from "../catalog/cards.ts";
-import { SignInFirst } from "../PageNotice.tsx";
-import {
-  duration,
-  ending,
-  RESULTS,
-  useMatchList,
-  type Against,
-  type MatchSummary,
-} from "./replays.ts";
+import { SignInFirst } from "../SignInFirst.tsx";
+import { duration, ending, RESULTS } from "./replays.ts";
+import { useMatchList, type Against, type MatchSummary } from "./api.ts";
 
 const FILTERS: [Against, string][] = [
   ["", "Todos"],

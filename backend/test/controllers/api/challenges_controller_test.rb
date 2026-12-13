@@ -16,6 +16,16 @@ class Api::ChallengesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ false, false ], challenges[39].values_at("done", "possible")
   end
 
+  it "quem concluiu com a contagem antiga continua com o desafio, e a lista mostra a contagem nova" do
+    user.user_challenges.create!(number: 4)
+    post api_session_path, params: { email: user.email, password: "duelista123" }, as: :json
+    get api_challenges_path
+
+    challenges = response.parsed_body.dig("data", "challenges").index_by { |challenge| challenge["number"] }
+    assert_equal({ "number" => 4, "label" => "Causar 20.000 ou mais de dano num duelo", "done" => true, "possible" => true }, challenges[4])
+    assert_equal [ "Acertar a moeda 5 vezes seguidas", false ], challenges[104].values_at("label", "done")
+  end
+
   it "sem login, nada" do
     get api_challenges_path
 

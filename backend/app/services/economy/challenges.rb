@@ -10,44 +10,52 @@ module Economy
     XYZ_SERIES = [ "X-Head Cannon", "Y-Dragon Head", "Z-Metal Tank", "XY-Dragon Cannon", "XZ-Tank Cannon", "YZ-Tank Dragon",
                    "XYZ-Dragon Cannon" ].freeze
     SACRED_BEASTS = [ "Uria, Lord of Searing Flames", "Hamon, Lord of Striking Thunder", "Raviel, Lord of Phantasms" ].freeze
+
+    def self.delimited(number) = number.to_fs(:delimited, delimiter: ".")
+    def self.level_at_most(level) = [ "sem monstros de nível #{level} ou menos", ->(card) { card.level.to_i <= level } ]
+    def self.level_at_least(level) = [ "sem monstros de nível #{level} ou mais", ->(card) { card.level.to_i >= level } ]
+    def self.attack_at_most(attack) = [ "sem monstros com #{delimited(attack)} de ATK ou menos", ->(card) { card.attack.to_i <= attack } ]
+    def self.attack_at_least(attack) = [ "sem monstros com #{delimited(attack)} de ATK ou mais", ->(card) { card.attack.to_i >= attack } ]
+
     COUNTS = [
-      [ "battle_damage", 10_000, "Causar 10.000 ou mais de dano de batalha num duelo" ],
-      [ "reflected_damage", 4_000, "Devolver 4.000 ou mais de dano de batalha ao oponente que atacou" ],
-      [ "direct_damage", 20_000, "Causar 20.000 ou mais de dano com ataques diretos num duelo" ],
-      [ "damage", 50_000, "Causar 50.000 ou mais de dano num duelo" ],
-      [ "battle_destroyed", 20, "Destruir 20 monstros do oponente em batalha num duelo" ],
-      [ "effect_destroyed_monsters", 30, "Destruir 30 monstros do oponente com efeitos num duelo" ],
-      [ "banished_monsters", 10, "Remover do jogo 10 monstros do oponente com efeitos num duelo" ],
-      [ "normal_summons", 10, "Fazer 10 Invocações-Normal num duelo" ],
-      [ "flip_summons", 10, "Fazer 10 Invocações-Virada num duelo" ],
-      [ "fusion_summons", 10, "Fazer 10 Invocações-Fusão num duelo" ],
-      [ "ritual_summons", 10, "Fazer 10 Invocações-Ritual num duelo" ],
-      [ "special_summons", 20, "Fazer 20 Invocações-Especiais num duelo" ],
-      [ "tokens", 15, "Invocar 15 fichas num duelo" ],
-      [ "union_equips", 5, "Equipar 5 monstros União num duelo" ],
-      [ "toon_direct_damage", 8_000, "Causar 8.000 de dano com ataques diretos de monstros Toon" ],
-      [ "spells", 20, "Ativar magias 20 vezes num duelo" ],
-      [ "quick_spells_on_opponent_turn", 10, "Ativar magias rápidas 10 vezes no turno do oponente" ],
-      [ "traps", 10, "Ativar 10 armadilhas num duelo" ],
-      [ "negations", 10, "Negar 10 vezes cartas, efeitos ou ataques do oponente num duelo" ],
-      [ "controls_taken", 10, "Tomar o controle de monstros do oponente 10 vezes num duelo" ],
-      [ "max_chain", 5, "Formar uma corrente de 5 elos" ],
-      [ "spell_counters_used", 10, "Usar 10 marcadores de magia num duelo" ],
-      [ "hand_discards", 20, "Fazer o oponente descartar 20 cartas da mão num duelo" ],
-      [ "recovered", 20_000, "Recuperar 20.000 PV ou mais num duelo" ]
+      [ "battle_damage", 10_000, "Causar %s ou mais de dano de batalha num duelo" ],
+      [ "reflected_damage", 2_000, "Devolver %s ou mais de dano de batalha ao oponente que atacou" ],
+      [ "direct_damage", 10_000, "Causar %s ou mais de dano com ataques diretos num duelo" ],
+      [ "damage", 20_000, "Causar %s ou mais de dano num duelo" ],
+      [ "battle_destroyed", 10, "Destruir %s monstros do oponente em batalha num duelo" ],
+      [ "effect_destroyed_monsters", 10, "Destruir %s monstros do oponente com efeitos num duelo" ],
+      [ "banished_monsters", 5, "Remover do jogo %s monstros do oponente com efeitos num duelo" ],
+      [ "normal_summons", 7, "Fazer %s Invocações-Normal num duelo" ],
+      [ "flip_summons", 5, "Fazer %s Invocações-Virada num duelo" ],
+      [ "fusion_summons", 3, "Fazer %s Invocações-Fusão num duelo" ],
+      [ "ritual_summons", 2, "Fazer %s Invocações-Ritual num duelo" ],
+      [ "special_summons", 10, "Fazer %s Invocações-Especiais num duelo" ],
+      [ "tokens", 8, "Invocar %s fichas num duelo" ],
+      [ "union_equips", 3, "Equipar %s monstros União num duelo" ],
+      [ "toon_direct_damage", 8_000, "Causar %s de dano com ataques diretos de monstros Toon" ],
+      [ "spells", 12, "Ativar magias %s vezes num duelo" ],
+      [ "quick_spells_on_opponent_turn", 3, "Ativar magias rápidas %s vezes no turno do oponente" ],
+      [ "traps", 6, "Ativar %s armadilhas num duelo" ],
+      [ "negations", 3, "Negar %s vezes cartas, efeitos ou ataques do oponente num duelo" ],
+      [ "controls_taken", 3, "Tomar o controle de monstros do oponente %s vezes num duelo" ],
+      [ "max_chain", 4, "Formar uma corrente de %s elos" ],
+      [ "spell_counters_used", 6, "Usar %s marcadores de magia num duelo" ],
+      [ "hand_discards", 6, "Fazer o oponente descartar %s cartas da mão num duelo" ],
+      [ "recovered", 8_000, "Recuperar %s PV ou mais num duelo" ]
     ].freeze
+    BIG_DAMAGE = 8_000
+    FAST_WINS = [ 7, 5, 3 ].freeze
+    COIN_STREAK = 5
     RESULTS = [
       [ "Vencer uma partida melhor de três", nil ],
       [ "Empatar um duelo", ->(duel) { duel.draw } ]
     ].freeze
     WINS = [
       [ "Vencer sem sofrer dano", ->(duel) { duel.count("damage_taken").zero? } ],
-      [ "Causar 8.000 ou mais de dano num turno e vencer", ->(duel) { duel.count("max_turn_damage") >= 8_000 } ],
-      [ "Causar 8.000 ou mais de dano com um só ataque ou efeito e vencer", ->(duel) { duel.count("max_hit") >= 8_000 } ],
+      [ "Causar #{delimited(BIG_DAMAGE)} ou mais de dano num turno e vencer", ->(duel) { duel.count("max_turn_damage") >= BIG_DAMAGE } ],
+      [ "Causar #{delimited(BIG_DAMAGE)} ou mais de dano com um só ataque ou efeito e vencer", ->(duel) { duel.count("max_hit") >= BIG_DAMAGE } ],
       [ "Vencer porque o oponente ficou sem cartas para comprar", ->(duel) { duel.win_reason == BonusCalculator::DECK_OUT } ],
-      [ "Vencer em até 7 turnos", ->(duel) { duel.turns <= 7 } ],
-      [ "Vencer em até 5 turnos", ->(duel) { duel.turns <= 5 } ],
-      [ "Vencer em até 3 turnos", ->(duel) { duel.turns <= 3 } ],
+      *FAST_WINS.map { |turns| [ "Vencer em até #{turns} turnos", ->(duel) { duel.turns <= turns } ] },
       [ "Vencer no turno do oponente", ->(duel) { duel.opponent_turn } ],
       [ "Vencer com Exodia", ->(duel) { duel.win_reason == 0x10 } ],
       [ "Vencer com a Contagem Final", ->(duel) { duel.win_reason == 0x11 } ],
@@ -72,13 +80,13 @@ module Economy
     ].freeze
     WITHOUT = [
       [ "sem monstros de Efeito", ->(card) { card.monster_types.include?("Effect") } ],
-      [ "sem monstros de nível 4 ou menos", ->(card) { card.level.to_i <= 4 } ],
-      [ "sem monstros de nível 5 ou mais", ->(card) { card.level.to_i >= 5 } ],
-      [ "sem monstros de nível 2 ou mais", ->(card) { card.level.to_i >= 2 } ],
+      level_at_most(4),
+      level_at_least(5),
+      level_at_least(2),
       nil,
-      [ "sem monstros com 1.500 de ATK ou menos", ->(card) { card.attack.to_i <= 1_500 } ],
-      [ "sem monstros com 1.500 de ATK ou mais", ->(card) { card.attack.to_i >= 1_500 } ],
-      [ "sem monstros com 1 de ATK ou mais", ->(card) { card.attack.to_i >= 1 } ]
+      attack_at_most(1_500),
+      attack_at_least(1_500),
+      attack_at_least(1)
     ].freeze
     ATTRIBUTES = { "LIGHT" => "LUZ", "DARK" => "TREVAS", "WATER" => "ÁGUA", "FIRE" => "FOGO", "EARTH" => "TERRA", "WIND" => "VENTO" }.freeze
     RACES = { "Dragon" => "Dragão", "Zombie" => "Zumbi", "Fiend" => "Demônio", "Pyro" => "Piro", "Sea Serpent" => "Serpente Marinha",
@@ -108,11 +116,12 @@ module Economy
       [ "Vencer sem Invocação-Especial", ->(duel) { duel.count("special_summons").zero? } ],
       [ "Vencer sem Invocação-Normal", ->(duel) { duel.count("normal_summons").zero? } ]
     ].freeze
-    ALL_LEVELS = [ "Vencer com um deck com monstros de todos os níveis (1 a 12)", ->(duel) { (LEVELS - duel.monsters.map(&:level)).empty? } ].freeze
-    LUCK = [ "Acertar a moeda 10 vezes seguidas", ->(duel) { duel.count("coin_streak") >= 10 } ].freeze
+    ALL_LEVELS = [ "Vencer com um deck com monstros de todos os níveis (#{LEVELS.first} a #{LEVELS.last})",
+                   ->(duel) { (LEVELS - duel.monsters.map(&:level)).empty? } ].freeze
+    LUCK = [ "Acertar a moeda #{COIN_STREAK} vezes seguidas", ->(duel) { duel.count("coin_streak") >= COIN_STREAK } ].freeze
 
     LIST = [
-      *COUNTS.map { |name, minimum, label| [ label, :always, ->(duel) { duel.count(name) >= minimum } ] },
+      *COUNTS.map { |name, minimum, label| [ format(label, delimited(minimum)), :always, ->(duel) { duel.count(name) >= minimum } ] },
       *RESULTS.map { |label, check| [ label, :always, check ] },
       *WINS.map { |label, check| [ label, :win, check ] },
       *WITHOUT.map { |label, banned| label ? [ "Vencer com um deck #{label}", :win, ->(duel) { duel.monsters.none?(&banned) } ] : [ ALL_LEVELS[0], :win, ALL_LEVELS[1] ] },

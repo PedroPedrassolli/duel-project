@@ -18,6 +18,7 @@ import { ErrorBoundary } from "./report/ErrorBoundary.tsx";
 import { FloatingReportButton } from "./report/ReportButtons.tsx";
 import { ReportRoot } from "./report/ReportDialog.tsx";
 import { ExternalLink } from "./ExternalLink.tsx";
+import { readHomeSnapshot } from "./homeSnapshot.ts";
 
 export function Layout() {
   const session = useSession();
@@ -36,7 +37,8 @@ export function Layout() {
     const timer = setTimeout(() => setWaitedForSession(true), SESSION_WAIT_MS);
     return () => clearTimeout(timer);
   }, []);
-  const contentReady = !session.isPending || waitedForSession;
+  const [quickHome] = useState(() => pathname === "/" && readHomeSnapshot() !== null);
+  const contentReady = !session.isPending || waitedForSession || quickHome;
 
   return (
     <div className={inDuel ? "shell in-duel" : "shell"}>

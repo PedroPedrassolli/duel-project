@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSession, request, type User } from "../api.ts";
 import { forgetPersonalData } from "../browserData.ts";
+import { forgetHomeSnapshot } from "../homeSnapshot.ts";
 import { isPersonalQuery, queryKeys } from "../queryKeys.ts";
 
 export function useSession() {
@@ -10,6 +11,7 @@ export function useSession() {
 function useRefreshSession() {
   const client = useQueryClient();
   return () => {
+    forgetHomeSnapshot();
     client.removeQueries({ predicate: (query) => isPersonalQuery(query.queryKey) });
     return client.invalidateQueries({ queryKey: queryKeys.session });
   };

@@ -5,6 +5,6 @@ module Economy
 
     module_function
 
-    def for(dp_earned) = (1 + (dp_earned / DP_PER_LEVEL)).clamp(1, MAX)
+    def gained(user) = ((user.dp_earned - user.level_started_dp) / DP_PER_LEVEL).clamp(0, MAX - user.level)
   end
 end

@@ -31,11 +31,14 @@ module Economy
       lines = BonusCalculator.lines(stats.merge(challenges: progress[:total]))
       farm = AntiFarm.apply(lines.sum { |line| line[:dp] }, short: short? && challenges.empty?, earned_today: earned_today(user))
       missions = missions(player, user, stats[:result] == :win && !short?)
-      Ledger.post!(user, farm[:total], reason: "duel", key: "partida:#{@match.id}", ref: @match)
+      player.update!(rewards: { lines:, cuts: farm[:cuts], challenges:, missions:, **credit(user, farm[:total]) })
+    end
+
+    def credit(user, total)
+      Ledger.post!(user, total, reason: "duel", key: "partida:#{@match.id}", ref: @match)
       daily = DailyMissions.new(user, @match.finished_at.to_date).award(@match)
-      level_ups = level_up(user.reload)
-      player.update!(rewards: { lines:, cuts: farm[:cuts], daily:, level_ups:, challenges:, missions:,
-                                total: farm[:total] + (daily + level_ups).sum { |line| line[:dp] }, level: user.level, balance: Ledger.balance(user) })
+      level_ups = level_up(user)
+      { daily:, level_ups:, total: total + (daily + level_ups).sum { |line| line[:dp] }, level: user.level, balance: Ledger.balance(user) }
     end
 
     def stats(player, user, opponent)
@@ -73,14 +76,16 @@ module Economy
     def earned_today(user) = user.dp_transactions.where(reason: "duel", created_at: today).sum(:amount)
 
     def level_up(user)
-      gained = Level.gained(user)
-      return [] unless gained.positive?
+      user.with_lock do
+        gained = Level.gained(user)
+        next [] unless gained.positive?
 
-      level = user.level + gained
-      dp = LEVEL_UP_DP * gained
-      user.update!(level:, level_started_dp: user.level_started_dp + (gained * Level::DP_PER_LEVEL))
-      Ledger.post!(user, dp, reason: "level_up", key: "nivel:#{level}", ref: @match)
-      [ { key: "level_up", label: "Subiu para o nível #{level}", dp: } ]
+        level = user.level + gained
+        dp = LEVEL_UP_DP * gained
+        user.update!(level:, level_started_dp: user.level_started_dp + (gained * Level::DP_PER_LEVEL))
+        Ledger.post!(user, dp, reason: "level_up", key: "nivel:#{level}", ref: @match)
+        [ { key: "level_up", label: "Subiu para o nível #{level}", dp: } ]
+      end
     end
   end
 end

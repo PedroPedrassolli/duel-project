@@ -16,7 +16,13 @@ export function Board(props: Props) {
     <div className={track ? "board" : "board no-track"}>
       {terrain !== undefined && (
         <div className="board-terrain" aria-hidden="true">
-          <img key={terrain} src={imageUrl(terrain, "g")} alt="" decoding="async" />
+          <img
+            key={terrain}
+            src={imageUrl(terrain, "g")}
+            alt=""
+            decoding="async"
+            fetchPriority="low"
+          />
         </div>
       )}
       <SideArea {...props} side={theirs} opponent onPile={setPile} />

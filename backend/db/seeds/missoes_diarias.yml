@@ -1,76 +1,77 @@
 # Missões diárias (GXP-219). À meia-noite de Brasília saem 2 de cada dificuldade, sorteadas
 # pela data. Contam os duelos do dia que não são curtos, com as regras do anti-farm.
 #   objetivo.duelos, vitorias e vitorias_contra_personagens: duelos do dia;
-#   objetivo.<contador>: soma do contador de Duel::Stats nos duelos do dia.
+#   objetivo.<contador>: soma do contador de Duel::Stats nos duelos do dia;
+#   nome: o %s vira o número do objetivo.
 
 - id: jogar_2
-  nome: "Jogar 2 duelos"
+  nome: "Jogar %s duelos"
   dificuldade: facil
   dp: 100
   objetivo: { duelos: 2 }
 
 - id: vencer_1
-  nome: "Vencer 1 duelo"
+  nome: "Vencer %s duelo"
   dificuldade: facil
   dp: 100
   objetivo: { vitorias: 1 }
 
 - id: magias_5
-  nome: "Ativar 5 magias"
+  nome: "Ativar %s magias"
   dificuldade: facil
   dp: 100
   objetivo: { spells: 5 }
 
 - id: invocacoes_normal_5
-  nome: "Fazer 5 Invocações-Normal"
+  nome: "Fazer %s Invocações-Normal"
   dificuldade: facil
   dp: 100
   objetivo: { normal_summons: 5 }
 
 - id: personagens_2
-  nome: "Vencer 2 duelos contra personagens"
+  nome: "Vencer %s duelos contra personagens"
   dificuldade: media
   dp: 250
   objetivo: { vitorias_contra_personagens: 2 }
 
 - id: dano_de_batalha_8000
-  nome: "Causar 8.000 de dano de batalha"
+  nome: "Causar %s de dano de batalha"
   dificuldade: media
   dp: 250
   objetivo: { battle_damage: 8000 }
 
 - id: destruir_8_em_batalha
-  nome: "Destruir 8 monstros do oponente em batalha"
+  nome: "Destruir %s monstros do oponente em batalha"
   dificuldade: media
   dp: 250
   objetivo: { battle_destroyed: 8 }
 
 - id: armadilhas_4
-  nome: "Ativar 4 armadilhas"
+  nome: "Ativar %s armadilhas"
   dificuldade: media
   dp: 250
   objetivo: { traps: 4 }
 
 - id: vencer_3
-  nome: "Vencer 3 duelos"
+  nome: "Vencer %s duelos"
   dificuldade: dificil
   dp: 500
   objetivo: { vitorias: 3 }
 
 - id: dano_20000
-  nome: "Causar 20.000 de dano"
+  nome: "Causar %s de dano"
   dificuldade: dificil
   dp: 500
   objetivo: { damage: 20000 }
 
 - id: ataques_diretos_8000
-  nome: "Causar 8.000 de dano com ataques diretos"
+  nome: "Causar %s de dano com ataques diretos"
   dificuldade: dificil
   dp: 500
   objetivo: { direct_damage: 8000 }
 
 - id: invocacoes_especiais_6
-  nome: "Fazer 6 Invocações-Especiais"
+  nome: "Fazer %s Invocações-Especiais"
   dificuldade: dificil
   dp: 500
   objetivo: { special_summons: 6 }

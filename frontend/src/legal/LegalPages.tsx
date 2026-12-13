@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ExternalLink } from "../ExternalLink.tsx";
 const SOURCE_URL = "https://github.com/PedroPedrassolli/gx-project";
 
-const LEGAL_VERSION = "06/12/2026";
+const LEGAL_VERSION = "13/12/2026";
 const CONTACT_EMAIL = "pedropedrassolli@outlook.com";
 
 const STORED_DATA = [
@@ -23,7 +23,11 @@ const STORED_DATA = [
     "Mostrar o replay e a lista dos seus duelos. Cada duelo sai do banco 7 dias depois de acabar",
   ],
   [
-    "Avatar escolhido e o resumo dos seus duelos (vitórias, derrotas, empates, desistências e sequências)",
+    "Avatar escolhido",
+    "Mostrar você para os outros jogadores, ao lado do apelido, nas salas e nos replays",
+  ],
+  [
+    "Resumo dos seus duelos (vitórias, derrotas, empates, desistências e sequências)",
     "Mostrar o seu perfil, que só você vê",
   ],
   [

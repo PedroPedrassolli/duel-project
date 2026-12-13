@@ -10,7 +10,7 @@ test("o rodapé de todas as páginas leva aos termos e à privacidade", async ({
   await footer(page).getByRole("link", { name: "Termos de uso" }).click();
   await expect(page).toHaveURL("/termos");
   await expect(page.getByRole("heading", { level: 1, name: "Termos de uso" })).toBeVisible();
-  await expect(page.getByText("Versão de 06/12/2026.")).toBeVisible();
+  await expect(page.getByText("Versão de 13/12/2026.")).toBeVisible();
 
   await footer(page).getByRole("link", { name: "Privacidade" }).click();
   await expect(page).toHaveURL("/privacidade");
@@ -34,6 +34,9 @@ test("a política diz quem cuida dos dados e como falar com ele", async ({ page 
     page.getByRole("main").getByRole("link", { name: "pedropedrassolli@outlook.com" }).first(),
   ).toHaveAttribute("href", "mailto:pedropedrassolli@outlook.com");
   await expect(page.getByRole("row", { name: /Coleção e decks/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^Avatar escolhido/ })).toContainText(
+    "Mostrar você para os outros jogadores, ao lado do apelido, nas salas e nos replays",
+  );
   await expect(page.getByRole("link", { name: "Meu perfil" })).toHaveAttribute("href", "/perfil");
 });
 

@@ -206,7 +206,10 @@ O código do front não tem comentários (ADR 0021). O que não cabe num nome fi
   (`report/`) vai na primeira tela, e tudo o que ele importa vai junto: ele lê as escolhas do
   duelo em `motionSetting.ts` e `chainSetting.ts`, e não no código da mesa, e o `sentence` mora
   no `format.ts`, não no `TextField` (GXP-200: a primeira tela voltou a 127,0 KB, contra 127,1
-  KB antes do GXP-166 e 127,9 KB depois do React Compiler em todos os componentes).
+  KB antes do GXP-166 e 127,9 KB depois do React Compiler em todos os componentes). Tela
+  que junta várias consultas só desenha as partes quando todas chegam, com o "Carregando…" no
+  lugar: em Missões e desafios, a lista de cima chegava por último e empurrava as outras (CLS
+  de 0,545 em campo; GXP-221).
 - **Privacidade:** "Esqueci a senha" responde igual com ou sem conta, como a API, e a data de
   nascimento do cadastro só serve para a faixa de idade.
 - **Textos legais:** mudou o texto, muda a data da versão (`LEGAL_VERSION`) e avisa no site,

@@ -115,6 +115,34 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
   await expect(items).toHaveCount(2);
 });
 
+test("as listas só aparecem quando as três chegam, para a de cima não empurrar as outras", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/daily_missions", async (route) => {
+    await held;
+    await route.fulfill({ json: { data: daily, meta: { hint: DAILY_HINT } } });
+  });
+  await page.route("**/api/missions", (route) =>
+    route.fulfill({ json: { data: missions, meta: { hint: HINT } } }),
+  );
+  await page.route("**/api/challenges", (route) =>
+    route.fulfill({ json: { data: { done: 1, total: 104, challenges } } }),
+  );
+  await page.goto("/desafios");
+
+  await expect(page.getByText("Carregando as missões e os desafios…")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Missões", exact: true })).toHaveCount(0);
+  release();
+  await expect(page.getByRole("heading", { name: "Missões de hoje" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Missões", exact: true })).toBeVisible();
+  await expect(page.getByText("Carregando as missões e os desafios…")).toHaveCount(0);
+});
+
 test("a conta leva para os desafios", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await page.route("**/api/challenges", (route) =>

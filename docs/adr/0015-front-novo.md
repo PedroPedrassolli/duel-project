@@ -98,6 +98,14 @@ grande, campo simples) e os Tag Force.
   a corrente) vai para a coluna da direita, acima do histórico; no celular, continua no meio
   da mesa. O replay segue o mesmo desenho e, no celular, rola a página em vez de apertar a mesa
   numa altura fixa. A vitória aparece em dourado no resultado.
+- Na mesa (GXP-220, 12/12/2026), a Magia de Campo virada para cima, de qualquer lado, vira o
+  fundo, como o campo que mudava no jogo de referência. Sem imagem própria de cenário, o fundo é
+  a arte da própria carta (tamanho `g`), recortada só no quadro da arte (centro em 50% x 44,4% da
+  imagem, que ocupa 76% da largura; o `img` cobre o maior lado da mesa com `cqw`/`cqh` de um
+  contêiner próprio), com desfoque leve, brilho em 60% e uma vinheta escura para os PV, as zonas
+  e as cartas continuarem legíveis. A `.board` ganhou `isolation: isolate`: sem isso o
+  `z-index: -1` do fundo ficava atrás do fundo da própria mesa. Entra com o mesmo fade das cartas
+  (desligado pelas animações da mesa e pelo `prefers-reduced-motion`) e vale também no replay.
 - No acabamento (GXP-136), os formulários de conta ganharam o cartão com o fio holográfico e a
   Minha conta, o topo com a inicial, o nível e o saldo. Duas classes com o mesmo nome em telas
   diferentes quebraram páginas sem nenhum teste vermelho (a mesa do duelo e a lista por pacote

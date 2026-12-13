@@ -3130,6 +3130,8 @@ html:has(.deck-bar) {
 .board {
   --gap: clamp(0.2rem, 1vw, 0.4rem);
 
+  position: relative;
+  isolation: isolate;
   display: grid;
   container-type: inline-size;
   gap: 0.75rem;
@@ -3137,6 +3139,46 @@ html:has(.deck-bar) {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: radial-gradient(ellipse at 50% 50%, #18264a, var(--color-bg) 75%);
+}
+
+.board-terrain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  container-type: size;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(max(100cqw, 100cqh) * 1.4);
+    max-width: none;
+    height: auto;
+    translate: -50% -44.4%;
+    filter: blur(3px) saturate(1.15) brightness(0.6);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgb(10 13 22 / 0.2) 30%, rgb(10 13 22 / 0.75));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .duel-page:is([data-motion="normal"], [data-motion="fast"]) .board-terrain img {
+    transition: opacity calc(var(--motion) * 3) ease-out;
+  }
+
+  @starting-style {
+    .duel-page:is([data-motion="normal"], [data-motion="fast"]) .board-terrain img {
+      opacity: 0;
+    }
+  }
 }
 
 .duel-page > .board {

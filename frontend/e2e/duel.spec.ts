@@ -25,6 +25,7 @@ const CARDS = [
     card_type: "Spell",
     image: 83764718,
   },
+  { id: 4, code: 22702055, name: "Umi", card_type: "Spell", image: 22702055 },
 ];
 const DETAILS = {
   1: { text: "O mago supremo.", source: "https://yugipedia.com" },
@@ -102,6 +103,37 @@ test("de qualquer página, o aviso leva de volta ao duelo em andamento", async (
   await expect(page).toHaveURL(/\/duelo\/5$/);
   await expect(page.getByText("Turno 3, vez de Syrus")).toBeVisible();
   await expect(notice).toHaveCount(0);
+});
+
+test("a Magia de Campo virada para cima vira o fundo da mesa; virada para baixo, não", async ({
+  page,
+}) => {
+  const match = await mockMatch(page);
+  const field = (face_down: boolean) => ({
+    ...STATE,
+    view: {
+      ...STATE.view,
+      sides: [
+        STATE.view.sides[0],
+        { ...STATE.view.sides[1], field_spell: { code: 22702055, face_down, defense: false } },
+      ],
+    },
+  });
+  match.set(field(false));
+  await page.goto("/duelo/5");
+
+  const terrain = page.locator(".board-terrain");
+  await expect(terrain).toHaveAttribute("aria-hidden", "true");
+  await expect(terrain.locator("img")).toHaveAttribute(
+    "src",
+    "https://gx-project-imagens.pages.dev/cards/g/22702055.webp",
+  );
+  await expectAccessible(page);
+
+  match.set(field(true));
+  await page.reload();
+  await expect(page.getByText("Turno 3, vez de Syrus")).toBeVisible();
+  await expect(terrain).toHaveCount(0);
 });
 
 test("mostra os dois lados da mesa, escondendo o que é do outro", async ({ page }) => {

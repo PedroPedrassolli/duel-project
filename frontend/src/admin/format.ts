@@ -1,6 +1,15 @@
 import { day, moment } from "../dates.ts";
+import { formatNumber } from "../format.ts";
 import { reasonLabel } from "../report/reasons.ts";
-import type { AdminAction, BugReportDetail, ReportState, VitalMetric } from "./api.ts";
+import type {
+  AdminAction,
+  BugReportDetail,
+  ReportState,
+  VitalMetric,
+  VitalNavigation,
+  VitalPart,
+  VitalRow,
+} from "./api.ts";
 
 export { LEDGER } from "../account/ledger.ts";
 
@@ -159,4 +168,34 @@ export function vitalRating(metric: VitalMetric, value: number) {
   const [good, poor] = VITAL_GOALS[metric];
   if (value <= good) return "bom";
   return value <= poor ? "precisa melhorar" : "ruim";
+}
+
+const NAVIGATIONS: [VitalNavigation, string][] = [
+  ["navigate", "nova"],
+  ["reload", "recarga"],
+  ["back-forward", "voltar ou avançar"],
+  ["back-forward-cache", "voltar da memória"],
+  ["prerender", "pré-carregada"],
+  ["restore", "restaurada"],
+];
+
+const TTFB_PARTS: [VitalPart, string][] = [
+  ["ttfb_wait", "espera"],
+  ["ttfb_dns", "DNS"],
+  ["ttfb_connection", "conexão"],
+  ["ttfb_request", "resposta"],
+];
+
+export function vitalNavigations(navigations: VitalRow["navigations"]) {
+  return NAVIGATIONS.flatMap(([kind, label]) => {
+    const count = navigations[kind];
+    return count ? [`${label}: ${formatNumber(count)}`] : [];
+  }).join(", ");
+}
+
+export function ttfbParts(parts: VitalRow["parts"]) {
+  return TTFB_PARTS.flatMap(([part, label]) => {
+    const value = parts[part];
+    return value === null ? [] : [`${label} ${vitalValue("ttfb", value)}`];
+  }).join(", ");
 }

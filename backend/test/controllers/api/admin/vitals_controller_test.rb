@@ -43,6 +43,18 @@ class Api::Admin::VitalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "/loja", 1, 300 ], [ shop["route"], shop["visits"], shop["metrics"]["ttfb"]["p75"] ]
   end
 
+  it "mostra as partes do TTFB, como as páginas abriram e o elemento mais comum do LCP e do CLS" do
+    [ [ "navigate", 10, 40, 2000, "img.hero-card", "main" ], [ "navigate", 20, 60, 4000, "img.hero-card", nil ],
+      [ "reload", 30, 9000, 6000, "h1", "main" ], [ nil, nil, nil, nil, nil, nil ] ].each do |navigation, wait, dns, render, lcp, cls|
+      vital("/", lcp: 3000, navigation:, ttfb_wait: wait, ttfb_dns: dns, lcp_render: render, lcp_target: lcp, cls_target: cls)
+    end
+
+    home = summary["data"].sole
+    assert_equal({ "ttfb_wait" => 25, "ttfb_dns" => 4530, "ttfb_connection" => nil, "ttfb_request" => nil, "lcp_render" => 5000 }, home["parts"])
+    assert_equal({ "navigate" => 2, "reload" => 1 }, home["navigations"])
+    assert_equal({ "lcp_target" => "img.hero-card", "cls_target" => "main" }, home["targets"])
+  end
+
   it "vale 28 dias e filtra por aparelho; período ou aparelho fora da lista ficam no padrão" do
     vital("/cartas", lcp: 1000)
     vital("/cartas", lcp: 9000, age: 20.days)

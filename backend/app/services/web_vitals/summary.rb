@@ -1,30 +1,29 @@
 module WebVitals
   module Summary
-    P75 = {
-      "lcp" => "percentile_cont(0.75) WITHIN GROUP (ORDER BY lcp)",
-      "inp" => "percentile_cont(0.75) WITHIN GROUP (ORDER BY inp)",
-      "cls" => "percentile_cont(0.75) WITHIN GROUP (ORDER BY cls)",
-      "fcp" => "percentile_cont(0.75) WITHIN GROUP (ORDER BY fcp)",
-      "ttfb" => "percentile_cont(0.75) WITHIN GROUP (ORDER BY ttfb)"
-    }.freeze
+    P75 = (WebVital::METRICS + WebVital::PARTS).to_h { |column| [ column, "percentile_cont(0.75) WITHIN GROUP (ORDER BY #{column})" ] }.freeze
     COUNTS = WebVital::METRICS.to_h { |metric| [ metric, "count(#{metric})" ] }.freeze
+    NAVIGATIONS = WebVital::NAVIGATIONS.map { |kind| "count(*) FILTER (WHERE navigation = '#{kind}')" }.freeze
+    TARGETS = WebVital::TARGETS.map { |column| "mode() WITHIN GROUP (ORDER BY #{column})" }.freeze
+    COLUMNS = [ *WebVital::METRICS.flat_map { |metric| [ P75[metric], COUNTS[metric] ] }, *WebVital::PARTS.map { |part| P75[part] },
+                *NAVIGATIONS, *TARGETS ].map { |sql| Arel.sql(sql) }.freeze
 
     module_function
 
     def call(days:, device: nil, now: Time.current)
       scope = WebVital.since(now - days.days)
       scope = scope.where(device:) if device
-      columns = WebVital::METRICS.flat_map { |metric| [ Arel.sql(P75[metric]), Arel.sql(COUNTS[metric]) ] }
       scope.group(:route).order(Arel.sql("count(*) DESC"), :route)
-           .pluck(:route, Arel.sql("count(*)"), *columns).map { |route, visits, *values| row(route, visits, values) }
+           .pluck(:route, Arel.sql("count(*)"), *COLUMNS).map { |route, visits, *values| row(route, visits, values) }
     end
 
     def row(route, visits, values)
-      metrics = WebVital::METRICS.each_with_index.to_h do |metric, index|
-        p75, count = values[index * 2, 2]
+      metrics = WebVital::METRICS.to_h do |metric|
+        p75, count = values.shift(2)
         [ metric, { p75: rounded(metric, p75), count: } ]
       end
-      { route:, visits:, metrics: }
+      parts = WebVital::PARTS.to_h { |part| [ part, values.shift&.round ] }
+      navigations = WebVital::NAVIGATIONS.zip(values.shift(WebVital::NAVIGATIONS.size)).to_h.select { |_kind, count| count.positive? }
+      { route:, visits:, metrics:, parts:, navigations:, targets: WebVital::TARGETS.zip(values).to_h }
     end
 
     def rounded(metric, value)

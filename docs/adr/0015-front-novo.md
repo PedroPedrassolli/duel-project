@@ -139,7 +139,10 @@ grande, campo simples) e os Tag Force.
   texto dela, a carta sem imagem mostra o nome em vez de parecer virada para baixo, e o
   replay ganhou velocidade.
 - Desempenho em campo (GXP-183, ADR 0023): cada visita manda o LCP, o INP, o CLS, o FCP e o
-  TTFB num `sendBeacon` só, e o admin mostra o percentil 75 por tela.
+  TTFB num `sendBeacon` só, e o admin mostra o percentil 75 por tela. No GXP-222 cada medida
+  passou a levar o motivo (como a página abriu, as partes do TTFB, a espera para desenhar o LCP
+  e o elemento do LCP e do CLS), e o perfil espera o extrato junto com o resto, para a conta
+  não pular quando ele chega (CLS de 0,109 em campo).
 - Desempenho (GXP-164): o que chega depois não empurra o que já está na tela. A moldura
   espera a sessão (até 1 s) para desenhar a página junto com os avisos de e-mail, duelo e
   sala, e cada página com dados espera os primeiros antes de desenhar as partes de baixo

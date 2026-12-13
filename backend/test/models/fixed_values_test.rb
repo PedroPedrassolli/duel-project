@@ -15,7 +15,9 @@ class FixedValuesTest < ActiveSupport::TestCase
     [ "matches", "status" ] => %w[dueling finished],
     [ "matches", "decision_seconds" ] => Matches::Clock::DECISIONS.keys,
     [ "matches", "duel_minutes" ] => Matches::Clock::DUELS,
-    [ "match_players", "chain_mode" ] => MatchPlayer::CHAIN_MODES
+    [ "match_players", "chain_mode" ] => MatchPlayer::CHAIN_MODES,
+    [ "web_vitals", "device" ] => WebVital::DEVICES,
+    [ "web_vitals", "navigation" ] => WebVital::NAVIGATIONS
   }.freeze
 
   def allowed_in_database(table, column)

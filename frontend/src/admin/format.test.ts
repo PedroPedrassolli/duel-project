@@ -2,7 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AdminAction, BugReportDetail } from "./api.ts";
 import { day } from "../dates.ts";
-import { banText, chances, change, issueMarkdown, vitalRating, vitalValue } from "./format.ts";
+import {
+  banText,
+  chances,
+  change,
+  issueMarkdown,
+  ttfbParts,
+  vitalNavigations,
+  vitalRating,
+  vitalValue,
+} from "./format.ts";
 
 const action = (kind: AdminAction["kind"], fields: Partial<AdminAction> = {}): AdminAction => ({
   id: 1,
@@ -193,5 +202,36 @@ test("a nota segue as metas do Web Vitals: o limite do bom ainda é bom", () => 
       vitalRating("cls", 0.26),
     ],
     ["bom", "precisa melhorar", "precisa melhorar", "ruim"],
+  );
+});
+
+test("como as páginas abriram: só os tipos que apareceram, na ordem da lista", () => {
+  assert.equal(
+    vitalNavigations({ reload: 3, navigate: 1200, restore: 0 }),
+    "nova: 1.200, recarga: 3",
+  );
+  assert.equal(vitalNavigations({}), "");
+});
+
+test("as partes do TTFB pulam as que não vieram e usam ms ou s", () => {
+  assert.equal(
+    ttfbParts({
+      ttfb_wait: 40,
+      ttfb_dns: 3210,
+      ttfb_connection: null,
+      ttfb_request: 120,
+      lcp_render: 1900,
+    }),
+    "espera 40 ms, DNS 3,2 s, resposta 120 ms",
+  );
+  assert.equal(
+    ttfbParts({
+      ttfb_wait: null,
+      ttfb_dns: null,
+      ttfb_connection: null,
+      ttfb_request: null,
+      lcp_render: 10,
+    }),
+    "",
   );
 });

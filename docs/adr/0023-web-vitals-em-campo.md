@@ -1,7 +1,7 @@
 # ADR 0023: Web Vitals em campo
 
 - **Data:** 06/12/2026
-- **Situação:** aceita (GXP-183).
+- **Situação:** aceita (GXP-183); ampliada no GXP-222 (13/12/2026).
 
 ## Contexto
 
@@ -10,6 +10,10 @@ celular) e pôs orçamentos na CI, mas o laboratório não diz como o site anda 
 joga. As metas são as do Web Vitals no percentil 75: LCP até 2,5 s, INP até 200 ms e CLS até
 0,1. O Speed Insights da Vercel tem cota pequena no plano grátis, e o que precisamos cabe no
 Rails e no banco que já temos, sem serviço novo.
+
+Em 13/12/2026 o admin mostrou TTFB de 12 a 15 s em `/jogar` e `/desafios`, enquanto o site
+respondia em 0,1 a 0,3 s medido de fora. Só com o número final não dá para separar rede lenta,
+recarga da página e o próprio site: por isso cada medida passou a levar o motivo (item 9).
 
 ## Decisão
 
@@ -35,10 +39,21 @@ Rails e no banco que já temos, sem serviço novo.
    Postgres), com quantas medidas, nos últimos 7 ou 28 dias e por aparelho
    (`/api/admin/vitals` e a página *Desempenho*). Cada valor vem com a nota das metas: bom,
    precisa melhorar ou ruim.
+9. **Cada medida leva o motivo** (GXP-222): a biblioteca vem pela entrada
+   `web-vitals/attribution`, e a visita manda também como a página abriu (`navigation`: nova,
+   recarga, voltar ou avançar, voltar da memória, pré-carregada ou restaurada), as partes do
+   TTFB (`ttfb_wait` com a espera e o cache, `ttfb_dns`, `ttfb_connection` e `ttfb_request`), a
+   espera para desenhar o LCP depois de ter o que mostrar (`lcp_render`) e o elemento do LCP e
+   o que mais pulou no CLS (`lcp_target` e `cls_target`: o seletor que a biblioteca monta com a
+   tag, o id e as classes, até 120 letras). O banco tem `check` para cada um, e o que vier fora
+   do formato fica vazio sem perder a medida. O admin mostra o percentil 75 de cada parte,
+   quantas visitas abriram de cada jeito e o elemento que mais apareceu (`mode()`).
 
 ## Consequências
 
-- A política de privacidade ganhou a seção "Desempenho" (versão de 06/12/2026).
+- A política de privacidade ganhou a seção "Desempenho" (versão de 06/12/2026), e a de
+  13/12/2026 explica os dados do item 9. O seletor vem de nomes do código; hoje nenhum id ou
+  classe do site leva conta, duelo ou sala.
 - Uma visita ocupa uma linha pequena: com o uso de hoje, 28 dias ficam longe dos 500 MB do
   Supabase.
 - A tela de uma navegação feita dentro do site (sem recarregar) não tem medida própria de

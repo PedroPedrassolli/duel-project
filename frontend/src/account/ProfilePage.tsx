@@ -41,6 +41,7 @@ export function ProfilePage() {
     onSuccess: forget,
   });
   const profile = useProfile(Boolean(user));
+  const history = useDpHistory(Boolean(user));
   const form = useFirstErrorFocus(destroy.error);
 
   if (destroy.isSuccess) {
@@ -65,7 +66,7 @@ export function ProfilePage() {
   }
   const fields = destroy.error instanceof ApiError ? destroy.error.fields : {};
 
-  if (profile.isPending) {
+  if (profile.isPending || history.isPending) {
     return (
       <main className="page profile-page">
         <h1>Meu perfil</h1>
@@ -86,7 +87,7 @@ export function ProfilePage() {
         <>
           <DuelRecord profile={profile.data} />
           <Progress profile={profile.data} />
-          <DpHistory />
+          <DpHistory history={history} />
         </>
       )}
 
@@ -345,8 +346,7 @@ function Progress({ profile }: { profile: Profile }) {
   );
 }
 
-function DpHistory() {
-  const history = useDpHistory(true);
+function DpHistory({ history }: { history: ReturnType<typeof useDpHistory> }) {
   const rows = history.data?.pages.flatMap((page) => page.data) ?? [];
   return (
     <section aria-labelledby="perfil-dp" className="profile-section profile-half">

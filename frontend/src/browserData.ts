@@ -5,6 +5,7 @@ export const PERSONAL = {
   ownChain: "gx-corrente-propria",
   effectOrder: "gx-ordem-dos-efeitos",
   motion: "gx-animacoes-do-duelo",
+  home: "gx-tela-inicial",
 };
 
 export const SEEN_STEP = "gx-jogada-vista";

@@ -156,7 +156,9 @@ export function PrivacyPage() {
         contra ataques de outros sites (<code>_gx_session</code>). Não usamos cookie de propaganda
         nem de estatística. O navegador também guarda a língua escolhida para o texto das cartas,
         uma cópia do catálogo para abrir mais rápido e, da sua conta, as escolhas do duelo, o último
-        deck usado contra os personagens e o rascunho de um report; sair da conta apaga esses três.
+        deck usado contra os personagens, o rascunho de um report e um resumo da tela inicial
+        (apelido, personagens, totais da coleção e dos desafios e DP), para ela abrir na hora; sair
+        da conta apaga esses quatro.
       </p>
 
       <h2>Com quem os dados ficam</h2>

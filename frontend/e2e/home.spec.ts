@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, mockSession, apiError } from "./support.ts";
+import { expectAccessible, mockSession, apiError, PASSWORD, PLAYER } from "./support.ts";
 
 test.beforeEach(async ({ page }) => mockSession(page));
 
@@ -120,6 +120,106 @@ test("com conta, o início mostra o próximo personagem, o progresso e a loja", 
   await expect(
     page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Jogar" }),
   ).toHaveAttribute("href", "/jogar");
+});
+
+const SNAPSHOT = "gx-tela-inicial";
+
+const storedSnapshot = (page: Page) =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), SNAPSHOT);
+
+test("com o resumo guardado, o início aparece sem esperar a API e depois se atualiza", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockHomeApi(page);
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /1 pacote novo na loja/ })).toBeVisible();
+  await expect
+    .poll(() => storedSnapshot(page))
+    .toMatchObject({
+      user: 1,
+      nickname: "JadenYuki",
+      collection: { owned: 54, cards: 3484 },
+      challenges: { done: 12, total: 102 },
+      shop: { balance: 1234, newPacks: 1 },
+    });
+
+  await page.route("**/api/collection", (route) =>
+    route.fulfill({
+      json: { data: [], meta: { total: { owned: 60, cards: 3484, percent: 1.7 }, packs: [] } },
+    }),
+  );
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/**", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.body?.textContent?.includes("Carregando…")) {
+        document.documentElement.dataset.sawLoading = "sim";
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  await page.reload();
+
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Olá, JadenYuki" })).toBeVisible();
+  await expect(
+    main.getByRole("heading", { level: 2, name: "Próximo desafiante: Syrus" }),
+  ).toBeVisible();
+  await expect(main.getByRole("link", { name: /Coleção\s*54\s*de 3\.484 cartas/ })).toBeVisible();
+  await expect(main.getByRole("link", { name: /Desafios\s*12\s*de 102 concluídos/ })).toBeVisible();
+  await expect(main.getByText("Você tem 1.234 DP para gastar.")).toBeVisible();
+
+  release();
+  await expect(main.getByRole("link", { name: /Coleção\s*60\s*de 3\.484 cartas/ })).toBeVisible();
+  await expect(page.getByRole("banner").getByText("1.234 DP")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-saw-loading", "sim");
+  await expect.poll(async () => (await storedSnapshot(page))?.collection?.owned).toBe(60);
+  await expectAccessible(page);
+});
+
+test("com a sessão vencida, o resumo some e o início volta a ser o de visitante", async ({
+  page,
+}) => {
+  await page.goto("/termos");
+  await page.evaluate(
+    (key) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ user: 1, nickname: "JadenYuki", savedAt: Date.now(), characters: [] }),
+      ),
+    SNAPSHOT,
+  );
+  await page.goto("/");
+
+  await expect(page.getByRole("main").getByRole("link", { name: "Criar conta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Olá, JadenYuki" })).toHaveCount(0);
+  await expect.poll(() => storedSnapshot(page)).toBeNull();
+});
+
+test("entrar com outra conta apaga o resumo da conta anterior", async ({ page }) => {
+  await page.goto("/entrar");
+  await page.evaluate(
+    (key) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ user: 2, nickname: "Chazz", savedAt: Date.now(), characters: [] }),
+      ),
+    SNAPSHOT,
+  );
+  await page.getByLabel("E-mail").fill(PLAYER.email);
+  await page.getByLabel("Senha", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Olá, JadenYuki" })).toBeVisible();
+  await expect(page.getByText("Chazz")).toHaveCount(0);
+  expect(await storedSnapshot(page)).toBeNull();
 });
 
 test("com um duelo aberto, o início leva de volta à mesa (sem repetir o aviso do topo)", async ({

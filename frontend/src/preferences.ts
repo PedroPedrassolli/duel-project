@@ -17,6 +17,14 @@ export function savePreference(key: string, value: string): boolean {
   }
 }
 
+export function forgetPreference(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+}
+
 export function usePreference<T extends string>(
   key: string,
   read: (stored: string | null) => T,

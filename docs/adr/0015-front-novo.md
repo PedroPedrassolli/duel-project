@@ -143,6 +143,13 @@ grande, campo simples) e os Tag Force.
   passou a levar o motivo (como a página abriu, as partes do TTFB, a espera para desenhar o LCP
   e o elemento do LCP e do CLS), e o perfil espera o extrato junto com o resto, para a conta
   não pular quando ele chega (CLS de 0,109 em campo).
+- Tela inicial na hora (GXP-224): o início guarda no navegador um resumo (`gx-tela-inicial`:
+  apelido, personagens, totais da coleção e dos desafios e DP; nada de sessão, token ou
+  e-mail). Na visita seguinte, com o resumo da mesma conta e de até 14 dias, o início aparece
+  na hora, sem a espera de 1 s da moldura, e busca a sessão e os dados ao mesmo tempo; o que
+  chega substitui o resumo. Sessão vencida volta para a tela de visitante e apaga o resumo;
+  entrar, criar conta, sair e excluir a conta também apagam. Era o LCP de 6,2 s em campo: a
+  API parada leva uns 4 s para acordar, e mantê-la acordada gastaria o plano grátis.
 - Desempenho (GXP-164): o que chega depois não empurra o que já está na tela. A moldura
   espera a sessão (até 1 s) para desenhar a página junto com os avisos de e-mail, duelo e
   sala, e cada página com dados espera os primeiros antes de desenhar as partes de baixo

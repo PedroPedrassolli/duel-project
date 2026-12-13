@@ -1,21 +1,44 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import type { User } from "./api.ts";
 import { useSession } from "./account/session.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
 import type { CardSummary } from "./catalog/cards.ts";
 import { useCharacters } from "./characters/api.ts";
 import { ChallengerHero } from "./play/ChallengerHero.tsx";
 import { useCollection } from "./collection/api.ts";
-import { useShop } from "./shop/api.ts";
+import { useShop, type Shop } from "./shop/api.ts";
 import { InstallApp } from "./install/InstallApp.tsx";
 import { useChallenges } from "./challenges/api.ts";
+import {
+  forgetHomeSnapshot,
+  readHomeSnapshot,
+  saveHomeSnapshot,
+  type HomeSnapshot,
+} from "./homeSnapshot.ts";
 
 type Duel = { match_id: number; room_code: string | null };
 export function App() {
   const session = useSession();
   const user = session.data?.user;
+  const loggedOut = session.isSuccess && !user;
+  const [snapshot] = useState(readHomeSnapshot);
+  useEffect(() => {
+    if (loggedOut) forgetHomeSnapshot();
+  }, [loggedOut]);
 
-  if (user) return <PlayerHome nickname={user.nickname} duel={session.data?.duel ?? null} />;
-  if (session.isSuccess) return <VisitorHome />;
+  if (user) {
+    return (
+      <PlayerHome
+        nickname={user.nickname}
+        user={user}
+        duel={session.data?.duel ?? null}
+        snapshot={snapshot?.user === user.id ? snapshot : null}
+      />
+    );
+  }
+  if (loggedOut) return <VisitorHome />;
+  if (snapshot) return <PlayerHome nickname={snapshot.nickname} duel={null} snapshot={snapshot} />;
   return (
     <main className="page home">
       <h1>GX Project</h1>
@@ -23,15 +46,39 @@ export function App() {
   );
 }
 
-function PlayerHome({ nickname, duel }: { nickname: string; duel: Duel | null }) {
+const walletOf = (shop: Shop | undefined) =>
+  shop && { balance: shop.balance, newPacks: shop.packs.filter((pack) => pack.new).length };
+
+type PlayerHomeProps = {
+  nickname: string;
+  user?: User;
+  duel: Duel | null;
+  snapshot: HomeSnapshot | null;
+};
+
+function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
   const characters = useCharacters(!duel);
   const collection = useCollection(true);
   const challenges = useChallenges(true);
   const shop = useShop(true);
-  const total = collection.data?.meta.total;
-  const newPacks = shop.data?.packs.filter((pack) => pack.new).length ?? 0;
+  const live = characters.data?.characters;
+  const total = collection.data?.meta.total ?? snapshot?.collection;
+  const progress = challenges.data ?? snapshot?.challenges;
+  const wallet = walletOf(shop.data) ?? snapshot?.shop;
+  const newPacks = wallet?.newPacks ?? 0;
+  useEffect(() => {
+    if (!user || !live) return;
+    saveHomeSnapshot({
+      user: user.id,
+      nickname: user.nickname,
+      characters: live,
+      collection: total && { owned: total.owned, cards: total.cards },
+      challenges: progress && { done: progress.done, total: progress.total },
+      shop: walletOf(shop.data) ?? snapshot?.shop,
+    });
+  }, [user, live, total, progress, shop.data, snapshot]);
 
-  if (!duel && characters.isPending) {
+  if (!duel && characters.isPending && !snapshot) {
     return (
       <main className="page home">
         <h1>Olá, {nickname}</h1>
@@ -46,7 +93,7 @@ function PlayerHome({ nickname, duel }: { nickname: string; duel: Duel | null })
       {duel ? (
         <DuelHero matchId={duel.match_id} />
       ) : (
-        <ChallengerHero characters={characters.data?.characters} />
+        <ChallengerHero characters={live ?? snapshot?.characters} />
       )}
 
       <div className="home-tiles">
@@ -60,15 +107,11 @@ function PlayerHome({ nickname, duel }: { nickname: string; duel: Duel | null })
         </Link>
         <Link to="/desafios" className="home-tile">
           <span className="tile-label">Desafios</span>
-          <span className="tile-number">{challenges.data ? challenges.data.done : "…"}</span>
+          <span className="tile-number">{progress ? progress.done : "…"}</span>
           <span className="tile-label">
-            {challenges.data ? `de ${challenges.data.total} concluídos` : "concluídos"}
+            {progress ? `de ${progress.total} concluídos` : "concluídos"}
           </span>
-          <progress
-            value={challenges.data?.done ?? 0}
-            max={challenges.data?.total || 1}
-            aria-hidden="true"
-          />
+          <progress value={progress?.done ?? 0} max={progress?.total || 1} aria-hidden="true" />
         </Link>
       </div>
 
@@ -81,8 +124,8 @@ function PlayerHome({ nickname, duel }: { nickname: string; duel: Duel | null })
               : "Loja de pacotes"}
           </strong>
           <span className="tile-label">
-            {shop.data
-              ? `Você tem ${shop.data.balance.toLocaleString("pt-BR")} DP para gastar.`
+            {wallet
+              ? `Você tem ${wallet.balance.toLocaleString("pt-BR")} DP para gastar.`
               : "Gaste o DP dos duelos em pacotes."}
           </span>
         </span>

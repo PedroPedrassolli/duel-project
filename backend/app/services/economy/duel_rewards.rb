@@ -32,9 +32,10 @@ module Economy
       farm = AntiFarm.apply(lines.sum { |line| line[:dp] }, short: short? && challenges.empty?, earned_today: earned_today(user))
       missions = missions(player, user, stats[:result] == :win && !short?)
       Ledger.post!(user, farm[:total], reason: "duel", key: "partida:#{@match.id}", ref: @match)
+      daily = DailyMissions.new(user, @match.finished_at.to_date).award(@match)
       level_ups = level_up(user.reload)
-      player.update!(rewards: { lines:, cuts: farm[:cuts], level_ups:, challenges:, missions:, total: farm[:total] + level_ups.sum { |line| line[:dp] },
-                                level: user.level, balance: Ledger.balance(user) })
+      player.update!(rewards: { lines:, cuts: farm[:cuts], daily:, level_ups:, challenges:, missions:,
+                                total: farm[:total] + (daily + level_ups).sum { |line| line[:dp] }, level: user.level, balance: Ledger.balance(user) })
     end
 
     def stats(player, user, opponent)
@@ -60,12 +61,7 @@ module Economy
       { summoned: names.values_at(*duel["summoned"]).compact, used: names.values_at(*duel["used"]).compact, finisher: names[duel["finisher"]] }
     end
 
-    def short?
-      return true if @match.bot && %w[surrender timeout].include?(@match.finish_reason)
-
-      rules = GameSettings.anti_farm
-      @match.turn < rules["short_turns"] || (@match.finished_at - @match.started_at) < rules["short_minutes"].minutes
-    end
+    def short? = AntiFarm.short?(@match)
 
     def character
       character = Characters::Roster.find(@match.bot&.character)

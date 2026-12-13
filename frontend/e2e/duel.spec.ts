@@ -501,13 +501,14 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
       line("network_win", "Vitória em rede", 50),
     ],
     cuts: [line("daily_cap", "Teto de 15.000 DP por dia em duelos", -32)],
+    daily: [line("daily_mission", "Missão de hoje: Vencer 1 duelo", 100)],
     level_ups: [line("level_up", "Subiu para o nível 2", 400)],
     challenges: [{ number: 26, label: "Empatar um duelo" }],
     missions: [
       { name: "Torneio Slifer Red", card: null, packs: ["Test of Luck", "Power of the Heroes"] },
       { name: "Carta da semana", card: "Toon Kingdom", packs: [] },
     ],
-    total: 432,
+    total: 532,
     level: 2,
     balance: 1666,
   };
@@ -520,8 +521,9 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     "6 turnos+12 DP",
     "Vitória em rede+50 DP",
     "Teto de 15.000 DP por dia em duelos−32 DP",
+    "Missão de hoje: Vencer 1 duelo+100 DP",
     "Subiu para o nível 2+400 DP",
-    "Total+432 DP",
+    "Total+532 DP",
   ]);
   await expect(page.getByText("Saldo: 1.666 DP. Nível 2.")).toBeVisible();
   const result = page.getByRole("dialog", { name: "Você venceu!" });

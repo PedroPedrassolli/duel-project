@@ -36,6 +36,41 @@ const missions = [
   },
 ];
 
+const DAILY_HINT =
+  "Contam os duelos do dia com pelo menos 3 turnos e 1 minuto. Missões novas à meia-noite (horário de Brasília).";
+const daily = [
+  {
+    id: "jogar_2",
+    name: "Jogar 2 duelos",
+    difficulty: "facil",
+    difficulty_label: "Fácil",
+    dp: 100,
+    progress: 1,
+    target: 2,
+    done: false,
+  },
+  {
+    id: "dano_de_batalha_8000",
+    name: "Causar 8.000 de dano de batalha",
+    difficulty: "media",
+    difficulty_label: "Média",
+    dp: 250,
+    progress: 8000,
+    target: 8000,
+    done: true,
+  },
+  {
+    id: "dano_20000",
+    name: "Causar 20.000 de dano",
+    difficulty: "dificil",
+    difficulty_label: "Difícil",
+    dp: 500,
+    progress: 12500,
+    target: 20000,
+    done: false,
+  },
+];
+
 test("a lista mostra o progresso, os concluídos e os que ainda não dá para concluir", async ({
   page,
 }) => {
@@ -43,15 +78,26 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
   await page.route("**/api/missions", (route) =>
     route.fulfill({ json: { data: missions, meta: { hint: HINT } } }),
   );
+  await page.route("**/api/daily_missions", (route) =>
+    route.fulfill({ json: { data: daily, meta: { hint: DAILY_HINT } } }),
+  );
   await page.route("**/api/challenges", (route) =>
     route.fulfill({ json: { data: { done: 1, total: 104, challenges } } }),
   );
   await page.goto("/desafios");
 
+  const today = page.getByRole("region", { name: "Missões de hoje" }).getByRole("listitem");
+  await expect(today).toHaveText([
+    "Fácil+100 DPJogar 2 duelos1 de 2",
+    "Média+250 DPCausar 8.000 de dano de batalhaConcluída",
+    "Difícil+500 DPCausar 20.000 de dano12.500 de 20.000",
+  ]);
+  await expect(page.getByText(DAILY_HINT)).toBeVisible();
+
   await expect(
     page.getByRole("heading", { name: "Você concluiu 1 de 104 desafios" }),
   ).toBeVisible();
-  const cards = page.locator("ul.missions").getByRole("listitem");
+  const cards = page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem");
   await expect(cards.nth(0)).toContainText("Torneio Slifer Red");
   await expect(cards.nth(0)).toContainText("Vença 10 duelos. Libera os pacotes");
   await expect(cards.nth(0)).toContainText("4 de 10");
@@ -83,6 +129,11 @@ test("a conta leva para os desafios", async ({ page }) => {
 test("sem conexão, missões e desafios dizem o que houve e tentam de novo", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   let offline = true;
+  await page.route("**/api/daily_missions", (route) =>
+    offline
+      ? route.abort("internetdisconnected")
+      : route.fulfill({ json: { data: daily, meta: { hint: DAILY_HINT } } }),
+  );
   await page.route("**/api/missions", (route) =>
     offline
       ? route.abort("internetdisconnected")
@@ -96,17 +147,23 @@ test("sem conexão, missões e desafios dizem o que houve e tentam de novo", asy
   await page.goto("/desafios");
 
   const alerts = page.getByRole("main").getByRole("alert");
-  await expect(alerts).toHaveCount(2);
-  await expect(alerts.first()).toContainText("Não deu para carregar as missões. Sem conexão");
-  await expect(alerts.last()).toContainText("Não deu para carregar os desafios. Sem conexão");
+  await expect(alerts).toHaveCount(3);
+  await expect(alerts.nth(0)).toContainText(
+    "Não deu para carregar as missões de hoje. Sem conexão",
+  );
+  await expect(alerts.nth(1)).toContainText("Não deu para carregar as missões. Sem conexão");
+  await expect(alerts.nth(2)).toContainText("Não deu para carregar os desafios. Sem conexão");
   await expectAccessible(page);
 
   offline = false;
   const retry = page.getByRole("button", { name: "Tentar de novo" });
   await retry.first().click();
+  await expect(retry).toHaveCount(2);
+  await retry.first().click();
   await expect(retry).toHaveCount(1);
   await retry.click();
   await expect(alerts).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Missões de hoje" })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Você concluiu 1 de 104 desafios" }),
   ).toBeVisible();

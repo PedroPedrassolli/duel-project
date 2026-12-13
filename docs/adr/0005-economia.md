@@ -160,6 +160,15 @@ farm de DP entre contas combinadas.
   guarda cada uma com o período (`once`, a semana ou a partida), com índice único: a mesma
   missão nunca paga duas vezes no mesmo período. A página `/desafios` mostra o progresso, e o
   resultado do duelo mostra a missão concluída.
+- **Missões de hoje** (GXP-219, `Economy::DailyMissions`, `db/seeds/missoes_diarias.yml`):
+  12 missões de DP, 4 por dificuldade (fácil 100, média 250, difícil 500). `of_day` sorteia 2
+  de cada com `Random.new(dia.jd)`: o mesmo dia dá as mesmas 6 para todo mundo, sem tabela
+  nova. O progresso sai dos duelos do dia (fuso de Brasília) que não são curtos
+  (`AntiFarm.short?`, a mesma regra do corte): duelos, vitórias, vitórias contra personagem e
+  a soma dos contadores de `Duel::Stats`. O pagamento é uma linha `daily_mission` no razão com
+  a chave `missao_do_dia:<dia>:<id>`, que impede pagar duas vezes; o DP conta para o nível
+  (sai antes da subida) e fica fora do teto diário, que é só de duelos. O resultado do duelo
+  mostra a linha "Missão de hoje" e `/desafios` mostra as 6 com o progresso.
 - **Código secreto** (GXP-89, `Shop::Code`): os botões ↑ ↓ ← → × ○ da loja montam o código, e
   `POST /api/shop/codes` libera os pacotes da regra "codigo" para quem acertou
   (`code_unlocks`). Errar devolve 422 sem dizer nada do código; o Rack::Attack deixa 10

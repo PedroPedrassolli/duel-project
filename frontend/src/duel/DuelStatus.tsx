@@ -231,6 +231,7 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
         <tbody>
           {rows(rewards.lines)}
           {rows(rewards.cuts, "cut")}
+          {rows(rewards.daily ?? [], "daily")}
           {rows(rewards.level_ups, "level-up")}
         </tbody>
         <tfoot>

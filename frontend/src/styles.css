@@ -2257,6 +2257,53 @@ html:has(.deck-bar) {
   margin-bottom: 2rem;
 }
 
+.daily-missions {
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.missions .daily-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.difficulty {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--difficulty);
+  }
+}
+
+.difficulty-facil {
+  --difficulty: var(--frame-spell);
+}
+
+.difficulty-media {
+  --difficulty: var(--dorm-yellow);
+}
+
+.difficulty-dificil {
+  --difficulty: var(--dorm-red);
+}
+
+.daily-dp {
+  color: var(--color-accent);
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .mission-progress {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -3812,6 +3859,7 @@ button.pile {
     color: #f2a091;
   }
 
+  .daily,
   .level-up,
   tfoot {
     color: var(--color-accent);

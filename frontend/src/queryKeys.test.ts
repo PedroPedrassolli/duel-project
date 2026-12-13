@@ -16,6 +16,7 @@ test("ao entrar ou sair da conta, só fica no cache o que é igual para todo mun
     queryKeys.shop,
     queryKeys.challenges,
     queryKeys.missions,
+    queryKeys.dailyMissions,
     queryKeys.admin.users(""),
   ];
   const shared = [

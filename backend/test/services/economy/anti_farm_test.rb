@@ -24,12 +24,15 @@ class Economy::AntiFarmTest < ActiveSupport::TestCase
   it "o texto do duelo curto fica no singular com 1 e deixa de fora o que está em zero" do
     assert_equal "Duelo curto (menos de 3 turnos ou de 1 minuto)", apply(800, short: true)[:cuts].sole[:label]
     assert_equal "Conta a vitória de todo duelo com pelo menos 3 turnos e 1 minuto.", Economy::AntiFarm.mission_hint
+    assert_equal "Contam os duelos do dia com pelo menos 3 turnos e 1 minuto. Missões novas à meia-noite (horário de Brasília).",
+                 Economy::AntiFarm.daily_hint
 
     admin = User.create!(email: "crowler@example.com", password: "duelista123", nickname: "Crowler", age_group: "18+", role: "admin")
     GameSettings.update!("anti_farm", { "short_turns" => 1, "short_minutes" => 0, "short_dp" => 10, "daily_cap" => 50_000 }, admin:, reason: "Teste", version: 0)
     assert_equal "Duelo curto (menos de 1 turno)", apply(800, short: true)[:cuts].sole[:label]
     GameSettings.update!("anti_farm", { "short_turns" => 0, "short_minutes" => 0, "short_dp" => 10, "daily_cap" => 50_000 }, admin:, reason: "Teste", version: 1)
     assert_equal "Conta a vitória de todo duelo.", Economy::AntiFarm.mission_hint
+    assert_equal "Contam todos os duelos do dia. Missões novas à meia-noite (horário de Brasília).", Economy::AntiFarm.daily_hint
   end
 
   it "teto diário de 50.000 DP em duelos, igual para conta nova" do

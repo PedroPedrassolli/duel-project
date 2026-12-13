@@ -27,7 +27,7 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
     assert_equal (1..104).to_a, list.pluck(:number)
     assert_equal [ 25, 38, 39 ], list.reject { |challenge| challenge[:check] }.pluck(:number)
     assert_equal (1..104).to_a - [ 25, 38 ], Economy::Challenges::SHOWN.pluck(:number)
-    assert_equal "Acertar a moeda 10 vezes seguidas", Economy::Challenges.label(104)
+    assert_equal "Acertar a moeda 5 vezes seguidas", Economy::Challenges.label(104)
     assert_equal [ "Empatar um duelo", "Vencer com Exodia", "Vencer com um deck só com monstros do tipo Réptil" ],
                  [ 26, 35, 88 ].map { |number| Economy::Challenges.label(number) }
   end
@@ -42,7 +42,26 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
 
     assert_equal (1..24).to_a, done(won: false, counts: enough)
     assert_empty done(won: false, counts: almost)
-    assert_equal [ 104 ], done(won: false, counts: { "coin_streak" => 10 })
+    assert_equal [ 104 ], done(won: false, counts: { "coin_streak" => 5 })
+    assert_empty done(won: false, counts: { "coin_streak" => 4 })
+  end
+
+  it "as contagens cabem num duelo com deck de 40 cartas e 8.000 PV, e o texto sai do número" do
+    minimums = Economy::Challenges::COUNTS.map { |_name, minimum, _label| minimum }
+
+    assert_equal [ 10_000, 2_000, 10_000, 20_000, 10, 10, 5, 7, 5, 3, 2, 10, 8, 3, 8_000, 12, 3, 6, 3, 3, 4, 6, 6, 8_000 ], minimums
+    assert_equal 5, Economy::Challenges::COIN_STREAK
+    assert_equal [ "Devolver 2.000 ou mais de dano de batalha ao oponente que atacou", "Formar uma corrente de 4 elos", "Recuperar 8.000 PV ou mais num duelo" ],
+                 [ 2, 21, 24 ].map { |number| Economy::Challenges.label(number) }
+    assert_equal [ "Vencer em até 7 turnos", "Vencer com um deck sem monstros com 1.500 de ATK ou menos", "Vencer com um deck com monstros de todos os níveis (1 a 12)" ],
+                 [ 31, 60, 59 ].map { |number| Economy::Challenges.label(number) }
+  end
+
+  Economy::Challenges::COUNTS.each_with_index do |(name, minimum, _label), index|
+    it "desafio #{index + 1}: #{minimum} em #{name} conclui, ganhando ou não; #{minimum - 1}, não" do
+      assert_equal [ index + 1 ], done(won: false, counts: { name => minimum })
+      assert_empty done(won: false, counts: { name => minimum - 1 })
+    end
   end
 
   it "26 a 39: o empate e as formas de vencer" do

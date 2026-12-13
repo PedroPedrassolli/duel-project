@@ -134,10 +134,10 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
 
   it "os desafios concluídos ficam com o jogador, aparecem no resultado e pagam 2 DP cada, em todo duelo" do
     played = match
-    played.update!(stats: { "teams" => [ { "battle_damage" => 10_000, "max_chain" => 5 }, {} ], "state" => { "turn_lp" => [ 8000, 8000 ] } })
+    played.update!(stats: { "teams" => [ { "battle_damage" => 10_000, "max_chain" => 4 }, {} ], "state" => { "turn_lp" => [ 8000, 8000 ] } })
     surrender(played)
 
-    assert_equal [ { "number" => 1, "label" => "Causar 10.000 ou mais de dano de batalha num duelo" }, { "number" => 21, "label" => "Formar uma corrente de 5 elos" } ],
+    assert_equal [ { "number" => 1, "label" => "Causar 10.000 ou mais de dano de batalha num duelo" }, { "number" => 21, "label" => "Formar uma corrente de 4 elos" } ],
                  rewards(jaden, played)["challenges"]
     assert_equal [ [ 1, played.id ], [ 21, played.id ] ], jaden.user_challenges.order(:number).pluck(:number, :match_id)
     assert_includes rewards(jaden, played)["lines"], { "key" => "challenges", "label" => "Desafios concluídos (2)", "dp" => 4 }

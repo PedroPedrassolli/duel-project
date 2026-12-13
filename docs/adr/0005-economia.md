@@ -138,6 +138,15 @@ farm de DP entre contas combinadas.
   (22/11/2026, GXP-125; os outros mantêm o número), e o da trava de Yata-Garasu, que aparece
   como "Em breve" (a fonte não diz como o jogo reconhece). Os pacotes que pedem "todos os
   desafios" pedem os 101 que dá para concluir. A página `/desafios` mostra o progresso.
+  Desde o GXP-210 (13/12/2026), as contagens cabem num duelo com deck de 40 cartas e 8.000 PV
+  (o oponente costuma ter uns 20 monstros e a mão tem 5 cartas): dano de batalha devolvido
+  2.000, ataques diretos 10.000, dano 20.000, destruídos em batalha e por efeito 10, removidos
+  5, Invocações-Normal 7, Virada 5, Fusão 3, Ritual 2 e Especiais 10, fichas 8, União 3,
+  magias 12, rápidas no turno do oponente 3, armadilhas 6, negações e controle tomado 3,
+  corrente de 4 elos, marcadores 6, descartes 6, PV recuperados 8.000 e a moeda 5 vezes
+  seguidas; os números de cada desafio e quem já concluiu não mudaram. O texto de cada desafio
+  sai do número da constante (`COUNTS`, `BIG_DAMAGE`, `FAST_WINS`, `COIN_STREAK` e os
+  ajudantes de nível e de ATK): nenhum número fica escrito em dois lugares.
 - **Loja** (GXP-86): `GET /api/shop` traz o saldo, o nível e cada pacote com a dica de como
   liberar (`Shop::Availability`, pelo `disponibilidade.yml`; a dica nunca mostra o código, e
   o catálogo público não traz as regras) e, desde o GXP-133, o `progress`: quanto do caminho

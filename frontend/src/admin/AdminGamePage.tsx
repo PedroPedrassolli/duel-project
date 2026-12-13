@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api.ts";
-import { useCatalog } from "../catalog/data.ts";
-import { LoadError } from "../PageNotice.tsx";
-import { PasswordDialog } from "./AdminDialogs.tsx";
-import { AdminNav, AdminOnly } from "./AdminPages.tsx";
+import { useCatalog } from "../catalog/api.ts";
+import { LoadError } from "../LoadError.tsx";
+import { PasswordDialog } from "./PasswordDialog.tsx";
+import { AdminNav } from "./AdminNav.tsx";
+import { AdminOnly } from "./AdminOnly.tsx";
 import { resetSetting, saveSetting, useSettings, type Setting } from "./api.ts";
 import { moment } from "../dates.ts";
 import { chances, RARITIES, SETTINGS } from "./format.ts";

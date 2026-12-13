@@ -1,12 +1,13 @@
 import { useEffect, useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { ApiError, request } from "../api.ts";
+import { ApiError } from "../api.ts";
 import { sentence } from "../format.ts";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { currentContext } from "./collect.ts";
 import { REASONS, type Reason } from "./reasons.ts";
 import { closeReport, useReportRequest, type ReportedCard, type ReportRequest } from "./store.ts";
 import { PERSONAL } from "../browserData.ts";
+import { sendBugReport } from "./api.ts";
 
 type Draft = { reason: Reason | ""; note: string; card?: ReportedCard };
 
@@ -54,13 +55,7 @@ function ReportDialog({ report }: { report: ReportRequest }) {
   const [note, setNote] = useState(draft.note);
   const card = draft.card;
   const send = useMutation({
-    mutationFn: () =>
-      request<{ data: { id: number } }>("POST", "/api/bug_reports", {
-        reason,
-        note,
-        card_id: card?.id,
-        context,
-      }),
+    mutationFn: () => sendBugReport({ reason, note, card_id: card?.id, context }),
     onSuccess: () => keepDraft(undefined),
     onError: (error) => {
       if (lostConnection(error)) keepDraft({ reason, note, card });

@@ -1,28 +1,19 @@
 import { useEffect, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ApiError, request } from "../api.ts";
-import { useSession } from "../account/session.ts";
-import { useMediaQuery } from "../catalog/CardPanel.tsx";
-import { NO_CARDS, NO_PACKS, useCatalog } from "../catalog/data.ts";
+import { ApiError } from "../api.ts";
+import { useSession } from "../account/api.ts";
+import { useMediaQuery } from "../catalog/useMediaQuery.ts";
+import { NO_CARDS, NO_PACKS, useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
-import { PageNotice, SignInFirst } from "../PageNotice.tsx";
-import type { View } from "./api.ts";
+import { PageNotice } from "../PageNotice.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
+import { useReplayTurn } from "./api.ts";
 import { Board } from "./Board.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
 import { DuelDetail } from "./DuelDetail.tsx";
 import { withEngineCards } from "./engineCards.ts";
-import { ChainStack, DuelLog } from "./DuelSide.tsx";
-import { queryKeys } from "../queryKeys.ts";
-
-type ReplayTurn = {
-  id: number;
-  turn: number;
-  turns: number;
-  you: number;
-  players: { team: number; nickname: string }[];
-  frames: { step: number; view: View }[];
-};
+import { ChainStack } from "./ChainStack.tsx";
+import { DuelLog } from "./DuelLog.tsx";
 
 const NORMAL_STEP_MS = 1500;
 const SPEEDS: [string, number][] = [
@@ -41,18 +32,7 @@ export function ReplayPage() {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [stepMs, setStepMs] = useState(NORMAL_STEP_MS);
-  const replay = useQuery({
-    queryKey: queryKeys.replay(id, turn, side),
-    queryFn: async () => {
-      const params = new URLSearchParams({ turn: String(turn), ...(side && { team: side }) });
-      return (await request<{ data: ReplayTurn }>("GET", `/api/matches/${id}/replay?${params}`))
-        .data;
-    },
-    staleTime: Infinity,
-    placeholderData: keepPreviousData,
-    retry: false,
-    enabled: Boolean(user),
-  });
+  const replay = useReplayTurn(id, turn, side, Boolean(user));
   const catalog = useCatalog();
   const [language] = useCardLanguage();
   const [selected, setSelected] = useState<number | null>(null);

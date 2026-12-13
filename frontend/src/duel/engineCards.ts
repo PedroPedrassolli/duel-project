@@ -1,4 +1,4 @@
-import type { CardDetail, CardSummary } from "../catalog/cards.ts";
+import type { CardDetail, CardSummary } from "../catalog/api.ts";
 import type { EngineCard } from "./api.ts";
 
 export function withEngineCards(

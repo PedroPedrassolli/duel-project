@@ -186,7 +186,7 @@ O código do front não tem comentários (ADR 0021). O que não cabe num nome fi
   o pedra, papel e tesoura de quem começa (`rooms/opening.ts`, `Rooms::Opening`); as frases
   da mesa (`duel/emotes.ts`, `MatchPlayer::EMOTES`); as listas da pergunta que apontam cartas
   (`duel/actionable.ts`, `Duel::View::PROMPT_LISTS`); e a tabela do que guardamos de cada
-  jogador nos textos legais (`legal/LegalPages.tsx`, `Accounts::DataExport`).
+  jogador nos textos legais (`legal/PrivacyPage.tsx`, `Accounts::DataExport`).
 - **O que copia a engine:** as regras da escolha de cartas (`duel/choices.ts`, do
   `playerop.cpp`), para o "Confirmar" só liberar o que a engine aceita: o `sum` de cada carta
   traz o valor normal nos 16 bits de baixo e o outro valor que ela pode ter nos de cima, e um

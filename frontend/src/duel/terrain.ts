@@ -1,4 +1,4 @@
-import type { CardSummary } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import type { Side } from "./api.ts";
 
 export function terrainImage(sides: Side[], cards: Map<number, CardSummary>) {

@@ -1,39 +1,4 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { request, type Avatar } from "../api.ts";
-import { queryKeys } from "../queryKeys.ts";
-
-export type Against = "" | "player" | "character";
-
-export type MatchSummary = {
-  id: number;
-  result: "win" | "loss" | "draw";
-  finish_reason: string | null;
-  win_reason: number | null;
-  seconds: number;
-  deck: string | null;
-  dp: number | null;
-  team: number;
-  finished_at: string;
-  opponent: { nickname: string; avatar?: Avatar | null; character?: string; image?: number | null };
-};
-
-type Page = { data: MatchSummary[]; meta: { next: number | null; keep_days: number } };
-
-export function useMatchList(against: Against, enabled: boolean) {
-  return useInfiniteQuery({
-    queryKey: queryKeys.replays(against),
-    queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams();
-      if (against) params.set("against", against);
-      if (pageParam) params.set("before", String(pageParam));
-      const query = params.toString();
-      return request<Page>("GET", query ? `/api/matches?${query}` : "/api/matches");
-    },
-    initialPageParam: 0,
-    getNextPageParam: (page) => page.meta.next ?? undefined,
-    enabled,
-  });
-}
+import type { MatchSummary } from "./api.ts";
 
 export const RESULTS: Record<MatchSummary["result"], string> = {
   win: "Vitória",

@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
-import { ApiError, request } from "../api.ts";
+import { ApiError } from "../api.ts";
 import { useRealtime } from "../realtime/useRealtime.ts";
-import { respond, surrender, useMatch, type DuelEvent, type MatchState } from "./api.ts";
+import {
+  respond,
+  saveDuelSettings,
+  sendEmote,
+  surrender,
+  useMatch,
+  type DuelEvent,
+  type DuelSettings,
+  type MatchState,
+} from "./api.ts";
 import { useChainMode, useChooseOrder, useSelfChain, type ChainMode } from "./chainSetting.ts";
 import { withEmote, type EmotePlayer } from "./emotes.ts";
 import { DURATION, lastId, play } from "./motion.ts";
@@ -41,12 +50,7 @@ export function useDuelActions(
 ) {
   const client = useQueryClient();
   const say = useMutation({
-    mutationFn: async (emote: string) =>
-      (
-        await request<{ data: Required<EmotePlayer> }>("POST", `/api/matches/${id}/emotes`, {
-          emote,
-        })
-      ).data,
+    mutationFn: (emote: string) => sendEmote(id, emote),
     onSuccess: addEmote,
   });
   const giveUp = useMutation({
@@ -76,8 +80,7 @@ export function useChainSettings(id: string, server: MatchState | undefined) {
   const [holding, setHolding] = useState(false);
   const wanted: ChainMode = holding ? "always" : chainMode;
   const { mutate: saveChain, isPending: savingChain } = useMutation({
-    mutationFn: (value: { chain_mode: ChainMode; self_chain: boolean; choose_order: boolean }) =>
-      request("POST", `/api/matches/${id}/settings`, value),
+    mutationFn: (value: DuelSettings) => saveDuelSettings(id, value),
     onSuccess: (_, value) =>
       client.setQueryData(queryKeys.match(id), (old: MatchState | undefined) =>
         old ? { ...old, ...value } : old,

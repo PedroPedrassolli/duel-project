@@ -1,11 +1,12 @@
 import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { EMPTY_FILTERS, FIRST_TILES, filtersChanged, visibleCards, type Filters } from "./cards.ts";
-import { CardPanel, WIDE, useMediaQuery } from "./CardPanel.tsx";
-import { NO_PACKS, useCatalog, usePackRarities } from "./data.ts";
+import { CardPanel, WIDE } from "./CardPanel.tsx";
+import { useMediaQuery } from "./useMediaQuery.ts";
+import { NO_PACKS, useCatalog, usePackRarities } from "./api.ts";
 import { CatalogFilters } from "./Filters.tsx";
 import { RARITIES, label } from "./labels.ts";
 import { useCardLanguage } from "./language.ts";
-import { CardTile } from "./parts.tsx";
+import { CardTile } from "./CardTile.tsx";
 import { currentQuery, filtersFromQuery, filtersQuery, replaceQuery } from "./query.ts";
 
 const PAGE = 60;

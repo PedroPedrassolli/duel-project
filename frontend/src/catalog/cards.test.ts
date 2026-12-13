@@ -10,8 +10,8 @@ import {
   plain,
   sortCards,
   typeLine,
-  type CardSummary,
 } from "./cards.ts";
+import type { CardSummary } from "./api.ts";
 import { ATTRIBUTES, label } from "./labels.ts";
 import { filtersFromQuery, filtersQuery } from "./query.ts";
 

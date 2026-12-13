@@ -11,8 +11,9 @@ import {
   useRouteError,
 } from "react-router";
 import { App } from "./App.tsx";
-import { Layout, NotFound } from "./Layout.tsx";
-import { catalogQuery, restoreCatalog } from "./catalog/data.ts";
+import { Layout } from "./Layout.tsx";
+import { NotFound } from "./NotFound.tsx";
+import { catalogQuery, restoreCatalog } from "./catalog/api.ts";
 import { ApiError } from "./api.ts";
 import { recordPageErrors } from "./report/collect.ts";
 import { watchInstall } from "./install/install.ts";
@@ -56,10 +57,10 @@ const ProfilePage = lazy(() =>
   import("./account/ProfilePage.tsx").then((m) => ({ default: m.ProfilePage })),
 );
 const ForgotPasswordPage = lazy(() =>
-  import("./account/PasswordPages.tsx").then((m) => ({ default: m.ForgotPasswordPage })),
+  import("./account/ForgotPasswordPage.tsx").then((m) => ({ default: m.ForgotPasswordPage })),
 );
 const NewPasswordPage = lazy(() =>
-  import("./account/PasswordPages.tsx").then((m) => ({ default: m.NewPasswordPage })),
+  import("./account/NewPasswordPage.tsx").then((m) => ({ default: m.NewPasswordPage })),
 );
 const VerifyEmailPage = lazy(() =>
   import("./account/VerifyEmailPage.tsx").then((m) => ({ default: m.VerifyEmailPage })),
@@ -73,10 +74,10 @@ const ReplayPage = lazy(() =>
   import("./duel/ReplayPage.tsx").then((m) => ({ default: m.ReplayPage })),
 );
 const AdminUsersPage = lazy(() =>
-  import("./admin/AdminPages.tsx").then((m) => ({ default: m.AdminUsersPage })),
+  import("./admin/AdminUsersPage.tsx").then((m) => ({ default: m.AdminUsersPage })),
 );
 const AdminUserPage = lazy(() =>
-  import("./admin/AdminPages.tsx").then((m) => ({ default: m.AdminUserPage })),
+  import("./admin/AdminUserPage.tsx").then((m) => ({ default: m.AdminUserPage })),
 );
 const AdminGamePage = lazy(() =>
   import("./admin/AdminGamePage.tsx").then((m) => ({ default: m.AdminGamePage })),
@@ -85,19 +86,19 @@ const AdminReportsPage = lazy(() =>
   import("./admin/AdminReportsPage.tsx").then((m) => ({ default: m.AdminReportsPage })),
 );
 const AdminReportPage = lazy(() =>
-  import("./admin/AdminReportsPage.tsx").then((m) => ({ default: m.AdminReportPage })),
+  import("./admin/AdminReportPage.tsx").then((m) => ({ default: m.AdminReportPage })),
 );
 const AdminActionsPage = lazy(() =>
-  import("./admin/AdminPages.tsx").then((m) => ({ default: m.AdminActionsPage })),
+  import("./admin/AdminActionsPage.tsx").then((m) => ({ default: m.AdminActionsPage })),
 );
 const AdminVitalsPage = lazy(() =>
   import("./admin/AdminVitalsPage.tsx").then((m) => ({ default: m.AdminVitalsPage })),
 );
 const TermsPage = lazy(() =>
-  import("./legal/LegalPages.tsx").then((m) => ({ default: m.TermsPage })),
+  import("./legal/TermsPage.tsx").then((m) => ({ default: m.TermsPage })),
 );
 const PrivacyPage = lazy(() =>
-  import("./legal/LegalPages.tsx").then((m) => ({ default: m.PrivacyPage })),
+  import("./legal/PrivacyPage.tsx").then((m) => ({ default: m.PrivacyPage })),
 );
 
 const queryClient = new QueryClient({

@@ -1,10 +1,46 @@
 import { useEffect } from "react";
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { request } from "../api.ts";
-import { type CardDetail, type CardSummary, type Pack } from "./cards.ts";
 import { readStored, writeStored } from "./stored.ts";
 import { noteCatalogVersion } from "../report/journal.ts";
 import { queryKeys } from "../queryKeys.ts";
+
+export type CardSummary = {
+  id: number;
+  code?: number;
+  name: string;
+  name_pt?: string;
+  card_type?: "Monster" | "Spell" | "Trap";
+  property?: string;
+  attribute?: string;
+  race?: string;
+  monster_types?: string[];
+  level?: number;
+  atk?: number;
+  def?: number;
+  banlist?: "forbidden" | "limited" | "semi_limited";
+  rarity?: string;
+  image?: number;
+};
+
+export type CardDetail = CardSummary & {
+  passcode?: number;
+  name_in_game?: string;
+  text?: string;
+  text_pt?: string;
+  text_pt_unofficial?: boolean;
+  packs?: { id: number; rarity: string }[];
+  source?: string;
+};
+
+export type Pack = {
+  id: number;
+  name: string;
+  position: number;
+  card_count: number;
+  cover?: number;
+  cover_image?: number;
+};
 
 const HOUR = 60 * 60 * 1000;
 

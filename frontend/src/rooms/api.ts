@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { request, type Avatar } from "../api.ts";
-import { POLL_MS, type RealtimeMode } from "../realtime/useRealtime.ts";
+import { POLL_MS } from "../realtime/poll.ts";
+import type { RealtimeMode } from "../realtime/useRealtime.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type RoomSummary = {

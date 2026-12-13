@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IMAGE_WIDTHS, imageUrl, type CardSummary } from "./cards.ts";
+import { IMAGE_WIDTHS, imageUrl } from "./cards.ts";
+import type { CardSummary } from "./api.ts";
 
 const RETRIES = [800, 2500];
 

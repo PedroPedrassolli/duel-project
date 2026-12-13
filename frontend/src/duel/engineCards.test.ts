@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { CardSummary } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import { withEngineCards } from "./engineCards.ts";
 
 const magician: CardSummary = { id: 1, code: 46986414, name: "Dark Magician" };

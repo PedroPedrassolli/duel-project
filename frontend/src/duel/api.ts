@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import { request } from "../api.ts";
-import type { CardDetail } from "../catalog/cards.ts";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { request, type Avatar } from "../api.ts";
+import type { CardDetail } from "../catalog/api.ts";
 import type { ChainMode } from "./chainSetting.ts";
-import { POLL_MS, type RealtimeMode } from "../realtime/useRealtime.ts";
+import type { EmotePlayer } from "./emotes.ts";
+import { POLL_MS } from "../realtime/poll.ts";
+import type { RealtimeMode } from "../realtime/useRealtime.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type FieldCard = {
@@ -124,3 +126,72 @@ export const surrender = async (id: string) =>
 export const respond = async (id: string, seq: number, response: Record<string, unknown>) =>
   (await request<{ data: MatchState }>("POST", `/api/matches/${id}/responses`, { seq, response }))
     .data;
+
+export type ReplayTurn = {
+  id: number;
+  turn: number;
+  turns: number;
+  you: number;
+  players: { team: number; nickname: string }[];
+  frames: { step: number; view: View }[];
+};
+
+export function useReplayTurn(id: string, turn: number, side: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.replay(id, turn, side),
+    queryFn: async () => {
+      const params = new URLSearchParams({ turn: String(turn), ...(side && { team: side }) });
+      return (await request<{ data: ReplayTurn }>("GET", `/api/matches/${id}/replay?${params}`))
+        .data;
+    },
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
+    retry: false,
+    enabled,
+  });
+}
+
+export type Against = "" | "player" | "character";
+
+export type MatchSummary = {
+  id: number;
+  result: "win" | "loss" | "draw";
+  finish_reason: string | null;
+  win_reason: number | null;
+  seconds: number;
+  deck: string | null;
+  dp: number | null;
+  team: number;
+  finished_at: string;
+  opponent: { nickname: string; avatar?: Avatar | null; character?: string; image?: number | null };
+};
+
+type MatchPage = { data: MatchSummary[]; meta: { next: number | null; keep_days: number } };
+
+export function useMatchList(against: Against, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.replays(against),
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams();
+      if (against) params.set("against", against);
+      if (pageParam) params.set("before", String(pageParam));
+      const query = params.toString();
+      return request<MatchPage>("GET", query ? `/api/matches?${query}` : "/api/matches");
+    },
+    initialPageParam: 0,
+    getNextPageParam: (page) => page.meta.next ?? undefined,
+    enabled,
+  });
+}
+
+export type DuelSettings = { chain_mode: ChainMode; self_chain: boolean; choose_order: boolean };
+
+export const saveDuelSettings = (id: string, settings: DuelSettings) =>
+  request("POST", `/api/matches/${id}/settings`, settings);
+
+export const sendEmote = async (id: string, emote: string) =>
+  (
+    await request<{ data: Required<EmotePlayer> }>("POST", `/api/matches/${id}/emotes`, {
+      emote,
+    })
+  ).data;

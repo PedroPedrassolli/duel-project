@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
-import { MaintenanceNotice, useMaintenance } from "../Maintenance.tsx";
+import { MaintenanceNotice } from "../Maintenance.tsx";
+import { useMaintenance } from "../useMaintenance.ts";
 import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "../account/session.ts";
-import { catalogQuery, packsQuery } from "../catalog/data.ts";
-import { LoadError, SignInFirst } from "../PageNotice.tsx";
+import { useSession } from "../account/api.ts";
+import { catalogQuery, packsQuery } from "../catalog/api.ts";
+import { LoadError } from "../LoadError.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
 import { buyPacks, markPacksSeen, useRetryKey, useShop, type ShopPack } from "./api.ts";
 import { Opening, type Opened } from "./Opening.tsx";
 import { PackCover } from "./PackCover.tsx";

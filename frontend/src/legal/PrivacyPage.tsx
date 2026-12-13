@@ -1,9 +1,6 @@
 import { Link } from "react-router";
-import { ExternalLink } from "../ExternalLink.tsx";
-const SOURCE_URL = "https://github.com/PedroPedrassolli/gx-project";
-
-const LEGAL_VERSION = "13/12/2026";
-const CONTACT_EMAIL = "pedropedrassolli@outlook.com";
+import { LegalVersion } from "./LegalVersion.tsx";
+import { ContactEmail } from "./ContactEmail.tsx";
 
 const STORED_DATA = [
   ["E-mail", "Entrar, confirmar a conta e trocar a senha"],
@@ -40,72 +37,16 @@ const STORED_DATA = [
   ],
 ];
 
-function Email() {
-  return <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
-}
-
-function Version() {
-  return <p className="hint">Versão de {LEGAL_VERSION}.</p>;
-}
-
-export function TermsPage() {
-  return (
-    <main className="page legal">
-      <h1>Termos de uso</h1>
-      <Version />
-      <ol>
-        <li>
-          <strong>O que é o GX Project.</strong> Um projeto de fã, sem fins lucrativos, para jogar
-          duelos de cartas online. O código é aberto, sob a licença AGPL-3.0 (
-          <ExternalLink href={SOURCE_URL}>código-fonte</ExternalLink>). Não temos ligação com a
-          Konami nem aprovação dela; Yu-Gi-Oh! é marca registrada da Konami. Os dados das cartas vêm
-          da Yugipedia (CC BY-SA) e as imagens, do YGOPRODeck.
-        </li>
-        <li>
-          <strong>Quem pode criar conta.</strong> Quem tem 13 anos ou mais. Quem tem menos de 18
-          deve usar com o conhecimento dos pais ou responsáveis. Uma conta por pessoa, com dados
-          verdadeiros. Cuidar da senha é com você.
-        </li>
-        <li>
-          <strong>Como se comportar.</strong> Apelido sem palavrão nem ofensa. Nada de trapaça, de
-          explorar falha do jogo (se achar uma, avise) ou de usar programa para jogar por você.
-          Podemos suspender ou apagar a conta de quem descumprir estas regras.
-        </li>
-        <li>
-          <strong>Cartas, DP e pacotes.</strong> Tudo no jogo é virtual, não vale dinheiro e não
-          pode ser vendido nem trocado fora do jogo. Como o projeto está em construção, regras,
-          cartas e saldos podem mudar ou ser reiniciados.
-        </li>
-        <li>
-          <strong>Sem garantia.</strong> O site é oferecido como está: pode sair do ar, mudar ou
-          acabar, e dados podem se perder. Não cobramos nada e não prometemos funcionamento
-          contínuo.
-        </li>
-        <li>
-          <strong>Mudanças.</strong> Quando estes termos mudarem, avisamos no site. Continuar usando
-          depois do aviso é aceitar a versão nova.
-        </li>
-        <li>
-          <strong>Contato.</strong> <Email />.
-        </li>
-      </ol>
-      <p>
-        Veja também a <Link to="/privacidade">Política de privacidade</Link>.
-      </p>
-    </main>
-  );
-}
-
 export function PrivacyPage() {
   return (
     <main className="page legal">
       <h1>Política de privacidade</h1>
-      <Version />
+      <LegalVersion />
 
       <h2>Quem cuida dos seus dados</h2>
       <p>
         Pedro Pedrassolli, mantenedor do GX Project, é o controlador dos dados (LGPD). Contato:{" "}
-        <Email />.
+        <ContactEmail />.
       </p>
 
       <h2>O que guardamos e por quê</h2>
@@ -183,7 +124,7 @@ export function PrivacyPage() {
       <p>
         Em <Link to="/perfil">Meu perfil</Link> você baixa todos os seus dados (num arquivo JSON) e
         exclui a conta. Para corrigir um dado, tirar uma dúvida ou fazer outro pedido, escreva para{" "}
-        <Email />.
+        <ContactEmail />.
       </p>
 
       <h2>Crianças e adolescentes</h2>

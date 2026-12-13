@@ -1,24 +1,18 @@
 import type { ReactNode } from "react";
 import type { Prompt } from "./api.ts";
-import {
-  BitsChoice,
-  CardNameChoice,
-  CounterChoice,
-  HandChoice,
-  NumberChoice,
-  ZoneChoice,
-} from "./Announcements.tsx";
-import { CardChoice, SortChoice, UnselectChoice } from "./CardChoice.tsx";
+import { BitsChoice } from "./BitsChoice.tsx";
+import { CardNameChoice } from "./CardNameChoice.tsx";
+import { CounterChoice } from "./CounterChoice.tsx";
+import { HandChoice } from "./HandChoice.tsx";
+import { NumberChoice } from "./NumberChoice.tsx";
+import { ZoneChoice } from "./ZoneChoice.tsx";
+import { CardChoice } from "./CardChoice.tsx";
+import { SortChoice } from "./SortChoice.tsx";
+import { UnselectChoice } from "./UnselectChoice.tsx";
 import { commands, phaseCommands } from "./commands.ts";
 import { hintText, systemText } from "./hints.ts";
-import {
-  cardLabel,
-  cardName,
-  Choice,
-  list,
-  type PromptCard,
-  type PromptProps,
-} from "./promptParts.tsx";
+import { cardLabel, cardName, list, type PromptCard, type PromptProps } from "./promptParts.ts";
+import { Choice } from "./Choice.tsx";
 import { placeLabel } from "./zones.ts";
 
 type Props = PromptProps;

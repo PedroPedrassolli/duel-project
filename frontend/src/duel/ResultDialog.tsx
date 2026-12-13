@@ -1,32 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRef, useEffect } from "react";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { ApiError } from "../api.ts";
 import { displayName } from "../catalog/cards.ts";
 import { useCardLanguage } from "../catalog/language.ts";
-import { Thumb } from "../catalog/parts.tsx";
+import { Thumb } from "../catalog/Thumb.tsx";
 import { roomAction } from "../rooms/api.ts";
-import type { MatchState, RewardLine, Rewards } from "./api.ts";
-import { clock } from "./time.ts";
+import type { MatchState, Rewards, RewardLine } from "./api.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
-
-type Props = {
-  state: MatchState;
-  names: string[];
-  surrendering: boolean;
-  onSurrender: () => void;
-  onTimeUp: () => void;
-};
-
-function useNow() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
+import { type StatusProps, resultTitle } from "./status.ts";
 
 const REASONS: Record<string, (loser: string) => string> = {
   surrender: (loser) => `${loser} desistiu.`,
@@ -34,43 +17,6 @@ const REASONS: Record<string, (loser: string) => string> = {
   time_limit: () => "Acabou o tempo do duelo: ganha quem tem mais PV.",
   admin: () => "A moderação encerrou o duelo, sem prêmio.",
 };
-
-export function DuelBar(
-  props: Props & { children?: ReactNode; chain?: ReactNode; offline?: boolean },
-) {
-  const { state } = props;
-  const finished = state.status === "finished";
-  return (
-    <div className="duel-bar">
-      <p className="duel-status" role="status">
-        {finished ? resultTitle(props) : turnText(props)}
-      </p>
-      {!finished && <Timers key={state.deadline_at ?? "sem-prazo"} {...props} />}
-      {props.chain && <span className="duel-bar-chain">{props.chain}</span>}
-      <span className="duel-bar-actions">
-        {props.children}
-        {!finished && <SurrenderButton {...props} />}
-      </span>
-      {props.offline && (
-        <p role="alert" className="form-error duel-bar-error">
-          Sem conexão com a mesa. Ela se atualiza sozinha quando a conexão voltar.
-        </p>
-      )}
-    </div>
-  );
-}
-
-function turnText({ state, names }: Pick<Props, "state" | "names">) {
-  const waiting = state.view.waiting_for ?? state.view.turn_team;
-  return waiting === state.you ? "Sua vez." : `Vez de ${names[waiting]}…`;
-}
-
-function resultTitle({ state, names }: Pick<Props, "state" | "names">) {
-  const winner = state.winner_team;
-  if (state.finish_reason === "admin") return "Duelo encerrado.";
-  if (winner === null) return "Empate.";
-  return winner === state.you ? "Você venceu!" : `${names[winner]} venceu.`;
-}
 
 export function ResultDialog(props: {
   state: MatchState;
@@ -111,63 +57,7 @@ export function ResultDialog(props: {
   );
 }
 
-function Timers(props: Props) {
-  const now = useNow();
-  const { deadline_at: deadline, ends_at: ends } = props.state;
-  const left = deadline ? Date.parse(deadline) - now : null;
-  const asked = useRef(false);
-  const { onTimeUp } = props;
-  useEffect(() => {
-    if (left === null || left > 0 || asked.current) return;
-    asked.current = true;
-    onTimeUp();
-  }, [left, onTimeUp]);
-  if (left === null && !ends) return <p className="duel-timers">Sem limite de tempo</p>;
-  return (
-    <p className="duel-timers">
-      {left !== null && (
-        <span role="timer" className={left < 15_000 ? "urgent" : undefined}>
-          Resposta: {clock(left)}
-        </span>
-      )}
-      {ends && <span role="timer">Duelo: {clock(Date.parse(ends) - now)}</span>}
-    </p>
-  );
-}
-
-function SurrenderButton(props: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  return (
-    <>
-      <button type="button" className="secondary" onClick={() => dialog.current?.showModal()}>
-        Desistir
-      </button>
-      <dialog
-        ref={dialog}
-        className="pile-dialog"
-        closedby="any"
-        aria-labelledby="surrender-title"
-        onClose={() => {
-          if (dialog.current?.returnValue === "surrender") props.onSurrender();
-          if (dialog.current) dialog.current.returnValue = "";
-        }}
-      >
-        <h2 id="surrender-title">Desistir do duelo?</h2>
-        <p>Você perde, e a sala volta a esperar os dois ficarem prontos.</p>
-        <form method="dialog" className="dialog-actions">
-          <button type="submit" value="" className="secondary">
-            Continuar jogando
-          </button>
-          <button type="submit" value="surrender" className="danger" disabled={props.surrendering}>
-            Desistir
-          </button>
-        </form>
-      </dialog>
-    </>
-  );
-}
-
-function Result({ state, names }: Pick<Props, "state" | "names">) {
+function Result({ state, names }: Pick<StatusProps, "state" | "names">) {
   const winner = state.winner_team;
   const loser = winner === null ? "" : winner === state.you ? (names[1 - winner] ?? "") : "Você";
   const reason = REASONS[state.finish_reason ?? ""]?.(loser);

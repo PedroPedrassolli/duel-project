@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { useSession } from "../account/session.ts";
+import { useSession } from "../account/api.ts";
 import { useCharacters } from "../characters/api.ts";
 import { useOpenRooms } from "../rooms/api.ts";
 import { RoomCard } from "../rooms/RoomCard.tsx";

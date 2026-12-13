@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { CardImage } from "../catalog/CardImage.tsx";
-import type { CardSummary } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import { nextCharacter, rematchCharacter, type Character } from "../characters/api.ts";
 
 export function ChallengerHero({

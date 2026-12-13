@@ -33,3 +33,16 @@ export function useDeck(id: number) {
     retry: false,
   });
 }
+
+export type CreatedDeck = { data: Deck; meta?: { warnings: string[] } };
+
+export const createDeck = () =>
+  request<CreatedDeck>("POST", "/api/decks", { name: "Deck novo", cards: [] });
+
+export const importDeckList = (kind: string, content: string) =>
+  request<CreatedDeck>("POST", "/api/decks/import", { name: "", kind, content });
+
+export const saveDeck = (id: number, name: string, cards: DeckRow[]) =>
+  request<{ data: Deck }>("PATCH", `/api/decks/${id}`, { name, cards });
+
+export const deleteDeck = (id: number) => request("DELETE", `/api/decks/${id}`);

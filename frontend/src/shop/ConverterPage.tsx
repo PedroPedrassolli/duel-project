@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "../account/session.ts";
+import { useSession } from "../account/api.ts";
 import { displayName, plain } from "../catalog/cards.ts";
-import { CardTile } from "../catalog/parts.tsx";
-import { useCatalog } from "../catalog/data.ts";
+import { CardTile } from "../catalog/CardTile.tsx";
+import { useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
-import { LoadError, SignInFirst } from "../PageNotice.tsx";
+import { LoadError } from "../LoadError.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
 import { convertCards, useConverter, useConverterGroup, useRetryKey } from "./api.ts";
 import { FeaturedCard } from "./Featured.tsx";
 import { queryKeys } from "../queryKeys.ts";

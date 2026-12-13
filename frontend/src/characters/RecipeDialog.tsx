@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { displayName } from "../catalog/cards.ts";
-import { useCatalog } from "../catalog/data.ts";
+import { useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { createRecipe, type Character } from "./api.ts";
 import { queryKeys } from "../queryKeys.ts";

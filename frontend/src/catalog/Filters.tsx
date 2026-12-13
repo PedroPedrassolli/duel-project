@@ -1,7 +1,9 @@
 import { useId, useRef, type ReactNode } from "react";
-import type { Filters, Pack } from "./cards.ts";
+import type { Filters } from "./cards.ts";
+import type { Pack } from "./api.ts";
 import { ATTRIBUTES, BANLIST, CARD_TYPES, MONSTER_TYPES, RACES } from "./labels.ts";
-import { Choices, Field } from "./parts.tsx";
+import { Choices } from "./Choices.tsx";
+import { Field } from "./Field.tsx";
 
 const LEVELS = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, String(i + 1)]));
 type TextFilter = Exclude<keyof Filters, "sort" | "order">;

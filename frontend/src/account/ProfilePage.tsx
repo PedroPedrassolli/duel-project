@@ -1,23 +1,28 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { ApiError, request, type User } from "../api.ts";
+import { ApiError, type User } from "../api.ts";
 import { day, moment } from "../dates.ts";
 import { imageUrl } from "../catalog/cards.ts";
-import { LoadError, PageNotice, SignInFirst } from "../PageNotice.tsx";
+import { LoadError } from "../LoadError.tsx";
+import { PageNotice } from "../PageNotice.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { AvatarBadge } from "./AvatarBadge.tsx";
 import { LEDGER } from "./ledger.ts";
 import {
   chooseAvatar,
-  duelTotals,
-  levelProgress,
   useDpHistory,
   useProfile,
   type Profile,
-} from "./profile.ts";
-import { useForgetAccount, useLogOut, useSession } from "./session.ts";
-import { TextField, useFirstErrorFocus } from "./TextField.tsx";
+  useForgetAccount,
+  useLogOut,
+  useSession,
+  deleteAccount,
+} from "./api.ts";
+import { duelTotals, levelProgress } from "./profile.ts";
+import { TextField } from "./TextField.tsx";
+import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { InstallApp } from "../install/InstallApp.tsx";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
@@ -37,7 +42,7 @@ export function ProfilePage() {
   const [password, setPassword] = useState("");
   const [confirming, setConfirming] = useState(false);
   const destroy = useMutation({
-    mutationFn: () => request("DELETE", "/api/me", { password }),
+    mutationFn: () => deleteAccount(password),
     onSuccess: forget,
   });
   const profile = useProfile(Boolean(user));

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { sentence } from "../format.ts";
 
 type Props = {
@@ -63,12 +63,4 @@ export function TextField({
       )}
     </div>
   );
-}
-
-export function useFirstErrorFocus(error: unknown) {
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (error) form.current?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
-  }, [error]);
-  return form;
 }

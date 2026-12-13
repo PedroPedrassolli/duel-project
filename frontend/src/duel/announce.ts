@@ -1,4 +1,5 @@
-import { displayName, plain, type CardSummary, type Language } from "../catalog/cards.ts";
+import { displayName, plain, type Language } from "../catalog/cards.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import { ATTRIBUTES, RACES } from "../catalog/labels.ts";
 import type { Prompt } from "./api.ts";
 import { zoneName } from "./zones.ts";

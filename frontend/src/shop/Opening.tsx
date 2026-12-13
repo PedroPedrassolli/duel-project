@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { CardImage, preloadCardImages } from "../catalog/CardImage.tsx";
-import { IMAGE_WIDTHS, displayName, type CardSummary, type Language } from "../catalog/cards.ts";
-import { useCatalog } from "../catalog/data.ts";
+import { IMAGE_WIDTHS, displayName, type Language } from "../catalog/cards.ts";
+import { type CardSummary, useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { RARITIES, label } from "../catalog/labels.ts";
 import { FeaturedCard } from "./Featured.tsx";

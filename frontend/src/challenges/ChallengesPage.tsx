@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useSession } from "../account/session.ts";
+import { useSession } from "../account/api.ts";
 import { formatNumber } from "../format.ts";
-import { LoadError, SignInFirst } from "../PageNotice.tsx";
+import { LoadError } from "../LoadError.tsx";
+import { SignInFirst } from "../SignInFirst.tsx";
 import { useChallenges, useDailyMissions, useMissions } from "./api.ts";
 
 export function ChallengesPage() {

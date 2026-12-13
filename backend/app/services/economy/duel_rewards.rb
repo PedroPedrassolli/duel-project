@@ -77,11 +77,12 @@ module Economy
     def earned_today(user) = user.dp_transactions.where(reason: "duel", created_at: today).sum(:amount)
 
     def level_up(user)
-      level = Level.for(user.dp_earned)
-      return [] unless level > user.level
+      gained = Level.gained(user)
+      return [] unless gained.positive?
 
-      dp = LEVEL_UP_DP * (level - user.level)
-      user.update!(level:)
+      level = user.level + gained
+      dp = LEVEL_UP_DP * gained
+      user.update!(level:, level_started_dp: user.level_started_dp + (gained * Level::DP_PER_LEVEL))
       Ledger.post!(user, dp, reason: "level_up", key: "nivel:#{level}", ref: @match)
       [ { key: "level_up", label: "Subiu para o nível #{level}", dp: } ]
     end

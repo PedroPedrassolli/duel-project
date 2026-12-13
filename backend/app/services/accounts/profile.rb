@@ -16,8 +16,8 @@ module Accounts
     def next_level
       return if @user.level >= Economy::Level::MAX
 
-      step = Economy::Level::DP_PER_LEVEL
-      { earned: @user.dp_earned, from: (@user.level - 1) * step, to: @user.level * step }
+      from = @user.level_started_dp
+      { earned: @user.dp_earned, from:, to: from + Economy::Level::DP_PER_LEVEL }
     end
 
     def characters

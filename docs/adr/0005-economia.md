@@ -50,9 +50,15 @@ farm de DP entre contas combinadas.
 6. **Nível:** a fonte não traz a regra do jogo, e o Pedro pediu uma inspirada nele (Anexo
    C, 07/11/2026). `Economy::Level` sobe 1 nível a cada 1.200 DP ganhos em duelos, do 1 ao 99
    (era 1.000 até 20/11/2026, quando o Pedro pediu tudo bem mais fácil, e 300 até 06/12/2026,
-   quando ele chegou ao 99 rápido demais: o nível 50 chega em uns 100 duelos). O nível guardado
-   nunca desce: quem está acima da curva fica nele até o DP alcançar o próximo. `dp_earned` soma os créditos, menos o do próprio nível, na mesma transação
-   do lançamento; cada subida paga 100 DP (eram 400).
+   quando ele chegou ao 99 rápido demais: o nível 50 chega em uns 100 duelos). Os 1.200 DP
+   contam a partir do nível atual: `users.level_started_dp` guarda o `dp_earned` de quando o
+   nível começou, e `Economy::Level.gained` sobe 1 nível a cada 1.200 DP acima dele (GXP-218,
+   12/12/2026). Antes, o nível saía do DP total contado do zero, e quem tinha subido na regra de
+   300 ficava parado (no nível 26, faltavam uns 20.000 DP para o 27). A migração
+   `AddLevelStartedDpToUsers` (`Economy::LevelRecount`) refez a conta de todos: nível da regra de
+   300 com o DP ganho até o merge do #283 (06/12, 16h42 UTC), mais 1 nível a cada 1.200 DP ganhos
+   depois, pagando os 100 DP de cada nível; ninguém desceu. `dp_earned` soma os créditos, menos
+   o do próprio nível, na mesma transação do lançamento; cada subida paga 100 DP (eram 400).
 7. **Sorteio só no servidor, com semente gravada.** `Shop::Purchase` gera a semente com
    `SecureRandom`, o `Shop::Draw` sorteia com `Random.new(semente)`, e a semente e as cartas
    ficam em `pack_openings`. A mesma semente dá as mesmas cartas, o que permite testar e auditar. A
@@ -117,8 +123,9 @@ farm de DP entre contas combinadas.
   de 2 para 1 minuto (a jogada do computador ficou mais lenta: 1 s por passo) e o duelo curto
   que conclui um desafio novo deixou de ser cortado. A migração `AdoptNewAntiFarmDefaults`
   leva para os padrões novos só o que ainda estava nos antigos.
-- **Nível:** a cada 1.200 DP ganhos em duelos (300 até 06/12/2026); cada nível novo paga 100 DP,
-  que não contam para o próximo nível (senão um nível puxaria o outro).
+- **Nível:** a cada 1.200 DP ganhos em duelos a partir do nível atual (300 até 06/12/2026; desde
+  12/12/2026 contados de `level_started_dp`, não do zero); cada nível novo paga 100 DP, que não
+  contam para o próximo nível (senão um nível puxaria o outro).
 - **Desafios** (GXP-88, `Economy::Challenges`): os 104 do jogo, com o texto em português e a
   condição de cada um, conferidos no fim do duelo com as estatísticas e com o deck usado
   (`user_challenges` guarda os concluídos; cada um conta uma vez). Cada desafio concluído paga

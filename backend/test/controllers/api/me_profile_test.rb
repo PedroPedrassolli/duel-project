@@ -41,12 +41,12 @@ class Api::MeProfileTest < ActionDispatch::IntegrationTest
     oz = Card.find_by!(name: "Master of Oz")
     jaden.character_wins.create!(character: "chumley", wins: 2)
     PlayerRecord.create!(user: jaden, player_wins: 3, player_losses: 1, character_wins: 2, surrenders: 1, streak: 2, best_streak: 3)
-    jaden.update!(avatar: "character:chumley", level: 3, dp_earned: 700)
+    jaden.update!(avatar: "character:chumley", level: 26, dp_earned: 11_000, level_started_dp: 10_500)
     log_in
     get profile_api_me_path, as: :json
 
     assert_equal({ "key" => "character:chumley", "image" => oz.image_code }, data["avatar"])
-    assert_equal({ "earned" => 700, "from" => 2_400, "to" => 3_600 }, data["next_level"])
+    assert_equal({ "earned" => 11_000, "from" => 10_500, "to" => 11_700 }, data["next_level"])
     assert_equal [ { "wins" => 3, "losses" => 1, "draws" => 0 }, { "wins" => 2, "losses" => 0, "draws" => 0 }, 1, 2, 3 ],
                  data["record"].values_at("player", "character", "surrenders", "streak", "best_streak")
     assert_equal [ 1, [ { "name" => "Master of Oz", "image" => oz.image_code } ] ], data["characters"].values_at("beaten", "cards")

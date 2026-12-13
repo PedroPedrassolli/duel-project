@@ -117,7 +117,7 @@
 
 ### 3.5 Economia (DP, nível e desafios)
 - **DP no fim de cada duelo:** soma dos bônus do Anexo A, calculada a partir das estatísticas do duelo, mais dois prêmios do projeto (20/11/2026: o Pedro pediu tudo bem mais fácil, também para quem perde): 300 para todo duelo e mais 200 para quem vence. A tela de resultado mostra linha por linha.
-- **Nível:** inspirado no jogo de referência, onde o nível acompanha o DP ganho e os pacotes liberam entre os níveis 21 e 50: sobe 1 nível a cada 1.200 DP **ganhos em duelos** (não gastos), do 1 ao 99 (o nível 50 chega em uns 100 duelos). Cada nível novo paga 100 DP, que não contam para o próximo nível (ADR 0005). Em 06/12/2026 o passo foi de 300 para 1.200 DP, a pedido do Pedro: ninguém desce de nível, e quem estava acima da curva nova volta a subir quando o DP alcança.
+- **Nível:** inspirado no jogo de referência, onde o nível acompanha o DP ganho e os pacotes liberam entre os níveis 21 e 50: sobe 1 nível a cada 1.200 DP **ganhos em duelos** (não gastos), do 1 ao 99 (o nível 50 chega em uns 100 duelos). Cada nível novo paga 100 DP, que não contam para o próximo nível (ADR 0005). Em 06/12/2026 o passo foi de 300 para 1.200 DP, a pedido do Pedro (4 vezes mais demorado). Desde 12/12/2026 (GXP-218), os 1.200 DP contam a partir do nível em que o jogador está, não do zero: quem tinha subido na regra antiga ficou com aquele nível mais 1 nível a cada 1.200 DP ganhos depois da mudança, e ninguém desceu.
 - **Desafios:** os 104, avaliados no fim do duelo pelas estatísticas e pela composição do deck. O progresso fica visível no perfil.
 - **Missões:** liberam o que no jogo saía por minigame, torneio, história ou download: os 8 pacotes que não têm outra regra (quatro torneios) e as 18 cartas que não saem em pacote (carta da semana e visitante do abismo). Lista e números padrão em `backend/db/seeds/missoes.yml`, com os valores no admin.
 - **Razão de DP** (`dp_transactions`): todo crédito e débito tem motivo e saldo. O saldo nunca é editado direto.
@@ -369,7 +369,7 @@ Fonte: Yugipedia (página de bônus e desafios do jogo de referência). Fórmula
 | 07 | Vitória em Tag | 50 | **Removido** (sem dupla) |
 | 08 | Vitória em rede | 50 | Vale em toda vitória |
 | 09 | Vitória em Match | 50 | **Removido** (sem melhor de 3) |
-| 10 | Subir de nível | 400 | 100, com o nível a cada 1.200 DP (06/12/2026; era 300 desde 20/11) |
+| 10 | Subir de nível | 400 | 100, com o nível a cada 1.200 DP a partir do nível atual (06/12/2026; era 300 desde 20/11) |
 | 11 | Duelista (nível do deck do NPC) | 90 × nível do deck | 90 × faixa do oponente (1–10) |
 | 12 | Oponente sem cartas para comprar | 20 | Igual |
 | 13–23 | Formas de vencer | Rápida em ≤ 5 turnos 10 · virada 20 · no turno do oponente 20 · no turno do parceiro 10 · LP < 1000 20 · LP < 100 100 · sem sofrer dano 10 · LP > 20.000 100 · exatamente 5.730 LP 573 · deck < 10 20 · deck = 0 100 | Igual |

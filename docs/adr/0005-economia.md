@@ -53,7 +53,7 @@ farm de DP entre contas combinadas.
    quando ele chegou ao 99 rápido demais: o nível 50 chega em uns 100 duelos). Os 1.200 DP
    contam a partir do nível atual: `users.level_started_dp` guarda o `dp_earned` de quando o
    nível começou, e `Economy::Level.gained` sobe 1 nível a cada 1.200 DP acima dele (GXP-218,
-   12/12/2026). Antes, o nível saía do DP total contado do zero, e quem tinha subido na regra de
+   12/12/2026), com a linha do jogador travada (`with_lock`, GXP-221). Antes, o nível saía do DP total contado do zero, e quem tinha subido na regra de
    300 ficava parado (no nível 26, faltavam uns 20.000 DP para o 27). A migração
    `AddLevelStartedDpToUsers` (`Economy::LevelRecount`) refez a conta de todos: nível da regra de
    300 com o DP ganho até o merge do #283 (06/12, 16h42 UTC), mais 1 nível a cada 1.200 DP ganhos
@@ -177,7 +177,8 @@ farm de DP entre contas combinadas.
   a soma dos contadores de `Duel::Stats`. O pagamento é uma linha `daily_mission` no razão com
   a chave `missao_do_dia:<dia>:<id>`, que impede pagar duas vezes; o DP conta para o nível
   (sai antes da subida) e fica fora do teto diário, que é só de duelos. O resultado do duelo
-  mostra a linha "Missão de hoje" e `/desafios` mostra as 6 com o progresso.
+  mostra a linha "Missão de hoje" e `/desafios` mostra as 6 com o progresso. O nome tem `%s`
+  no lugar do número, que sai do objetivo (nenhum número escrito em dois lugares).
 - **Código secreto** (GXP-89, `Shop::Code`): os botões ↑ ↓ ← → × ○ da loja montam o código, e
   `POST /api/shop/codes` libera os pacotes da regra "codigo" para quem acertou
   (`code_unlocks`). Errar devolve 422 sem dizer nada do código; o Rack::Attack deixa 10

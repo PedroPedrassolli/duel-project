@@ -1,54 +1,17 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useSession } from "../account/session.ts";
-import { request } from "../api.ts";
 import { formatNumber } from "../format.ts";
 import { LoadError, SignInFirst } from "../PageNotice.tsx";
-import { queryKeys } from "../queryKeys.ts";
-import { useChallenges } from "./api.ts";
-
-type Mission = {
-  id: string;
-  name: string;
-  goal: string;
-  reward: string;
-  progress: number;
-  target: number;
-  done: boolean;
-  repeats: boolean;
-};
-
-type DailyMission = {
-  id: string;
-  name: string;
-  difficulty: "facil" | "media" | "dificil";
-  difficulty_label: string;
-  dp: number;
-  progress: number;
-  target: number;
-  done: boolean;
-};
+import { useChallenges, useDailyMissions, useMissions } from "./api.ts";
 
 export function ChallengesPage() {
   const session = useSession();
   const user = session.data?.user;
   const [onlyMissing, setOnlyMissing] = useState(false);
   const challenges = useChallenges(Boolean(user));
-
-  const missions = useQuery({
-    queryKey: queryKeys.missions,
-    queryFn: () => request<{ data: Mission[]; meta: { hint: string } }>("GET", "/api/missions"),
-    select: (body) => ({ list: body.data, hint: body.meta.hint }),
-    enabled: Boolean(user),
-  });
-
-  const daily = useQuery({
-    queryKey: queryKeys.dailyMissions,
-    queryFn: () =>
-      request<{ data: DailyMission[]; meta: { hint: string } }>("GET", "/api/daily_missions"),
-    select: (body) => ({ list: body.data, hint: body.meta.hint }),
-    enabled: Boolean(user),
-  });
+  const missions = useMissions(Boolean(user));
+  const daily = useDailyMissions(Boolean(user));
+  const loading = daily.isPending || missions.isPending || challenges.isPending;
 
   if (session.isSuccess && !user) {
     return (
@@ -85,10 +48,8 @@ export function ChallengesPage() {
           onRetry={() => void challenges.refetch()}
         />
       )}
-      {user && (daily.isPending || missions.isPending || challenges.isPending) && (
-        <p role="status">Carregando as missões e os desafios…</p>
-      )}
-      {daily.data && (
+      {user && loading && <p role="status">Carregando as missões e os desafios…</p>}
+      {!loading && daily.data && (
         <section aria-labelledby="daily-title">
           <h2 id="daily-title">Missões de hoje</h2>
           <ul className="missions daily-missions">
@@ -115,7 +76,7 @@ export function ChallengesPage() {
           <p className="hint">{daily.data.hint}</p>
         </section>
       )}
-      {missions.data && (
+      {!loading && missions.data && (
         <section aria-labelledby="missions-title">
           <h2 id="missions-title">Missões</h2>
           <ul className="missions">
@@ -141,7 +102,7 @@ export function ChallengesPage() {
           <p className="hint">{missions.data.hint}</p>
         </section>
       )}
-      {data && (
+      {!loading && data && (
         <section aria-labelledby="progress-title" className="challenges-panel">
           <div className="challenges-head">
             <h2 id="progress-title">

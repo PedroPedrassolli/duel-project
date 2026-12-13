@@ -63,7 +63,11 @@ async function mockProfile(page: Page, profile: unknown, empty = false) {
       json: before
         ? { data: [movement(1, 100, "level_up")], meta: { next: null } }
         : {
-            data: [movement(3, -50, "pack"), movement(2, 25, "admin", "Compensação")],
+            data: [
+              movement(4, 250, "daily_mission"),
+              movement(3, -50, "pack"),
+              movement(2, 25, "admin", "Compensação"),
+            ],
             meta: { next: 2 },
           },
     });
@@ -108,6 +112,7 @@ test("o perfil mostra o nível, os duelos, o progresso, o extrato e a conta", as
   );
 
   const history = page.getByRole("region", { name: "Extrato de DP" });
+  await expect(history.getByText("+250 DP: Missão de hoje")).toBeVisible();
   await expect(history.getByText("-50 DP: Pacotes")).toBeVisible();
   await expect(history.getByText("+25 DP: Ajuste do admin (Compensação)")).toBeVisible();
   await history.getByRole("button", { name: "Carregar mais" }).click();

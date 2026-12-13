@@ -20,7 +20,7 @@ module Economy
       missions.map do |mission|
         goal, target = mission["objetivo"].first
         finished = done.include?(key(mission))
-        { id: mission["id"], name: mission["nome"], difficulty: mission["dificuldade"], difficulty_label: DIFFICULTIES.fetch(mission["dificuldade"]),
+        { id: mission["id"], name: name(mission), difficulty: mission["dificuldade"], difficulty_label: DIFFICULTIES.fetch(mission["dificuldade"]),
           dp: mission["dp"], progress: finished ? target : [ count(goal), target ].min, target:, done: finished }
       end
     end
@@ -31,13 +31,15 @@ module Economy
         next if done.include?(key(mission)) || count(goal) < target
 
         Ledger.post!(@user, mission["dp"], reason: "daily_mission", key: key(mission), ref: match)
-        { key: "daily_mission", label: "Missão de hoje: #{mission['nome']}", dp: mission["dp"] }
+        { key: "daily_mission", label: "Missão de hoje: #{name(mission)}", dp: mission["dp"] }
       end
     end
 
     private
 
     def missions = @missions ||= self.class.of_day(@day)
+
+    def name(mission) = format(mission["nome"], mission["objetivo"].values.sole.to_fs(:delimited, delimiter: "."))
 
     def key(mission) = "missao_do_dia:#{@day.iso8601}:#{mission['id']}"
 

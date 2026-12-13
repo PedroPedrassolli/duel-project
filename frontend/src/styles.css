@@ -3165,7 +3165,11 @@ html:has(.deck-bar) {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 50% 50%, rgb(10 13 22 / 0.2) 30%, rgb(10 13 22 / 0.75));
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      color-mix(in srgb, var(--color-bg) 20%, transparent) 30%,
+      color-mix(in srgb, var(--color-bg) 75%, transparent)
+    );
   }
 }
 

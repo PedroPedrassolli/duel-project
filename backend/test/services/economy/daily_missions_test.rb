@@ -28,6 +28,7 @@ class Economy::DailyMissionsTest < ActiveSupport::TestCase
     goals = Economy::DailyMissions.all.map { |item| item["objetivo"].keys.sole }
     assert_empty goals - %w[duelos vitorias vitorias_contra_personagens] - Economy::Challenges::COUNTS.map(&:first)
     assert_equal [ 100, 250, 500 ], Economy::DailyMissions.all.group_by { |item| item["dificuldade"] }.values.map { |items| items.pluck("dp").uniq.sole }
+    assert(Economy::DailyMissions.all.all? { |item| item["nome"].scan("%s").one? && item["nome"].count("0-9").zero? })
   end
 
   it "conta só os duelos do dia que não são curtos e paga cada missão uma vez, com o DP contando para o nível" do

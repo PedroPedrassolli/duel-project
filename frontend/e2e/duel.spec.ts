@@ -124,6 +124,7 @@ test("a Magia de Campo virada para cima vira o fundo da mesa; virada para baixo,
 
   const terrain = page.locator(".board-terrain");
   await expect(terrain).toHaveAttribute("aria-hidden", "true");
+  await expect(terrain.locator("img")).toHaveAttribute("fetchpriority", "low");
   await expect(terrain.locator("img")).toHaveAttribute(
     "src",
     "https://gx-project-imagens.pages.dev/cards/g/22702055.webp",

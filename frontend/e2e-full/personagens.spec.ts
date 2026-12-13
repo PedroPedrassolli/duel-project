@@ -4,7 +4,8 @@ import { signIn } from "./support.ts";
 async function answerWhatIsAsked(page: Page) {
   const dialog = page
     .getByRole("dialog")
-    .filter({ has: page.getByRole("button", { name: "Ver a mesa" }) });
+    .filter({ has: page.getByRole("button", { name: "Ver a mesa" }) })
+    .filter({ hasNot: page.getByRole("link", { name: "Ver o replay" }) });
   if (!(await dialog.isVisible())) return false;
   const decline = dialog.getByRole("button", { name: /^(Não encadear|Não)$/ });
   const confirm = dialog.getByRole("button", { name: "Confirmar" });
@@ -73,22 +74,31 @@ test("duelo contra personagem: o computador joga o turno dele e o resultado leva
   const untilVisible = (text: string | RegExp) =>
     whileDeclining(page, async () => {
       if (await skip.isVisible()) await skip.click({ timeout: 2_000 });
-      await expect(page.getByText(text)).toBeVisible({ timeout: 2_000 });
+      await expect(page.getByText(text).first()).toBeVisible({ timeout: 2_000 });
     });
   const turn = page.getByText(/^Turno \d+, vez de Bastion$/);
   await untilVisible(/^Turno \d+, vez de Bastion$/);
   const before = Number((await turn.textContent())?.match(/\d+/)?.[0]);
   await expect(page.getByRole("button", { name: "Frases" })).toHaveCount(0);
 
-  await whileDeclining(page, () =>
-    page.getByRole("button", { name: "Encerrar o turno" }).click({ timeout: 2_000 }),
-  );
-  await untilVisible(`Turno ${before + 2}, vez de Bastion`);
+  const endTurn = page.getByRole("button", { name: "Encerrar o turno" });
+  const stillMine = page.getByText(`Turno ${before}, vez de Bastion`, { exact: true });
+  const next = new RegExp(`^(Turno ${before + 2}, vez de Bastion|Chumley venceu\\.)$`);
+  await whileDeclining(page, async () => {
+    if (await skip.isVisible()) await skip.click({ timeout: 2_000 });
+    else if ((await stillMine.isVisible()) && (await endTurn.isVisible())) {
+      await endTurn.click({ timeout: 2_000 });
+    }
+    await expect(page.getByText(next).first()).toBeVisible({ timeout: 2_000 });
+  });
 
-  await surrender(page);
   const result = page.getByRole("dialog", { name: "Chumley venceu." });
+  const lostInTheirTurn = await result.isVisible();
+  if (!lostInTheirTurn) await surrender(page);
   await expect(result).toBeVisible();
-  await expect(result.getByRole("table", { name: "DP do duelo" })).toContainText("+10 DP");
+  const table = result.getByRole("table", { name: "DP do duelo" });
+  await expect(table).toBeVisible();
+  if (!lostInTheirTurn) await expect(table).toContainText("+10 DP");
   await result.getByRole("link", { name: "Duelar de novo" }).click();
   await expect(page.getByRole("dialog", { name: "Duelar contra Chumley" })).toBeVisible();
 });

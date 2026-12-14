@@ -1,15 +1,14 @@
 module Characters
   module Roster
     FILE = Rails.root.join("db/seeds/jogo/personagens.yml")
-    BONUS_PER_POSITION = 60
+    MAXIMUM_BONUS = 840
 
     Group = Data.define(:id, :name, :skill)
     Deck = Data.define(:name, :level, :source, :swaps, :main, :extra) do
       def card_names = (main.keys + extra.keys).uniq
     end
-    Character = Data.define(:id, :position, :name, :group, :description, :signature, :deck) do
+    Character = Data.define(:id, :position, :name, :group, :description, :signature, :deck, :victory_bonus) do
       def skill = group.skill
-      def victory_bonus = BONUS_PER_POSITION * position
     end
 
     module_function
@@ -27,9 +26,11 @@ module Characters
     def load
       data = YAML.safe_load_file(FILE)
       groups = data["grupos"].to_h { |group| [ group["id"], Group.new(id: group["id"], name: group["nome"], skill: group["computador"]) ] }
+      total = data["personagens"].size
       data["personagens"].each_with_index.map do |character, index|
         Character.new(id: character["id"], position: index + 1, name: character["nome"], group: groups.fetch(character["grupo"]),
-                      description: character["descricao"], signature: character["carta_simbolo"], deck: deck(character["deck"]))
+                      description: character["descricao"], signature: character["carta_simbolo"], deck: deck(character["deck"]),
+                      victory_bonus: (MAXIMUM_BONUS * (index + 1)).fdiv(total).round)
       end.freeze
     end
 

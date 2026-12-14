@@ -143,7 +143,8 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
 
   EXPORTED = {
     "admin_actions.admin_id" => "moderation", "admin_actions.user_id" => "admin_actions", "bug_reports.user_id" => "bug_reports",
-    "card_conversions.user_id" => "conversions", "character_wins.user_id" => "characters", "code_unlocks.user_id" => "secret_codes",
+    "card_conversions.user_id" => "conversions", "character_wins.user_id" => "characters", "character_unlocks.user_id" => "kept_unlocks",
+    "code_unlocks.user_id" => "secret_codes",
     "collection_cards.user_id" => "collection", "decks.user_id" => "decks", "dp_transactions.user_id" => "dp",
     "game_settings.updated_by_id" => "moderation", "match_players.user_id" => "matches", "mission_completions.user_id" => "missions",
     "pack_openings.user_id" => "pack_openings", "player_records.user_id" => "duel_record", "room_players.user_id" => "room",
@@ -182,5 +183,6 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
     user.code_unlocks.create!(code: "↑↑↓↓")
     user.card_conversions.create!(key: "c1", amount: 10, spent: { card.id => 10 }, seed: 1, card:, new_card: false)
     user.character_wins.create!(character: "chumley", wins: 1)
+    user.character_unlocks.create!(character: "zane")
   end
 end

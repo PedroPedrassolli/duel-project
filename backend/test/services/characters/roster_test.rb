@@ -3,11 +3,14 @@ require "test_helper"
 describe Characters::Roster do
   let(:roster) { Characters::Roster.all }
 
-  it "tem os 14 personagens na ordem, de alunos a lendas, com o Yugi por último" do
-    _(roster.map(&:id)).must_equal %w[chumley syrus blair alexis chazz bastion zane crowler jesse aster jaden joey kaiba yugi]
-    _(roster.map(&:position)).must_equal (1..14).to_a
-    _(roster.chunk_while { |one, other| one.group == other.group }.map { |group| group.first.group.id }).must_equal %w[alunos chefes lendas]
-    _(roster.map(&:skill)).must_equal [ 1 ] * 6 + [ 2 ] * 5 + [ 3 ] * 3
+  it "tem os 30 personagens na ordem, de alunos a lendas, com o Yugi por último" do
+    _(roster.map(&:id)).must_equal %w[chumley syrus hassleberry blair alexis chazz bastion atticus
+                                      titan abidos zaloog camula tania kagemaru adrian viper yubel axel sartorius bonaparte banner
+                                      zane crowler jesse aster jaden dark_magician_girl joey kaiba yugi]
+    _(roster.map(&:position)).must_equal (1..30).to_a
+    _(roster.chunk_while { |one, other| one.group == other.group }.map { |group| group.first.group.id })
+      .must_equal %w[alunos sombras rivais professores chefes lendas]
+    _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 18 + [ 3 ] * 4
   end
 
   it "acha pelo id e diz quem vem depois" do
@@ -20,9 +23,11 @@ describe Characters::Roster do
     _(Characters::Roster.find("pegasus")).must_be_nil
   end
 
-  it "paga mais quanto mais longe na ordem" do
-    _(Characters::Roster.find("chumley").victory_bonus).must_equal 60
+  it "paga mais quanto mais longe na ordem, e o último sempre 840" do
+    _(Characters::Roster.find("chumley").victory_bonus).must_equal 28
+    _(Characters::Roster.find("bastion").victory_bonus).must_equal 196
     _(Characters::Roster.find("yugi").victory_bonus).must_equal 840
+    _(roster.map(&:victory_bonus)).must_equal roster.map(&:victory_bonus).sort
   end
 
   describe "os decks" do
@@ -68,7 +73,7 @@ describe Characters::Roster do
           _(deck.main.fetch(swap["entra"])).must_be :>=, swap["quantidade"]
         end
       end
-      _(roster.select { |character| character.deck.swaps.any? }.map(&:id)).must_equal %w[kaiba yugi]
+      _(roster.select { |character| character.deck.swaps.any? }.map(&:id)).must_equal %w[dark_magician_girl kaiba yugi]
     end
 
     it "guardam o nome, o nível e a fonte de cada deck" do

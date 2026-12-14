@@ -16,8 +16,8 @@ prontas (F0 a F7). O que entra agora são ajustes pedidos depois dos testes com 
 
 - **Duelar com amigos:** sala pública ou privada (código de 6 caracteres), em tempo real, com
   tempo por turno, reconexão, revanche com um clique e as opções de banlist e Destiny Draw.
-- **Duelar contra os personagens:** 14 personagens do anime, do Chumley ao Yugi, cada um com o
-  deck dele e numa ordem para liberar. O computador joga pela mesma engine e só vê o que um
+- **Duelar contra os personagens:** 30 personagens do anime em seis grupos, do Chumley ao Yugi,
+  passando pelos Cavaleiros das Sombras, cada um com o deck dele e numa ordem para liberar. O computador joga pela mesma engine e só vê o que um
   jogador veria. A primeira vitória contra cada um dá a carta-símbolo dele.
 - **Montar a coleção:** DP a cada duelo, com cada bônus na tela do resultado, nível, missões
   de hoje e mais de 100 desafios. A loja vende os pacotes do jogo, com ultra rara garantida em

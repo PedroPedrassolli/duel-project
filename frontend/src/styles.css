@@ -3520,6 +3520,23 @@ button.pile {
   color: #9cc3ef;
 }
 
+.card-hint {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  background: rgb(11 19 36 / 0.85);
+  color: var(--color-accent);
+  font-size: 0.625rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.4;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .hand {
   display: flex;
   justify-content: center;
@@ -4274,6 +4291,32 @@ button.danger {
 
 .duel-dialog .chain-stack {
   margin: 0 0 0.75rem;
+}
+
+.revealed-cards {
+  margin: 0 0 0.75rem;
+}
+
+.revealed-cards h3 {
+  margin: 0 0 0.375rem;
+  font-size: 1rem;
+}
+
+.revealed-cards ul {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.revealed-cards button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  text-align: left;
 }
 
 .card-actions-body {

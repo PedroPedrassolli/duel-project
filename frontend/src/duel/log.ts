@@ -1,6 +1,7 @@
 import { displayName, type Language } from "../catalog/cards.ts";
 import type { CardSummary } from "../catalog/api.ts";
-import type { ChainLink, DuelEvent, Place } from "./api.ts";
+import type { CardHint, ChainLink, DuelEvent, Place } from "./api.ts";
+import { cardHintLabel } from "./cardHints.ts";
 
 export type Context = {
   you: number;
@@ -148,7 +149,15 @@ export function describe(event: DuelEvent, ctx: Context): string | null {
     }
     case "reveal": {
       const revealed = (event.cards as { code: number }[]).map((card) => card.code);
+      if (revealed.every((code) => code === 0)) {
+        const count = revealed.length > 1 ? `${revealed.length} cartas` : "uma carta";
+        return `${who(Number(event.team), ctx)} olhou ${count} do Deck.`;
+      }
       return `${revealed.length > 1 ? "Reveladas" : "Revelada"}: ${names(revealed, ctx)}.`;
+    }
+    case "hint": {
+      const hint = { kind: event.kind, value: Number(event.value) } as CardHint;
+      return `${cardHintLabel(hint, ctx, cardName(event.code, ctx))}.`;
     }
     case "coin":
       return `Moeda: ${(event.results as number[]).map((side) => (side ? "cara" : "coroa")).join(", ")}.`;

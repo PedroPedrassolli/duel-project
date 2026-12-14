@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -267,6 +267,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
     t.integer "win_reason"
     t.jsonb "stats"
     t.jsonb "frames", default: [], null: false
+    t.jsonb "hints", default: [], null: false
     t.index ["room_id"], name: "index_matches_on_room_id"
     t.check_constraint "decision_seconds = ANY (ARRAY[30, 60, 90, 180])", name: "matches_decision_seconds_check"
     t.check_constraint "duel_minutes = ANY (ARRAY[20, 40, 60, 90])", name: "matches_duel_minutes_check"

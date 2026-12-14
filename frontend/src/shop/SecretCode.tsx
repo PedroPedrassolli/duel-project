@@ -23,8 +23,7 @@ export function SecretCode({ onUnlocked }: { onUnlocked: () => void }) {
     },
   });
   return (
-    <section aria-labelledby="secret-code-title" className="secret-code">
-      <h2 id="secret-code-title">Código secreto</h2>
+    <div className="secret-code">
       <p className="hint">Alguns pacotes só aparecem para quem sabe o código.</p>
       <p className="code-typed" role="status" aria-label="Código digitado">
         {code || "…"}
@@ -62,6 +61,6 @@ export function SecretCode({ onUnlocked }: { onUnlocked: () => void }) {
           {redeem.error.message}
         </p>
       )}
-    </section>
+    </div>
   );
 }

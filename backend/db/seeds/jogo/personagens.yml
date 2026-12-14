@@ -1,6 +1,7 @@
 # Personagens para duelar contra o computador, na ordem em que são liberados (escopo 3.10;
 # ADR 0013). Escrito à mão, a partir das listas de deck da Yugipedia.
-# grupos: computador é o jeito de jogar (1 erra de propósito às vezes, 3 joga o melhor que sabe).
+# grupos: computador é o jeito de jogar (1 erra de propósito às vezes, 3 joga o melhor que sabe);
+#   curto é o nome na aba da tela dos personagens.
 # deck: o deck do personagem no jogo de referência, com o nome e o nível (1 a 10) que ele tem lá.
 #   Yugi, Kaiba e Joey não estão no jogo de referência: o deck é o deles em outro jogo da série.
 #   fonte: revisão da página do personagem (yugipedia.com/index.php?oldid=N).
@@ -8,12 +9,12 @@
 # carta_simbolo: o prêmio da primeira vitória contra o personagem.
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 grupos:
-  - { id: alunos, nome: "Alunos da Academia", computador: 1 }
-  - { id: sombras, nome: "Cavaleiros das Sombras", computador: 2 }
-  - { id: rivais, nome: "Rivais e vilões", computador: 2 }
-  - { id: professores, nome: "Professores", computador: 2 }
-  - { id: chefes, nome: "Chefes", computador: 2 }
-  - { id: lendas, nome: "Lendas de Duel Monsters", computador: 3 }
+  - { id: alunos, nome: "Alunos da Academia", curto: "Alunos", computador: 1 }
+  - { id: sombras, nome: "Cavaleiros das Sombras", curto: "Cavaleiros", computador: 2 }
+  - { id: rivais, nome: "Rivais e vilões", curto: "Rivais", computador: 2 }
+  - { id: professores, nome: "Professores", curto: "Professores", computador: 2 }
+  - { id: chefes, nome: "Chefes", curto: "Chefes", computador: 2 }
+  - { id: lendas, nome: "Lendas de Duel Monsters", curto: "Lendas", computador: 3 }
 personagens:
   - id: chumley
     nome: "Chumley"

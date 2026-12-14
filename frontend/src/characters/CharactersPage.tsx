@@ -9,7 +9,7 @@ import { SignInFirst } from "../SignInFirst.tsx";
 import { MaintenanceNotice } from "../Maintenance.tsx";
 import { useMaintenance } from "../useMaintenance.ts";
 import { LeaveRoomDialog } from "../rooms/LeaveRoomDialog.tsx";
-import { byGroup, nextCharacter, useCharacters, type Character } from "./api.ts";
+import { byGroup, nextCharacter, pickGroup, useCharacters, type Character } from "./api.ts";
 import { preloadDuelPage } from "../duel/preload.ts";
 import { CharacterItem } from "./CharacterItem.tsx";
 import { DeckDialog } from "./DeckDialog.tsx";
@@ -44,10 +44,22 @@ export function CharactersPage() {
     (character) => character.id === params.get("duelar") && character.status !== "locked",
   );
   const next = data && nextCharacter(data.characters);
+  const groups = data ? byGroup(data.characters) : [];
+  const shown = pickGroup(groups, [params.get("grupo"), chosen?.group.id, next?.group.id]);
   const asking = Boolean(session.data?.room && !session.data.duel && !replace);
+  const setParam = (name: string, value: string | null, replaceEntry = false) =>
+    setParams(
+      (old) => {
+        const query = new URLSearchParams(old);
+        if (value === null) query.delete(name);
+        else query.set(name, value);
+        return query;
+      },
+      { replace: replaceEntry },
+    );
   const closeDuel = () => {
     setReplace(false);
-    setParams({}, { replace: true });
+    setParam("duelar", null, true);
   };
 
   return (
@@ -64,23 +76,44 @@ export function CharactersPage() {
           onRetry={() => void characters.refetch()}
         />
       )}
-      {data &&
-        byGroup(data.characters).map((group) => (
-          <section key={group.id} aria-labelledby={`grupo-${group.id}`}>
-            <h2 id={`grupo-${group.id}`}>{group.name}</h2>
-            <ol className="characters" start={group.characters[0]?.position}>
-              {group.characters.map((character) => (
+      {shown && (
+        <>
+          <div className="group-tabs" role="group" aria-label="Grupos de personagens">
+            {groups.map((group) => {
+              const beaten = group.characters.filter((item) => item.status === "beaten").length;
+              const count = `${beaten} de ${group.characters.length}`;
+              const hasNext = group.id === next?.group.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  className={hasNext ? "has-next" : undefined}
+                  aria-pressed={group.id === shown.id}
+                  aria-label={`${group.short} ${count} vencidos${hasNext ? ", com o próximo desafio" : ""}`}
+                  onClick={() => setParam("grupo", group.id, true)}
+                >
+                  <span className="group-tab-name">{group.short}</span>{" "}
+                  <span className="group-tab-count">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+          <section aria-labelledby={`grupo-${shown.id}`}>
+            <h2 id={`grupo-${shown.id}`}>{shown.name}</h2>
+            <ol className="characters" start={shown.characters[0]?.position}>
+              {shown.characters.map((character) => (
                 <CharacterItem
                   key={character.id}
                   character={character}
                   next={character.id === next?.id}
-                  onDuel={() => setParams({ duelar: character.id })}
+                  onDuel={() => setParam("duelar", character.id)}
                   onRecipe={() => setRecipeFor(character)}
                 />
               ))}
             </ol>
           </section>
-        ))}
+        </>
+      )}
       {chosen && asking && (
         <LeaveRoomDialog
           then={`duelar contra ${chosen.name}`}

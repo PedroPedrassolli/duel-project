@@ -96,10 +96,14 @@ function plainQuery(typed: string): string {
   return lastQuery.plain;
 }
 
+export function hasName(card: CardSummary, typed: string): boolean {
+  const query = plainQuery(typed);
+  return query === "" || searchText(card).includes(query);
+}
+
 export function matches(card: CardSummary, filters: Filters): boolean {
-  const query = plainQuery(filters.q);
   return (
-    (query === "" || searchText(card).includes(query)) &&
+    hasName(card, filters.q) &&
     (filters.cardType === "" || card.card_type === filters.cardType) &&
     (filters.attribute === "" || card.attribute === filters.attribute) &&
     (filters.race === "" || card.race === filters.race) &&

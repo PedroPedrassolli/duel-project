@@ -2727,6 +2727,35 @@ html:has(.deck-bar) {
   font-size: 0.875rem;
 }
 
+.pack-match {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.shop-sort {
+  flex: none;
+  width: auto;
+  max-width: 45%;
+  min-height: 2.75rem;
+  border-radius: 12px;
+}
+
+.shop-filters > .hint {
+  margin: 0;
+}
+
+.shop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+}
+
+.shop-empty {
+  margin: 0 0 1.25rem;
+}
+
 .pack-buy {
   display: grid;
   gap: 0.5rem;

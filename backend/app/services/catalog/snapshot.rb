@@ -106,7 +106,8 @@ module Catalog
     def pack_row(pack)
       cover = cover(pack.id)
       { id: pack.id, name: pack.name, position: pack.position, price: pack.price, cards_per_pack: pack.cards_per_pack,
-        card_count: pack_rarities(pack.id).size, cover:, cover_image: cover && @by_id[cover][:image] }
+        card_count: pack_rarities(pack.id).size, cover:, cover_image: cover && @by_id[cover][:image],
+        card_ids: pack_rarities(pack.id).keys.sort }
     end
 
     def cover(pack_id)

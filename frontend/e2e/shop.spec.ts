@@ -49,6 +49,7 @@ const packs = [
     card_count: 3,
     cover: 1,
     cover_image: 46986414,
+    card_ids: [1, 2],
   },
   {
     id: 11,
@@ -57,6 +58,7 @@ const packs = [
     card_count: 3,
     cover: 2,
     cover_image: 55144522,
+    card_ids: [3],
   },
 ];
 const drawn = (id: number, rarity: string, isNew: boolean) => ({ id, rarity, new: isNew });
@@ -122,6 +124,65 @@ test("a prateleira mostra a capa, o saldo, o preço, o selo de novo e o caminho 
   await expect(page.getByText("Faltam 380 DP para comprar 10.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Comprar 1", exact: true })).toBeEnabled();
   await expectAccessible(page);
+});
+
+test("os filtros da loja: situação, cartas que faltam e ordem, guardados no endereço", async ({
+  page,
+}) => {
+  await mockShop(page);
+  await page.goto("/loja");
+  const names = page.locator("ul.shelf > li h2");
+  const filters = page.getByRole("search", { name: "Filtrar pacotes" });
+  await expect(names).toHaveText(["Beginner Monsters Novo", "Making the Team 1"]);
+  await expect(filters.getByRole("status")).toHaveText("2 pacotes");
+  await expect(filters.getByRole("button", { name: "Limpar filtros" })).toBeDisabled();
+
+  await filters.getByRole("radio", { name: "Trancados" }).check();
+  await expect(names).toHaveText(["Making the Team 1"]);
+  await expect(filters.getByRole("status")).toHaveText("1 de 2 pacotes");
+  await expect(page).toHaveURL(/\/loja\?situacao=trancados$/);
+  await filters.getByRole("radio", { name: "Dá para comprar" }).check();
+  await expect(names).toHaveText(["Beginner Monsters Novo"]);
+  await filters.getByRole("radio", { name: "Todos" }).check();
+
+  await filters.getByLabel("Ordenar").selectOption("Mais cartas faltando");
+  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters Novo"]);
+  await filters.getByRole("checkbox", { name: "Com cartas que faltam" }).check();
+  await expect(names).toHaveCount(2);
+  await expectAccessible(page);
+
+  await page.reload();
+  await expect(filters.getByLabel("Ordenar")).toHaveValue("faltam");
+  await expect(filters.getByRole("checkbox", { name: "Com cartas que faltam" })).toBeChecked();
+  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters Novo"]);
+  await filters.getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(page).toHaveURL(/\/loja$/);
+  await expect(names).toHaveText(["Beginner Monsters Novo", "Making the Team 1"]);
+});
+
+test("a busca acha o pacote pelo nome ou por uma carta dele, e diz qual carta ele tem", async ({
+  page,
+}) => {
+  await mockShop(page);
+  await page.goto("/loja");
+  const names = page.locator("ul.shelf > li h2");
+  const search = page.getByRole("searchbox", { name: "Buscar pacote ou carta" });
+
+  await search.fill("TEAM");
+  await expect(names).toHaveText(["Making the Team 1"]);
+  await search.fill("ganancia");
+  await expect(names).toHaveText(["Beginner Monsters Novo"]);
+  await expect(page.locator("ul.shelf > li").first()).toContainText("Tem Pote da Ganância");
+  await expect(page).toHaveURL(/busca=ganancia/);
+  await expectAccessible(page);
+
+  await search.fill("carta que não existe");
+  await expect(names).toHaveCount(0);
+  const empty = page.getByText("Nenhum pacote com esses filtros.");
+  await expect(empty).toBeVisible();
+  await page.locator(".shop-empty").getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(search).toHaveValue("");
+  await expect(names).toHaveCount(2);
 });
 
 test("a rede cai no meio da compra: tentar de novo manda a mesma chave e mostra a mesma compra", async ({

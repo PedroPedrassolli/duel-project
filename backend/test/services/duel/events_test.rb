@@ -80,6 +80,45 @@ class Duel::EventsTest < ActiveSupport::TestCase
     ], events
   end
 
+  it "lê as cartas reveladas aos dois do topo do Deck e do Extra e o valor que a carta guarda (GXP-236)" do
+    events = subject.from([
+      engine_message(30, [ 0, 1, 9, 0, 1, 39 ].pack("CL<L<CCL<")),
+      engine_message(42, [ 1, 1, 11, 1, 64, 0 ].pack("CL<L<CCL<")),
+      engine_message(160, loc(0, 8, 0, 5) + [ 5, 3000 ].pack("CQ<")),
+      engine_message(160, loc(1, 8, 2, 5) + [ 2, 44_095_762 ].pack("CQ<")),
+      engine_message(160, loc(0, 4, 1, 1) + [ 6, 9 << 20 ].pack("CQ<"))
+    ])
+
+    assert_equal [
+      { type: "reveal", team: 0, cards: [ { code: 9, controller: 0, location: 1, sequence: 39 } ], public: true },
+      { type: "reveal", team: 1, cards: [ { code: 11, controller: 1, location: 64, sequence: 0 } ], public: true },
+      { type: "hint", **at(0, 8, 0, 5), kind: "number", value: 3000 },
+      { type: "hint", **at(1, 8, 2, 5), kind: "card", value: 44_095_762 }
+    ], events
+  end
+
+  it "carta do Deck revelada a um só jogador fica escondida do outro; a revelada aos dois, não (GXP-236)" do
+    reveal = { type: "reveal", team: 1, cards: [ { code: 9, controller: 0, location: 1, sequence: 27 }, { code: 8, controller: 0, location: 2, sequence: 0 } ] }
+
+    assert_equal [ 9, 8 ], subject.mask(reveal, 1)[:cards].pluck(:code)
+    assert_equal [ 0, 8 ], subject.mask(reveal, 0)[:cards].pluck(:code)
+    assert_equal [ 9, 8 ], subject.mask(reveal.merge(public: true), 0)[:cards].pluck(:code)
+
+    hint = { type: "hint", code: 7, **at(1, 8, 0, 10), kind: "number", value: 1 }
+    assert_equal [ 7, 0 ], [ subject.mask(hint, 1)[:code], subject.mask(hint, 0)[:code] ]
+  end
+
+  it "separa as cartas reveladas a um jogador, somando as reveladas aos dois (GXP-236)" do
+    messages = [
+      engine_message(31, [ 1, 1, 9, 0, 1, 27 ].pack("CL<L<CCL<")),
+      engine_message(31, [ 0, 1, 8, 1, 2, 0 ].pack("CL<L<CCL<")),
+      engine_message(30, [ 0, 1, 7, 0, 1, 39 ].pack("CL<L<CCL<"))
+    ]
+
+    assert_equal [ 9, 7 ], subject.revealed(messages, 1).pluck(:code)
+    assert_equal [ 8, 7 ], subject.revealed(messages, 0).pluck(:code)
+  end
+
   it "o alvo com a face para baixo só o dono vê qual é" do
     target = { type: "target", cards: [ { code: 7, **at(1, 4, 0, 1) }, { code: 8, **at(1, 8, 2, 10) }, { code: 9, **at(1, 16, 0, 1) } ] }
 

@@ -179,6 +179,47 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal [ { "controller" => 0, "location" => 4, "sequence" => 2 } ], match.chain.last["targets"]
   end
 
+  it "a escolha logo depois de uma revelação guarda as cartas que quem responde viu (GXP-236)" do
+    match = empty_match
+    confirm = engine_message(31, [ 0, 1, 9, 1, 1, 27 ].pack("CL<L<CCL<"))
+    option = engine_message(14, [ 0, 2, 1, 2 ].pack("CCQ<Q<"))
+    Duel::Session.any_instance.stubs(:start).returns([ confirm, option ])
+    Matches::Game.new(match).start!
+
+    assert_equal [ { "code" => 9, "controller" => 1, "location" => 1, "sequence" => 27 } ], match.reload.prompt["revealed"]
+  end
+
+  it "a revelação para o outro jogador não entra na escolha (GXP-236)" do
+    match = empty_match
+    confirm = engine_message(31, [ 1, 1, 9, 0, 1, 27 ].pack("CL<L<CCL<"))
+    Duel::Session.any_instance.stubs(:start).returns([ confirm, engine_message(14, [ 0, 2, 1, 2 ].pack("CCQ<Q<")) ])
+    Matches::Game.new(match).start!
+
+    assert_not match.reload.prompt.key?("revealed")
+  end
+
+  it "o valor declarado fica na carta até ela sair do lugar ou voltar a zero (GXP-236)" do
+    match = empty_match
+    game = Matches::Game.new(match)
+    engine = Struct.new(:cards) { def query_location(*) = cards }.new([ { code: 17_078_030, position: 0x5 } ])
+    game.instance_variable_get(:@session).define_singleton_method(:with_engine) { |&block| block.call(engine) }
+    place = ->(controller, location, sequence) { { controller:, location:, sequence:, position: 0x5 } }
+    kept = -> { match.save! && match.reload.hints.map { |hint| hint.values_at("controller", "location", "sequence", "kind", "value") } }
+
+    game.send(:log, [ { type: "hint", **place.call(0, 8, 0), kind: "number", value: 3000 },
+                      { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 1 },
+                      { type: "hint", **place.call(0, 2, 0), kind: "number", value: 5 } ])
+    assert_equal [ [ 0, 8, 0, "number", 3000 ], [ 1, 4, 2, "turn", 1 ] ], kept.call
+    assert_equal 17_078_030, match.events.find { |event| event["type"] == "hint" }["code"]
+
+    game.send(:log, [ { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 2 },
+                      { type: "move", code: 17_078_030, from: place.call(0, 8, 0), to: place.call(0, 16, 0), reason: 0x1 } ])
+    assert_equal [ [ 1, 4, 2, "turn", 2 ] ], kept.call
+
+    game.send(:log, [ { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 0 } ])
+    assert_empty kept.call
+  end
+
   it "o prazo da pergunta é o da decisão ou o que sobra do banco do turno de quem joga" do
     travel_to(Time.zone.local(2026, 11, 15, 12)) do
       match = chamberlain_match

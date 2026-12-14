@@ -15,6 +15,22 @@ const at = (controller: number, location: number, sequence = 0, position = 0x1) 
   position,
 });
 
+test("carta revelada, carta do Deck vista só pelo outro e valor declarado (GXP-236)", () => {
+  const reveal = (team: number, codes: number[]) =>
+    line({ type: "reveal", team, cards: codes.map((code) => ({ code, ...at(0, 1) })) });
+  assert.equal(reveal(0, [46986414]), "Revelada: Mago Negro.");
+  assert.equal(reveal(1, [0]), "Syrus olhou uma carta do Deck.");
+  assert.equal(reveal(1, [0, 0]), "Syrus olhou 2 cartas do Deck.");
+  assert.equal(
+    line({ type: "hint", code: 46986414, ...at(0, 4), kind: "number", value: 3000 }),
+    "Valor declarado em Mago Negro: 3000.",
+  );
+  assert.equal(
+    line({ type: "hint", code: 0, ...at(1, 8), kind: "turn", value: 2 }),
+    "Contagem de turnos: 2.",
+  );
+});
+
 test("o turno, a Batalha e a compra viram uma linha para cada lado", () => {
   assert.equal(line({ type: "turn", team: 1 }), "Novo turno: vez de Syrus.");
   assert.equal(line({ type: "phase", phase: 0x08 }), "Fase de Batalha.");

@@ -30,7 +30,7 @@ module Economy
       challenges = progress[:new].map { |number| { number:, label: Challenges.label(number) } }
       lines = BonusCalculator.lines(stats.merge(challenges: progress[:total]))
       farm = AntiFarm.apply(lines.sum { |line| line[:dp] }, short: short? && challenges.empty?, earned_today: earned_today(user))
-      missions = missions(player, user, stats[:result] == :win && !short?)
+      missions = missions(player, user, stats[:result])
       player.update!(rewards: { lines:, cuts: farm[:cuts], challenges:, missions:, **credit(user, farm[:total]) })
     end
 
@@ -50,7 +50,9 @@ module Economy
         opponent_turn: @match.turn_team != player.team, duel:, character: character, **card_names(duel) }
     end
 
-    def missions(player, user, counts)
+    def missions(player, user, result)
+      counts = result == :win && !short?
+      PlayerRecord.count_mission!(user, result:, counts:)
       return [] unless counts
 
       player.update!(mission_win: true)

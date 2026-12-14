@@ -115,6 +115,41 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
   await expect(items).toHaveCount(2);
 });
 
+test("missão concluída mostra a barra cheia, mesmo com a contagem de agora menor", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  const obelisk = {
+    id: "torneio_obelisk_blue",
+    name: "Torneio Obelisk Blue",
+    goal: "Vencer 60 duelos",
+    reward: "Libera Banner of Courage e Sadie's Special Pack na loja",
+    progress: 35,
+    target: 60,
+    done: true,
+    repeats: false,
+  };
+  await page.route("**/api/missions", (route) =>
+    route.fulfill({ json: { data: [obelisk], meta: { hint: HINT } } }),
+  );
+  await page.route("**/api/daily_missions", (route) =>
+    route.fulfill({
+      json: { data: [{ ...daily[2], progress: 12500, done: true }], meta: { hint: DAILY_HINT } },
+    }),
+  );
+  await page.route("**/api/challenges", (route) =>
+    route.fulfill({ json: { data: { done: 1, total: 104, challenges } } }),
+  );
+  await page.goto("/desafios");
+
+  const mission = page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem");
+  await expect(mission).toContainText("Concluída");
+  await expect(mission.locator("progress")).toHaveJSProperty("value", 60);
+  const today = page.getByRole("region", { name: "Missões de hoje" }).getByRole("listitem");
+  await expect(today).toContainText("Concluída");
+  await expect(today.locator("progress")).toHaveJSProperty("value", 20000);
+});
+
 test("as listas só aparecem quando as três chegam, para a de cima não empurrar as outras", async ({
   page,
 }) => {

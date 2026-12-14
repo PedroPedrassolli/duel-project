@@ -162,7 +162,14 @@ farm de DP entre contas combinadas.
   não viu na prateleira aparece com o selo "Novo" (`users.seen_pack_ids`); abrir a loja
   manda `POST /api/shop/seen`, e o selo some na visita seguinte.
 - **Missões** (GXP-89, `Economy::Missions`, `db/seeds/missoes.yml`): contam as vitórias de
-  duelo que não é curto (`match_players.mission_win`). Até 20/11/2026 contava só até a 3ª
+  duelo que não é curto (`match_players.mission_win`). Desde o GXP-228 (13/12/2026), as
+  vitórias e a sequência ficam em `player_records.mission_wins` e `mission_streak`, somadas a
+  cada duelo: o duelo sai do banco 7 dias depois de acabar, e antes disso "Vencer 60 duelos"
+  virava "vencer 60 em 7 dias" (e a barra de quem já tinha concluído caía). A migração
+  preencheu com o histórico (`Economy::MissionCounters`: as vitórias do `player_records`, no
+  mínimo o alvo do torneio já concluído) e concluiu o torneio de quem já tinha passado do alvo.
+  Só "na semana" e "no mesmo domingo" ainda contam pelos duelos guardados, que cobrem esse
+  prazo. Missão concluída mostra sempre a barra cheia. Até 20/11/2026 contava só até a 3ª
   vitória do dia contra o mesmo oponente; saiu junto com o corte do DP. As de torneio liberam pacotes; a "carta da semana" dá a carta da vez, na ordem da
   lista, uma por semana ISO; a de 10 vitórias seguidas sorteia uma carta da lista e repete
   sempre (vitória que não conta não quebra nem soma a sequência). `mission_completions`
@@ -179,6 +186,12 @@ farm de DP entre contas combinadas.
   (sai antes da subida) e fica fora do teto diário, que é só de duelos. O resultado do duelo
   mostra a linha "Missão de hoje" e `/desafios` mostra as 6 com o progresso. O nome tem `%s`
   no lugar do número, que sai do objetivo (nenhum número escrito em dois lugares).
+  Em 13/12/2026 (GXP-228) os objetivos foram medidos em 90 duelos do computador (por duelo:
+  4 magias, 1,3 armadilha, 3,8 Invocações-Normal, 1,9 Especiais, 7.700 de dano de batalha,
+  6.300 direto e 1,5 monstro destruído em batalha) para cada dificuldade caber na sua faixa:
+  fácil 1 a 2 duelos, média 2 a 3, difícil 3 ou mais. Subiram dano de batalha (16.000),
+  dano direto (20.000) e dano (24.000); desceram destruir em batalha (4) e armadilhas (3). O
+  id não muda com o objetivo: ele é a chave do DP já pago no dia.
 - **Código secreto** (GXP-89, `Shop::Code`): os botões ↑ ↓ ← → × ○ da loja montam o código, e
   `POST /api/shop/codes` libera os pacotes da regra "codigo" para quem acertou
   (`code_unlocks`). Errar devolve 422 sem dizer nada do código; o Rack::Attack deixa 10

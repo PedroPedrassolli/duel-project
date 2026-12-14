@@ -3,6 +3,10 @@
 #   objetivo.duelos, vitorias e vitorias_contra_personagens: duelos do dia;
 #   objetivo.<contador>: soma do contador de Duel::Stats nos duelos do dia;
 #   nome: o %s vira o número do objetivo.
+# Faixa de cada dificuldade (medida em 90 duelos do computador em 13/12/2026): fácil pede 1 a 2
+# duelos, média 2 a 3 e difícil 3 ou mais.
+# O id é a chave do DP pago no dia e não muda, nem quando o objetivo muda: o número dele é o
+# objetivo de quando a missão nasceu.
 
 - id: jogar_2
   nome: "Jogar %s duelos"
@@ -38,19 +42,19 @@
   nome: "Causar %s de dano de batalha"
   dificuldade: media
   dp: 250
-  objetivo: { battle_damage: 8000 }
+  objetivo: { battle_damage: 16000 }
 
 - id: destruir_8_em_batalha
   nome: "Destruir %s monstros do oponente em batalha"
   dificuldade: media
   dp: 250
-  objetivo: { battle_destroyed: 8 }
+  objetivo: { battle_destroyed: 4 }
 
 - id: armadilhas_4
   nome: "Ativar %s armadilhas"
   dificuldade: media
   dp: 250
-  objetivo: { traps: 4 }
+  objetivo: { traps: 3 }
 
 - id: vencer_3
   nome: "Vencer %s duelos"
@@ -62,13 +66,13 @@
   nome: "Causar %s de dano"
   dificuldade: dificil
   dp: 500
-  objetivo: { damage: 20000 }
+  objetivo: { damage: 24000 }
 
 - id: ataques_diretos_8000
   nome: "Causar %s de dano com ataques diretos"
   dificuldade: dificil
   dp: 500
-  objetivo: { direct_damage: 8000 }
+  objetivo: { direct_damage: 20000 }
 
 - id: invocacoes_especiais_6
   nome: "Fazer %s Invocações-Especiais"

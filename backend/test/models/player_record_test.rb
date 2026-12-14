@@ -66,4 +66,16 @@ class PlayerRecordTest < ActiveSupport::TestCase
 
     assert_equal [ syrus.id ], PlayerRecord.pluck(:user_id)
   end
+
+  it "conta as vitórias das missões e a sequência: a vitória curta não soma nem quebra, derrota e empate zeram" do
+    [ [ :win, true ], [ :win, true ], [ :win, false ], [ :win, true ] ].each { |result, counts| PlayerRecord.count_mission!(jaden, result:, counts:) }
+
+    assert_equal [ 3, 3 ], PlayerRecord.find_by!(user: jaden).values_at(:mission_wins, :mission_streak)
+
+    PlayerRecord.count_mission!(jaden, result: :draw, counts: false)
+    PlayerRecord.count_mission!(jaden, result: :win, counts: true)
+    PlayerRecord.count_mission!(jaden, result: :loss, counts: false)
+
+    assert_equal [ 4, 0 ], PlayerRecord.find_by!(user: jaden).values_at(:mission_wins, :mission_streak)
+  end
 end

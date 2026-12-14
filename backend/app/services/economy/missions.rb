@@ -4,7 +4,6 @@ module Economy
     ONCE = "once"
     GOALS = { "vitorias" => "Vencer %d duelos", "vitorias_no_mesmo_domingo" => "Vencer %d duelos no mesmo domingo",
               "vitorias_na_semana" => "Vencer %d duelos na mesma semana", "vitorias_seguidas" => "Vencer %d duelos seguidos" }.freeze
-    STREAK_LOOKBACK = 200
 
     def self.all = @all ||= YAML.safe_load_file(FILE)
     def self.name_of(id) = all.find { |mission| mission["id"] == id }&.fetch("nome")
@@ -16,10 +15,9 @@ module Economy
     def progress
       self.class.all.map do |mission|
         goal, target = mission["objetivo"].first
-        value = count(goal)
+        finished = done.include?([ mission["id"], period(mission, nil) ])
         { id: mission["id"], name: mission["nome"], goal: format(GOALS.fetch(goal), target), reward: reward_text(mission),
-          progress: goal == "vitorias_seguidas" ? value % target : [ value, target ].min, target:,
-          done: done.include?([ mission["id"], period(mission, nil) ]), repeats: mission.key?("repete") }
+          progress: finished ? target : progress_of(goal, target), target:, done: finished, repeats: mission.key?("repete") }
       end
     end
 
@@ -35,6 +33,11 @@ module Economy
     private
 
     def done = @done ||= @user.mission_completions.pluck(:mission, :period)
+
+    def progress_of(goal, target)
+      value = count(goal)
+      goal == "vitorias_seguidas" ? value % target : [ value, target ].min
+    end
 
     def period(mission, match)
       case mission["repete"]
@@ -69,21 +72,17 @@ module Economy
     def count(goal)
       today = Date.current
       case goal
-      when "vitorias" then wins.size
-      when "vitorias_no_mesmo_domingo" then today.sunday? ? wins.count { |time| time.to_date == today } : 0
-      when "vitorias_na_semana" then wins.count { |time| time >= Time.current.beginning_of_week }
-      else streak
+      when "vitorias" then record&.mission_wins.to_i
+      when "vitorias_no_mesmo_domingo" then today.sunday? ? recent_wins.count { |time| time.to_date == today } : 0
+      when "vitorias_na_semana" then recent_wins.count { |time| time >= Time.current.beginning_of_week }
+      else record&.mission_streak.to_i
       end
     end
 
-    def wins
-      @wins ||= MatchPlayer.where(user_id: @user.id, mission_win: true).joins(:match).pluck("matches.finished_at").map(&:in_time_zone)
-    end
+    def record = @record ||= PlayerRecord.find_by(user_id: @user.id)
 
-    def streak
-      rows = MatchPlayer.where(user_id: @user.id).joins(:match).where(matches: { status: "finished" })
-                        .order("matches.finished_at DESC, matches.id DESC").limit(STREAK_LOOKBACK).pluck(:mission_win, :team, "matches.winner_team")
-      rows.take_while { |counts, team, winner| counts || winner == team }.count(&:first)
+    def recent_wins
+      @recent_wins ||= MatchPlayer.where(user_id: @user.id, mission_win: true).joins(:match).pluck("matches.finished_at").map(&:in_time_zone)
     end
   end
 end

@@ -1,5 +1,5 @@
 class PlayerRecord < ApplicationRecord
-  COUNTERS = %w[player_wins player_losses player_draws character_wins character_losses character_draws surrenders streak best_streak].freeze
+  COUNTERS = %w[player_wins player_losses player_draws character_wins character_losses character_draws surrenders streak best_streak mission_wins mission_streak].freeze
 
   belongs_to :user
 
@@ -35,6 +35,14 @@ class PlayerRecord < ApplicationRecord
     end
   end
 
+  def self.count_mission!(user, result:, counts:)
+    record = create_or_find_by!(user_id: user.id)
+    record.with_lock do
+      record.count_mission(result:, counts:)
+      record.save!
+    end
+  end
+
   def self.outcome(winner_team, finish_reason, team)
     result = if winner_team.nil? then "draws" elsif winner_team == team then "wins" else "losses" end
     { result:, surrendered: result == "losses" && finish_reason == "surrender" }
@@ -45,6 +53,11 @@ class PlayerRecord < ApplicationRecord
     increment(:surrenders) if surrendered
     self.streak = result == "wins" ? streak + 1 : 0
     self.best_streak = [ best_streak, streak ].max
+  end
+
+  def count_mission(result:, counts:)
+    increment(:mission_wins) if counts
+    self.mission_streak = if counts then mission_streak + 1 elsif result == :win then mission_streak else 0 end
   end
 
   def summary

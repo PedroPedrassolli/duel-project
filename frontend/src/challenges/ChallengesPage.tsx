@@ -64,7 +64,11 @@ export function ChallengesPage() {
                 </p>
                 <h3>{mission.name}</h3>
                 <p className="mission-progress">
-                  <progress value={mission.progress} max={mission.target} aria-hidden="true" />
+                  <progress
+                    value={mission.done ? mission.target : mission.progress}
+                    max={mission.target}
+                    aria-hidden="true"
+                  />
                   <span>
                     {mission.done
                       ? "Concluída"
@@ -88,7 +92,11 @@ export function ChallengesPage() {
                   {mission.goal}. {mission.reward}.
                 </p>
                 <p className="mission-progress">
-                  <progress value={mission.progress} max={mission.target} aria-hidden="true" />
+                  <progress
+                    value={mission.done ? mission.target : mission.progress}
+                    max={mission.target}
+                    aria-hidden="true"
+                  />
                   <span>
                     {mission.done
                       ? mission.repeats

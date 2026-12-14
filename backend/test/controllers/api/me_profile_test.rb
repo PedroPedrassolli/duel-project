@@ -109,14 +109,15 @@ class Api::MeProfileTest < ActionDispatch::IntegrationTest
 
   it "a exportação traz o avatar e o histórico de duelos; apagar a conta leva os dois" do
     jaden.update!(avatar: "red")
-    PlayerRecord.create!(user: jaden, player_wins: 1, best_streak: 1, streak: 1)
+    PlayerRecord.create!(user: jaden, player_wins: 1, best_streak: 1, streak: 1, mission_wins: 1, mission_streak: 1)
     log_in
     get export_api_me_path
 
     file = JSON.parse(response.body)
     assert_equal "red", file.dig("account", "avatar")
     assert_equal({ "player_wins" => 1, "player_losses" => 0, "player_draws" => 0, "character_wins" => 0, "character_losses" => 0,
-                   "character_draws" => 0, "surrenders" => 0, "streak" => 1, "best_streak" => 1 }, file["duel_record"])
+                   "character_draws" => 0, "surrenders" => 0, "streak" => 1, "best_streak" => 1, "mission_wins" => 1, "mission_streak" => 1 },
+                 file["duel_record"])
 
     delete api_me_path, params: { password: "duelista123" }, as: :json
     assert_equal [ 204, 0 ], [ response.status, PlayerRecord.count ]

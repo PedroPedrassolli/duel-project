@@ -15,6 +15,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     match = Match.create!(mode: "1x1", banlist: true, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: at - 10.minutes, finished_at: at,
                           status: "finished", winner_team: result == :loss ? 1 : 0)
     match.players.create!(user:, team: 0, seat: 0, deck: {}, mission_win: result == :win)
+    PlayerRecord.count_mission!(user, result: result == :loss ? :loss : :win, counts: result == :win)
     match
   end
 
@@ -83,5 +84,27 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       assert_equal 0, state("visitante_do_abismo")[:progress]
       assert_match(/\ADá uma carta sorteada entre Illusion Gate, .* e Monster Reborn\z/, state("visitante_do_abismo")[:reward])
     end
+  end
+
+  it "torneio continua contando as vitórias depois que os duelos saem do banco" do
+    travel_to(Time.zone.local(2026, 11, 2, 12)) { award(9) }
+    travel_to(Time.zone.local(2026, 11, 12, 12)) do
+      Matches::Cleanup.call
+
+      assert_equal 0, Match.count
+      assert_equal [ 9, false ], state("torneio_slifer_red").values_at(:progress, :done)
+      assert_includes award.pluck(:name), "Torneio Slifer Red"
+    end
+  end
+
+  it "missão concluída mostra a barra cheia, mesmo quando a contagem de agora é menor" do
+    travel_to(SUNDAY) { award(5) }
+    travel_to(SUNDAY + 1.day) do
+      assert_equal [ 5, 5, true ], state("campeonato_de_domingo").values_at(:progress, :target, :done)
+    end
+    PlayerRecord.find_by!(user:).update!(mission_wins: 3)
+    MissionCompletion.create!(user:, mission: "torneio_obelisk_blue", period: Economy::Missions::ONCE)
+
+    assert_equal [ 60, 60, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
   end
 end

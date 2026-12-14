@@ -169,6 +169,8 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     4.times { surrender(match) }
     assert_equal [ true, false ], Match.last.players.order(:team).pluck(:mission_win)
     assert_equal [ { "name" => "Torneio Slifer Red", "card" => nil, "packs" => [ "Test of Luck" ] } ], rewards(jaden, Match.last)["missions"]
+    assert_equal [ 4, 4 ], jaden.player_record.reload.values_at(:mission_wins, :mission_streak)
+    assert_equal [ 0, 0 ], syrus.player_record.reload.values_at(:mission_wins, :mission_streak)
   end
 
   it "quem apagou a conta fica de fora" do

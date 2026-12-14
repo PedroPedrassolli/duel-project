@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byGroup, nextCharacter, rematchCharacter, type Character } from "./api.ts";
+import { byGroup, nextCharacter, pickGroup, rematchCharacter, type Character } from "./api.ts";
 
 const character = (id: string, group: string, position: number): Character => ({
   id,
   position,
   name: id,
   description: "",
-  group: { id: group, name: group.toUpperCase() },
+  group: { id: group, name: group.toUpperCase(), short: group },
   deck: "",
   bonus: 60 * position,
   wins: 0,
@@ -56,4 +56,17 @@ test("a revanche sugerida é o personagem vencido que dá mais DP, e o último n
     "yugi",
   );
   assert.equal(rematchCharacter([open, character("syrus", "alunos", 5)]), undefined);
+});
+
+test("a aba aberta é a pedida no endereço; se não houver, a do próximo desafio; senão, a primeira", () => {
+  const groups = byGroup([
+    character("chumley", "alunos", 1),
+    character("zane", "chefes", 2),
+    character("yugi", "lendas", 3),
+  ]);
+
+  assert.equal(pickGroup(groups, ["lendas", "chefes"])?.id, "lendas");
+  assert.equal(pickGroup(groups, ["nao-existe", "chefes"])?.id, "chefes");
+  assert.equal(pickGroup(groups, [null, undefined])?.id, "alunos");
+  assert.equal(pickGroup([], ["alunos"]), undefined);
 });

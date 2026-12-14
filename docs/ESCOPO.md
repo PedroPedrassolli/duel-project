@@ -165,6 +165,7 @@
 - A dificuldade vem do deck e de como o computador joga: os alunos erram de propósito às vezes, os chefes menos e as lendas jogam o melhor que sabem. Nunca de cartas a mais ou de ver o que o jogador tem.
 - A jogada do computador aparece uma ação de cada vez (GXP-156): uns 0,7 s por ação nas animações normais e 0,35 s nas rápidas, com "Pular"; com as animações desligadas, de uma vez. A sua pergunta só abre no fim, e recarregar mostra o fim sem repetir. O corte do duelo de menos de 2 minutos continua.
 - Sem banlist nos dois lados: os decks dos personagens no jogo de referência também não seguem a dele.
+- **Tela:** um grupo por vez, em abas com quantos o jogador já venceu de cada grupo (GXP-229). Abre no grupo do próximo desafio, e a aba escolhida fica no endereço (`?grupo=`). No computador, os personagens do grupo ficam numa grade de 2 a 4 cartões por linha; no celular, numa lista.
 
 ### 3.9 Fora do escopo
 - Computador que aprende ou que trapaceia (o da 3.10 segue regras simples, com a mesa que um jogador veria).

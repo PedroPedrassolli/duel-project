@@ -5,22 +5,22 @@ const character = (
   id: string,
   name: string,
   position: number,
-  group: [string, string],
+  group: [string, string, string],
   extra: Record<string, unknown>,
 ) => ({
   id,
   name,
   position,
   description: `O deck de ${name}.`,
-  group: { id: group[0], name: group[1] },
+  group: { id: group[0], name: group[1], short: group[2] },
   deck: `Deck de ${name}`,
   bonus: 60 * position,
   wins: 0,
   ...extra,
 });
 
-const ALUNOS: [string, string] = ["alunos", "Alunos da Academia"];
-const LENDAS: [string, string] = ["lendas", "Lendas de Duel Monsters"];
+const ALUNOS: [string, string, string] = ["alunos", "Alunos da Academia", "Alunos"];
+const LENDAS: [string, string, string] = ["lendas", "Lendas de Duel Monsters", "Lendas"];
 
 const CHARACTERS = [
   character("chumley", "Chumley", 1, ALUNOS, {
@@ -119,17 +119,26 @@ test("sem conexão, os personagens dizem o que houve e tentam de novo", async ({
   await expect(page.locator("ol.characters > li").first()).toBeVisible();
 });
 
-test("a lista em grupos, na ordem: vencido, liberado e bloqueado com a dica", async ({ page }) => {
+test("um grupo por vez: abre no do próximo desafio e a aba escolhida fica no endereço", async ({
+  page,
+}) => {
   await mockSession(page, { loggedIn: true });
   await mockCharacters(page);
   await page.goto("/personagens");
 
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "Alunos da Academia",
-    "Lendas de Duel Monsters",
-  ]);
+  const tabs = page.getByRole("group", { name: "Grupos de personagens" });
+  await expect(
+    tabs.getByRole("button", {
+      name: "Alunos 1 de 2 vencidos, com o próximo desafio",
+      pressed: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos", pressed: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Alunos da Academia"]);
   const items = page.locator("ol.characters > li");
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(2);
   await expect(items.nth(0)).toContainText("Vencido 2 vezes");
   await expect(items.nth(0)).toContainText("Primeira vitória: a carta Master of Oz.");
   await expect(items.nth(1)).toContainText("Toda vitória: +120 DP.");
@@ -137,10 +146,21 @@ test("a lista em grupos, na ordem: vencido, liberado e bloqueado com a dica", as
   await expect(items.nth(1)).toContainText("Próximo desafio");
   await expect(items.nth(0)).not.toContainText("Próximo desafio");
   await expect(page.getByRole("button", { name: "Duelar contra Syrus" })).toBeVisible();
-  await expect(items.nth(2)).toContainText("Vença Kaiba para liberar.");
-  await expect(page.getByRole("button", { name: "Duelar contra Yugi" })).toHaveCount(0);
-  await expect(page.locator("ol.characters").nth(1)).toHaveAttribute("start", "14");
   await expectAccessible(page);
+
+  await tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos" }).click();
+  await expect(page).toHaveURL(/\/personagens\?grupo=lendas$/);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Lendas de Duel Monsters"]);
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText("Vença Kaiba para liberar.");
+  await expect(page.getByRole("button", { name: "Duelar contra Yugi" })).toHaveCount(0);
+  await expect(page.locator("ol.characters")).toHaveAttribute("start", "14");
+
+  await page.reload();
+  await expect(
+    tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos", pressed: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Lendas de Duel Monsters"]);
 });
 
 test("duelar abre o modal do deck e começa o duelo com o deck escolhido", async ({ page }) => {

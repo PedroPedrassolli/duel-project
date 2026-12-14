@@ -1,6 +1,7 @@
 import { CardImage } from "../catalog/CardImage.tsx";
 import { IMAGE_WIDTHS, displayName } from "../catalog/cards.ts";
 import { useCardLanguage } from "../catalog/language.ts";
+import { formatNumber } from "../format.ts";
 import { type Character } from "./api.ts";
 
 export function CharacterItem(props: {
@@ -21,15 +22,15 @@ export function CharacterItem(props: {
       <span className="character-card">
         <CardImage card={card} size="m" width={IMAGE_WIDTHS.m} height={391} lazy />
       </span>
-      <div className="character-text">
+      <div className="character-head">
         {props.next && <p className="character-next">Próximo desafio</p>}
         <h3>{character.name}</h3>
-        <p>{character.description}</p>
         <p className="hint">
           {cardName && <>Primeira vitória: a carta {cardName}. </>}
-          Toda vitória: +{character.bonus} DP.
+          Toda vitória: +{formatNumber(character.bonus)} DP.
         </p>
       </div>
+      <p className="character-description">{character.description}</p>
       <div className="character-action">
         {character.status === "locked" ? (
           <p className="character-lock">{character.unlock_hint}</p>

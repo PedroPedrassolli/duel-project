@@ -10,6 +10,7 @@ describe Characters::Roster do
     _(roster.map(&:position)).must_equal (1..30).to_a
     _(roster.chunk_while { |one, other| one.group == other.group }.map { |group| group.first.group.id })
       .must_equal %w[alunos sombras rivais professores chefes lendas]
+    _(roster.map(&:group).uniq.map(&:short)).must_equal %w[Alunos Cavaleiros Rivais Professores Chefes Lendas]
     _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 18 + [ 3 ] * 4
   end
 

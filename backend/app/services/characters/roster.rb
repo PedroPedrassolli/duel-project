@@ -3,7 +3,7 @@ module Characters
     FILE = Rails.root.join("db/seeds/jogo/personagens.yml")
     FIRST_MULTIPLIER = 40
 
-    Group = Data.define(:id, :name, :skill)
+    Group = Data.define(:id, :name, :short, :skill)
     Deck = Data.define(:name, :level, :source, :swaps, :main, :extra) do
       def card_names = (main.keys + extra.keys).uniq
     end
@@ -26,7 +26,7 @@ module Characters
 
     def load
       data = YAML.safe_load_file(FILE)
-      groups = data["grupos"].to_h { |group| [ group["id"], Group.new(id: group["id"], name: group["nome"], skill: group["computador"]) ] }
+      groups = data["grupos"].to_h { |group| [ group["id"], Group.new(id: group["id"], name: group["nome"], short: group["curto"], skill: group["computador"]) ] }
       data["personagens"].each_with_index.map do |character, index|
         Character.new(id: character["id"], position: index + 1, name: character["nome"], group: groups.fetch(character["grupo"]),
                       description: character["descricao"], signature: character["carta_simbolo"], deck: deck(character["deck"]))

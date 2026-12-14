@@ -2,7 +2,8 @@
 
 - **Data:** 21/11/2026
 - **Situação:** aceita (GXP-100). O computador, a API e a tela entram em GXP-101 a GXP-103.
-  Ampliada em 13/12/2026 (GXP-226): de 14 para 30 personagens (item 12).
+  Ampliada em 13/12/2026 (GXP-226): de 14 para 30 personagens (item 12), com o bônus do
+  item 6 refeito no GXP-227.
 
 ## Contexto
 
@@ -42,9 +43,11 @@ aqui deve ser possível vencer."
    seguem a banlist dele (o Chumley tem Monster Reborn e Heavy Storm). O deck do jogador só
    precisa valer sem banlist.
 6. **Prêmio:** o DP do duelo como contra um amigo, sem o bônus "vitória em rede", mais um
-   bônus na vitória proporcional à posição na ordem: 840 DP vezes a posição dividida pelo
-   total, arredondado, então o último sempre paga 840 (com 30 personagens, 28 no Chumley; com
-   14, eram 60 vezes a posição). Na
+   bônus na vitória que cresce com a ordem, e cresce cada vez mais: a posição vezes um
+   multiplicador que começa em 40 e sobe 1 a cada personagem (`posição × (39 + posição)`).
+   Com 30 personagens: Chumley 40, Syrus 82, Kagemaru 742, Zane 1.342 e Yugi 2.070; cada
+   degrau paga 2 DP a mais que o anterior. Até 13/12/2026 eram 60 vezes a posição (840 no
+   Yugi, então o 14º). Na
    primeira vitória contra cada personagem, a carta-símbolo dele vai para a coleção, uma vez
    só. **Desistir ou deixar o tempo passar contra o computador paga como duelo curto**: sem
    isso, bastaria começar um duelo e desistir depois de 3 turnos para levar o prêmio de 300.

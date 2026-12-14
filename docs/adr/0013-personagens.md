@@ -93,7 +93,13 @@ aqui deve ser possível vencer."
 10. **Receita** (`POST /api/characters/:id/recipe`; GXP-154), como no Link Evolution: depois de
     vencer o personagem, o deck dele vira um deck do jogador (`Decks::Recipe`), só com as
     cópias que ele tem, e pode ficar incompleto, como rascunho. A resposta traz o que falta,
-    com os pacotes onde cada carta sai. Conta no limite de decks da conta.
+    com os pacotes onde cada carta sai. Conta no limite de decks da conta. Desde o GXP-234 a
+    tela confere antes de criar: `GET /api/characters/:id/recipe` devolve quantas cópias do
+    deck existem, quantas o jogador tem e o que falta, sem gravar nada, e também só vale para
+    quem já venceu o personagem (senão a conferência mostraria o deck dele antes do duelo).
+    As duas rotas ficam no `Api::Characters::RecipesController`. A cópia aparece na tela dos
+    personagens ("Usar como receita") e na lista de decks ("Copiar deck de personagem", com
+    os personagens vencidos por grupo).
 11. **A jogada do computador aparece um passo por vez** (GXP-156). O `settle` guarda, depois de
     cada resposta dele que mudou a mesa (mais que fase e turno), a mesa vista pelo jogador com
     os eventos do passo (`Matches::Frames`, o mesmo quadro do replay) em `matches.frames`. A

@@ -3,11 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { ApiError } from "../api.ts";
 import { useSession } from "../account/api.ts";
-import { useDecks, createDeck, importDeckList, type CreatedDeck } from "./api.ts";
+import { DECK_LIMIT, useDecks, createDeck, importDeckList, type CreatedDeck } from "./api.ts";
+import { RecipeDialog } from "../characters/RecipeDialog.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { queryKeys } from "../queryKeys.ts";
-
-const DECK_LIMIT = 50;
 
 export function DecksPage() {
   const session = useSession();
@@ -17,6 +16,7 @@ export function DecksPage() {
   const client = useQueryClient();
   const [kind, setKind] = useState("text");
   const [content, setContent] = useState("");
+  const [copying, setCopying] = useState(false);
 
   const open = ({ data, meta }: CreatedDeck) => {
     client.invalidateQueries({ queryKey: queryKeys.decks });
@@ -66,7 +66,7 @@ export function DecksPage() {
           {failure instanceof ApiError ? failure.message : "Sem conexão. Tente de novo."}
         </p>
       )}
-      <p>
+      <p className="deck-actions">
         <button
           type="button"
           className="cta"
@@ -75,6 +75,15 @@ export function DecksPage() {
           onClick={() => create.mutate()}
         >
           Criar deck novo
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={atLimit}
+          aria-describedby={atLimit ? "deck-limit" : undefined}
+          onClick={() => setCopying(true)}
+        >
+          Copiar deck de personagem
         </button>
       </p>
       {atLimit && (
@@ -94,6 +103,8 @@ export function DecksPage() {
           ))}
         </ul>
       )}
+
+      {copying && <RecipeDialog onClose={() => setCopying(false)} />}
 
       <h2>Importar deck</h2>
       <form className="form" onSubmit={submit}>

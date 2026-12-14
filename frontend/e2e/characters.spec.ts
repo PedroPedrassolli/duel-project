@@ -58,7 +58,7 @@ async function mockCharacters(page: Page, { decks = DECKS } = {}) {
   await page.route("**/api/decks", (route) => route.fulfill({ json: { data: decks } }));
 }
 
-test("o deck do personagem vencido vira receita: cria o deck e diz o que falta, com o pacote", async ({
+test("o deck do personagem vencido vira receita: diz o que falta antes de criar, com o pacote", async ({
   page,
 }) => {
   await mockSession(page, { loggedIn: true });
@@ -69,38 +69,44 @@ test("o deck do personagem vencido vira receita: cria o deck e diz o que falta, 
       { id: 2, name: "Des Koala", card_type: "Monster" },
     ],
   });
-  const recipe = {
-    deck_id: 7,
-    name: "Deck de Chumley (Chumley)",
-    missing: [
-      { card_id: 1, quantity: 1, packs: [{ id: 10, name: "Pacote dos Coalas" }] },
-      { card_id: 2, quantity: 2, packs: [] },
-    ],
-  };
-  const created = page.waitForRequest("**/api/characters/chumley/recipe");
-  await page.route("**/api/characters/chumley/recipe", (route) =>
-    route.fulfill({ status: 201, json: { data: recipe } }),
-  );
+  const missing = [
+    { card_id: 1, quantity: 1, packs: [{ id: 10, name: "Pacote dos Coalas" }] },
+    { card_id: 2, quantity: 2, packs: [] },
+  ];
+  let posted = false;
+  await page.route("**/api/characters/chumley/recipe", (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ json: { data: { cards: 45, owned: 42, missing } } });
+    }
+    posted = true;
+    return route.fulfill({
+      status: 201,
+      json: { data: { deck_id: 7, name: "Deck de Chumley (Chumley)", missing } },
+    });
+  });
   await page.goto("/personagens");
 
   await expect(page.getByRole("button", { name: /Usar como receita/ })).toHaveCount(1);
   await page.getByRole("button", { name: "Usar como receita o deck de Chumley" }).click();
   const dialog = page.getByRole("dialog", { name: "Receita: Deck de Chumley" });
-  await dialog.getByRole("button", { name: "Criar o deck" }).click();
-  await created;
-
-  await expect(dialog.getByRole("status")).toHaveText("Deck criado: Deck de Chumley (Chumley).");
+  await expect(dialog.getByRole("status")).toHaveText("Você tem 42 de 45 cartas desse deck.");
   await expect(
     dialog.getByRole("list", { name: "Faltam 3 cartas" }).getByRole("listitem"),
   ).toHaveText([
     "Big Koala (1 cópia, sai em Pacote dos Coalas)",
     "Des Koala (2 cópias, não sai em pacote)",
   ]);
+  expect(posted).toBe(false);
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Criar o deck" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Deck criado: Deck de Chumley (Chumley).");
+  expect(posted).toBe(true);
+  await expect(dialog.getByRole("list", { name: "Faltam 3 cartas" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Abrir no Deck Edit" })).toHaveAttribute(
     "href",
     "/decks/7",
   );
-  await expectAccessible(page);
 });
 
 test("sem conexão, os personagens dizem o que houve e tentam de novo", async ({ page }) => {

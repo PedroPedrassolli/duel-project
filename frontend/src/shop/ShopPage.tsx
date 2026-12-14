@@ -129,7 +129,13 @@ export function ShopPage() {
         open={codeOpen}
         onClose={() => setCodeOpen(false)}
       >
-        <SecretCode onUnlocked={() => client.invalidateQueries({ queryKey: queryKeys.shop })} />
+        <SecretCode
+          onUnlocked={() => {
+            for (const key of [queryKeys.shop, queryKeys.session, queryKeys.collection]) {
+              client.invalidateQueries({ queryKey: key });
+            }
+          }}
+        />
       </PlainDialog>
       {shop.isError && (
         <LoadError what="a loja" error={shop.error} onRetry={() => void shop.refetch()} />

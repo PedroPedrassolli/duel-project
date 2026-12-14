@@ -4,14 +4,15 @@
 #   regra: o que vale aqui (escopo, 3.4). Online não existe história, parceiro do jogo,
 #   minigame nem torneio: quando a regra original tem uma alternativa por nível, % ou
 #   desafios, fica a alternativa. Quando não tem, o pacote sai por uma missão do GX
-#   Project (backend/db/seeds/missoes.yml), como o Pedro decidiu no Anexo C.
+#   Project (backend/db/seeds/missoes.yml), como o Pedro decidiu no Anexo C. O
+#   reconhecimento de UMD virou um código secreto por disco (backend/db/seeds/codigos.yml).
 # Tipos de regra:
 #   sempre                  desde o início
 #   dia                     só no dia da semana; a partir de nivel_libera, todo dia
 #   nivel                   a partir do nível
 #   porcentagem_de_pacote   ter a porcentagem das cartas de outro pacote
 #   porcentagem_do_total    ter a porcentagem de todas as cartas do jogo
-#   codigo                  digitar o código na loja
+#   codigo                  digitar na loja o código indicado (o id em codigos.yml)
 #   todos_os_desafios       concluir todos os desafios
 #   qualquer                vale qualquer uma das regras da lista
 #   missao                  concluir a missão indicada
@@ -63,10 +64,20 @@
     - { regra: todos_os_desafios }
     - { regra: nivel, nivel: 50 }
 
-"Crush On You": { regra: todos_os_desafios, original: "reconhecimento de UMD do primeiro jogo da série, ou todos os desafios" }
-"Champion's Pack": { regra: todos_os_desafios, original: "reconhecimento de UMD do segundo jogo da série, ou todos os desafios" }
+"Crush On You":
+  regra: qualquer
+  regras:
+    - { regra: codigo, codigo: disco_do_primeiro_jogo }
+    - { regra: todos_os_desafios }
+  original: "reconhecimento de UMD do primeiro jogo da série, ou todos os desafios"
+"Champion's Pack":
+  regra: qualquer
+  regras:
+    - { regra: codigo, codigo: disco_do_segundo_jogo }
+    - { regra: todos_os_desafios }
+  original: "reconhecimento de UMD do segundo jogo da série, ou todos os desafios"
 "Ms. Dorothy's Special Pack": { regra: todos_os_desafios, original: "todos os desafios, ou terminar o jogo com a Dorothy; só com ela no balcão" }
-"Midday Constellation": { regra: codigo, codigo: "↑ ↑ ↓ ↓ ← → ← → × ○", original: "código Konami digitado na loja" }
+"Midday Constellation": { regra: codigo, codigo: konami, original: "código Konami digitado na loja" }
 
 "Test of Luck": { regra: missao, missao: torneio_slifer_red, original: "50.000 pontos no minigame Destiny Number 21, ou vencer o torneio Slifer Red" }
 "Dramatic a la carte": { regra: missao, missao: torneio_ra_yellow, original: "100.000 pontos no minigame Survival Dodge Ball, ou vencer o torneio Ra Yellow" }

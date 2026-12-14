@@ -37,9 +37,10 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
     assert_equal({ available: false, hint: "Conclua a missão Torneio Slifer Red.", progress: nil }, check(mission))
     assert check(mission, missions: [ "torneio_slifer_red" ])[:available]
 
-    code = { "regra" => "codigo", "codigo" => "↑ ↑ ↓ ↓" }
+    code = { "regra" => "codigo", "codigo" => "konami" }
     assert_equal({ available: false, hint: "Digite o código secreto na loja.", progress: nil }, check(code))
-    assert check(code, codes: [ "↑↑↓↓" ])[:available]
+    assert check(code, codes: [ "↑↑↓↓←→←→×○" ])[:available]
+    refute check({ "regra" => "codigo", "codigo" => "nenhum" }, codes: [ "" ])[:available]
   end
 
   it "qualquer uma das regras libera, e a dica junta as que faltam" do

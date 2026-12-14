@@ -1,4 +1,5 @@
-# Cartas que no jogo saem fora dos pacotes: por download (DLC) e num minigame.
+# Cartas que no jogo saem fora dos pacotes: por download (DLC), num minigame e no reconhecimento
+# de UMD (ler o disco do primeiro ou do segundo jogo da série).
 # Gerado por `bin/rails dados:jogo`: não edite à mão.
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 dlc:
@@ -7,3 +8,7 @@ dlc:
 minigame:
   fonte: 4407420
   cartas: ["Illusion Gate","Sabatiel - The Philosopher's Stone","Raigeki","Pot of Greed","Monster Reborn"]
+umd:
+  fonte: 4402297
+  primeiro_jogo: ["Slifer the Sky Dragon","The Winged Dragon of Ra"]
+  segundo_jogo: ["Obelisk the Tormentor"]

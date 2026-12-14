@@ -37,7 +37,7 @@ class Api::CharactersController < Api::BaseController
     unlocked = progress.unlocked?(character)
     { id: character.id, position: character.position, name: character.name, description: character.description,
       group: character.group.to_h.slice(:id, :name, :short), deck: character.deck.name, bonus: character.victory_bonus,
-      signature: card && { id: card.id, name: card.name, name_pt: card.name_pt, image: card.image_code }.compact,
+      signature: card&.summary,
       wins:, status: status(wins, unlocked),
       unlock_hint: ("Vença #{Characters::Roster.before(character).name} para liberar." unless unlocked) }.compact
   end

@@ -117,6 +117,13 @@ module GameData
       text.scan(/\[\[([^\]|]+)/).flatten.map(&:strip)
     end
 
+    def disc_cards(text)
+      text.lines.filter_map do |line|
+        game, card = links(line)
+        [ game[/(\d+)\z/, 1]&.to_i || 1, card ] if card
+      end
+    end
+
     def destiny_cards(text)
       text.scan(/^\*\s*\[\[([^\]|]+)[^\n]*\|D\]\]/).flatten.map(&:strip)
     end

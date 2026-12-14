@@ -29,12 +29,13 @@ aqui deve ser possível vencer."
    atual, que é o do `cartas.yml`. Para cada personagem ficou um deck com o tema dele no anime
    (coalas do Chumley, Armed Dragon do Chazz, Ancient Gear do Crowler, Neos do Jaden...).
 3. **Yugi, Kaiba e Joey não estão no jogo de referência.** Usam o deck deles em outro jogo da
-   série. O do Joey cabe inteiro no pool; nos outros dois, 7 cartas não existem aqui e foram
-   trocadas por cartas que eles usam no anime: no Kaiba, Obelisk the Tormentor por Vorse
-   Raider e 2 The Melody of Awakening Dragon por Trade-In; no Yugi, Slifer the Sky Dragon por
-   Dark Magician Girl, Black Illusion por Dark Magic Attack e 2 Dark Renewal por Magical Hats e
+   série. O do Joey cabe inteiro no pool; nos outros dois, 5 cartas não existem aqui e foram
+   trocadas por cartas que eles usam no anime: no Kaiba, 2 The Melody of Awakening Dragon por
+   Trade-In; no Yugi, Black Illusion por Dark Magic Attack e 2 Dark Renewal por Magical Hats e
    Spellbinding Circle. A Dark Magician Girl (do jogo de referência) tem as mesmas 2 trocas do
-   Dark Renewal. As trocas ficam escritas no YAML.
+   Dark Renewal. As trocas ficam escritas no YAML. Obelisk the Tormentor (Kaiba) e Slifer the
+   Sky Dragon (Yugi) também tinham sido trocados, por Vorse Raider e Dark Magician Girl, e
+   voltaram ao deck quando os deuses entraram no pool pelos códigos dos discos (GXP-233).
 4. **`db/seeds/jogo/personagens.yml`, escrito à mão** a partir dessas listas, com a revisão de
    cada página como fonte (sem o título, que tem o nome do jogo; ADR 0003). Um teste confere
    cada deck contra o pool: carta com código na engine, de 40 a 60 no Main, até 15 no Extra

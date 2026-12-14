@@ -74,7 +74,8 @@
 | Match (melhor de 3) com Side Deck | **Removido** em 22/11/2026: cada partida é um duelo, e quem quiser joga a revanche |
 | Calendário do jogo (dia da semana) | Dia da semana real, no fuso America/Sao_Paulo |
 | Pacotes por UMD/nota de prova | Liberados por **desafios** equivalentes (mapeamento na F0) |
-| Códigos secretos na loja | Mantidos (campo de código na loja) |
+| Reconhecimento de UMD (ler o disco de outro jogo da série) | Um **código secreto por disco** (GXP-233): 10.000 DP, as cartas daquele disco e o pacote dele |
+| Códigos secretos na loja | Mantidos (botão "Código secreto" no topo da loja) |
 | Cartas de DLC | Entram nos pacotes ou no conversor, conforme a lista do jogo |
 | Bônus de história concluída | Removido |
 | Bônus de duelista (90 × nível do deck do NPC) | 90 × faixa de nível do oponente (1–10) |
@@ -113,6 +114,7 @@
 - Regras de disponibilidade suportadas: sempre; dia da semana, com nível que libera todos os dias; nível mínimo; % de outro pacote; % de todas as cartas; código secreto; desafio concluído; qualquer uma de várias regras. Pacote bloqueado aparece com a dica de como liberar. A regra de cada pacote está em `backend/db/seeds/jogo/disponibilidade.yml` (ADR 0006).
 - Compra de 1 ou 10 pacotes, abertos um por vez. Na de 10, "Ver tudo" pula as aberturas e mostra todas as cartas numa lista, as novas primeiro e depois por raridade, com quantas vieram; dali dá para voltar a qualquer pacote (GXP-151). O sorteio é feito no servidor, com semente registrada, e cada abertura fica guardada. Toda a compra roda numa transação, com chave de idempotência.
 - Probabilidade por raridade: o jogo de referência não informa (Anexo B). Cada carta do pacote sorteia primeiro a raridade, com os pesos comum 75, rara 18, super rara 5 e ultra rara 2 (padrão, no admin), só entre as raridades que o pacote tem, e depois uma carta dessa raridade, em que a carta que o jogador ainda não tem pesa 3 e a que ele já tem pesa 1 (GXP-211, 06/12/2026; a que sai conta como dele no resto da compra). A última carta do pacote é a de raridade aumentada: sai rara ou melhor (ADR 0005). Ultra rara garantida (GXP-212, 06/12/2026, inspirada no Hearthstone, no Genshin e no Master Duel): a partir do 12º pacote do mesmo tipo sem ultra rara, a chance da última carta sair ultra rara sobe a cada pacote, e no 20º ela é garantida; o contador zera quando sai uma, vem do histórico de aberturas e a loja mostra quanto falta.
+- **Códigos secretos** (GXP-89; prêmios no GXP-233, 14/12/2026, a pedido do Pedro): ficam em `backend/db/seeds/codigos.yml`, cada um com os pacotes que libera e, se tiver, um prêmio pago uma vez por conta. Além do código Konami (*Midday Constellation*), dois códigos fazem o papel do reconhecimento de UMD: o do disco do primeiro jogo da série dá 10.000 DP, Slifer, o Dragão Celeste e O Dragão Alado de Rá e libera *Crush On You*; o do segundo dá 10.000 DP e Obelisco, o Atormentador e libera *Champion's Pack*. Os dois pacotes continuam saindo também por todos os desafios. O DP do código não conta para o nível. Nenhuma missão dava essas cartas nem DP.
 - **Filtros da loja** (GXP-230, 14/12/2026, a pedido do Pedro): buscar pacote ou carta (pelo nome do pacote ou de uma carta dele, em português ou inglês, sem acento; o pacote diz qual carta tem), situação (todos, liberados, dá para comprar com o DP de agora, trancados), só com cartas que faltam e ordem (do jogo, mais baratos, mais caros, mais cartas faltando). Ficam no endereço, como os filtros da coleção.
 - **Conversor:** de 10 a 99 cartas repetidas (nunca uma carta que está num deck sem cópia sobrando) → 1 carta do grupo da quantidade, igual à tabela do jogo. Na tela (GXP-214, 06/12/2026): busca, filtro de tipo, "Guardar 1, 2 ou 3 cópias de cada" (só sobra o que passa disso e do que o deck usa), ordem por mais repetidas ou nome, tocar na carta soma uma cópia e "Escolher sozinho" junta N repetidas, começando pelas que mais sobram.
 
@@ -406,7 +408,7 @@ Fontes: Yugipedia (CC BY-SA, dar crédito), guias do GameFAQs e Supercheats (só
 - [x] LP da dupla no Tag (8000?) Sim, 8000, configurável. (O Tag saiu do escopo em 20/11/2026.)
 - [x] Destiny Draw vem ligado por padrão? Sim.
 - [x] O layout das telas (seção 1.3) bate com o que você lembra? Algo marcante ficou de fora? Inspirado no GX, com interface original, bonita e simples.
-- [x] O que cada pacote de UMD/nota de prova deve exigir aqui? Pela fonte: os dois pacotes de UMD também saem no jogo por "todos os desafios", e fica essa regra.
+- [x] O que cada pacote de UMD/nota de prova deve exigir aqui? Pela fonte: os dois pacotes de UMD também saem no jogo por "todos os desafios", e fica essa regra. Em 14/12/2026 (GXP-233) o Pedro pediu os códigos dos discos: os dois pacotes saem pelo código ou por todos os desafios.
 - [x] Como liberar os 8 pacotes que no jogo dependem de minigame, torneio ou história? Por missões (3.5): cada pacote ficou com o torneio que o jogo já dava como alternativa.
 - [x] Como conseguir aqui as cartas que no jogo saem só por DLC (13) ou num minigame (5)? Por missões (3.5): a carta da semana, na ordem dos downloads, e o visitante do abismo.
 - [x] Você lembra quanto DP sobe um nível? Regra inspirada no jogo: 1 nível a cada 1.000 DP ganhos (3.5). Em 20/11/2026 ficou a cada 300 e em 06/12/2026 a cada 1.200, os dois a pedido do Pedro.

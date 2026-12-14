@@ -13,6 +13,9 @@ mesmo domínio e no mesmo repositório.
 ## Decisão
 
 1. **Rotas:** `GET /api/cards`, `GET /api/cards/:id`, `GET /api/packs` e `GET /api/banlists`.
+   Desde o GXP-230, cada pacote de `/api/packs` traz `card_ids` (as cartas dele, uns 20 KB a
+   mais sem compressão), para a busca da loja achar o pacote por uma carta sem baixar os
+   detalhes de todas.
    Sem versão no caminho (`/api/v1`): quando o contrato mudar, o front muda no mesmo PR.
    Sem chave de API e sem CORS: o catálogo é público e o front está no mesmo domínio.
 2. **Catálogo na memória:** `Catalog::Snapshot` lê cartas, pacotes e banlists uma vez e guarda

@@ -406,7 +406,9 @@ test("sem DP para mais um, Abrir outro desativa e diz quanto falta", async ({ pa
   await expect(dialog).toContainText("Faltam 30 DP para abrir outro.");
 });
 
-test("o código secreto se monta nos botões e libera o pacote", async ({ page }) => {
+test("no topo da loja, o conversor e o código secreto, que se monta nos botões e libera o pacote", async ({
+  page,
+}) => {
   await mockShop(page);
   const sent: unknown[] = [];
   await page.route("**/api/shop/codes", (route) => {
@@ -419,19 +421,32 @@ test("o código secreto se monta nos botões e libera o pacote", async ({ page }
   });
   await page.goto("/loja");
 
-  const send = page.getByRole("button", { name: "Enviar o código" });
+  const tools = page.locator(".shop-tools");
+  await expect(tools.getByRole("link", { name: "Conversor de cartas" })).toHaveAttribute(
+    "href",
+    "/loja/conversor",
+  );
+  const shelfTop = await page.locator("ul.shelf").boundingBox();
+  const toolsTop = await tools.boundingBox();
+  expect(toolsTop?.y ?? Infinity).toBeLessThan(shelfTop?.y ?? 0);
+  await tools.getByRole("button", { name: "Código secreto" }).click();
+  const dialog = page.getByRole("dialog", { name: "Código secreto" });
+
+  const send = dialog.getByRole("button", { name: "Enviar o código" });
   await expect(send).toBeDisabled();
-  await page.getByRole("button", { name: "Xis" }).click();
+  await dialog.getByRole("button", { name: "Xis" }).click();
   await send.click();
-  await expect(page.getByRole("alert")).toHaveText("Esse código não libera nada.");
+  await expect(dialog.getByRole("alert")).toHaveText("Esse código não libera nada.");
   await expectAccessible(page);
 
-  await page.getByRole("button", { name: "Apagar" }).click();
-  await page.getByRole("button", { name: "Cima" }).click();
-  await page.getByRole("button", { name: "Baixo" }).click();
-  await expect(page.getByLabel("Código digitado")).toHaveText("↑↓");
+  await dialog.getByRole("button", { name: "Apagar" }).click();
+  await dialog.getByRole("button", { name: "Cima" }).click();
+  await dialog.getByRole("button", { name: "Baixo" }).click();
+  await expect(dialog.getByLabel("Código digitado")).toHaveText("↑↓");
   await send.click();
-  await expect(page.getByText("Pacote liberado: Midday Constellation.")).toBeVisible();
-  await expect(page.getByLabel("Código digitado")).toHaveText("…");
+  await expect(dialog.getByText("Pacote liberado: Midday Constellation.")).toBeVisible();
+  await expect(dialog.getByLabel("Código digitado")).toHaveText("…");
   expect(sent).toEqual([{ code: "×" }, { code: "↑↓" }]);
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await expect(dialog).toBeHidden();
 });

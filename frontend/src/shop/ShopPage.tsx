@@ -11,6 +11,7 @@ import { buyPacks, markPacksSeen, useRetryKey, useShop, type ShopPack } from "./
 import { Opening, type Opened } from "./Opening.tsx";
 import { PackCover } from "./PackCover.tsx";
 import { SecretCode } from "./SecretCode.tsx";
+import { PlainDialog } from "../PlainDialog.tsx";
 import { ShopFilters } from "./ShopFilters.tsx";
 import {
   MIN_CARD_SEARCH,
@@ -65,6 +66,7 @@ export function ShopPage() {
     return () => clearTimeout(timer);
   }, [client, shopReady]);
   const [opened, setOpened] = useState<Opened | null>(null);
+  const [codeOpen, setCodeOpen] = useState(false);
   const purchaseKey = useRetryKey();
   const buy = useMutation({
     mutationFn: ({ pack, count }: { pack: ShopPack; count: 1 | 10 }) =>
@@ -100,14 +102,35 @@ export function ShopPage() {
   return (
     <main className="page shop-page">
       <h1>Loja</h1>
-      {shop.data && (
-        <>
-          <p className="shop-balance">
-            Você tem <strong>{formatNumber(shop.data.balance)} DP</strong>. Nível {shop.data.level}.
+      {(shop.data || shop.isError) && (
+        <div className="shop-head">
+          {shop.data && (
+            <p className="shop-balance">
+              Você tem <strong>{formatNumber(shop.data.balance)} DP</strong>. Nível{" "}
+              {shop.data.level}.
+            </p>
+          )}
+          <p className="shop-tools">
+            <Link className="cta secondary" to="/loja/conversor">
+              Conversor de cartas
+            </Link>
+            <button type="button" className="cta secondary" onClick={() => setCodeOpen(true)}>
+              Código secreto
+            </button>
           </p>
-          <p className="hint">Nos pacotes, carta que você ainda não tem sai 3 vezes mais.</p>
-        </>
+        </div>
       )}
+      {shop.data && (
+        <p className="hint">Nos pacotes, carta que você ainda não tem sai 3 vezes mais.</p>
+      )}
+      <PlainDialog
+        id="secret-code-title"
+        title="Código secreto"
+        open={codeOpen}
+        onClose={() => setCodeOpen(false)}
+      >
+        <SecretCode onUnlocked={() => client.invalidateQueries({ queryKey: queryKeys.shop })} />
+      </PlainDialog>
       {shop.isError && (
         <LoadError what="a loja" error={shop.error} onRetry={() => void shop.refetch()} />
       )}
@@ -221,18 +244,6 @@ export function ShopPage() {
           </li>
         ))}
       </ul>
-      {(shop.data || shop.isError) && (
-        <>
-          <section className="converter-link" aria-labelledby="converter-link-title">
-            <h2 id="converter-link-title">Conversor de cartas</h2>
-            <p>
-              Troque de 10 a 99 cartas repetidas por 1 carta.{" "}
-              <Link to="/loja/conversor">Abrir o conversor</Link>
-            </p>
-          </section>
-          <SecretCode onUnlocked={() => client.invalidateQueries({ queryKey: queryKeys.shop })} />
-        </>
-      )}
       {opened && (
         <Opening
           opened={opened}

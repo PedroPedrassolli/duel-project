@@ -15,6 +15,7 @@ class User < ApplicationRecord
   has_many :code_unlocks, dependent: :delete_all
   has_many :card_conversions, dependent: :delete_all
   has_many :character_wins, dependent: :delete_all
+  has_many :character_unlocks, dependent: :delete_all
   has_many :decks, dependent: :destroy
   has_one :room_player, dependent: :delete
   has_many :owned_rooms, class_name: "Room", foreign_key: :owner_id, inverse_of: :owner, dependent: :destroy

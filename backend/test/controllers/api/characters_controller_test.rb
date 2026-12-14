@@ -25,12 +25,12 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
     get api_characters_path
 
     data = response.parsed_body["data"]
-    chumley, syrus, blair = data["characters"].first(3)
-    assert_equal 14, data["characters"].size
-    assert_equal [ "beaten", 2, 60, "Master of Oz", "alunos", "Oz Show" ],
+    chumley, syrus, hassleberry = data["characters"].first(3)
+    assert_equal 30, data["characters"].size
+    assert_equal [ "beaten", 2, 28, "Master of Oz", "alunos", "Oz Show" ],
                  [ chumley["status"], chumley["wins"], chumley["bonus"], chumley.dig("signature", "name"), chumley.dig("group", "id"), chumley["deck"] ]
     assert_equal [ "unlocked", nil, nil ], [ syrus["status"], syrus["unlock_hint"], syrus["signature"] ]
-    assert_equal [ "locked", "Vença Syrus para liberar." ], blair.values_at("status", "unlock_hint")
+    assert_equal [ "locked", "Vença Syrus para liberar." ], hassleberry.values_at("status", "unlock_hint")
   end
 
   it "começa o duelo com um deck do jogador e a mesa mostra o personagem" do

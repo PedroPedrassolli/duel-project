@@ -2,6 +2,7 @@
 
 - **Data:** 21/11/2026
 - **Situação:** aceita (GXP-100). O computador, a API e a tela entram em GXP-101 a GXP-103.
+  Ampliada em 13/12/2026 (GXP-226): de 14 para 30 personagens (item 12).
 
 ## Contexto
 
@@ -12,10 +13,15 @@ aqui deve ser possível vencer."
 
 ## Decisão
 
-1. **14 personagens, nesta ordem:** alunos da Academia (Chumley, Syrus, Blair, Alexis, Chazz,
-   Bastion), chefes (Zane, Crowler, Jesse, Aster, Jaden) e lendas de Duel Monsters (Joey, Kaiba
-   e o Yugi por último). Vencer um libera o próximo. O grupo diz como o computador joga: 1 nos
-   alunos (erra de propósito às vezes), 2 nos chefes e 3 nas lendas.
+1. **30 personagens, nesta ordem, em seis grupos:** alunos da Academia (Chumley, Syrus,
+   Hassleberry, Blair, Alexis, Chazz, Bastion, Atticus), Cavaleiros das Sombras (Titan, Abidos,
+   Don Zaloog, Camula, Tania, Kagemaru), rivais e vilões (Adrian, Professor Viper, Yubel, Axel,
+   Sartorius), professores (Bonaparte, Professor Banner), chefes (Zane, Crowler, Jesse, Aster,
+   Jaden) e lendas de Duel Monsters (Dark Magician Girl, Joey, Kaiba e o Yugi por último). Vencer
+   um libera o próximo. O grupo diz como o computador joga: 1 nos alunos (erra de propósito às
+   vezes), 2 nos Cavaleiros, nos rivais, nos professores e nos chefes, e 3 nas lendas. Até
+   13/12/2026 eram 14: os alunos sem Hassleberry e Atticus, os chefes e as lendas sem a Dark
+   Magician Girl.
 2. **O deck de cada um é o do jogo de referência.** As páginas de personagem da Yugipedia têm a
    lista completa de cada deck que ele usa no jogo, com um nível de 1 a 10. Foram lidas pela API
    em 21/11/2026 e cada nome de carta passou pelos redirecionamentos da Yugipedia até o nome
@@ -26,7 +32,8 @@ aqui deve ser possível vencer."
    trocadas por cartas que eles usam no anime: no Kaiba, Obelisk the Tormentor por Vorse
    Raider e 2 The Melody of Awakening Dragon por Trade-In; no Yugi, Slifer the Sky Dragon por
    Dark Magician Girl, Black Illusion por Dark Magic Attack e 2 Dark Renewal por Magical Hats e
-   Spellbinding Circle. As trocas ficam escritas no YAML.
+   Spellbinding Circle. A Dark Magician Girl (do jogo de referência) tem as mesmas 2 trocas do
+   Dark Renewal. As trocas ficam escritas no YAML.
 4. **`db/seeds/jogo/personagens.yml`, escrito à mão** a partir dessas listas, com a revisão de
    cada página como fonte (sem o título, que tem o nome do jogo; ADR 0003). Um teste confere
    cada deck contra o pool: carta com código na engine, de 40 a 60 no Main, até 15 no Extra
@@ -35,7 +42,9 @@ aqui deve ser possível vencer."
    seguem a banlist dele (o Chumley tem Monster Reborn e Heavy Storm). O deck do jogador só
    precisa valer sem banlist.
 6. **Prêmio:** o DP do duelo como contra um amigo, sem o bônus "vitória em rede", mais um
-   bônus na vitória de 60 DP vezes a posição na ordem (60 no Chumley, 840 no Yugi). Na
+   bônus na vitória proporcional à posição na ordem: 840 DP vezes a posição dividida pelo
+   total, arredondado, então o último sempre paga 840 (com 30 personagens, 28 no Chumley; com
+   14, eram 60 vezes a posição). Na
    primeira vitória contra cada personagem, a carta-símbolo dele vai para a coleção, uma vez
    só. **Desistir ou deixar o tempo passar contra o computador paga como duelo curto**: sem
    isso, bastaria começar um duelo e desistir depois de 3 turnos para levar o prêmio de 300.
@@ -92,6 +101,23 @@ aqui deve ser possível vencer."
     contra personagens: 4,2 quadros por jogada em média (12 no máximo), uns 2 KB por quadro e
     31 KB na maior jogada, gravados na mesma escrita da partida. Contra o computador a mesa não
     consulta o servidor sozinha: nada muda sem uma jogada do jogador.
+
+12. **Os 16 personagens de 13/12/2026 (GXP-226).** Das 282 páginas de personagem lidas na
+    Yugipedia, 121 têm decks no jogo de referência (446 decks; 428 cabem inteiros no pool) e 43
+    são do anime. O Pedro escolheu os 16 mais conhecidos que faltavam. Para cada um ficou o deck
+    mais forte que cabe inteiro no pool **sem mexer na banlist do jogador** (o importador libera
+    as cópias que um personagem usa, e vários decks de nível 8 a 10 trariam Graceful Charity,
+    Cyber Jar ou Painful Choice) e, entre esses, o do tema dele no anime (Volcanic Doomfire no
+    Axel, Terrorking Archfiend no Titan, Amazonas puras na Tania). Ficaram de fora:
+    o Jim (os fósseis dele não têm script), as lendas novas (o outro jogo não tem deck delas que
+    caiba no pool) e os 76 alunos criados para o jogo.
+    - **Ninguém perde o que já tinha liberado.** Encaixar personagens no meio da fila trancaria
+      quem estava liberado por ter vencido o anterior antigo. A migração grava em
+      `character_unlocks` o que cada jogador tinha liberado na ordem antiga e a nova trancaria
+      (`Characters::Unlocks.keep`, com a ordem antiga escrita na migração), e o `Progress`
+      considera esses registros. Também ficou liberado, sempre, quem o jogador já venceu: dá
+      para enfrentar de novo mesmo com um personagem novo antes dele na ordem.
+    - Os registros entram no arquivo da LGPD (`kept_unlocks`) e saem com a conta.
 
 ## Consequências
 

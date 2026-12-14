@@ -9,6 +9,9 @@
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 grupos:
   - { id: alunos, nome: "Alunos da Academia", computador: 1 }
+  - { id: sombras, nome: "Cavaleiros das Sombras", computador: 2 }
+  - { id: rivais, nome: "Rivais e vilões", computador: 2 }
+  - { id: professores, nome: "Professores", computador: 2 }
   - { id: chefes, nome: "Chefes", computador: 2 }
   - { id: lendas, nome: "Lendas de Duel Monsters", computador: 3 }
 personagens:
@@ -90,6 +93,42 @@ personagens:
         - { nome: "Ambulance Rescueroid", quantidade: 3 }
         - { nome: "Steam Gyroid", quantidade: 3 }
         - { nome: "Super Vehicroid Jumbo Drill", quantidade: 3 }
+  - id: hassleberry
+    nome: "Hassleberry"
+    grupo: alunos
+    descricao: "Rá Amarelo. Dinossauros e o Ultimate Tyranno."
+    carta_simbolo: "Ultimate Tyranno"
+    deck:
+      nome: "My Dinosaur-san"
+      nivel: 4
+      fonte: 5399133
+      principal:
+        - { nome: "Sabersaurus", quantidade: 2 }
+        - { nome: "Black Stego", quantidade: 2 }
+        - { nome: "Black Veloci", quantidade: 2 }
+        - { nome: "Destroyersaurus", quantidade: 2 }
+        - { nome: "Gilasaurus", quantidade: 3 }
+        - { nome: "Hyper Hammerhead", quantidade: 2 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Sauropod Brachion", quantidade: 1 }
+        - { nome: "Super Conductor Tyranno", quantidade: 1 }
+        - { nome: "Ultimate Tyranno", quantidade: 3 }
+        - { nome: "Big Bang Shot", quantidade: 2 }
+        - { nome: "Big Evolution Pill", quantidade: 2 }
+        - { nome: "Brain Control", quantidade: 1 }
+        - { nome: "Card Destruction", quantidade: 1 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Jurassic World", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Tail Swipe", quantidade: 1 }
+        - { nome: "The Shallow Grave", quantidade: 3 }
+        - { nome: "Trade-In", quantidade: 3 }
+        - { nome: "Jurassic Impact", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
   - id: blair
     nome: "Blair"
     grupo: alunos
@@ -242,6 +281,500 @@ personagens:
         - { nome: "Destruction Ring", quantidade: 1 }
         - { nome: "Mirror Force", quantidade: 1 }
         - { nome: "Spiritual Water Art - Aoi", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+  - id: atticus
+    nome: "Atticus"
+    grupo: alunos
+    descricao: "Obelisco Azul, irmão da Alexis. Dragões de Olhos Vermelhos."
+    carta_simbolo: "Red-Eyes Darkness Metal Dragon"
+    deck:
+      nome: "Dark Dragon's Wingbeat"
+      nivel: 8
+      fonte: 5876661
+      principal:
+        - { nome: "Red-Eyes Black Dragon", quantidade: 3 }
+        - { nome: "Blizzard Dragon", quantidade: 3 }
+        - { nome: "Masked Dragon", quantidade: 3 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Lancer Dragonute", quantidade: 2 }
+        - { nome: "Black Dragon's Chick", quantidade: 2 }
+        - { nome: "Red-Eyes Darkness Metal Dragon", quantidade: 3 }
+        - { nome: "Red-Eyes Wyvern", quantidade: 3 }
+        - { nome: "Ancient Rules", quantidade: 1 }
+        - { nome: "Dragon's Mirror", quantidade: 2 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Inferno Fire Blast", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Nobleman of Crossout", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Stamping Destruction", quantidade: 3 }
+        - { nome: "Birthright", quantidade: 2 }
+        - { nome: "Dragon's Rage", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+      extra:
+        - { nome: "Five-Headed Dragon", quantidade: 3 }
+  - id: titan
+    nome: "Titan"
+    grupo: sombras
+    descricao: "Cavaleiro das Sombras. Arquidemônios na Arena Sombria."
+    carta_simbolo: "Terrorking Archfiend"
+    deck:
+      nome: "Dark Duel - Premium"
+      nivel: 4
+      fonte: 5605313
+      principal:
+        - { nome: "Archfiend Soldier", quantidade: 3 }
+        - { nome: "Archfiend General", quantidade: 3 }
+        - { nome: "Desrook Archfiend", quantidade: 3 }
+        - { nome: "Imprisoned Queen Archfiend", quantidade: 1 }
+        - { nome: "Infernalqueen Archfiend", quantidade: 2 }
+        - { nome: "Skull Archfiend of Lightning", quantidade: 2 }
+        - { nome: "Summoner Monk", quantidade: 2 }
+        - { nome: "Terrorking Archfiend", quantidade: 3 }
+        - { nome: "Archfiend's Oath", quantidade: 1 }
+        - { nome: "Axe of Despair", quantidade: 2 }
+        - { nome: "Falling Down", quantidade: 3 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Pandemonium", quantidade: 3 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Archfiend's Roar", quantidade: 1 }
+        - { nome: "Battle-Scarred", quantidade: 2 }
+        - { nome: "Dust Tornado", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Widespread Ruin", quantidade: 2 }
+  - id: abidos
+    nome: "Abidos"
+    grupo: sombras
+    descricao: "Cavaleiro das Sombras. O faraó dos sarcófagos e dos zumbis."
+    carta_simbolo: "Spirit of the Pharaoh"
+    deck:
+      nome: "King's Judgment"
+      nivel: 4
+      fonte: 5399089
+      principal:
+        - { nome: "Clown Zombie", quantidade: 3 }
+        - { nome: "Des Lacooda", quantidade: 2 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Pyramid Turtle", quantidade: 3 }
+        - { nome: "Royal Keeper", quantidade: 2 }
+        - { nome: "Ryu Kokki", quantidade: 2 }
+        - { nome: "Soul-Absorbing Bone Tower", quantidade: 3 }
+        - { nome: "Spirit of the Pharaoh", quantidade: 1 }
+        - { nome: "Spirit Reaper", quantidade: 1 }
+        - { nome: "Zombie Master", quantidade: 2 }
+        - { nome: "Amulet of Ambition", quantidade: 1 }
+        - { nome: "Book of Life", quantidade: 3 }
+        - { nome: "Card of Safe Return", quantidade: 2 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "The Second Sarcophagus", quantidade: 1 }
+        - { nome: "The Third Sarcophagus", quantidade: 1 }
+        - { nome: "Zombie World", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "The First Sarcophagus", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Tutan Mask", quantidade: 2 }
+  - id: zaloog
+    nome: "Don Zaloog"
+    grupo: sombras
+    descricao: "Cavaleiro das Sombras. O bando dos Escorpiões das Trevas."
+    carta_simbolo: "Don Zaloog"
+    deck:
+      nome: "Scorpion Poison"
+      nivel: 6
+      fonte: 5399115
+      principal:
+        - { nome: "Dark Scorpion - Cliff the Trap Remover", quantidade: 1 }
+        - { nome: "D.D. Assailant", quantidade: 2 }
+        - { nome: "D.D. Warrior Lady", quantidade: 1 }
+        - { nome: "Dark Scorpion - Chick the Yellow", quantidade: 1 }
+        - { nome: "Dark Scorpion - Gorg the Strong", quantidade: 1 }
+        - { nome: "Dark Scorpion - Meanae the Thorn", quantidade: 3 }
+        - { nome: "Don Zaloog", quantidade: 3 }
+        - { nome: "Exiled Force", quantidade: 2 }
+        - { nome: "Golem Sentry", quantidade: 3 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Dark Scorpion - Tragedy of Love", quantidade: 2 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Lightning Vortex", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
+        - { nome: "Rush Recklessly", quantidade: 2 }
+        - { nome: "Shrink", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "United We Stand", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Robbin' Goblin", quantidade: 3 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Trap Dustshoot", quantidade: 1 }
+  - id: camula
+    nome: "Camula"
+    grupo: sombras
+    descricao: "Cavaleira das Sombras. A vampira e seus servos da noite."
+    carta_simbolo: "Vampire Genesis"
+    deck:
+      nome: "My Ideal City"
+      nivel: 6
+      fonte: 5630032
+      principal:
+        - { nome: "Giant Rat", quantidade: 2 }
+        - { nome: "Goblin Zombie", quantidade: 2 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Patrician of Darkness", quantidade: 1 }
+        - { nome: "Pyramid Turtle", quantidade: 3 }
+        - { nome: "Spirit Reaper", quantidade: 1 }
+        - { nome: "Vampire Genesis", quantidade: 1 }
+        - { nome: "Vampire Lady", quantidade: 2 }
+        - { nome: "Vampire Lord", quantidade: 2 }
+        - { nome: "Vampire's Curse", quantidade: 2 }
+        - { nome: "Zombie Master", quantidade: 2 }
+        - { nome: "Book of Life", quantidade: 2 }
+        - { nome: "Brain Control", quantidade: 1 }
+        - { nome: "Call of the Mummy", quantidade: 2 }
+        - { nome: "Card of Safe Return", quantidade: 2 }
+        - { nome: "Creature Swap", quantidade: 2 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Nobleman of Crossout", quantidade: 1 }
+        - { nome: "Overpowering Eye", quantidade: 2 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Zombie World", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Raigeki Break", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+  - id: tania
+    nome: "Tania"
+    grupo: sombras
+    descricao: "Cavaleira das Sombras. As guerreiras Amazonas."
+    carta_simbolo: "Amazoness Tiger"
+    deck:
+      nome: "Third Amazoness Unit"
+      nivel: 7
+      fonte: 5399113
+      principal:
+        - { nome: "Amazoness Blowpiper", quantidade: 2 }
+        - { nome: "Amazoness Chain Master", quantidade: 2 }
+        - { nome: "Amazoness Fighter", quantidade: 2 }
+        - { nome: "Amazoness Paladin", quantidade: 3 }
+        - { nome: "Amazoness Swords Woman", quantidade: 3 }
+        - { nome: "Amazoness Tiger", quantidade: 2 }
+        - { nome: "Command Knight", quantidade: 3 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Gaia Power", quantidade: 2 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Lightning Vortex", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Rush Recklessly", quantidade: 2 }
+        - { nome: "Shrink", quantidade: 2 }
+        - { nome: "Smashing Ground", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Amazoness Archers", quantidade: 2 }
+        - { nome: "Mask of Restrict", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Royal Oppression", quantidade: 3 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+  - id: kagemaru
+    nome: "Kagemaru"
+    grupo: sombras
+    descricao: "O chefe dos Cavaleiros das Sombras. As três Feras Sagradas."
+    carta_simbolo: "Raviel, Lord of Phantasms"
+    deck:
+      nome: "The Lord of Phantasms"
+      nivel: 8
+      fonte: 6027299
+      principal:
+        - { nome: "Caius the Shadow Monarch", quantidade: 3 }
+        - { nome: "Gorz the Emissary of Darkness", quantidade: 1 }
+        - { nome: "Legendary Fiend", quantidade: 2 }
+        - { nome: "Lord of Dark Summons", quantidade: 1 }
+        - { nome: "Metabo Globster", quantidade: 3 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Mystic Tomato", quantidade: 3 }
+        - { nome: "Raviel, Lord of Phantasms", quantidade: 3 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Snipe Hunter", quantidade: 1 }
+        - { nome: "Spirit Reaper", quantidade: 1 }
+        - { nome: "Brain Control", quantidade: 1 }
+        - { nome: "Creature Swap", quantidade: 2 }
+        - { nome: "Fallen Paradise", quantidade: 2 }
+        - { nome: "Fiend's Sanctuary", quantidade: 2 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Smashing Ground", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Dimensional Prison", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Sakuretsu Armor", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Widespread Ruin", quantidade: 2 }
+  - id: adrian
+    nome: "Adrian"
+    grupo: rivais
+    descricao: "Aluno de intercâmbio. Os monstros-nuvem que mudam de forma."
+    carta_simbolo: "Cloudian - Eye of the Typhoon"
+    deck:
+      nome: "Undulating Cloud"
+      nivel: 4
+      fonte: 5399129
+      principal:
+        - { nome: "Cloudian - Acid Cloud", quantidade: 3 }
+        - { nome: "Cloudian - Altus", quantidade: 2 }
+        - { nome: "Cloudian - Cirrostratus", quantidade: 3 }
+        - { nome: "Cloudian - Eye of the Typhoon", quantidade: 1 }
+        - { nome: "Cloudian - Ghost Fog", quantidade: 2 }
+        - { nome: "Cloudian - Nimbusman", quantidade: 3 }
+        - { nome: "Cloudian - Poison Cloud", quantidade: 2 }
+        - { nome: "Cloudian - Sheep Cloud", quantidade: 2 }
+        - { nome: "Cloudian - Storm Dragon", quantidade: 2 }
+        - { nome: "Cloudian Squall", quantidade: 3 }
+        - { nome: "Diamond-Dust Cyclone", quantidade: 1 }
+        - { nome: "Fog Control", quantidade: 1 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Salvage", quantidade: 2 }
+        - { nome: "Summon Cloud", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Natural Disaster", quantidade: 1 }
+        - { nome: "Raging Cloudian", quantidade: 1 }
+        - { nome: "Rain Storm", quantidade: 1 }
+        - { nome: "Spirit Barrier", quantidade: 3 }
+  - id: viper
+    nome: "Professor Viper"
+    grupo: rivais
+    descricao: "O professor do terceiro ano. Serpentes venenosas e Vennominaga."
+    carta_simbolo: "Vennominaga the Deity of Poisonous Snakes"
+    deck:
+      nome: "Venom Lake"
+      nivel: 5
+      fonte: 5399139
+      principal:
+        - { nome: "Venom Cobra", quantidade: 3 }
+        - { nome: "Interplanetary Invader \"A\"", quantidade: 2 }
+        - { nome: "Iron Chain Snake", quantidade: 2 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Vennominaga the Deity of Poisonous Snakes", quantidade: 2 }
+        - { nome: "Vennominon the King of Poisonous Snakes", quantidade: 3 }
+        - { nome: "Venom Serpent", quantidade: 3 }
+        - { nome: "Venom Snake", quantidade: 3 }
+        - { nome: "Messenger of Peace", quantidade: 3 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Snake Rain", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Terraforming", quantidade: 2 }
+        - { nome: "Venom Swamp", quantidade: 3 }
+        - { nome: "Limit Reverse", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Offering to the Snake Deity", quantidade: 1 }
+        - { nome: "Rise of the Snake Deity", quantidade: 2 }
+        - { nome: "Snake Deity's Command", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Wall of Revealing Light", quantidade: 1 }
+  - id: yubel
+    nome: "Yubel"
+    grupo: rivais
+    descricao: "O espírito que ama o Jaden demais. Yubel e suas formas."
+    carta_simbolo: "Yubel"
+    deck:
+      nome: "A Grudge for Love"
+      nivel: 5
+      fonte: 5399127
+      principal:
+        - { nome: "Apprentice Magician", quantidade: 2 }
+        - { nome: "Gorz the Emissary of Darkness", quantidade: 1 }
+        - { nome: "Hand of Nephthys", quantidade: 2 }
+        - { nome: "Montage Dragon", quantidade: 1 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Mystic Tomato", quantidade: 3 }
+        - { nome: "Sacred Phoenix of Nephthys", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Snipe Hunter", quantidade: 1 }
+        - { nome: "Spirit Reaper", quantidade: 1 }
+        - { nome: "The Calculator", quantidade: 2 }
+        - { nome: "Yubel", quantidade: 2 }
+        - { nome: "Yubel - Terror Incarnate", quantidade: 2 }
+        - { nome: "Fires of Doomsday", quantidade: 2 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Silent Doom", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Crush Card Virus", quantidade: 1 }
+        - { nome: "Damage Condenser", quantidade: 1 }
+        - { nome: "Dark Illusion", quantidade: 2 }
+        - { nome: "Interdimensional Matter Transporter", quantidade: 2 }
+        - { nome: "Limit Reverse", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Raigeki Break", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+  - id: axel
+    nome: "Axel"
+    grupo: rivais
+    descricao: "Aluno de intercâmbio. Vulcânicos que queimam o oponente."
+    carta_simbolo: "Volcanic Doomfire"
+    deck:
+      nome: "Fire Bullet"
+      nivel: 6
+      fonte: 5767189
+      principal:
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Solar Flare Dragon", quantidade: 2 }
+        - { nome: "Volcanic Blaster", quantidade: 1 }
+        - { nome: "Volcanic Counter", quantidade: 2 }
+        - { nome: "Volcanic Doomfire", quantidade: 2 }
+        - { nome: "Volcanic Hammerer", quantidade: 2 }
+        - { nome: "Volcanic Rocket", quantidade: 2 }
+        - { nome: "Volcanic Scattershot", quantidade: 3 }
+        - { nome: "Volcanic Shell", quantidade: 3 }
+        - { nome: "Volcanic Slicer", quantidade: 2 }
+        - { nome: "Big Bang Shot", quantidade: 1 }
+        - { nome: "Blaze Accelerator", quantidade: 2 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Pot of Avarice", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Tri-Blaze Accelerator", quantidade: 2 }
+        - { nome: "Volcanic Wall", quantidade: 2 }
+        - { nome: "Wild Fire", quantidade: 1 }
+        - { nome: "Backfire", quantidade: 2 }
+        - { nome: "Dimension Wall", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Widespread Ruin", quantidade: 2 }
+  - id: sartorius
+    nome: "Sartorius"
+    grupo: rivais
+    descricao: "Líder da Sociedade da Luz. As cartas de tarô da Força Arcana."
+    carta_simbolo: "Arcana Force EX - The Light Ruler"
+    deck:
+      nome: "Final Judgment"
+      nivel: 7
+      fonte: 6031412
+      principal:
+        - { nome: "Arcana Force 0 - The Fool", quantidade: 3 }
+        - { nome: "Arcana Force EX - The Light Ruler", quantidade: 2 }
+        - { nome: "Arcana Force III - The Empress", quantidade: 3 }
+        - { nome: "Arcana Force VII - The Chariot", quantidade: 3 }
+        - { nome: "Arcana Force VIII - The Strength", quantidade: 2 }
+        - { nome: "Arcana Force XIV - Temperance", quantidade: 1 }
+        - { nome: "Arcana Force XVIII - The Moon", quantidade: 1 }
+        - { nome: "Arcana Force XXI - The World", quantidade: 2 }
+        - { nome: "Hecatrice", quantidade: 3 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Cup of Ace", quantidade: 3 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Suit of Sword X", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Valhalla, Hall of the Fallen", quantidade: 3 }
+        - { nome: "White Veil", quantidade: 3 }
+        - { nome: "Bottomless Trap Hole", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Sakuretsu Armor", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Wall of Revealing Light", quantidade: 1 }
+        - { nome: "Widespread Ruin", quantidade: 1 }
+  - id: bonaparte
+    nome: "Bonaparte"
+    grupo: professores
+    descricao: "O vice-diretor. Soldados de brinquedo e o Imperador."
+    carta_simbolo: "Toy Emperor"
+    deck:
+      nome: "Charging Emperor"
+      nivel: 8
+      fonte: 5399138
+      principal:
+        - { nome: "Chiron the Mage", quantidade: 3 }
+        - { nome: "Giant Rat", quantidade: 3 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Spirit Reaper", quantidade: 1 }
+        - { nome: "Toy Emperor", quantidade: 3 }
+        - { nome: "Toy Magician", quantidade: 2 }
+        - { nome: "Toy Soldier", quantidade: 3 }
+        - { nome: "Crowning of the Emperor", quantidade: 3 }
+        - { nome: "Gaia Power", quantidade: 2 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Magical Blast", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Shrink", quantidade: 2 }
+        - { nome: "United We Stand", quantidade: 1 }
+        - { nome: "Blast with Chain", quantidade: 2 }
+        - { nome: "Bottomless Trap Hole", quantidade: 3 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Rising Energy", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Trap Hole", quantidade: 3 }
+  - id: banner
+    nome: "Professor Banner"
+    grupo: professores
+    descricao: "O professor do Rá Amarelo. Alquimia e os Jarros."
+    carta_simbolo: "Helios Trice Megistus"
+    deck:
+      nome: "Alchemy's Principles"
+      nivel: 8
+      fonte: 5559090
+      principal:
+        - { nome: "Banisher of the Light", quantidade: 2 }
+        - { nome: "Banisher of the Radiance", quantidade: 2 }
+        - { nome: "D.D. Assailant", quantidade: 3 }
+        - { nome: "D.D. Survivor", quantidade: 3 }
+        - { nome: "D.D. Warrior Lady", quantidade: 1 }
+        - { nome: "Exiled Force", quantidade: 2 }
+        - { nome: "Helios - The Primordial Sun", quantidade: 2 }
+        - { nome: "Helios Duo Megistus", quantidade: 2 }
+        - { nome: "Helios Trice Megistus", quantidade: 1 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Card Destruction", quantidade: 1 }
+        - { nome: "Chaos Greed", quantidade: 1 }
+        - { nome: "Grand Convergence", quantidade: 3 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "My Body as a Shield", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Nobleman of Crossout", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
+        - { nome: "Scapegoat", quantidade: 1 }
+        - { nome: "Soul Release", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Macro Cosmos", quantidade: 3 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Solemn Judgment", quantidade: 2 }
         - { nome: "Torrential Tribute", quantidade: 1 }
   - id: zane
     nome: "Zane"
@@ -431,6 +964,45 @@ personagens:
         - { nome: "Sakuretsu Armor", quantidade: 3 }
       extra:
         - { nome: "Elemental HERO Grand Neos", quantidade: 3 }
+  - id: dark_magician_girl
+    nome: "Dark Magician Girl"
+    grupo: lendas
+    descricao: "A aprendiz do Mago Negro. Magos e magia."
+    carta_simbolo: "Dark Magician Girl"
+    deck:
+      nome: "Excellent Magician"
+      nivel: 6
+      fonte: 5689615
+      trocas:
+        - { sai: "Dark Renewal", entra: "Magical Hats", quantidade: 1 }
+        - { sai: "Dark Renewal", entra: "Spellbinding Circle", quantidade: 1 }
+      principal:
+        - { nome: "Dark Magician", quantidade: 2 }
+        - { nome: "Gemini Elf", quantidade: 2 }
+        - { nome: "Apprentice Magician", quantidade: 2 }
+        - { nome: "Crystal Seer", quantidade: 2 }
+        - { nome: "Dark Magician Girl", quantidade: 1 }
+        - { nome: "Dark Magician of Chaos", quantidade: 1 }
+        - { nome: "Magician's Valkyria", quantidade: 3 }
+        - { nome: "Old Vindictive Magician", quantidade: 2 }
+        - { nome: "Skilled Dark Magician", quantidade: 3 }
+        - { nome: "Dark Magic Attack", quantidade: 2 }
+        - { nome: "Dedication through Light and Darkness", quantidade: 1 }
+        - { nome: "Giant Trunade", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Magical Dimension", quantidade: 3 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Nobleman of Crossout", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Secret Village of the Spellcasters", quantidade: 3 }
+        - { nome: "Summoner's Art", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Magician's Circle", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Magical Hats", quantidade: 1 }
+        - { nome: "Spellbinding Circle", quantidade: 1 }
   - id: joey
     nome: "Joey"
     grupo: lendas

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
     t.integer "image_code"
     t.boolean "text_pt_unofficial", default: false, null: false
     t.index ["engine_code"], name: "index_cards_on_engine_code", unique: true
+  end
+
+  create_table "character_unlocks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "character", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "character"], name: "index_character_unlocks_on_user_id_and_character", unique: true
   end
 
   create_table "character_wins", force: :cascade do |t|
@@ -464,6 +471,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_050000) do
   add_foreign_key "bug_reports", "users"
   add_foreign_key "card_conversions", "cards"
   add_foreign_key "card_conversions", "users"
+  add_foreign_key "character_unlocks", "users"
   add_foreign_key "character_wins", "users"
   add_foreign_key "code_unlocks", "users"
   add_foreign_key "collection_cards", "cards"

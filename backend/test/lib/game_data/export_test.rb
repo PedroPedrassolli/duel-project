@@ -39,7 +39,9 @@ describe GameData::Export do
       fixed(export::CHALLENGES, "==Challenges==\n* 001. Won the Match."),
       fixed(export::BANLIST, "{{Limitation status list\n| cards =\nCard One; Limited\n}}"),
       fixed(export::DLC, "==Downloadable cards==\n* [[Missing Card]] - date"),
-      fixed(export::MINIGAME_PRIZES, "{{Video game set list\n| cards =\nGame Card (X)\n}}") ].to_h
+      fixed(export::MINIGAME_PRIZES, "{{Video game set list\n| cards =\nGame Card (X)\n}}"),
+      fixed(export::UMD, "* [[Game]]: [[Card One]] x 1\n* [[Game 2]]: [[Game Card (X)|Game Card]] x 1\n" \
+                         "* [[Game 2]]: [[No Code (original)|No Code]] x 1") ].to_h
   end
 
   let(:cards) do
@@ -68,14 +70,16 @@ describe GameData::Export do
       wiki_page(id: 18, revision: 1800, title: "Labyrinth", text: "{{About|the set|the card|\"Labyrinth (card)\"}}\n{{Infobox set\n}}"),
       wiki_page(id: 19, revision: 1900, title: "Labyrinth (card)", text: "{{CardTable2\n| password = 66526672\n}}"),
       wiki_page(id: 20, revision: 2000, title: "Penalty", text: "{{For|the card|\"[[Penalty!]]\"}}\n{{episode\n}}"),
-      wiki_page(id: 21, revision: 2100, title: "Penalty!", text: "{{CardTable2\n| password = 00967928<!-- achado no jogo -->\n}}") ]
+      wiki_page(id: 21, revision: 2100, title: "Penalty!", text: "{{CardTable2\n| password = 00967928<!-- achado no jogo -->\n}}"),
+      wiki_page(id: 22, revision: 2200, title: "No Code (original)",
+                text: "{{CardTable2\n| password = none\n| limitation_text = This card cannot be used in a Duel.\n}}") ]
   end
 
   let(:export) { GameData::Export.new(GameData::FakeYugipedia.new(category:, fixed: fixed_pages, cards:)) }
   let(:files) { export.files.transform_values { |text| YAML.safe_load(text) } }
 
   it "grava uma carta por página, com passcode ou número interno e a fonte" do
-    keys = %w[nome nome_no_jogo passcode numero_interno passcode_oficial fonte]
+    keys = %w[nome nome_no_jogo passcode numero_interno sem_passcode passcode_oficial fonte]
 
     _(files["cartas.yml"].map { |card| card.slice(*keys) }).must_equal [
       { "nome" => "Card One", "passcode" => 2_134_346, "fonte" => 1000 },
@@ -83,7 +87,7 @@ describe GameData::Export do
       { "nome" => "Game Card", "numero_interno" => 3778, "fonte" => 1200 },
       { "nome" => "Extra Card", "passcode" => 87_654_321, "fonte" => 1300 },
       { "nome" => "Anime Card", "numero_interno" => 3800, "passcode_oficial" => 99_999_999, "fonte" => 1500 },
-      { "nome" => "No Code", "fonte" => 1700 },
+      { "nome" => "No Code", "sem_passcode" => true, "fonte" => 1700 },
       { "nome" => "Labyrinth", "passcode" => 66_526_672, "fonte" => 1900 },
       { "nome" => "Penalty!", "nome_no_jogo" => "Penalty", "passcode" => 967_928, "fonte" => 2100 }
     ]
@@ -138,6 +142,8 @@ describe GameData::Export do
     _(files["banlist.yml"]["cartas"]).must_equal [ { "nome" => "Card One", "passcode" => 2_134_346, "status" => "limitada" } ]
     _(files["extras.yml"]["dlc"]["cartas"]).must_equal [ "Missing Card" ]
     _(files["extras.yml"]["minigame"]["cartas"]).must_equal [ "Game Card" ]
+    _(files["extras.yml"]["umd"]).must_equal({ "fonte" => GameData::Export::UMD, "primeiro_jogo" => [ "Card One" ],
+                                                "segundo_jogo" => [ "Game Card", "No Code" ] })
   end
 
   it "confere o total, o tamanho dos pacotes que juntam outros e o que ficou sem página" do

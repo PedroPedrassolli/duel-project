@@ -121,16 +121,23 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 600, 0 ], [ Economy::Ledger.balance(user), user.pack_openings.count ]
   end
 
-  it "o código secreto libera o pacote; código errado tem sempre a mesma resposta" do
-    pack = Pack.find_by!(name: "Pack B")
-    pack.update!(availability: { "regra" => "qualquer", "regras" => [ { "regra" => "nivel", "nivel" => 10 }, { "regra" => "codigo", "codigo" => "↑ ↑ ↓ ↓" } ] })
+  it "o código secreto libera o pacote e paga o prêmio uma vez; código errado tem sempre a mesma resposta" do
+    Shop::Code.stubs(:all).returns([ { "id" => "teste", "codigo" => "↑ ↑ ↓ ↓", "libera_pacotes" => [ "Pack B" ],
+                                       "premio" => { "dp" => 10_000, "cartas" => [ "Trap Hole" ] } } ])
+    Pack.find_by!(name: "Pack B").update!(availability: { "regra" => "qualquer", "regras" => [ { "regra" => "nivel", "nivel" => 10 },
+                                                                                               { "regra" => "codigo", "codigo" => "teste" } ] })
     post codes_api_shop_path, params: { code: "↓↓↑↑" }, as: :json
     assert_equal [ 422, "Esse código não libera nada." ], [ response.status, response.parsed_body.dig("error", "message") ]
     post codes_api_shop_path, params: {}, as: :json
     assert_equal [ 422, 0 ], [ response.status, user.code_unlocks.count ]
 
-    2.times { post codes_api_shop_path, params: { code: " ↑↑ ↓↓ " }, as: :json }
-    assert_equal [ 201, [ "Pack B" ], [ "↑↑↓↓" ] ], [ response.status, response.parsed_body.dig("data", "packs"), user.code_unlocks.pluck(:code) ]
+    post codes_api_shop_path, params: { code: " ↑↑ ↓↓ " }, as: :json
+    trap_hole = Card.find_by!(name: "Trap Hole")
+    assert_equal [ 201, { "packs" => [ "Pack B" ], "again" => false, "dp" => 10_000, "cards" => [ trap_hole.summary.as_json ] } ],
+                 [ response.status, response.parsed_body["data"] ]
+    post codes_api_shop_path, params: { code: "↑↑↓↓" }, as: :json
+    assert_equal [ 201, { "packs" => [ "Pack B" ], "again" => true, "dp" => 0, "cards" => [] } ], [ response.status, response.parsed_body["data"] ]
+    assert_equal [ [ "↑↑↓↓" ], 10_000 ], [ user.code_unlocks.pluck(:code), Economy::Ledger.balance(user) ]
     get api_shop_path
     assert_equal [ true, nil ], response.parsed_body.dig("data", "packs").second.values_at("available", "hint")
   end

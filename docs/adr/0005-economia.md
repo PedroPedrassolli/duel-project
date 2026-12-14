@@ -193,9 +193,15 @@ farm de DP entre contas combinadas.
   dano direto (20.000) e dano (24.000); desceram destruir em batalha (4) e armadilhas (3). O
   id não muda com o objetivo: ele é a chave do DP já pago no dia.
 - **Código secreto** (GXP-89, `Shop::Code`): os botões ↑ ↓ ← → × ○ da loja montam o código, e
-  `POST /api/shop/codes` libera os pacotes da regra "codigo" para quem acertou
-  (`code_unlocks`). Errar devolve 422 sem dizer nada do código; o Rack::Attack deixa 10
-  tentativas por minuto por IP.
+  `POST /api/shop/codes` grava o código digitado em `code_unlocks` para quem acertou. Errar
+  devolve 422 sem dizer nada do código; o Rack::Attack deixa 10 tentativas por minuto por IP.
+  Os códigos ficam em `db/seeds/codigos.yml` (GXP-233), como as missões: cada um tem um id, a
+  sequência, os pacotes que libera e um prêmio opcional, e a regra do pacote cita o id
+  (`{ regra: codigo, codigo: <id> }`). O prêmio sai só na primeira vez, na mesma transação
+  que grava o código: DP com o motivo `secret_code` e a chave `codigo:<id>`, e uma cópia de
+  cada carta. Esse DP fica fora do nível (`Ledger::UNEARNED`), porque o nível segue o DP
+  ganho jogando: os 10.000 de um disco dariam 8 níveis de uma vez. A resposta diz os
+  pacotes, o DP, as cartas e se o código já tinha sido usado; a tela mostra tudo isso.
 - **Conversor** (GXP-90, `Shop::Converter`, página `/loja/conversor`): de 10 a 99 cópias
   repetidas viram 1 carta sorteada do grupo da quantidade (`conversor.yml`). Decisão: só
   entram cópias repetidas, então o jogador sempre fica com uma cópia de cada carta e com as

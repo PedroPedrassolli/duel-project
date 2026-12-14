@@ -2,7 +2,7 @@
 # fonte: revisão das páginas do deck e do jogo (marcação de Destiny).
 # Gerado por `bin/rails dados:jogo`: não edite à mão.
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
-fonte: [5227768, 5895775]
+fonte: [5227768, 6035013]
 principal:
   - { nome: "Chamberlain of the Six Samurai", passcode: 44430454, quantidade: 1 }
   - { nome: "X-Saber Anu Piranha", passcode: 23115241, quantidade: 1 }

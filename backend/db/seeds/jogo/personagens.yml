@@ -1054,7 +1054,6 @@ personagens:
       nivel: 6
       fonte: 5398195
       trocas:
-        - { sai: "Obelisk the Tormentor", entra: "Vorse Raider", quantidade: 1 }
         - { sai: "The Melody of Awakening Dragon", entra: "Trade-In", quantidade: 2 }
       principal:
         - { nome: "Blue-Eyes White Dragon", quantidade: 3 }
@@ -1065,6 +1064,7 @@ personagens:
         - { nome: "Kaibaman", quantidade: 2 }
         - { nome: "Lord of D.", quantidade: 2 }
         - { nome: "The White Stone of Legend", quantidade: 2 }
+        - { nome: "Obelisk the Tormentor", quantidade: 1 }
         - { nome: "Versago the Destroyer", quantidade: 1 }
         - { nome: "Burst Stream of Destruction", quantidade: 1 }
         - { nome: "Dark Factory of Mass Production", quantidade: 2 }
@@ -1078,7 +1078,6 @@ personagens:
         - { nome: "Negate Attack", quantidade: 2 }
         - { nome: "Shadow Spell", quantidade: 1 }
         - { nome: "The Transmigration Prophecy", quantidade: 1 }
-        - { nome: "Vorse Raider", quantidade: 1 }
         - { nome: "Trade-In", quantidade: 2 }
       extra:
         - { nome: "Blue-Eyes Ultimate Dragon", quantidade: 3 }
@@ -1094,7 +1093,6 @@ personagens:
       nivel: 9
       fonte: 5398246
       trocas:
-        - { sai: "Slifer the Sky Dragon", entra: "Dark Magician Girl", quantidade: 1 }
         - { sai: "Black Illusion", entra: "Dark Magic Attack", quantidade: 1 }
         - { sai: "Dark Renewal", entra: "Magical Hats", quantidade: 1 }
         - { sai: "Dark Renewal", entra: "Spellbinding Circle", quantidade: 1 }
@@ -1107,6 +1105,7 @@ personagens:
         - { nome: "Kuriboh", quantidade: 1 }
         - { nome: "Magician's Valkyria", quantidade: 3 }
         - { nome: "Skilled Dark Magician", quantidade: 3 }
+        - { nome: "Slifer the Sky Dragon", quantidade: 1 }
         - { nome: "Dark Hole", quantidade: 1 }
         - { nome: "Dark Magic Curtain", quantidade: 1 }
         - { nome: "Diffusion Wave-Motion", quantidade: 1 }
@@ -1121,7 +1120,6 @@ personagens:
         - { nome: "Swords of Revealing Light", quantidade: 2 }
         - { nome: "Magic Cylinder", quantidade: 2 }
         - { nome: "Mirror Force", quantidade: 2 }
-        - { nome: "Dark Magician Girl", quantidade: 1 }
         - { nome: "Dark Magic Attack", quantidade: 1 }
         - { nome: "Magical Hats", quantidade: 1 }
         - { nome: "Spellbinding Circle", quantidade: 1 }

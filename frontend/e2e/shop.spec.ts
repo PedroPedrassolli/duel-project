@@ -415,7 +415,10 @@ test("no topo da loja, o conversor e o código secreto, que se monta nos botões
     const body = route.request().postDataJSON();
     sent.push(body);
     if (body.code === "↑↓") {
-      return route.fulfill({ status: 201, json: { data: { packs: ["Midday Constellation"] } } });
+      return route.fulfill({
+        status: 201,
+        json: { data: { packs: ["Midday Constellation"], again: false, dp: 0, cards: [] } },
+      });
     }
     return route.fulfill(apiError(422, "Esse código não libera nada."));
   });
@@ -449,4 +452,56 @@ test("no topo da loja, o conversor e o código secreto, que se monta nos botões
   expect(sent).toEqual([{ code: "×" }, { code: "↑↓" }]);
   await dialog.getByRole("button", { name: "Fechar" }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("o código de um disco dá DP e cartas uma vez só, e depois só confirma o pacote", async ({
+  page,
+}) => {
+  await mockShop(page);
+  const gods = [
+    {
+      id: 901,
+      name: "Slifer the Sky Dragon",
+      name_pt: "Slifer, o Dragão Celeste",
+      image: 10000020,
+    },
+    { id: 902, name: "The Winged Dragon of Ra", name_pt: "O Dragão Alado de Rá", image: 10000010 },
+  ];
+  let used = false;
+  await page.route("**/api/shop/codes", (route) => {
+    const data = used
+      ? { packs: ["Crush On You"], again: true, dp: 0, cards: [] }
+      : { packs: ["Crush On You"], again: false, dp: 10000, cards: gods };
+    used = true;
+    return route.fulfill({ status: 201, json: { data } });
+  });
+  const refreshed = page.waitForRequest("**/api/shop");
+  await page.goto("/loja");
+  await refreshed;
+
+  await page.getByRole("button", { name: "Código secreto" }).click();
+  const dialog = page.getByRole("dialog", { name: "Código secreto" });
+  await dialog.getByRole("button", { name: "Esquerda" }).click();
+  const again = page.waitForRequest("**/api/shop");
+  await dialog.getByRole("button", { name: "Enviar o código" }).click();
+
+  const result = dialog.locator(".code-result");
+  await expect(result).toContainText("Você ganhou 10.000 DP e 2 cartas:");
+  await expect(result.getByRole("listitem")).toHaveText([
+    "Slifer, o Dragão Celeste",
+    "O Dragão Alado de Rá",
+  ]);
+  await expect(result.getByRole("link", { name: "sua coleção" })).toHaveAttribute(
+    "href",
+    "/colecao",
+  );
+  await expect(result).toContainText("Pacote liberado: Crush On You.");
+  await again;
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Esquerda" }).click();
+  await dialog.getByRole("button", { name: "Enviar o código" }).click();
+  await expect(result).toHaveText(
+    "Você já tinha usado esse código nesta conta.Pacote liberado: Crush On You.",
+  );
 });

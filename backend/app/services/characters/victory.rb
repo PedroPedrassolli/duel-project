@@ -21,7 +21,7 @@ module Characters
       card = Card.find_by!(name: character.signature)
       CollectionCard.add!(player.user, { card.id => 1 })
       after = Roster.after(character)
-      { card: { id: card.id, name: card.name, name_pt: card.name_pt, image: card.image_code }.compact,
+      { card: card.summary,
         unlocked: ({ id: after.id, name: after.name } if after) }.compact
     end
   end

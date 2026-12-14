@@ -10,34 +10,36 @@ describe GameData::Coverage do
       { "nome" => "Frog-hael", "numero_interno" => 2 }, { "nome" => "Miracle", "numero_interno" => 3 },
       { "nome" => "Advanced Dark", "numero_interno" => 4 }, { "nome" => "Labyrinth" },
       { "nome" => "Cyril", "numero_interno" => 6, "passcode_oficial" => 700 },
-      { "nome" => "Toon World", "passcode" => 15_259_703 } ]
+      { "nome" => "Toon World", "passcode" => 15_259_703 }, { "nome" => "Sky Dragon", "sem_passcode" => true } ]
   end
   let(:database) do
     [ row(100, "Night Assailant"), row(110, "Night Assailant (Pre-Errata)", aka: 100, unofficial: true),
       row(200, "Normal Guy", type: 0x11), row(300, "Effect Guy"), row(400, "Old Script"), row(500, "Broken"),
       row(900, "Clear Wall (VG)", aka: 66, unofficial: true), row(901, "Frog-Hael", unofficial: true),
       row(902, "Miracle (Anime)", unofficial: true), row(800, "Miracle"), row(600, "Advanced Dark"), row(700, "Ceruli"),
-      row(15_259_703, "Toon World"), row(511_000_001, "Toon World (Pre-Errata)", aka: 15_259_703, unofficial: true) ]
+      row(15_259_703, "Toon World"), row(511_000_001, "Toon World (Pre-Errata)", aka: 15_259_703, unofficial: true),
+      row(1000, "Sky Dragon"), row(1001, "Sky Dragon (Anime)", unofficial: true) ]
   end
   let(:scripts) do
-    { "official" => Set[100, 300, 600, 700, 15_259_703], "pre-errata" => Set[110, 400, 511_000_001],
-      "unofficial" => Set[900, 901, 902] }
+    { "official" => Set[100, 300, 600, 700, 1000, 15_259_703], "pre-errata" => Set[110, 400, 511_000_001],
+      "unofficial" => Set[900, 901, 902, 1001] }
   end
-  let(:coverage) { GameData::Coverage.new(cards:, database:, scripts:, images: Set[100, 200, 300, 600, 800]) }
+  let(:coverage) { GameData::Coverage.new(cards:, database:, scripts:, images: Set[100, 200, 300, 600, 800, 1000]) }
 
   it "decide o código e o motivo de cada carta" do
     _(coverage.entries.map { |entry| entry.values_at(:nome, :codigo, :motivo) }).must_equal [
       [ "Night Assailant", 110, "pre_errata" ], [ "Normal Guy", 200, "normal" ], [ "Effect Guy", 300, "oficial" ],
       [ "Old Script", 400, "oficial" ], [ "Broken", 500, "sem_script" ], [ "Clear Wall", 900, "anime" ],
       [ "Frog-hael", 901, "anime" ], [ "Miracle", 902, "anime" ], [ "Advanced Dark", 600, "usar_oficial" ],
-      [ "Labyrinth", nil, "tirar_do_pool" ], [ "Cyril", 700, "usar_oficial" ], [ "Toon World", 15_259_703, "oficial" ]
+      [ "Labyrinth", nil, "tirar_do_pool" ], [ "Cyril", 700, "usar_oficial" ], [ "Toon World", 15_259_703, "oficial" ],
+      [ "Sky Dragon", 1000, "sem_passcode" ]
     ]
   end
 
   it "resume a cobertura" do
-    _(coverage.summary).must_equal({ cartas: 12, oficiais: 6, normais: 1, pre_errata: 1, anime: 3, usar_oficial: 2,
-                                     tirar_do_pool: 1, sem_script: 1, pre_errata_sem_texto: 1, sem_dados: 0,
-                                     sem_imagem: 5 })
+    _(coverage.summary).must_equal({ cartas: 13, oficiais: 6, normais: 1, pre_errata: 1, sem_passcode: 1, anime: 3,
+                                     usar_oficial: 2, tirar_do_pool: 1, sem_script: 1, pre_errata_sem_texto: 1,
+                                     sem_dados: 0, sem_imagem: 5 })
   end
 
   it "grava o texto da época das cartas pré-errata, com a fonte" do
@@ -53,10 +55,12 @@ describe GameData::Coverage do
   it "grava só as exceções, com o script usado nas cartas do anime" do
     data = YAML.safe_load(coverage.file)
 
-    _(data["excecoes"].pluck("nome")).must_equal [ "Night Assailant", "Broken", "Clear Wall", "Frog-hael", "Miracle", "Advanced Dark", "Labyrinth", "Cyril" ]
+    _(data["excecoes"].pluck("nome")).must_equal [ "Night Assailant", "Broken", "Clear Wall", "Frog-hael", "Miracle", "Advanced Dark", "Labyrinth", "Cyril",
+                                                   "Sky Dragon" ]
     _(data["excecoes"][2]).must_equal({ "nome" => "Clear Wall", "numero_interno" => 1, "codigo" => 900,
                                         "motivo" => "anime", "script" => "Clear Wall (VG)", "imagem" => "yugipedia" })
-    _(data["resumo"]["cartas"]).must_equal 12
+    _(data["excecoes"].last).must_equal({ "nome" => "Sky Dragon", "codigo" => 1000, "motivo" => "sem_passcode", "imagem" => 1000 })
+    _(data["resumo"]["cartas"]).must_equal 13
   end
 
   it "dá à carta do anime a imagem da impressão oficial de mesmo nome ou a da Yugipedia" do

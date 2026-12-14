@@ -87,9 +87,10 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
 - **Rodapé dos PRs** (`rodape-pr.yml`): tira do corpo de PRs e dos comentários do dono o
   rodapé que as ferramentas acrescentam quando o texto vem pela API. Só roda quando há
   rodapé e edita com o `GITHUB_TOKEN`, que não dispara outros workflows.
-- **Backup** (`backup.yml`): toda segunda, às 3h17 de São Paulo. `pg_dump` do schema `public`,
-  criptografado com a `BACKUP_PASSPHRASE` (o artefato de repositório público pode ser
-  baixado por qualquer um) e guardado por 30 dias; o job `restaurar` testa a restauração
+- **Backup** (`backup.yml`): todo domingo, às 3h17 de São Paulo (o GitHub costuma rodar umas
+  12 h depois, e assim ele termina antes do resumo semanal de segunda). `pg_dump` do schema
+  `public`, criptografado com a `BACKUP_PASSPHRASE` (o artefato de repositório público pode
+  ser baixado por qualquer um) e guardado por 30 dias; o job `restaurar` testa a restauração
   toda semana num Postgres local. Como restaurar: README, "Backup do banco".
 - **Imagens das cartas** (`imagens.yml`): manual, quando o pool ou a engine mudam. Publica no
   Cloudflare Pages as imagens do pool e das fichas, em WebP nos tamanhos p, m e g. A imagem

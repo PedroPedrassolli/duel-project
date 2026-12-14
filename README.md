@@ -96,7 +96,7 @@ tabela do [CONTRIBUTING.md](CONTRIBUTING.md#comandos).
 
 ## Backup do banco
 
-O workflow *Backup do banco* roda toda segunda: faz o `pg_dump` do banco de produção (só o
+O workflow *Backup do banco* roda todo domingo: faz o `pg_dump` do banco de produção (só o
 schema `public`), criptografa com a senha do secret `BACKUP_PASSPHRASE` e guarda como
 artefato da Action por 30 dias. Na mesma execução, o job *restaurar* repete o passo a passo
 abaixo num Postgres local e confere que o backup volta inteiro. Para restaurar à mão:

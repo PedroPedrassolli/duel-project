@@ -189,8 +189,8 @@
 | Entrar / Cadastro / Senha | Formulários com verificação de idade e de e-mail |
 | Lobby | Salas, Personagens, Loja, Deck Edit, Coleção, Conversor, Desafios, Perfil, Amigos, Replays; DP e nível no topo |
 | Salas | Lista das públicas, criar, entrar por código; sala de espera com vagas, deck escolhido e "pronto" |
-| Personagens | Os 14 na ordem (alunos, chefes, lendas), numa escada com a carta do prêmio e o bônus e o próximo em destaque; bloqueado com a dica de quem vencer antes; o deck escolhido num modal; o duelo em andamento com a volta para a mesa; no vencido, "Usar como receita" cria um deck com as cartas dele que você tem e lista o que falta, com o pacote (GXP-154) |
-| Deck Edit | Deck em grade (Main e Extra, com a conta de monstros, magias e armadilhas) + baú + detalhe da carta por cima, com os botões do deck; no celular, Deck e Baú em abas; filtros, Destiny, validação, importar/exportar |
+| Personagens | Os 30 na ordem, em seis grupos com abas (abre no grupo do próximo desafio; GXP-229), cada um com a carta do prêmio e o bônus e o próximo em destaque; bloqueado com a dica de quem vencer antes; o deck escolhido num modal; o duelo em andamento com a volta para a mesa; no vencido, "Usar como receita" mostra quantas cartas do deck você tem e o que falta, com o pacote, e só então cria o deck com as que você tem (GXP-154; a conferência antes de criar é do GXP-234) |
+| Deck Edit | Deck em grade (Main e Extra, com a conta de monstros, magias e armadilhas) + baú + detalhe da carta por cima, com os botões do deck; no celular, Deck e Baú em abas; filtros, Destiny, validação, importar/exportar. Na lista de decks, "Copiar deck de personagem" escolhe um personagem vencido e mostra o que falta antes de criar, sem passar pela tela dos personagens (GXP-234) |
 | Loja | Prateleira por disponibilidade, cada pacote com a capa (a carta mais rara dele); bloqueados com a dica e a barra do quanto falta; compra de 1 ou 10; abertura em tela cheia (a mais rara no meio, as outras viradas para tocar, "Virar todas", "Abrir outro" e, na de 10, "Ver tudo"); quantas cartas de cada pacote faltam na coleção, com o link para elas (GXP-152); campo de código |
 | Conversor | Escolher as repetidas, ver o grupo da quantidade e confirmar |
 | Coleção | Grade com filtros, % total e por pacote |
@@ -256,7 +256,7 @@ React (Vercel) ──HTTP /api──▶ Rails 8 API (container na Vercel) ──
 - **Contas:** `session`, `registrations`, `email_verification`, `password`, `me` (`export`, `profile`, `avatar`, `dp` e a exclusão da conta).
 - **Cartas e decks:** `cards` (+ `details`, os textos), `packs`, `banlists` (o catálogo inteiro, com cache na CDN: ADR 0007), `collection` (+ `seen`), `decks` (CRUD + `validate`, `import`, `export`).
 - **Loja:** `shop` (o que está à venda hoje, `purchases`, `codes`, `seen`, `converter`, `converter/groups/:amount`, `conversions`).
-- **Partidas:** `rooms` (lista, criar, `join`, `leave`, `ready`, `hand`, `first`, `kick`); `matches` (a lista dos replays, o estado, `responses`, `surrender`, `emotes`, `settings`, `replay`); `characters` (`duels`, `recipe`).
+- **Partidas:** `rooms` (lista, criar, `join`, `leave`, `ready`, `hand`, `first`, `kick`); `matches` (a lista dos replays, o estado, `responses`, `surrender`, `emotes`, `settings`, `replay`); `characters` (`duels`; `recipe`: GET confere o que falta sem criar nada, POST cria o deck).
 - **Outros:** `realtime/token`, `challenges`, `missions`, `bug_reports`, `vitals` (as medidas de desempenho de cada visita, ADR 0023), `admin/*` (`users` com `ban`, `unban` e `dp`; `matches/:id/finish`; `actions`; `bug_reports`; `settings`; `vitals`; `confirmation`).
 
 ### 5.7 Modelo de dados

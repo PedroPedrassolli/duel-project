@@ -49,12 +49,22 @@ export async function startDuel(character: string, deckId: string, replace = fal
   return body.data.match_id;
 }
 
-type RecipeMissing = {
+export type RecipeMissing = {
   card_id: number;
   quantity: number;
   packs: { id: number; name: string }[];
 };
 export type Recipe = { deck_id: number; name: string; missing: RecipeMissing[] };
+export type RecipePreview = { cards: number; owned: number; missing: RecipeMissing[] };
+
+export function useRecipePreview(character: string) {
+  return useQuery({
+    queryKey: queryKeys.recipe(character),
+    queryFn: async () =>
+      (await request<{ data: RecipePreview }>("GET", `/api/characters/${character}/recipe`)).data,
+    enabled: character !== "",
+  });
+}
 
 export async function createRecipe(character: string) {
   return (await request<{ data: Recipe }>("POST", `/api/characters/${character}/recipe`)).data;

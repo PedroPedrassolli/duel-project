@@ -20,16 +20,6 @@ class Api::CharactersController < Api::BaseController
     render_error(:unprocessable_content, error.message)
   end
 
-  def recipe
-    character = Characters::Roster.find(params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
-    recipe = Decks::Recipe.new(current_user, character)
-    return render_error(:unprocessable_content, "Confira o deck.", recipe.deck.errors.to_hash) unless recipe.save
-
-    render json: { data: { deck_id: recipe.deck.id, name: recipe.deck.name, missing: recipe.missing } }, status: :created
-  rescue Decks::Recipe::Refused => error
-    render_error(:unprocessable_content, error.message)
-  end
-
   private
 
   def character_json(character, progress, card)

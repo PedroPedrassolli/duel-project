@@ -56,7 +56,7 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     end
 
     won = rewards(jaden, duel.call(0))
-    assert_equal [ "character", "Vitória contra Chumley", 28 ], won["lines"].find { |line| line["key"] == "character" }.values_at("key", "label", "dp")
+    assert_equal [ "character", "Vitória contra Chumley", 40 ], won["lines"].find { |line| line["key"] == "character" }.values_at("key", "label", "dp")
     assert_not won["lines"].any? { |line| line["key"] == "network_win" }
     assert_equal [ 10, [ "short" ] ], rewards(jaden, duel.call(1)).then { |data| [ data["total"], data["cuts"].pluck("key") ] }
   end

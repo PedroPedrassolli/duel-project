@@ -23,11 +23,13 @@ describe Characters::Roster do
     _(Characters::Roster.find("pegasus")).must_be_nil
   end
 
-  it "paga mais quanto mais longe na ordem, e o último sempre 840" do
-    _(Characters::Roster.find("chumley").victory_bonus).must_equal 28
-    _(Characters::Roster.find("bastion").victory_bonus).must_equal 196
-    _(Characters::Roster.find("yugi").victory_bonus).must_equal 840
-    _(roster.map(&:victory_bonus)).must_equal roster.map(&:victory_bonus).sort
+  it "paga posição vezes um multiplicador que começa em 40 e sobe 1 a cada personagem" do
+    _(Characters::Roster.find("chumley").victory_bonus).must_equal 40
+    _(Characters::Roster.find("syrus").victory_bonus).must_equal 82
+    _(Characters::Roster.find("kagemaru").victory_bonus).must_equal 742
+    _(Characters::Roster.find("zane").victory_bonus).must_equal 1342
+    _(Characters::Roster.find("yugi").victory_bonus).must_equal 2070
+    _(roster.map(&:victory_bonus).each_cons(2).map { |before, after| after - before }).must_equal (0...29).map { |index| 42 + (2 * index) }
   end
 
   describe "os decks" do

@@ -58,6 +58,16 @@ describe "dados do jogo de referência" do
     _(others.reject { |card| card["propriedade"].present? && card["atributo"].nil? }).must_be_empty
   end
 
+  it "mostra em toda carta uma imagem com o mesmo texto da descrição" do
+    exceptions = load("cobertura.yml")["excecoes"]
+    pre_errata = exceptions.select { |item| item["motivo"] == "pre_errata" }
+    anime = exceptions.select { |item| item["motivo"] == "anime" }
+
+    _(pre_errata.reject { |item| item["imagem"] == "epoca" && item["texto"].present? && item["fonte_texto"].is_a?(Integer) }).must_be_empty
+    _(anime.pluck("imagem").uniq - %w[yugipedia tela]).must_be_empty
+    _(exceptions.select { |item| item["imagem"].is_a?(Integer) }.pluck("motivo").uniq).must_equal [ "sem_passcode" ]
+  end
+
   it "guarda a fonte e o preço de todo pacote" do
     _(packs.reject { |pack| pack["fonte"].is_a?(Integer) && pack["preco"].is_a?(Integer) }).must_be_empty
   end

@@ -54,10 +54,10 @@ describe Catalog::Importer do
     _(card(900).slice(:text_pt, :text_pt_unofficial)).must_equal({ "text_pt" => nil, "text_pt_unofficial" => false })
   end
 
-  it "guarda a imagem: a do passcode, a da carta oficial na pré-errata, a da impressão e a da Yugipedia" do
+  it "guarda a imagem com o mesmo texto da carta: a do passcode, a da época na pré-errata, a da impressão e a da Yugipedia" do
     importer.run
 
-    _(Card.order(:engine_code).pluck(:engine_code, :image_code)).must_equal [ [ 110, 100 ], [ 200, 200 ], [ 500, 500 ],
+    _(Card.order(:engine_code).pluck(:engine_code, :image_code)).must_equal [ [ 110, 110 ], [ 200, 200 ], [ 500, 500 ],
                                                                              [ 700, 700 ], [ 900, 900 ] ]
   end
 

@@ -8,7 +8,7 @@ describe GameData::Pool do
   end
 
   it "dá a imagem de cada carta: a do passcode ou a da impressão; carta do anime sem impressão fica sem" do
-    _(GameData::Pool.image_codes(seeds)).must_equal [ 100, 200, 500, 700 ]
+    _(GameData::Pool.image_codes(seeds)).must_equal [ 200, 500, 700 ]
   end
 
   it "acha a exceção pela chave da carta" do
@@ -18,14 +18,26 @@ describe GameData::Pool do
     _(GameData::Pool.engine_code({ "nome" => "Labyrinth", "numero_interno" => 4 }, exceptions)).must_be_nil
   end
 
-  it "lista as cartas com imagem da Yugipedia: o código da engine, o nome e a página" do
-    _(GameData::Pool.yugipedia_cards(seeds)).must_equal [ { code: 900, name: "Clear Wall", source: 3 } ]
+  it "lista as cartas com imagem da Yugipedia: o código da engine, o nome, a página e o texto da época" do
+    _(GameData::Pool.yugipedia_cards(seeds)).must_equal [
+      { code: 110, name: "Night Assailant", source: 1, kind: "epoca", errata: 77, text: "FLIP: Destroy 1 monster." },
+      { code: 900, name: "Clear Wall", source: 3, kind: "yugipedia" }
+    ]
   end
 
-  it "usa a imagem da impressão oficial de mesmo nome na carta do anime" do
-    exceptions = { [ "Clear Wall", nil, 3 ] => { "codigo" => 900, "motivo" => "anime", "imagem" => 6_089_145 } }
+  it "não mostra na carta pré-errata a imagem de hoje, que tem outro texto" do
+    exceptions = GameData::Pool.exceptions(seeds)
+    card = { "nome" => "Night Assailant", "passcode" => 100 }
 
-    _(GameData::Pool.image_code({ "nome" => "Clear Wall", "numero_interno" => 3 }, exceptions)).must_equal 6_089_145
+    _(GameData::Pool.image_code(card, exceptions)).must_equal 110
+  end
+
+  it "usa a imagem da tela do jogo na carta do anime e a do código dado na impressão oficial" do
+    exceptions = { [ "Clear Wall", nil, 3 ] => { "codigo" => 900, "motivo" => "anime", "imagem" => "tela" },
+                   [ "Slifer", nil, nil ] => { "codigo" => 10, "motivo" => "sem_passcode", "imagem" => 10 } }
+
+    _(GameData::Pool.image_code({ "nome" => "Clear Wall", "numero_interno" => 3 }, exceptions)).must_equal 900
+    _(GameData::Pool.image_code({ "nome" => "Slifer" }, exceptions)).must_equal 10
     _(GameData::Pool.image_code({ "nome" => "Labyrinth", "numero_interno" => 3 }, {})).must_be_nil
   end
 end

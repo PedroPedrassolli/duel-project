@@ -77,7 +77,13 @@ pela API do MediaWiki.
      vale desde o primeiro pacote em inglês que a imprimiu; sem nenhuma antes do jogo, vale a
      impressão original. Esse texto fica só em inglês, porque o português da página é o atual;
    - carta do anime que usa a carta impressa depois mostra os dados da impressão
-     (`impressao` no `cartas.yml`), com o nome que o jogo usava.
+     (`impressao` no `cartas.yml`), com o nome que o jogo usava;
+   - a imagem mostra o mesmo texto da descrição (GXP-240). Na carta pré-errata é a impressão
+     em inglês do set da versão escolhida (a galeria da Yugipedia), e não a do passcode, que
+     traz o texto de hoje. Na carta do anime com uma impressão de mesmo nome e outro texto
+     (Clear Wall, Toon Kingdom) é a carta recortada da tela do jogo. A imagem fica no código
+     da engine, para não trocar a do passcode, e um teste dos dados recusa o catálogo que
+     volte a misturar as duas versões.
 
    O texto pré-errata que o BabelCDB traz não serve: não tem licença e é reescrito no
    formato de hoje. Comparar com ele para escolher a versão errou em casos como *Darkness

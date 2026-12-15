@@ -2,6 +2,7 @@ module Matches
   class Game
     PASS = [ -1 ].pack("l<")
     ENGINE_ORDER = Duel::ResponseEncoder.encode(:sort_chain, {})
+    FIRST = Duel::ResponseEncoder.encode(:select_chain, { index: 0 })
     MAX_EVENTS = 50
     BOT_TRIES = 50
     SPOT = %i[controller location sequence].freeze
@@ -306,7 +307,7 @@ module Matches
 
     def automatic(prompt)
       case prompt&.fetch(:type)
-      when :select_chain then PASS if pass_chain?(prompt)
+      when :select_chain then chain_answer(prompt)
       when :select_place then AutoPlace.pick(prompt)
       when :sort_chain then ENGINE_ORDER unless chooses_order?(prompt[:player])
       end
@@ -314,9 +315,19 @@ module Matches
 
     def chooses_order?(team) = @match.players.find { |player| player.team == team }&.choose_order
 
-    def pass_chain?(prompt)
-      return false if prompt[:forced]
+    def chain_answer(prompt)
+      if prompt[:forced]
+        FIRST if engine_orders?(prompt)
+      elsif pass_chain?(prompt)
+        PASS
+      end
+    end
 
+    def engine_orders?(prompt)
+      prompt[:chains].size == 1 || (prompt[:spe_count].to_i.zero? && !chooses_order?(prompt[:player]))
+    end
+
+    def pass_chain?(prompt)
       team = prompt[:player]
       case chain_mode(team)
       when "always" then false

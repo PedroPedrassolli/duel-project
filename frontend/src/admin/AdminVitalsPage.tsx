@@ -3,7 +3,14 @@ import { LoadError } from "../LoadError.tsx";
 import { AdminNav } from "./AdminNav.tsx";
 import { AdminOnly } from "./AdminOnly.tsx";
 import { useVitals, type VitalRow } from "./api.ts";
-import { VITALS, ttfbParts, vitalNavigations, vitalRating, vitalValue } from "./format.ts";
+import {
+  VITALS,
+  lcpParts,
+  ttfbParts,
+  vitalNavigations,
+  vitalRating,
+  vitalValue,
+} from "./format.ts";
 import { formatNumber } from "../format.ts";
 
 const PERIODS = [
@@ -46,8 +53,7 @@ function Vitals() {
       <p className="hint">
         Medido nas visitas de verdade dos jogadores: 75% das visitas de cada tela ficaram neste
         valor ou abaixo. A meta é LCP até 2,5 s, INP até 200 ms e CLS até 0,1. A tela é a da entrada
-        no site. As partes do TTFB e a espera para desenhar o LCP seguem a mesma conta; o elemento é
-        o que mais apareceu.
+        no site. As partes do TTFB e do LCP seguem a mesma conta; o elemento é o que mais apareceu.
       </p>
       <div className="admin-filters">
         <div className="field">
@@ -127,11 +133,10 @@ function VitalItem({ row }: { row: VitalRow }) {
 }
 
 function VitalDetails({ row }: { row: VitalRow }) {
-  const render = row.parts.lcp_render;
   const details = [
     ["Como a página abriu", vitalNavigations(row.navigations)],
     ["TTFB por parte", ttfbParts(row.parts)],
-    ["LCP esperando para desenhar", render === null ? "" : vitalValue("lcp", render)],
+    ["LCP por parte", lcpParts(row.parts)],
     ["Elemento do LCP", row.targets.lcp_target ?? ""],
     ["Elemento que mais pulou", row.targets.cls_target ?? ""],
   ].filter(([, value]) => value);

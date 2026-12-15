@@ -39,6 +39,8 @@ export function detailsOf(metric: MetricWithAttribution): Details {
     details.ttfb_connection = Math.round(parts.connectionDuration);
     details.ttfb_request = Math.round(parts.requestDuration);
   } else if (metric.name === "LCP") {
+    details.lcp_load_delay = Math.round(metric.attribution.resourceLoadDelay);
+    details.lcp_load_time = Math.round(metric.attribution.resourceLoadDuration);
     details.lcp_render = Math.round(metric.attribution.elementRenderDelay);
     const element = shortened(metric.attribution.target);
     if (element) details.lcp_target = element;

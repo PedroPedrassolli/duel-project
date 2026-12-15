@@ -50,7 +50,8 @@ class Api::Admin::VitalsControllerTest < ActionDispatch::IntegrationTest
     end
 
     home = summary["data"].sole
-    assert_equal({ "ttfb_wait" => 25, "ttfb_dns" => 4530, "ttfb_connection" => nil, "ttfb_request" => nil, "lcp_render" => 5000 }, home["parts"])
+    assert_equal({ "ttfb_wait" => 25, "ttfb_dns" => 4530, "ttfb_connection" => nil, "ttfb_request" => nil,
+                   "lcp_load_delay" => nil, "lcp_load_time" => nil, "lcp_render" => 5000 }, home["parts"])
     assert_equal({ "navigate" => 2, "reload" => 1 }, home["navigations"])
     assert_equal({ "lcp_target" => "img.hero-card", "cls_target" => "main" }, home["targets"])
   end

@@ -1,7 +1,7 @@
 # ADR 0023: Web Vitals em campo
 
 - **Data:** 06/12/2026
-- **Situação:** aceita (GXP-183); ampliada no GXP-222 (13/12/2026).
+- **Situação:** aceita (GXP-183); ampliada no GXP-222 (13/12/2026) e no GXP-242 (15/12/2026).
 
 ## Contexto
 
@@ -48,11 +48,17 @@ recarga da página e o próprio site: por isso cada medida passou a levar o moti
    tag, o id e as classes, até 120 letras). O banco tem `check` para cada um, e o que vier fora
    do formato fica vazio sem perder a medida. O admin mostra o percentil 75 de cada parte,
    quantas visitas abriram de cada jeito e o elemento que mais apareceu (`mode()`).
+10. **O LCP também vai por parte** (GXP-242): em 15/12/2026 o início no celular tinha LCP de
+    6,5 s com a carta do desafiante como elemento, e a espera para desenhar era de só 77 a
+    170 ms. Faltava saber se o resto era a imagem aparecendo tarde na página ou o download.
+    A visita manda também `lcp_load_delay` (do TTFB até começar a baixar o elemento) e
+    `lcp_load_time` (o download), que valem 0 quando o elemento é texto. O admin mostra as três
+    partes do LCP juntas.
 
 ## Consequências
 
 - A política de privacidade ganhou a seção "Desempenho" (versão de 06/12/2026), e a de
-  13/12/2026 explica os dados do item 9. O seletor vem de nomes do código; hoje nenhum id ou
+  13/12/2026 explica os dados do item 9, e a de 15/12/2026 os do item 10. O seletor vem de nomes do código; hoje nenhum id ou
   classe do site leva conta, duelo ou sala.
 - Uma visita ocupa uma linha pequena: com o uso de hoje, 28 dias ficam longe dos 500 MB do
   Supabase.

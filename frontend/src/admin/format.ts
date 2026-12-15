@@ -186,6 +186,12 @@ const TTFB_PARTS: [VitalPart, string][] = [
   ["ttfb_request", "resposta"],
 ];
 
+const LCP_PARTS: [VitalPart, string][] = [
+  ["lcp_load_delay", "até começar a baixar"],
+  ["lcp_load_time", "baixando"],
+  ["lcp_render", "esperando para desenhar"],
+];
+
 export function vitalNavigations(navigations: VitalRow["navigations"]) {
   return NAVIGATIONS.flatMap(([kind, label]) => {
     const count = navigations[kind];
@@ -193,9 +199,19 @@ export function vitalNavigations(navigations: VitalRow["navigations"]) {
   }).join(", ");
 }
 
+function partsText(names: [VitalPart, string][], parts: VitalRow["parts"]) {
+  return names
+    .flatMap(([part, label]) => {
+      const value = parts[part];
+      return value === null ? [] : [`${label} ${vitalValue("ttfb", value)}`];
+    })
+    .join(", ");
+}
+
 export function ttfbParts(parts: VitalRow["parts"]) {
-  return TTFB_PARTS.flatMap(([part, label]) => {
-    const value = parts[part];
-    return value === null ? [] : [`${label} ${vitalValue("ttfb", value)}`];
-  }).join(", ");
+  return partsText(TTFB_PARTS, parts);
+}
+
+export function lcpParts(parts: VitalRow["parts"]) {
+  return partsText(LCP_PARTS, parts);
 }

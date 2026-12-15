@@ -73,7 +73,7 @@ export function CharactersPage() {
         <LoadError
           what="os personagens"
           error={characters.error}
-          onRetry={() => void characters.refetch()}
+          onRetry={() => characters.refetch()}
         />
       )}
       {shown && (

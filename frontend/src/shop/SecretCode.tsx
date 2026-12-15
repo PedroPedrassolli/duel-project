@@ -6,6 +6,7 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { Thumb } from "../catalog/Thumb.tsx";
 import { formatNumber } from "../format.ts";
 import { type CodeResult, redeemCode } from "./api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const SYMBOLS = ["↑", "↓", "←", "→", "×", "○"];
 
@@ -48,14 +49,15 @@ export function SecretCode({ onUnlocked }: { onUnlocked: () => void }) {
       </div>
       {code.length >= 16 && <p className="hint">O código tem no máximo 16 símbolos.</p>}
       <p className="actions">
-        <button
+        <BusyButton
           type="button"
           className="cta"
-          disabled={code === "" || redeem.isPending}
+          busy={redeem.isPending}
+          disabled={code === ""}
           onClick={() => redeem.mutate()}
         >
           Enviar o código
-        </button>
+        </BusyButton>
         <button type="button" disabled={code === ""} onClick={() => setCode("")}>
           Apagar
         </button>

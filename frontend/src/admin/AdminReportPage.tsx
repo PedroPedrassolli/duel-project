@@ -9,6 +9,7 @@ import { useBugReport, type BugReportDetail, updateBugReport, type ReportState }
 import { moment } from "../dates.ts";
 import { issueMarkdown, STATES, reportChange } from "./format.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const ADMIN_NOTE_LIMIT = 2000;
 
@@ -135,9 +136,9 @@ function ReportView({ report }: { report: BugReportDetail }) {
           )}
           {save.isSuccess && <p role="status">Salvo.</p>}
           <p className="actions">
-            <button type="submit" className="cta" disabled={save.isPending}>
+            <BusyButton type="submit" className="cta" busy={save.isPending}>
               Salvar
-            </button>
+            </BusyButton>
             <button type="button" className="secondary" onClick={copyIssue}>
               Copiar como issue
             </button>

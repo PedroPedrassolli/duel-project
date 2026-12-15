@@ -9,6 +9,7 @@ import { startDuel, type Character } from "./api.ts";
 import { PERSONAL } from "../browserData.ts";
 import { readPreference, savePreference } from "../preferences.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function DeckDialog(props: {
   character: Character;
@@ -105,15 +106,16 @@ export function DeckDialog(props: {
       )}
       <p className="actions">
         {decks.length > 0 && (
-          <button
+          <BusyButton
             type="submit"
             form="deck-form"
             className="cta"
-            disabled={start.isPending || Boolean(duel || problem)}
+            busy={start.isPending}
+            disabled={Boolean(duel || problem)}
             aria-describedby={duel || problem ? "deck-reason" : undefined}
           >
             {start.isPending ? "Começando…" : "Começar o duelo"}
-          </button>
+          </BusyButton>
         )}
         <button type="button" className="secondary" onClick={() => dialog.current?.close()}>
           Cancelar

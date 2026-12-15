@@ -612,6 +612,7 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
   };
   match.set({ ...STATE, status: "finished", winner_team: 0, finish_reason: "surrender", rewards });
   await page.goto("/duelo/5");
+  await expect(page.locator(".balance .dp-change.gain")).toHaveText("+532 DP");
 
   const table = page.getByRole("table", { name: "DP do duelo" });
   await expect(table.getByRole("row")).toHaveText([

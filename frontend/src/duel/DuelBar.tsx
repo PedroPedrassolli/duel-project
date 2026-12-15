@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode, useRef } from "react";
 import { clock } from "./time.ts";
 import { type StatusProps, resultTitle } from "./status.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 function useNow() {
   const [now, setNow] = useState(() => Date.now());
@@ -69,9 +70,14 @@ function SurrenderButton(props: StatusProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button type="button" className="secondary" onClick={() => dialog.current?.showModal()}>
+      <BusyButton
+        type="button"
+        className="secondary"
+        busy={props.surrendering}
+        onClick={() => dialog.current?.showModal()}
+      >
         Desistir
-      </button>
+      </BusyButton>
       <dialog
         ref={dialog}
         className="pile-dialog"
@@ -88,9 +94,9 @@ function SurrenderButton(props: StatusProps) {
           <button type="submit" value="" className="secondary">
             Continuar jogando
           </button>
-          <button type="submit" value="surrender" className="danger" disabled={props.surrendering}>
+          <BusyButton type="submit" value="surrender" className="danger" busy={props.surrendering}>
             Desistir
-          </button>
+          </BusyButton>
         </form>
       </dialog>
     </>

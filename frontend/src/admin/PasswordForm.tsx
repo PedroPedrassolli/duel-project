@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { TextField } from "../account/TextField.tsx";
 import { confirmPassword } from "./api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function PasswordForm(props: { onConfirmed: () => void }) {
   const [password, setPassword] = useState("");
@@ -30,9 +31,9 @@ export function PasswordForm(props: { onConfirmed: () => void }) {
           {confirm.error.message}
         </p>
       )}
-      <button type="submit" className="cta" disabled={confirm.isPending || password === ""}>
+      <BusyButton type="submit" className="cta" busy={confirm.isPending} disabled={password === ""}>
         Confirmar a senha
-      </button>
+      </BusyButton>
     </form>
   );
 }

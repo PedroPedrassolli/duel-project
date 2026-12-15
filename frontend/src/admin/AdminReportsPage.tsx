@@ -6,6 +6,7 @@ import { AdminNav } from "./AdminNav.tsx";
 import { useBugReports, type ReportState, type BugReport } from "./api.ts";
 import { moment } from "../dates.ts";
 import { STATES } from "./format.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function AdminReportsPage() {
   return (
@@ -95,7 +96,7 @@ function ReportList() {
         )}
       </div>
       {reports.isError && (
-        <LoadError what="os reports" error={reports.error} onRetry={() => void reports.refetch()} />
+        <LoadError what="os reports" error={reports.error} onRetry={() => reports.refetch()} />
       )}
       {reports.isSuccess && rows.length === 0 && <p>Nenhum report com estes filtros.</p>}
       <ul className="admin-rows">
@@ -109,14 +110,14 @@ function ReportList() {
       </ul>
       {reports.hasNextPage && (
         <p className="actions">
-          <button
+          <BusyButton
             type="button"
             className="secondary"
-            disabled={reports.isFetchingNextPage}
+            busy={reports.isFetchingNextPage}
             onClick={() => reports.fetchNextPage()}
           >
             Carregar mais
-          </button>
+          </BusyButton>
         </p>
       )}
     </main>

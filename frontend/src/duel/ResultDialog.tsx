@@ -7,9 +7,11 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { Thumb } from "../catalog/Thumb.tsx";
 import { roomAction } from "../rooms/api.ts";
 import type { MatchState, Rewards, RewardLine } from "./api.ts";
-import { formatNumber } from "../format.ts";
+import { signedDp } from "../format.ts";
+import { DpAmount } from "../DpAmount.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { type StatusProps, resultTitle } from "./status.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const REASONS: Record<string, (loser: string) => string> = {
   surrender: (loser) => `${loser} desistiu.`,
@@ -73,14 +75,12 @@ function Result({ state, names }: Pick<StatusProps, "state" | "names">) {
   );
 }
 
-const signed = (value: number) => `${value < 0 ? "−" : "+"}${formatNumber(Math.abs(value))} DP`;
-
 function RewardsTable({ rewards }: { rewards: Rewards }) {
   const rows = (lines: RewardLine[], className?: string) =>
     lines.map((line, index) => (
       <tr key={`${line.key}-${index}`} className={className}>
         <th scope="row">{line.label}</th>
-        <td>{signed(line.dp)}</td>
+        <td>{signedDp(line.dp)}</td>
       </tr>
     ));
   const challenges = rewards.challenges ?? [];
@@ -127,12 +127,13 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
         <tfoot>
           <tr>
             <th scope="row">Total</th>
-            <td>{signed(rewards.total)}</td>
+            <td>{signedDp(rewards.total)}</td>
           </tr>
         </tfoot>
       </table>
       <p className="balance">
-        Saldo: {formatNumber(rewards.balance)} DP. Nível {rewards.level}.
+        Saldo: <DpAmount value={rewards.balance} from={rewards.balance - rewards.total} />. Nível{" "}
+        {rewards.level}.
       </p>
     </>
   );
@@ -200,14 +201,14 @@ function BackToRoom({ code, matchId }: { code?: string | null; matchId: number }
     <>
       <p className="duel-actions">
         {code && (
-          <button
+          <BusyButton
             type="button"
             className="cta"
-            disabled={rematch.isPending}
+            busy={rematch.isPending}
             onClick={() => rematch.mutate()}
           >
             Revanche
-          </button>
+          </BusyButton>
         )}
         <Link className={code ? "cta secondary" : "cta"} to={code ? `/salas/${code}` : "/salas"}>
           {code ? "Voltar para a sala" : "Ver as salas"}

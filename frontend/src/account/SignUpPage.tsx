@@ -8,6 +8,7 @@ import { TextField } from "./TextField.tsx";
 import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { sentence } from "../format.ts";
 import { SPAM_HINT } from "./spamHint.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const EMPTY = { email: "", password: "", nickname: "", birth_date: "" };
 
@@ -90,9 +91,9 @@ export function SignUpPage() {
               : "Sem conexão. Tente de novo."}
           </p>
         )}
-        <button type="submit" className="cta" disabled={signUp.isPending}>
+        <BusyButton type="submit" className="cta" busy={signUp.isPending}>
           {signUp.isPending ? "Criando…" : "Criar conta"}
-        </button>
+        </BusyButton>
       </form>
       <p>
         Já tem conta? <Link to="/entrar">Entrar</Link>

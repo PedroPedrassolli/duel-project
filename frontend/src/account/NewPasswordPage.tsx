@@ -6,6 +6,7 @@ import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { TextField } from "./TextField.tsx";
 import { errorMessage } from "./errorMessage.ts";
 import { resetPassword } from "./api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function NewPasswordPage() {
   const [params] = useSearchParams();
@@ -54,9 +55,9 @@ export function NewPasswordPage() {
             {!fields.password && <Link to="/esqueci-a-senha">Pedir outro link</Link>}
           </p>
         )}
-        <button type="submit" className="cta" disabled={reset.isPending}>
+        <BusyButton type="submit" className="cta" busy={reset.isPending}>
           Trocar a senha
-        </button>
+        </BusyButton>
       </form>
     </main>
   );

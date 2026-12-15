@@ -26,6 +26,8 @@ import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { InstallApp } from "../install/InstallApp.tsx";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
+import { DpAmount } from "../DpAmount.tsx";
 
 const AGE_GROUPS = { "13-17": "13 a 17 anos", "18+": "18 anos ou mais" };
 
@@ -86,7 +88,7 @@ export function ProfilePage() {
       <h1>Meu perfil</h1>
       <ProfileHead user={user} profile={profile.data} />
       {profile.isError && (
-        <LoadError what="o perfil" error={profile.error} onRetry={() => void profile.refetch()} />
+        <LoadError what="o perfil" error={profile.error} onRetry={() => profile.refetch()} />
       )}
       {profile.data && (
         <>
@@ -147,13 +149,14 @@ export function ProfilePage() {
                   : "Sem conexão. Tente de novo."}
               </p>
             )}
-            <button
+            <BusyButton
               type="submit"
               className="danger"
-              disabled={destroy.isPending || password === ""}
+              busy={destroy.isPending}
+              disabled={password === ""}
             >
               {confirming ? "Confirmar: excluir minha conta" : "Excluir minha conta"}
-            </button>
+            </BusyButton>
           </form>
         </div>
       </section>
@@ -166,14 +169,14 @@ function LogOutButton() {
   return (
     <p className="account-actions">
       <Link to="/desafios">Ver as missões e os desafios</Link>
-      <button
+      <BusyButton
         type="button"
         className="cta secondary"
-        disabled={logOut.isPending}
+        busy={logOut.isPending}
         onClick={() => logOut.mutate()}
       >
         Sair da conta
-      </button>
+      </BusyButton>
     </p>
   );
 }
@@ -188,7 +191,7 @@ function ProfileHead(props: { user: User; profile: Profile | undefined }) {
       <p className="profile-name">{user.nickname}</p>
       <p className="profile-chips">
         <span className="level-chip">Nível {user.level}</span>
-        <span className="wallet-chip">{formatNumber(user.dp)} DP</span>
+        <DpAmount className="wallet-chip" value={user.dp} />
       </p>
       {profile && (
         <div className="profile-more">
@@ -235,10 +238,11 @@ function AvatarDialog(props: { open: boolean; user: User; profile: Profile; onCl
       <ul className="avatar-choices">
         {props.profile.avatars.map((choice) => (
           <li key={choice.key}>
-            <button
+            <BusyButton
               type="button"
               aria-pressed={choice.key === current}
-              disabled={!choice.unlocked || choose.isPending}
+              busy={choose.isPending}
+              disabled={!choice.unlocked}
               aria-describedby={choice.unlocked ? undefined : `avatar-${choice.key}-dica`}
               onClick={() => choose.mutate(choice.key)}
             >
@@ -247,7 +251,7 @@ function AvatarDialog(props: { open: boolean; user: User; profile: Profile; onCl
                 avatar={{ key: choice.key, image: choice.image ?? undefined }}
               />
               <span>{choice.label}</span>
-            </button>
+            </BusyButton>
             {!choice.unlocked && (
               <span id={`avatar-${choice.key}-dica`} className="hint">
                 Vença {choice.label} para liberar
@@ -357,7 +361,7 @@ function DpHistory({ history }: { history: ReturnType<typeof useDpHistory> }) {
     <section aria-labelledby="perfil-dp" className="profile-section profile-half">
       <h2 id="perfil-dp">Extrato de DP</h2>
       {history.isError && (
-        <LoadError what="o extrato" error={history.error} onRetry={() => void history.refetch()} />
+        <LoadError what="o extrato" error={history.error} onRetry={() => history.refetch()} />
       )}
       {history.isSuccess && rows.length === 0 && <p>Nenhuma movimentação ainda.</p>}
       <ul className="admin-rows">
@@ -379,14 +383,14 @@ function DpHistory({ history }: { history: ReturnType<typeof useDpHistory> }) {
       </ul>
       {history.hasNextPage && (
         <p className="actions">
-          <button
+          <BusyButton
             type="button"
             className="secondary"
-            disabled={history.isFetchingNextPage}
+            busy={history.isFetchingNextPage}
             onClick={() => history.fetchNextPage()}
           >
             Carregar mais
-          </button>
+          </BusyButton>
         </p>
       )}
     </section>

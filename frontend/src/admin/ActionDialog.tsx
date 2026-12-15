@@ -4,6 +4,7 @@ import { ApiError } from "../api.ts";
 import { TextField } from "../account/TextField.tsx";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { PasswordForm } from "./PasswordForm.tsx";
+import { BusyButton } from "../BusyButton.tsx";
 
 export type ActionField = {
   name: string;
@@ -69,13 +70,13 @@ export function ActionDialog<T>(props: {
               {error.message}
             </p>
           )}
-          <button
+          <BusyButton
             type="submit"
             className={props.danger ? "danger" : "cta"}
-            disabled={action.isPending}
+            busy={action.isPending}
           >
             {props.submit}
-          </button>
+          </BusyButton>
         </form>
       )}
     </PlainDialog>

@@ -30,6 +30,7 @@ import {
 } from "./deck.ts";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function DeckEditPage() {
   const id = Number(useParams().id);
@@ -145,14 +146,15 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
             Baú
           </button>
         </div>
-        <button
+        <BusyButton
           type="button"
           className="cta"
-          disabled={save.isPending || !unsaved}
+          busy={save.isPending}
+          disabled={!unsaved}
           onClick={() => save.mutate()}
         >
           {save.isPending ? "Salvando…" : unsaved ? "Salvar" : "Salvo"}
-        </button>
+        </BusyButton>
         {undo && (
           <button
             type="button"
@@ -269,14 +271,14 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
                 </a>
               </>
             )}
-            <button
+            <BusyButton
               type="button"
               className="danger"
-              disabled={remove.isPending}
+              busy={remove.isPending}
               onClick={() => (confirmDelete ? remove.mutate() : setConfirmDelete(true))}
             >
               {confirmDelete ? "Confirmar: apagar o deck" : "Apagar deck"}
-            </button>
+            </BusyButton>
           </p>
         </section>
 

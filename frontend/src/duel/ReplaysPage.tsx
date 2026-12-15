@@ -6,6 +6,7 @@ import { imageUrl } from "../catalog/cards.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { duration, ending, RESULTS } from "./replays.ts";
 import { useMatchList, type Against, type MatchSummary } from "./api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const FILTERS: [Against, string][] = [
   ["", "Todos"],
@@ -77,14 +78,14 @@ function ReplayList(props: {
       </ul>
       {list.hasNextPage && (
         <p className="actions">
-          <button
+          <BusyButton
             type="button"
             className="secondary"
-            disabled={list.isFetchingNextPage}
+            busy={list.isFetchingNextPage}
             onClick={() => list.fetchNextPage()}
           >
             Carregar mais
-          </button>
+          </BusyButton>
         </p>
       )}
     </>

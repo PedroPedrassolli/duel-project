@@ -29,24 +29,16 @@ export function ChallengesPage() {
     <main className="page challenges-page">
       <h1>Missões e desafios</h1>
       {daily.isError && (
-        <LoadError
-          what="as missões de hoje"
-          error={daily.error}
-          onRetry={() => void daily.refetch()}
-        />
+        <LoadError what="as missões de hoje" error={daily.error} onRetry={() => daily.refetch()} />
       )}
       {missions.isError && (
-        <LoadError
-          what="as missões"
-          error={missions.error}
-          onRetry={() => void missions.refetch()}
-        />
+        <LoadError what="as missões" error={missions.error} onRetry={() => missions.refetch()} />
       )}
       {challenges.isError && (
         <LoadError
           what="os desafios"
           error={challenges.error}
-          onRetry={() => void challenges.refetch()}
+          onRetry={() => challenges.refetch()}
         />
       )}
       {user && loading && <p role="status">Carregando as missões e os desafios…</p>}

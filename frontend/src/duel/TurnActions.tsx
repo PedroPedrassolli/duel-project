@@ -1,5 +1,6 @@
 import { type MatchState } from "./api.ts";
 import { isCommandPrompt, phaseCommands } from "./commands.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function TurnActions(props: {
   state: MatchState;
@@ -26,15 +27,15 @@ export function TurnActions(props: {
     content = (
       <>
         {phaseCommands(prompt).map((item) => (
-          <button
+          <BusyButton
             key={item.command}
             type="button"
             className={item.command === "end" ? "secondary" : "cta"}
-            disabled={props.pending}
+            busy={props.pending}
             onClick={() => props.onAnswer({ command: item.command })}
           >
             {item.label}
-          </button>
+          </BusyButton>
         ))}
         <button type="button" className="secondary" onClick={props.onAllCommands}>
           Todas as ações

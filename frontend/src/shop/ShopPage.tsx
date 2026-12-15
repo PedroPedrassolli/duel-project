@@ -26,6 +26,8 @@ import { currentQuery, replaceQuery } from "../catalog/query.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
+import { DpAmount } from "../DpAmount.tsx";
 
 const FIRST_COVERS = 2;
 const NO_MATCHES = new Map<number, string[]>();
@@ -86,6 +88,8 @@ export function ShopPage() {
     },
   });
 
+  const buying = (pack: ShopPack, count: number) =>
+    buy.variables?.pack.id === pack.id && buy.variables.count === count;
   const missing = (pack: ShopPack, count: number) =>
     shop.data ? pack.price * count - shop.data.balance : 0;
 
@@ -106,8 +110,11 @@ export function ShopPage() {
         <div className="shop-head">
           {shop.data && (
             <p className="shop-balance">
-              Você tem <strong>{formatNumber(shop.data.balance)} DP</strong>. Nível{" "}
-              {shop.data.level}.
+              Você tem{" "}
+              <strong>
+                <DpAmount value={shop.data.balance} />
+              </strong>
+              . Nível {shop.data.level}.
             </p>
           )}
           <p className="shop-tools">
@@ -138,7 +145,7 @@ export function ShopPage() {
         />
       </PlainDialog>
       {shop.isError && (
-        <LoadError what="a loja" error={shop.error} onRetry={() => void shop.refetch()} />
+        <LoadError what="a loja" error={shop.error} onRetry={() => shop.refetch()} />
       )}
       {user && shop.isPending && <p role="status">Carregando a loja…</p>}
       {buy.error && !opened && (
@@ -205,10 +212,11 @@ export function ShopPage() {
               <>
                 <p className="pack-buy">
                   {([1, 10] as const).map((count) => (
-                    <button
+                    <BusyButton
                       key={count}
                       type="button"
                       className={count === 1 ? "cta" : undefined}
+                      busy={buy.isPending && buying(pack, count)}
                       disabled={buy.isPending || missing(pack, count) > 0}
                       aria-describedby={missing(pack, count) > 0 ? `pack-${pack.id}-dp` : undefined}
                       onClick={() => buy.mutate({ pack, count })}
@@ -221,7 +229,7 @@ export function ShopPage() {
                           <span className="buy-price">({formatNumber(pack.price * 10)} DP)</span>
                         </>
                       )}
-                    </button>
+                    </BusyButton>
                   ))}
                 </p>
                 {missing(pack, 10) > 0 && (

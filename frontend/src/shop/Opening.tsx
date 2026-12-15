@@ -8,6 +8,8 @@ import { FeaturedCard } from "./Featured.tsx";
 import { type DrawnCard, type ShopPack } from "./api.ts";
 import { RANK, summarize } from "./summary.ts";
 import { formatNumber } from "../format.ts";
+import { BusyButton } from "../BusyButton.tsx";
+import { DpAmount } from "../DpAmount.tsx";
 
 export type Opened = { pack: ShopPack; openings: DrawnCard[][]; balance: number; number: number };
 
@@ -94,16 +96,17 @@ function Packs(props: { opened: Opened; buying: boolean; error?: string; onBuyAg
   const missing = pack.price - balance;
   const total = openings.flat().length;
   const buyAgain = (
-    <button
+    <BusyButton
       ref={summary ? undefined : action}
       type="button"
       className="cta"
-      disabled={props.buying || missing > 0}
+      busy={props.buying}
+      disabled={missing > 0}
       aria-describedby={missing > 0 ? "open-another-dp" : undefined}
       onClick={props.onBuyAgain}
     >
       {props.buying ? "Abrindo…" : `Abrir outro (${formatNumber(pack.price)} DP)`}
-    </button>
+    </BusyButton>
   );
   return (
     <div className="pack-screen">
@@ -219,7 +222,8 @@ function Packs(props: { opened: Opened; buying: boolean; error?: string; onBuyAg
           </p>
         )}
         <p className="muted">
-          Saldo: {formatNumber(balance)} DP. As cartas já estão na sua coleção.
+          Saldo: <DpAmount value={balance} from={balance + pack.price * openings.length} />. As
+          cartas já estão na sua coleção.
           {(summary || (done && last)) && missing > 0 && (
             <span id="open-another-dp"> Faltam {formatNumber(missing)} DP para abrir outro.</span>
           )}

@@ -4,6 +4,7 @@ import { TextField } from "./TextField.tsx";
 import { SPAM_HINT } from "./spamHint.ts";
 import { errorMessage } from "./errorMessage.ts";
 import { askPasswordReset } from "./api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -36,9 +37,9 @@ export function ForgotPasswordPage() {
               {errorMessage(ask.error)}
             </p>
           )}
-          <button type="submit" className="cta" disabled={ask.isPending}>
+          <BusyButton type="submit" className="cta" busy={ask.isPending}>
             Mandar o link
-          </button>
+          </BusyButton>
         </form>
       )}
     </main>

@@ -216,6 +216,80 @@ test("lista os decks pela barra do topo e cria um novo", async ({ page }) => {
   await expect(page).toHaveURL("/decks/7");
 });
 
+test("copia o deck de um personagem vencido pela tela de decks, com o que falta antes de criar", async ({
+  page,
+}) => {
+  const character = (id: string, name: string, deckName: string, status: string) => ({
+    id,
+    name,
+    position: 1,
+    description: "",
+    group: { id: "alunos", name: "Alunos da Academia", short: "Alunos" },
+    deck: deckName,
+    bonus: 40,
+    wins: status === "beaten" ? 1 : 0,
+    status,
+  });
+  await page.route("**/api/characters", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          characters: [
+            character("chumley", "Chumley", "Oz Show", "beaten"),
+            character("syrus", "Syrus", "Roid Rush", "unlocked"),
+          ],
+        },
+      },
+    }),
+  );
+  const missing = [{ card_id: 1, quantity: 2, packs: [{ id: 10, name: "Pacote dos Magos" }] }];
+  await page.route("**/api/characters/chumley/recipe", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ json: { data: { cards: 45, owned: 43, missing } } })
+      : route.fulfill({
+          status: 201,
+          json: { data: { deck_id: 8, name: "Oz Show (Chumley)", missing } },
+        }),
+  );
+  await page.goto("/decks");
+
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+  const dialog = page.getByRole("dialog", { name: "Copiar deck de personagem" });
+  const choice = dialog.getByLabel("Personagem vencido");
+  await expect(choice.locator("option")).toHaveText(["Escolha um deck", "Chumley: Oz Show"]);
+  await expect(dialog.getByRole("button", { name: "Criar o deck" })).toHaveCount(0);
+  await choice.selectOption("chumley");
+
+  await expect(dialog.getByRole("status")).toHaveText("Você tem 43 de 45 cartas desse deck.");
+  await expect(dialog.getByRole("list", { name: "Faltam 2 cartas" })).toContainText(
+    "2 cópias, sai em Pacote dos Magos",
+  );
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Criar o deck" }).click();
+
+  await expect(dialog.getByRole("status")).toHaveText("Deck criado: Oz Show (Chumley).");
+  await expect(choice).toBeDisabled();
+  await expect(dialog.getByRole("link", { name: "Abrir no Deck Edit" })).toHaveAttribute(
+    "href",
+    "/decks/8",
+  );
+});
+
+test("sem personagem vencido, o diálogo diz como liberar a cópia", async ({ page }) => {
+  await page.route("**/api/characters", (route) =>
+    route.fulfill({ json: { data: { characters: [] } } }),
+  );
+  await page.goto("/decks");
+
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+  const dialog = page.getByRole("dialog", { name: "Copiar deck de personagem" });
+  await expect(dialog).toContainText("Você ainda não venceu nenhum personagem.");
+  await expect(dialog.getByRole("link", { name: "Personagens" })).toHaveAttribute(
+    "href",
+    "/personagens",
+  );
+});
+
 test("importa uma lista e mostra o que ficou de fora", async ({ page }) => {
   await page.goto("/decks");
   await page.getByLabel("Formato").selectOption("ydk");
@@ -395,6 +469,7 @@ test("no limite de 50 decks, criar e importar desativam e a página diz por quê
   await page.goto("/decks");
 
   await expect(page.getByRole("button", { name: "Criar deck novo" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Copiar deck de personagem" })).toBeDisabled();
   await expect(page.getByText("Você chegou ao limite de 50 decks")).toBeVisible();
   await page.getByLabel("Lista do deck").fill("3 Dark Magician");
   await expect(page.getByRole("button", { name: "Importar" })).toBeDisabled();

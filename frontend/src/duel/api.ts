@@ -7,12 +7,18 @@ import { POLL_MS } from "../realtime/poll.ts";
 import type { RealtimeMode } from "../realtime/useRealtime.ts";
 import { queryKeys } from "../queryKeys.ts";
 
+export type CardHint = {
+  kind: "turn" | "card" | "race" | "attribute" | "number";
+  value: number;
+};
+
 export type FieldCard = {
   code?: number;
   face_down: boolean;
   defense: boolean;
   atk?: number;
   def?: number;
+  hint?: CardHint;
 };
 
 export type HandCard = { code?: number; hidden?: boolean; public?: boolean };

@@ -26,6 +26,10 @@ pela API do MediaWiki.
    para o atual) e usa o passcode dela. As cartas do anime que o jogo trouxe valem pela
    página do jogo, com o número interno dele e sem passcode, mesmo quando o OCG imprimiu
    depois uma carta com o mesmo nome e outro efeito: a lista delas vem da página do jogo.
+   Duas exceções entraram com os deuses egípcios do reconhecimento de UMD (GXP-233): a
+   versão que a página marca como "cannot be used in a Duel" (a impressão promocional
+   original, que o jogo dá para Rá e Obelisco) dá lugar à carta oficial de mesmo nome, e a
+   carta oficial impressa sem passcode (a página diz `none`) fica marcada `sem_passcode`.
 4. **Pacote que junta outros guarda a regra, não a lista.** *Checkered Flag 1* (os 34
    primeiros pacotes, menos *Simple is Best*) e *Checkered Flag 2* (todos) ficam com
    `inclui`, e o importador da F1 monta a lista. O gerador confere a conta com o tamanho que
@@ -34,7 +38,7 @@ pela API do MediaWiki.
    texto corrido e muda pouco. Online não há parceiro, história, minigame nem torneio:
    - regra com alternativa por nível, % ou desafios fica com a alternativa (o pacote do
      parceiro fica pelo nível que o próprio jogo dá como alternativa; os dois pacotes de UMD,
-     por "todos os desafios");
+     por "todos os desafios" ou pelo código secreto do disco, desde o GXP-233);
    - entram dois tipos que o escopo não listava, porque o jogo usa: % de todas as cartas e
      "qualquer uma de várias regras";
    - o que não tem alternativa fica `pendente`, com a regra original resumida, para o Pedro
@@ -53,6 +57,9 @@ pela API do MediaWiki.
      (versões que nunca saíram em inglês), *Amazoness Fighter* (ATK 1300 da primeira
      impressão; em 2008 já era 1500) e *Blue-Eyes Ultimate Dragon* (DEF 3000 do *Gold
      Series*, que o *Retro Pack* de julho de 2008 voltou para 3800). Essas usam o oficial;
+   - carta oficial impressa sem passcode usa a carta da engine de mesmo nome, com script e
+     imagem oficiais (`sem_passcode`; os 3 deuses dos discos). Sem isso, eles cairiam na
+     regra das cartas do anime e rodariam uma versão de video game com o texto oficial;
    - carta do anime usa o script não oficial, nesta ordem: versão de video game (`(VG)`),
      mesmo nome, versão do anime (`(Anime)`);
    - carta do anime sem script usa a carta que o OCG imprimiu depois, se houver (o efeito
@@ -82,7 +89,8 @@ pela API do MediaWiki.
 
 ## Consequências
 
-- O pool tem 3.496 cartas; a página do jogo diz 3.501. Das 78 cartas do anime, 61 têm
+- O pool tem 3.499 cartas (3.496 até o GXP-233, que trouxe os deuses dos discos); a página do
+  jogo diz 3.501. Das 78 cartas do anime, 61 têm
   script, 5 usam a impressão posterior e 12 saem do pool (lista no `cobertura.yml`, para o
   Pedro revisar quando quiser).
 - Regra de nível e chances por raridade não estão na Yugipedia: valem a regra provisória e
@@ -92,7 +100,7 @@ pela API do MediaWiki.
 
 ## Alternativas descartadas
 
-- **Copiar as tabelas à mão:** 3.496 cartas e 48 pacotes, sem como refazer depois.
+- **Copiar as tabelas à mão:** 3.499 cartas e 48 pacotes, sem como refazer depois.
 - **Achar o passcode pelo nome no BabelCDB:** 198 nomes do jogo não batem com o nome atual,
   e as cartas do anime têm o mesmo nome da impressão posterior.
 - **Interpretar o texto da disponibilidade no código:** muitos formatos de frase para 48

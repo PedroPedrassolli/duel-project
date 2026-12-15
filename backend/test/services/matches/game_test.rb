@@ -47,12 +47,65 @@ class Matches::GameTest < ActiveSupport::TestCase
 
     assert_equal Matches::Game::PASS, game.send(:automatic, chain_prompt(0, spe_count: 0))
     assert_nil game.send(:automatic, chain_prompt(0, spe_count: 1))
-    assert_nil game.send(:automatic, chain_prompt(0, spe_count: 0, forced: true))
+    assert_nil game.send(:automatic, chain_prompt(0, spe_count: 1, forced: true, chains: [ { code: 1 }, { code: 2 } ]))
     assert_nil game.send(:automatic, chain_prompt(1, spe_count: 0))
     assert_nil game.send(:automatic, chain_prompt(1, spe_count: 0, chains: []))
     match.players.find { |player| player.team == 1 }.update!(chain_mode: "never")
     assert_equal Matches::Game::PASS, game.send(:automatic, chain_prompt(1, spe_count: 1))
-    assert_nil game.send(:automatic, chain_prompt(1, spe_count: 1, forced: true))
+    assert_nil game.send(:automatic, chain_prompt(1, spe_count: 1, forced: true, chains: [ { code: 1 }, { code: 2 } ]))
+  end
+
+  SATELLITE_CANNON = 50_400_231
+  MIND_CONTROL = 37_520_316
+  BLUE_EYES = 89_631_139
+  DARK_MAGICIAN = 46_986_414
+  MZONE = Duel::Query::MONSTERS
+  HAND = Duel::Query::HAND
+  UP = DuelPuzzle::FACE_UP_ATTACK
+
+  def chain_game(choose_order: false)
+    match = Match.create!(mode: "1x1", banlist: true, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current)
+    2.times { |team| match.players.create!(team:, seat: team, choose_order:, deck: { main: [ CHAMBERLAIN ] * 40, extra: [] }) }
+    Matches::Game.new(match)
+  end
+
+  def take_control(puzzle, target)
+    idle = puzzle.next_prompt
+    puzzle.choose(idle, command: "activate", index: idle[:activatable].index { |card| card[:code] == MIND_CONTROL })
+    targets = puzzle.next_prompt
+    puzzle.choose(targets, indexes: [ targets[:cards].index { |card| card[:code] == target } ])
+  end
+
+  def end_phase(puzzle)
+    puzzle.choose(puzzle.next_prompt, command: "end")
+    puzzle.next_prompt
+  end
+
+  def shape(prompt) = [ prompt[:type], prompt[:forced], prompt[:spe_count], prompt[:chains].pluck(:code).sort ]
+
+  it "na End Phase, o efeito obrigatório sozinho, como o do Satellite Cannon, resolve sem perguntar (report 6)" do
+    puzzle = DuelPuzzle.new([ [ 0, SATELLITE_CANNON, MZONE, 0, UP ] ]).start
+    prompt = end_phase(puzzle)
+
+    assert_equal [ :select_chain, true, 0, [ SATELLITE_CANNON ] ], shape(prompt)
+    assert_equal Matches::Game::FIRST, chain_game.send(:automatic, prompt)
+    assert_equal Matches::Game::FIRST, chain_game(choose_order: true).send(:automatic, prompt)
+  end
+
+  it "na End Phase, a volta do controle de dois Mind Control fica na ordem da engine, a menos que o jogador escolha (report 5)" do
+    puzzle = DuelPuzzle.new([ [ 0, MIND_CONTROL, HAND, 0, UP ], [ 0, MIND_CONTROL, HAND, 1, UP ],
+                              [ 1, BLUE_EYES, MZONE, 0, UP ], [ 1, DARK_MAGICIAN, MZONE, 1, UP ] ]).start
+    [ BLUE_EYES, DARK_MAGICIAN ].each { |monster| take_control(puzzle, monster) }
+    prompt = end_phase(puzzle)
+
+    assert_equal [ :select_chain, true, 0, [ DARK_MAGICIAN, BLUE_EYES ] ], shape(prompt)
+    assert_nil chain_game(choose_order: true).send(:automatic, prompt)
+    game = chain_game
+    while prompt[:type] == :select_chain && prompt[:forced]
+      puzzle.respond(game.send(:automatic, prompt))
+      prompt = puzzle.next_prompt
+    end
+    assert_equal [ DARK_MAGICIAN, BLUE_EYES ], puzzle.query_location(1, MZONE).filter_map { |card| card&.dig(:code) }.sort
   end
 
   it "no Automático, não pergunta para encadear no próprio efeito, a menos que o jogador peça" do
@@ -177,6 +230,47 @@ class Matches::GameTest < ActiveSupport::TestCase
     target, selected = match.reload.events.select { |event| %w[target selected].include?(event["type"]) }
     assert_equal [ CHAMBERLAIN, 7 ], [ target.dig("cards", 0, "code"), selected.dig("cards", 0, "code") ]
     assert_equal [ { "controller" => 0, "location" => 4, "sequence" => 2 } ], match.chain.last["targets"]
+  end
+
+  it "a escolha logo depois de uma revelação guarda as cartas que quem responde viu (GXP-236)" do
+    match = empty_match
+    confirm = engine_message(31, [ 0, 1, 9, 1, 1, 27 ].pack("CL<L<CCL<"))
+    option = engine_message(14, [ 0, 2, 1, 2 ].pack("CCQ<Q<"))
+    Duel::Session.any_instance.stubs(:start).returns([ confirm, option ])
+    Matches::Game.new(match).start!
+
+    assert_equal [ { "code" => 9, "controller" => 1, "location" => 1, "sequence" => 27 } ], match.reload.prompt["revealed"]
+  end
+
+  it "a revelação para o outro jogador não entra na escolha (GXP-236)" do
+    match = empty_match
+    confirm = engine_message(31, [ 1, 1, 9, 0, 1, 27 ].pack("CL<L<CCL<"))
+    Duel::Session.any_instance.stubs(:start).returns([ confirm, engine_message(14, [ 0, 2, 1, 2 ].pack("CCQ<Q<")) ])
+    Matches::Game.new(match).start!
+
+    assert_not match.reload.prompt.key?("revealed")
+  end
+
+  it "o valor declarado fica na carta até ela sair do lugar ou voltar a zero (GXP-236)" do
+    match = empty_match
+    game = Matches::Game.new(match)
+    engine = Struct.new(:cards) { def query_location(*) = cards }.new([ { code: 17_078_030, position: 0x5 } ])
+    game.instance_variable_get(:@session).define_singleton_method(:with_engine) { |&block| block.call(engine) }
+    place = ->(controller, location, sequence) { { controller:, location:, sequence:, position: 0x5 } }
+    kept = -> { match.save! && match.reload.hints.map { |hint| hint.values_at("controller", "location", "sequence", "kind", "value") } }
+
+    game.send(:log, [ { type: "hint", **place.call(0, 8, 0), kind: "number", value: 3000 },
+                      { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 1 },
+                      { type: "hint", **place.call(0, 2, 0), kind: "number", value: 5 } ])
+    assert_equal [ [ 0, 8, 0, "number", 3000 ], [ 1, 4, 2, "turn", 1 ] ], kept.call
+    assert_equal 17_078_030, match.events.find { |event| event["type"] == "hint" }["code"]
+
+    game.send(:log, [ { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 2 },
+                      { type: "move", code: 17_078_030, from: place.call(0, 8, 0), to: place.call(0, 16, 0), reason: 0x1 } ])
+    assert_equal [ [ 1, 4, 2, "turn", 2 ] ], kept.call
+
+    game.send(:log, [ { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 0 } ])
+    assert_empty kept.call
   end
 
   it "o prazo da pergunta é o da decisão ou o que sobra do banco do turno de quem joga" do

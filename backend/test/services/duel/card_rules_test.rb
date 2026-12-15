@@ -16,6 +16,8 @@ class Duel::CardRulesTest < ActiveSupport::TestCase
   TACTICAL_ESPIONAGE_EXPERT = 89_698_120
   GEMINI_ELF = 69_140_098
   TRAP_HOLE = 4_206_964
+  WALL_OF_REVEALING_LIGHT = 17_078_030
+  DIABOLOS = 29_424_328
   DECK_TOP = 38
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
@@ -41,6 +43,30 @@ class Duel::CardRulesTest < ActiveSupport::TestCase
   end
 
   def places(prompt) = prompt[:cards].map { |card| card.values_at(:controller, :sequence) }.sort
+
+  it "o Muro da Luz Reveladora guarda na carta o valor pago (GXP-236)" do
+    puzzle = DuelPuzzle.new([ [ 0, WALL_OF_REVEALING_LIGHT, SZONE, 0, DOWN ] ]).start
+    chain = puzzle.next_prompt
+    puzzle.choose(chain, index: chain[:chains].index { |card| card[:code] == WALL_OF_REVEALING_LIGHT })
+    amount = puzzle.next_prompt
+    assert_equal :announce_number, amount[:type]
+
+    puzzle.choose(amount, index: amount[:options].index(3000))
+    puzzle.next_prompt
+    hints = Duel::Events.from(puzzle.messages).select { |event| event[:type] == "hint" }
+    assert_equal [ [ 0, SZONE, 0, "number", 3000 ] ], hints.map { |hint| hint.values_at(:controller, :location, :sequence, :kind, :value) }
+  end
+
+  it "Diabolos revela o topo do Deck do oponente para a escolha de topo ou fundo (GXP-236)" do
+    puzzle = DuelPuzzle.new([ [ 0, DIABOLOS, MZONE, 0, UP ] ]).start
+    puzzle.choose(puzzle.next_prompt, command: "end")
+    choice = puzzle.next_prompt
+    assert_equal [ :select_option, 0 ], choice.values_at(:type, :player)
+
+    top = puzzle.query_location(1, DECK).size - 1
+    assert_equal [ [ DuelPuzzle::FILLER, 1, DECK, top ] ], Duel::Events.revealed(puzzle.messages, 0).map(&:values)
+    assert_empty Duel::Events.revealed(puzzle.messages, 1)
+  end
 
   it "equipamento só vai para monstro com a face para cima" do
     puzzle = DuelPuzzle.new(both_positions(AXE_OF_DESPAIR)).start

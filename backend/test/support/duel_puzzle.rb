@@ -8,9 +8,14 @@ class DuelPuzzle < Duel::Engine
     super(seed: [ 1, 2, 3, 4 ], decks: Array.new(2) { { main: [ FILLER ] * 40, extra: [] } }, destiny_draw: false)
   end
 
+  attr_reader :messages
+
   def next_prompt
+    @messages = []
     loop do
-      prompt = advance.filter_map { |message| Duel::MessageParser.prompt(message) }.last
+      batch = advance
+      @messages.concat(batch)
+      prompt = batch.filter_map { |message| Duel::MessageParser.prompt(message) }.last
       automatic = Matches::AutoPlace.pick(prompt) if prompt&.dig(:type) == :select_place
       automatic = Matches::Game::PASS if prompt&.dig(:type) == :select_chain && prompt[:chains].empty? && !prompt[:forced]
       return prompt unless automatic

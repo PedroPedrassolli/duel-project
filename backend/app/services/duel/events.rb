@@ -1,6 +1,8 @@
 module Duel
   module Events
+    CONFIRM_DECKTOP = 30
     CONFIRM_CARDS = 31
+    CONFIRM_EXTRATOP = 42
     MOVE = 50
     POS_CHANGE = 53
     SET = 54
@@ -16,6 +18,8 @@ module Duel
     ATTACK = 110
     TOSSES = { 130 => "coin", 131 => "dice" }.freeze
     HAND_RES = 133
+    CARD_HINT = 160
+    HINTS = { 1 => "turn", 2 => "card", 3 => "race", 4 => "attribute", 5 => "number" }.freeze
 
     DECK = 0x01
     HAND = 0x02
@@ -70,6 +74,8 @@ module Duel
       when *LP.keys then { type: "lp", kind: LP.fetch(type), team: reader.u8, amount: reader.u32 }
       when ATTACK then attack_event(reader)
       when CONFIRM_CARDS then reveal_event(reader)
+      when CONFIRM_DECKTOP, CONFIRM_EXTRATOP then reveal_event(reader).merge(public: true)
+      when CARD_HINT then hint_event(reader)
       when *TOSSES.keys then { type: TOSSES.fetch(type), team: reader.u8, results: Array.new(reader.u8) { reader.u8 } }
       when HAND_RES then hands_event(reader.u8)
       when BECOME_TARGET then { type: "target", cards: reader.list { reader.location } }
@@ -88,7 +94,18 @@ module Duel
         cards: reader.list { { code: reader.u32, controller: reader.u8, location: reader.u8, sequence: reader.u32 } } }
     end
 
+    def hint_event(reader)
+      place = reader.location
+      kind = HINTS[reader.u8]
+      { type: "hint", **place, kind:, value: reader.u64 } if kind
+    end
+
     def hands_event(hands) = { type: "hands", hands: [ hands & 0b11, hands >> 2 ] }
+
+    def revealed(messages, player)
+      from(messages).select { |event| event[:type] == "reveal" && (event[:public] || event[:team] == player) }
+                    .flat_map { |event| event[:cards] }
+    end
 
     def mask(event, viewer)
       case event[:type]
@@ -97,8 +114,16 @@ module Duel
       when "move" then visible_move?(event, viewer) ? event : event.merge(code: 0)
       when "position" then event[:controller] == viewer || (event[:from] | event[:to]).anybits?(FACE_UP) ? event : event.merge(code: 0)
       when "target", "selected" then event.merge(cards: event[:cards].map { |card| seen?(card, viewer) ? card : card.merge(code: 0) })
+      when "reveal" then shown_reveal(event, viewer)
+      when "hint" then seen?(event, viewer) ? event : event.merge(code: 0)
       else event
       end
+    end
+
+    def shown_reveal(event, viewer)
+      return event if event[:public] || event[:team] == viewer
+
+      event.merge(cards: event[:cards].map { |card| card[:location] == DECK ? card.merge(code: 0) : card })
     end
 
     def visible_move?(event, viewer)

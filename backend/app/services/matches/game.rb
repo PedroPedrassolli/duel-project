@@ -2,8 +2,10 @@ module Matches
   class Game
     PASS = [ -1 ].pack("l<")
     ENGINE_ORDER = Duel::ResponseEncoder.encode(:sort_chain, {})
+    FIRST = Duel::ResponseEncoder.encode(:select_chain, { index: 0 })
     MAX_EVENTS = 50
     BOT_TRIES = 50
+    SPOT = %i[controller location sequence].freeze
 
     def initialize(match, cache: Duel::Session::CACHE)
       @match = match
@@ -67,7 +69,7 @@ module Matches
 
     def view(team)
       state = @match.slice(:turn, :turn_team, :phase, :prompt_team).symbolize_keys
-      state.merge!(prompt: @match.prompt&.deep_symbolize_keys, events: events, chain: chain)
+      state.merge!(prompt: @match.prompt&.deep_symbolize_keys, events: events, chain: chain, hints: hints)
       @session.with_engine { |engine| Duel::View.new(engine, team).to_h(**state) }
     end
 
@@ -144,11 +146,17 @@ module Matches
         end
       end
       prompt = Duel::MessageParser.prompt(messages.last) unless @session.finished?
-      hint = Duel::MessageParser.select_hint(messages, prompt) if prompt
-      prompt = prompt.merge(hint:) if hint
+      prompt = with_context(prompt, messages) if prompt
       @match.prompt = prompt
       @match.prompt_team = prompt&.fetch(:player)
       prompt
+    end
+
+    def with_context(prompt, messages)
+      hint = Duel::MessageParser.select_hint(messages, prompt)
+      revealed = Duel::Events.revealed(messages, prompt[:player])
+      prompt = prompt.merge(hint:) if hint
+      revealed.any? ? prompt.merge(revealed:) : prompt
     end
 
     def count(messages)
@@ -171,7 +179,7 @@ module Matches
     def frame(team, step, count)
       state = @match.slice(:turn, :turn_team, :phase).symbolize_keys
       view = @session.with_engine do |engine|
-        Duel::View.new(engine, team).to_h(**state, prompt: nil, prompt_team: nil, events: events.last(count), chain:)
+        Duel::View.new(engine, team).to_h(**state, prompt: nil, prompt_team: nil, events: events.last(count), chain:, hints:)
       end
       { step:, view: }
     end
@@ -183,6 +191,8 @@ module Matches
     def events = @match.events.map(&:deep_symbolize_keys)
     def chain = @match.chain.map(&:deep_symbolize_keys)
 
+    def hints = @match.hints.map(&:deep_symbolize_keys)
+
     def log(new_events)
       return if new_events.empty?
 
@@ -191,7 +201,8 @@ module Matches
         with_codes(event, new_events.drop(index + 1)).merge(id: first + index + 1)
       end
       @match.assign_attributes(events: (events + numbered).last(MAX_EVENTS), events_count: first + new_events.size,
-                               chain: new_events.reduce(chain) { |links, event| follow_chain(links, event) })
+                               chain: new_events.reduce(chain) { |links, event| follow_chain(links, event) },
+                               hints: new_events.reduce(hints) { |list, event| follow_hints(list, event) })
     end
 
     def with_codes(event, later = [])
@@ -202,6 +213,7 @@ module Matches
         end
       when "target", "selected"
         @session.with_engine { |engine| event.merge(cards: event[:cards].map { |card| chosen_code(engine, card, later) }) }
+      when "hint" then @session.with_engine { |engine| chosen_code(engine, event, later) }
       else event
       end
     end
@@ -228,6 +240,18 @@ module Matches
       else links
       end
     end
+
+    def follow_hints(list, event)
+      case event[:type]
+      when "hint" then without(list, event) + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
+      when "move" then without(list, event[:from])
+      else list
+      end
+    end
+
+    def without(list, place) = list.reject { |hint| hint.values_at(*SPOT) == place.values_at(*SPOT) }
+
+    def lasting?(hint) = Duel::Events::FIELD.include?(hint[:location]) && hint[:value].positive?
 
     def aim(links, cards)
       return links if links.empty?
@@ -283,7 +307,7 @@ module Matches
 
     def automatic(prompt)
       case prompt&.fetch(:type)
-      when :select_chain then PASS if pass_chain?(prompt)
+      when :select_chain then chain_answer(prompt)
       when :select_place then AutoPlace.pick(prompt)
       when :sort_chain then ENGINE_ORDER unless chooses_order?(prompt[:player])
       end
@@ -291,9 +315,19 @@ module Matches
 
     def chooses_order?(team) = @match.players.find { |player| player.team == team }&.choose_order
 
-    def pass_chain?(prompt)
-      return false if prompt[:forced]
+    def chain_answer(prompt)
+      if prompt[:forced]
+        FIRST if engine_orders?(prompt)
+      elsif pass_chain?(prompt)
+        PASS
+      end
+    end
 
+    def engine_orders?(prompt)
+      prompt[:chains].size == 1 || (prompt[:spe_count].to_i.zero? && !chooses_order?(prompt[:player]))
+    end
+
+    def pass_chain?(prompt)
       team = prompt[:player]
       case chain_mode(team)
       when "always" then false

@@ -6,6 +6,7 @@ describe "dados do jogo de referência" do
   let(:packs) { load("pacotes.yml") }
   let(:availability) { load("disponibilidade.yml") }
   let(:missions) { YAML.safe_load_file(Rails.root.join("db/seeds/missoes.yml")) }
+  let(:codes) { YAML.safe_load_file(Rails.root.join("db/seeds/codigos.yml")) }
   let(:rules) { %w[sempre dia nivel porcentagem_de_pacote porcentagem_do_total codigo todos_os_desafios qualquer missao] }
 
   it "tem a regra de disponibilidade de cada pacote, e só deles" do
@@ -30,6 +31,21 @@ describe "dados do jogo de referência" do
     end
     _(prizes.size).must_equal 18
     _(prizes - names).must_be_empty
+  end
+
+  it "libera pelo código certo, que dá para digitar na loja, e o disco dá as cartas da leitura de UMD" do
+    rules = availability.flat_map { |pack, rule| [ rule, *rule["regras"] ].map { |each| [ pack, each ] } }
+    by_code = rules.select { |_pack, rule| rule["regra"] == "codigo" }.group_by { |_pack, rule| rule["codigo"] }
+    typed = codes.map { |code| code["codigo"].split }
+    umd = load("extras.yml")["umd"]
+
+    _(by_code.keys.sort).must_equal codes.pluck("id").sort
+    codes.each { |code| _(code["libera_pacotes"].sort).must_equal by_code.fetch(code["id"]).map(&:first).sort }
+    _(typed.flatten.uniq - %w[↑ ↓ ← → × ○]).must_be_empty
+    _(typed.map(&:size).max).must_be :<=, 16
+    _(typed.uniq.size).must_equal codes.size
+    _(codes.select { |code| code["disco"] }.to_h { |code| [ code["disco"], code.dig("premio", "cartas") ] }).must_equal umd.except("fonte")
+    _(codes.flat_map { |code| code.dig("premio", "cartas").to_a } - load("cartas.yml").pluck("nome")).must_be_empty
   end
 
   it "tem o que o jogador vê de toda carta: tipo e texto; atributo, raça e nível do monstro" do

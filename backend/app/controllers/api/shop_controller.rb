@@ -43,10 +43,10 @@ class Api::ShopController < Api::BaseController
   end
 
   def code
-    packs = Shop::Code.redeem(current_user, params[:code].to_s.first(MAX_CODE))
-    return render_error(:unprocessable_content, "Esse código não libera nada.") if packs.empty?
+    result = Shop::Code.redeem(current_user, params[:code].to_s.first(MAX_CODE))
+    return render_error(:unprocessable_content, "Esse código não libera nada.") unless result
 
-    render json: { data: { packs: } }, status: :created
+    render json: { data: result }, status: :created
   end
 
   def converter

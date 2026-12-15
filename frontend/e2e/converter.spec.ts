@@ -112,7 +112,7 @@ test("sem repetidas, manda para a loja; a loja leva ao conversor", async ({ page
     route.fulfill({ json: { data: { balance: 0, level: 1, packs: [] } } }),
   );
   await page.goto("/loja");
-  await page.getByRole("link", { name: "Abrir o conversor" }).click();
+  await page.getByRole("link", { name: "Conversor de cartas" }).click();
 
   await expect(page).toHaveURL("/loja/conversor");
   await expect(page.getByText("Você ainda não tem cartas repetidas para trocar.")).toBeVisible();

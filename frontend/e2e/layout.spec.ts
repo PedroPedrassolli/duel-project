@@ -46,6 +46,7 @@ const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((status, inde
   group: {
     id: index < 2 ? "alunos" : "lendas",
     name: index < 2 ? "Alunos da Academia" : "Lendas de Duel Monsters",
+    short: index < 2 ? "Alunos" : "Lendas",
   },
   deck: "Medieval Ages",
   bonus: 840,

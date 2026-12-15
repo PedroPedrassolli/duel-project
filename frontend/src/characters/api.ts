@@ -9,7 +9,7 @@ export type Character = {
   position: number;
   name: string;
   description: string;
-  group: { id: string; name: string };
+  group: { id: string; name: string; short: string };
   deck: string;
   bonus: number;
   signature?: SignatureCard;
@@ -49,23 +49,43 @@ export async function startDuel(character: string, deckId: string, replace = fal
   return body.data.match_id;
 }
 
-type RecipeMissing = {
+export type RecipeMissing = {
   card_id: number;
   quantity: number;
   packs: { id: number; name: string }[];
 };
 export type Recipe = { deck_id: number; name: string; missing: RecipeMissing[] };
+export type RecipePreview = { cards: number; owned: number; missing: RecipeMissing[] };
+
+export function useRecipePreview(character: string) {
+  return useQuery({
+    queryKey: queryKeys.recipe(character),
+    queryFn: async () =>
+      (await request<{ data: RecipePreview }>("GET", `/api/characters/${character}/recipe`)).data,
+    enabled: character !== "",
+  });
+}
 
 export async function createRecipe(character: string) {
   return (await request<{ data: Recipe }>("POST", `/api/characters/${character}/recipe`)).data;
 }
 
+export type CharacterGroup = Character["group"] & { characters: Character[] };
+
 export function byGroup(characters: Character[]) {
-  const groups: { id: string; name: string; characters: Character[] }[] = [];
+  const groups: CharacterGroup[] = [];
   for (const character of characters) {
     const last = groups.at(-1);
     if (last?.id === character.group.id) last.characters.push(character);
     else groups.push({ ...character.group, characters: [character] });
   }
   return groups;
+}
+
+export function pickGroup(groups: CharacterGroup[], wanted: (string | null | undefined)[]) {
+  for (const id of wanted) {
+    const group = groups.find((item) => item.id === id);
+    if (group) return group;
+  }
+  return groups[0];
 }

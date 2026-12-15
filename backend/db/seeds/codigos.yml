@@ -1,0 +1,25 @@
+# Códigos secretos do GX Project, montados com os símbolos do botão "Código secreto" da loja.
+# Cada código vale uma vez por conta: libera os pacotes de jogo/disponibilidade.yml que têm
+# { regra: codigo, codigo: <id> } e paga o prêmio só na primeira vez.
+#   premio.dp: DP no extrato, com o motivo "Código secreto" (não conta para o nível);
+#   premio.cartas: uma cópia de cada, direto na coleção.
+# Os dois discos fazem o papel do reconhecimento de UMD do jogo de referência (ler o disco do
+# primeiro ou do segundo jogo da série): as cartas são as de jogo/extras.yml (umd) e os
+# 10.000 DP repetem o que o segundo jogo dava.
+# Escrito à mão; os nomes de pacote e de carta são os de backend/db/seeds/jogo.
+
+- id: konami
+  codigo: "↑ ↑ ↓ ↓ ← → ← → × ○"
+  libera_pacotes: ["Midday Constellation"]
+
+- id: disco_do_primeiro_jogo
+  codigo: "← → ← → ↑ ↓ ↑ ↓ ○ ×"
+  disco: primeiro_jogo
+  libera_pacotes: ["Crush On You"]
+  premio: { dp: 10000, cartas: ["Slifer the Sky Dragon", "The Winged Dragon of Ra"] }
+
+- id: disco_do_segundo_jogo
+  codigo: "↓ ↓ ↑ ↑ → ← → ← × ○"
+  disco: segundo_jogo
+  libera_pacotes: ["Champion's Pack"]
+  premio: { dp: 10000, cartas: ["Obelisk the Tormentor"] }

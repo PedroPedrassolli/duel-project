@@ -38,8 +38,10 @@ Rails.application.routes.draw do
     resources :bug_reports, only: :create
     resources :vitals, only: :create
     resources :characters, only: :index do
-      post :duels, on: :member, action: :duel
-      post :recipe, on: :member
+      member do
+        post :duels, action: :duel
+        resource :recipe, only: %i[show create], module: :characters
+      end
     end
     resources :matches, only: %i[index show] do
       post :responses, on: :member, action: :respond

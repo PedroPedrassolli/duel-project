@@ -1,6 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { useMutation } from "@tanstack/react-query";
-import { redeemCode } from "./api.ts";
+import { displayName } from "../catalog/cards.ts";
+import { useCardLanguage } from "../catalog/language.ts";
+import { Thumb } from "../catalog/Thumb.tsx";
+import { formatNumber } from "../format.ts";
+import { type CodeResult, redeemCode } from "./api.ts";
 
 const SYMBOLS = ["↑", "↓", "←", "→", "×", "○"];
 
@@ -23,8 +28,7 @@ export function SecretCode({ onUnlocked }: { onUnlocked: () => void }) {
     },
   });
   return (
-    <section aria-labelledby="secret-code-title" className="secret-code">
-      <h2 id="secret-code-title">Código secreto</h2>
+    <div className="secret-code">
       <p className="hint">Alguns pacotes só aparecem para quem sabe o código.</p>
       <p className="code-typed" role="status" aria-label="Código digitado">
         {code || "…"}
@@ -56,12 +60,53 @@ export function SecretCode({ onUnlocked }: { onUnlocked: () => void }) {
           Apagar
         </button>
       </p>
-      {redeem.data && <p role="status">Pacote liberado: {redeem.data.join(" e ")}.</p>}
+      {redeem.data && <Unlocked result={redeem.data} />}
       {redeem.error && (
         <p role="alert" className="form-error">
           {redeem.error.message}
         </p>
       )}
-    </section>
+    </div>
+  );
+}
+
+function Unlocked({ result }: { result: CodeResult }) {
+  const [language] = useCardLanguage();
+  const { packs, cards, dp } = result;
+  const prize = [
+    dp > 0 && `${formatNumber(dp)} DP`,
+    cards.length > 0 && (cards.length === 1 ? "1 carta" : `${cards.length} cartas`),
+  ].filter(Boolean);
+  return (
+    <div role="status" className="code-result">
+      {result.again && <p>Você já tinha usado esse código nesta conta.</p>}
+      {prize.length > 0 && (
+        <p>
+          Você ganhou {prize.join(" e ")}
+          {cards.length > 0 ? ":" : "."}
+        </p>
+      )}
+      {cards.length > 0 && (
+        <>
+          <ul className="code-cards">
+            {cards.map((card) => (
+              <li key={card.id}>
+                <Thumb card={card} />
+                {displayName(card, language)}
+              </li>
+            ))}
+          </ul>
+          <p>
+            {cards.length === 1 ? "Ela já está" : "Elas já estão"} na{" "}
+            <Link to="/colecao">sua coleção</Link>.
+          </p>
+        </>
+      )}
+      {packs.length > 0 && (
+        <p>
+          {packs.length === 1 ? "Pacote liberado" : "Pacotes liberados"}: {packs.join(" e ")}.
+        </p>
+      )}
+    </div>
   );
 }

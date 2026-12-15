@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 import { MaintenanceNotice } from "../Maintenance.tsx";
 import { useMaintenance } from "../useMaintenance.ts";
 import { Link } from "react-router";
@@ -11,10 +11,29 @@ import { buyPacks, markPacksSeen, useRetryKey, useShop, type ShopPack } from "./
 import { Opening, type Opened } from "./Opening.tsx";
 import { PackCover } from "./PackCover.tsx";
 import { SecretCode } from "./SecretCode.tsx";
+import { PlainDialog } from "../PlainDialog.tsx";
+import { ShopFilters } from "./ShopFilters.tsx";
+import {
+  MIN_CARD_SEARCH,
+  NO_PACK_FILTERS,
+  cardsByPack,
+  packFilters,
+  packQuery,
+  shownPacks,
+  type PackFilters,
+} from "./filters.ts";
+import { currentQuery, replaceQuery } from "../catalog/query.ts";
+import { useCardLanguage } from "../catalog/language.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 const FIRST_COVERS = 2;
+const NO_MATCHES = new Map<number, string[]>();
+
+function matchText(names: string[]) {
+  const listed = names.slice(0, 2).join(", ");
+  return names.length > 2 ? `Tem ${listed} e mais ${names.length - 2}` : `Tem ${listed}`;
+}
 
 export function ShopPage() {
   const session = useSession();
@@ -24,6 +43,22 @@ export function ShopPage() {
   const packs = useQuery(packsQuery);
   const client = useQueryClient();
   const covers = new Map(packs.data?.map((pack) => [pack.id, pack.cover_image]));
+  const [filters, setFilters] = useState(() => packFilters(currentQuery()));
+  const deferred = useDeferredValue(filters);
+  useEffect(() => replaceQuery(packQuery(deferred)), [deferred]);
+  const searching = deferred.q.trim().length >= MIN_CARD_SEARCH;
+  const catalog = useQuery({ ...catalogQuery, enabled: searching });
+  const [language] = useCardLanguage();
+  const byCard =
+    searching && catalog.data && packs.data
+      ? cardsByPack(deferred.q, catalog.data.cards, packs.data, language)
+      : NO_MATCHES;
+  const shown = shop.data ? shownPacks(shop.data.packs, deferred, shop.data.balance, byCard) : [];
+  const changeFilters = (change: Partial<PackFilters>) =>
+    setFilters((old) => ({ ...old, ...change }));
+  const resetFilters = () => setFilters(NO_PACK_FILTERS);
+  const total = shop.data?.packs.length ?? 0;
+  const count = shown.length === total ? `${total} pacotes` : `${shown.length} de ${total} pacotes`;
   const shopReady = shop.isSuccess;
   useEffect(() => {
     if (!shopReady) return;
@@ -31,6 +66,7 @@ export function ShopPage() {
     return () => clearTimeout(timer);
   }, [client, shopReady]);
   const [opened, setOpened] = useState<Opened | null>(null);
+  const [codeOpen, setCodeOpen] = useState(false);
   const purchaseKey = useRetryKey();
   const buy = useMutation({
     mutationFn: ({ pack, count }: { pack: ShopPack; count: 1 | 10 }) =>
@@ -66,14 +102,41 @@ export function ShopPage() {
   return (
     <main className="page shop-page">
       <h1>Loja</h1>
-      {shop.data && (
-        <>
-          <p className="shop-balance">
-            Você tem <strong>{formatNumber(shop.data.balance)} DP</strong>. Nível {shop.data.level}.
+      {(shop.data || shop.isError) && (
+        <div className="shop-head">
+          {shop.data && (
+            <p className="shop-balance">
+              Você tem <strong>{formatNumber(shop.data.balance)} DP</strong>. Nível{" "}
+              {shop.data.level}.
+            </p>
+          )}
+          <p className="shop-tools">
+            <Link className="cta secondary" to="/loja/conversor">
+              Conversor de cartas
+            </Link>
+            <button type="button" className="cta secondary" onClick={() => setCodeOpen(true)}>
+              Código secreto
+            </button>
           </p>
-          <p className="hint">Nos pacotes, carta que você ainda não tem sai 3 vezes mais.</p>
-        </>
+        </div>
       )}
+      {shop.data && (
+        <p className="hint">Nos pacotes, carta que você ainda não tem sai 3 vezes mais.</p>
+      )}
+      <PlainDialog
+        id="secret-code-title"
+        title="Código secreto"
+        open={codeOpen}
+        onClose={() => setCodeOpen(false)}
+      >
+        <SecretCode
+          onUnlocked={() => {
+            for (const key of [queryKeys.shop, queryKeys.session, queryKeys.collection]) {
+              client.invalidateQueries({ queryKey: key });
+            }
+          }}
+        />
+      </PlainDialog>
       {shop.isError && (
         <LoadError what="a loja" error={shop.error} onRetry={() => void shop.refetch()} />
       )}
@@ -83,8 +146,24 @@ export function ShopPage() {
           {buy.error.message}
         </p>
       )}
+      {shop.data && (
+        <ShopFilters
+          filters={filters}
+          onChange={changeFilters}
+          onReset={resetFilters}
+          status={searching && catalog.isPending ? `${count}. Procurando nas cartas…` : count}
+        />
+      )}
+      {shop.data && shown.length === 0 && (
+        <p className="shop-empty">
+          Nenhum pacote com esses filtros.{" "}
+          <button type="button" className="link-button" onClick={resetFilters}>
+            Limpar filtros
+          </button>
+        </p>
+      )}
       <ul className="shelf">
-        {shop.data?.packs.map((pack, index) => (
+        {shown.map((pack, index) => (
           <li key={pack.id} className={pack.available ? "pack-tile" : "pack-tile locked"}>
             <PackCover
               image={covers.get(pack.id)}
@@ -103,6 +182,9 @@ export function ShopPage() {
             <p className="pack-price">
               {formatNumber(pack.price)} DP, {pack.cards_per_pack} cartas
             </p>
+            {byCard.has(pack.id) && (
+              <p className="pack-match">{matchText(byCard.get(pack.id) ?? [])}</p>
+            )}
             {pack.ultra_left ? (
               <p className="pack-pity">
                 {pack.ultra_left === 1
@@ -168,18 +250,6 @@ export function ShopPage() {
           </li>
         ))}
       </ul>
-      {(shop.data || shop.isError) && (
-        <>
-          <section className="converter-link" aria-labelledby="converter-link-title">
-            <h2 id="converter-link-title">Conversor de cartas</h2>
-            <p>
-              Troque de 10 a 99 cartas repetidas por 1 carta.{" "}
-              <Link to="/loja/conversor">Abrir o conversor</Link>
-            </p>
-          </section>
-          <SecretCode onUnlocked={() => client.invalidateQueries({ queryKey: queryKeys.shop })} />
-        </>
-      )}
       {opened && (
         <Opening
           opened={opened}

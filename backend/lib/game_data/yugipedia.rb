@@ -1,5 +1,6 @@
 require "json"
 require "net/http"
+require "active_support/core_ext/enumerable"
 
 module GameData
   class Yugipedia

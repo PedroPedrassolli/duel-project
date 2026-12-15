@@ -68,8 +68,8 @@ jobs:
           if [ "$author" = "dependabot[bot]" ]; then
             is_bot=true
             case "$title" in
-              *"the actions group"*) ;;
-              *) skip "atualização do Dependabot fora do grupo actions; precisa de revisão." ;;
+              *"the actions group"* | *"the patch group"*) ;;
+              *) skip "atualização do Dependabot fora dos grupos actions e patch; precisa de revisão." ;;
             esac
           fi
 

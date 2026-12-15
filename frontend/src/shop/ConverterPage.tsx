@@ -12,6 +12,7 @@ import { convertCards, useConverter, useConverterGroup, useRetryKey } from "./ap
 import { FeaturedCard } from "./Featured.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { keepWithin, mostSpareFirst, pickSpares, spareAfterKeeping } from "./converterPick.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const KINDS = [
   ["", "Todos os tipos"],
@@ -120,7 +121,7 @@ export function ConverterPage() {
         <LoadError
           what="as suas repetidas"
           error={converter.error}
-          onRetry={() => void converter.refetch()}
+          onRetry={() => converter.refetch()}
         />
       )}
       {user && converter.isPending && <p role="status">Carregando as suas repetidas…</p>}
@@ -140,14 +141,15 @@ export function ConverterPage() {
               {total >= max && ` Chegou ao máximo de ${max}.`}
             </p>
             <p className="actions">
-              <button
+              <BusyButton
                 type="button"
                 className="cta"
-                disabled={!ready || convert.isPending}
+                busy={convert.isPending}
+                disabled={!ready}
                 onClick={() => convert.mutate(selection)}
               >
                 {ready ? `Converter ${total} cartas` : "Converter"}
-              </button>
+              </BusyButton>
               <button
                 type="button"
                 disabled={total === 0}

@@ -10,6 +10,7 @@ import type { MatchState, Rewards, RewardLine } from "./api.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { type StatusProps, resultTitle } from "./status.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const REASONS: Record<string, (loser: string) => string> = {
   surrender: (loser) => `${loser} desistiu.`,
@@ -200,14 +201,14 @@ function BackToRoom({ code, matchId }: { code?: string | null; matchId: number }
     <>
       <p className="duel-actions">
         {code && (
-          <button
+          <BusyButton
             type="button"
             className="cta"
-            disabled={rematch.isPending}
+            busy={rematch.isPending}
             onClick={() => rematch.mutate()}
           >
             Revanche
-          </button>
+          </BusyButton>
         )}
         <Link className={code ? "cta secondary" : "cta"} to={code ? `/salas/${code}` : "/salas"}>
           {code ? "Voltar para a sala" : "Ver as salas"}

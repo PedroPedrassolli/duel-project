@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { useSession } from "../account/api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function LeaveRoomDialog(props: {
   then: string;
@@ -53,14 +54,14 @@ export function LeaveRoomDialog(props: {
               : `Sair dela e ${props.then}?`}
           </p>
           <p className="actions">
-            <button
+            <BusyButton
               type="button"
               className="cta"
-              disabled={props.pending}
+              busy={Boolean(props.pending)}
               onClick={props.onConfirm}
             >
               {room?.owner ? "Apagar" : "Sair"} e {props.confirm}
-            </button>
+            </BusyButton>
             {room && (
               <Link className="cta secondary" to={`/salas/${room.code}`}>
                 Voltar para a sala

@@ -8,6 +8,7 @@ import { REASONS, type Reason } from "./reasons.ts";
 import { closeReport, useReportRequest, type ReportedCard, type ReportRequest } from "./store.ts";
 import { PERSONAL } from "../browserData.ts";
 import { sendBugReport } from "./api.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 type Draft = { reason: Reason | ""; note: string; card?: ReportedCard };
 
@@ -160,9 +161,9 @@ function ReportDialog({ report }: { report: ReportRequest }) {
               {[send.error.message, ...otherErrors.map(sentence)].join(" ")}
             </p>
           )}
-          <button type="submit" className="cta" disabled={send.isPending}>
+          <BusyButton type="submit" className="cta" busy={send.isPending}>
             {send.isPending ? "Enviando…" : offline ? "Tentar agora" : "Enviar"}
-          </button>
+          </BusyButton>
         </form>
       )}
     </PlainDialog>

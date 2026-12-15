@@ -16,9 +16,17 @@ export function lastId(events: DuelEvent[]) {
 }
 
 export function lpChanges(events: DuelEvent[]) {
-  const changes = new Map<number, DuelEvent>();
-  for (const event of events) if (event.type === "lp") changes.set(Number(event.team), event);
-  return changes;
+  return lastByTeam(events, "lp");
+}
+
+export function coinTosses(events: DuelEvent[]) {
+  return lastByTeam(events, "coin");
+}
+
+function lastByTeam(events: DuelEvent[], type: string) {
+  const last = new Map<number, DuelEvent>();
+  for (const event of events) if (event.type === type) last.set(Number(event.team), event);
+  return last;
 }
 
 const MONSTERS = 0x04;

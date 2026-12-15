@@ -8,6 +8,7 @@ import { RARITIES, label } from "./labels.ts";
 import { useCardLanguage } from "./language.ts";
 import { CardTile } from "./CardTile.tsx";
 import { currentQuery, filtersFromQuery, filtersQuery, replaceQuery } from "./query.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const PAGE = 60;
 
@@ -46,9 +47,9 @@ export function Catalog() {
       <main className="page catalog-page">
         <h1>Cartas</h1>
         <p role="alert">Não deu para carregar as cartas.</p>
-        <button type="button" onClick={() => catalog.refetch()}>
+        <BusyButton type="button" busy={catalog.isFetching} onClick={() => catalog.refetch()}>
           Tentar de novo
-        </button>
+        </BusyButton>
       </main>
     );
   }

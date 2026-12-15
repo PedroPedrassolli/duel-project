@@ -46,7 +46,7 @@ function UserSearch() {
         <button type="submit">Buscar</button>
       </form>
       {users.isError && (
-        <LoadError what="os jogadores" error={users.error} onRetry={() => void users.refetch()} />
+        <LoadError what="os jogadores" error={users.error} onRetry={() => users.refetch()} />
       )}
       {users.data?.length === 0 && <p>Nenhum jogador encontrado.</p>}
       <ul className="admin-list">

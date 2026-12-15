@@ -11,6 +11,7 @@ import { moment } from "../dates.ts";
 import { chances, RARITIES, SETTINGS } from "./format.ts";
 import { ExternalLink } from "../ExternalLink.tsx";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const BANLIST_FILE =
   "https://github.com/PedroPedrassolli/gx-project/blob/main/backend/db/seeds/jogo/banlist.yml";
@@ -54,7 +55,7 @@ function GameSettings() {
         <LoadError
           what="os valores do jogo"
           error={settings.error}
-          onRetry={() => void settings.refetch()}
+          onRetry={() => settings.refetch()}
         />
       )}
       {settings.data &&
@@ -150,18 +151,18 @@ function SettingForm(props: {
           </p>
         )}
         <p className="actions">
-          <button type="submit" className="cta" disabled={change.isPending || sum !== 100}>
+          <BusyButton type="submit" className="cta" busy={change.isPending} disabled={sum !== 100}>
             Salvar
-          </button>
+          </BusyButton>
           {item.version > 0 && (
-            <button
+            <BusyButton
               type="button"
               className="secondary"
-              disabled={change.isPending}
+              busy={change.isPending}
               onClick={() => (reason.trim() ? change.mutate("reset") : setReasonHint(id))}
             >
               Voltar ao padrão
-            </button>
+            </BusyButton>
           )}
         </p>
       </form>

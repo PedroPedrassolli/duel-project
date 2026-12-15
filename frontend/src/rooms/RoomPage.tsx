@@ -17,6 +17,7 @@ import { HANDS, handName, roundText } from "./opening.ts";
 import { decisionChip, duelChip, expiryText } from "./times.ts";
 import { preloadDuelPage } from "../duel/preload.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function RoomPage() {
   const code = (useParams().code ?? "").toUpperCase();
@@ -170,6 +171,7 @@ function WaitingRoom({ code }: { code: string }) {
               key={seat}
               player={player}
               ownerId={data.owner_id}
+              kicking={kick.isPending && kick.variables === player.user_id}
               onKick={
                 owner && player.user_id !== user.id ? () => kick.mutate(player.user_id) : undefined
               }
@@ -212,18 +214,19 @@ function WaitingRoom({ code }: { code: string }) {
             </select>
           </div>
           <p className="actions">
-            <button
+            <BusyButton
               type="button"
               className="cta"
-              disabled={ready.isPending || Boolean(notReady)}
+              busy={ready.isPending}
+              disabled={Boolean(notReady)}
               aria-describedby={notReady ? "ready-reason" : undefined}
               onClick={() => ready.mutate({ deck_id: chosenDeck, ready: !me.ready })}
             >
               {me.ready ? "Não estou pronto" : "Estou pronto"}
-            </button>
-            <button type="button" disabled={leave.isPending} onClick={() => leave.mutate()}>
+            </BusyButton>
+            <BusyButton type="button" busy={leave.isPending} onClick={() => leave.mutate()}>
               Sair da sala
-            </button>
+            </BusyButton>
           </p>
           {notReady && (
             <p id="ready-reason" className="hint">
@@ -245,15 +248,16 @@ function WaitingRoom({ code }: { code: string }) {
         </section>
       ) : (
         <p className="actions">
-          <button
+          <BusyButton
             type="button"
             className="cta"
-            disabled={join.isPending || full}
+            busy={join.isPending}
+            disabled={full}
             aria-describedby={full ? "join-reason" : undefined}
             onClick={startJoin}
           >
             Entrar na sala
-          </button>
+          </BusyButton>
           {full && (
             <span id="join-reason" className="hint">
               A sala está cheia.
@@ -317,9 +321,10 @@ function OpeningPanel(props: {
             <p>{otherChose ? `${name} já escolheu. E você?` : "Pedra, papel ou tesoura?"}</p>
             <div className="hands" role="group" aria-label="Sua mão">
               {HANDS.map((item) => (
-                <button
+                <BusyButton
                   key={item.hand}
                   type="button"
+                  busy={hand.isPending && hand.variables === item.hand}
                   disabled={hand.isPending}
                   onClick={() => hand.mutate(item.hand)}
                 >
@@ -327,24 +332,30 @@ function OpeningPanel(props: {
                     {item.icon}
                   </span>
                   {item.label}
-                </button>
+                </BusyButton>
               ))}
             </div>
           </>
         )
       ) : opening.chooser_seat === me.seat ? (
         <p className="actions">
-          <button
+          <BusyButton
             type="button"
             className="cta"
+            busy={first.isPending && first.variables}
             disabled={first.isPending}
             onClick={() => first.mutate(true)}
           >
             Começar
-          </button>
-          <button type="button" disabled={first.isPending} onClick={() => first.mutate(false)}>
+          </BusyButton>
+          <BusyButton
+            type="button"
+            busy={first.isPending && !first.variables}
+            disabled={first.isPending}
+            onClick={() => first.mutate(false)}
+          >
             Deixar {name} começar
-          </button>
+          </BusyButton>
         </p>
       ) : (
         <p role="status">{name} está escolhendo quem começa…</p>
@@ -358,7 +369,12 @@ function OpeningPanel(props: {
   );
 }
 
-function Seat(props: { player: RoomPlayer; ownerId: number; onKick?: () => void }) {
+function Seat(props: {
+  player: RoomPlayer;
+  ownerId: number;
+  kicking: boolean;
+  onKick?: () => void;
+}) {
   const { player } = props;
   const state = player.ready
     ? "Pronto"
@@ -372,9 +388,9 @@ function Seat(props: { player: RoomPlayer; ownerId: number; onKick?: () => void 
       {player.user_id === props.ownerId && <span className="badge">Criou a sala</span>}
       <span>{state}</span>
       {props.onKick && (
-        <button type="button" className="danger" onClick={props.onKick}>
+        <BusyButton type="button" className="danger" busy={props.kicking} onClick={props.onKick}>
           Tirar da sala
-        </button>
+        </BusyButton>
       )}
     </li>
   );

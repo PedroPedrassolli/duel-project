@@ -17,6 +17,7 @@ import {
   type RecipePreview,
 } from "./api.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function RecipeDialog(props: { character?: Character; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -82,15 +83,16 @@ export function RecipeDialog(props: { character?: Character; onClose: () => void
           </Link>
         ) : (
           character && (
-            <button
+            <BusyButton
               type="button"
               className="cta"
-              disabled={!preview.data || atLimit || create.isPending}
+              busy={create.isPending}
+              disabled={!preview.data || atLimit}
               aria-describedby={atLimit ? "recipe-limit" : undefined}
               onClick={() => create.mutate(character.id)}
             >
               {create.isPending ? "Criando…" : "Criar o deck"}
-            </button>
+            </BusyButton>
           )
         )}
         <button type="button" className="secondary" onClick={() => dialog.current?.close()}>

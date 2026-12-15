@@ -89,7 +89,7 @@ function Vitals() {
         <LoadError
           what="as medidas de desempenho"
           error={vitals.error}
-          onRetry={() => void vitals.refetch()}
+          onRetry={() => vitals.refetch()}
         />
       )}
       {vitals.isPending && <p role="status">Carregando…</p>}

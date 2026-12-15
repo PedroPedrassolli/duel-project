@@ -33,3 +33,12 @@ test("as chamadas à API ficam no api.ts de cada área", () => {
     .map(({ file }) => file);
   assert.deepEqual(outside, []);
 });
+
+test("botão que espera um pedido usa o BusyButton, que trava e mostra o giro", () => {
+  const waiting =
+    /<button\b(?:(?!<\/?button\b)[\s\S])*?\bdisabled=\{[^}]*\b(isPending|isFetchingNextPage)\b/;
+  const raw = files
+    .filter(({ file, text }) => file.endsWith(".tsx") && waiting.test(text))
+    .map(({ file }) => file);
+  assert.deepEqual(raw, []);
+});

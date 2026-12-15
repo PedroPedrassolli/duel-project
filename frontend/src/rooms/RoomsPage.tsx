@@ -11,6 +11,7 @@ import { LeaveRoomDialog } from "./LeaveRoomDialog.tsx";
 import { RoomCard } from "./RoomCard.tsx";
 import { DECISION_SECONDS, DUEL_MINUTES, decisionText, expiryText, fromSelect } from "./times.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 const OPTIONS: { key: keyof RoomFlags; label: string }[] = [
   { key: "public", label: "Pública" },
@@ -204,14 +205,14 @@ export function RoomsPage() {
                 quando o tempo do duelo acaba, ganha quem tem mais PV.
               </p>
               <p className="actions">
-                <button
+                <BusyButton
                   type="button"
                   className="cta"
-                  disabled={create.isPending}
+                  busy={create.isPending}
                   onClick={startCreate}
                 >
                   Criar sala
-                </button>
+                </BusyButton>
                 {createError && !asking && (
                   <span role="alert" className="form-error">
                     {createError.message}

@@ -52,6 +52,9 @@ continua no `CONTRIBUTING.md`.
      arquivos da mesa (ADR 0015, "Cuidados no código");
    - HTML nativo primeiro (`<dialog>`, `<button>`, rótulos nos campos), foco visível e as
      regras da WCAG 2.2 AA.
+   - botão que manda um pedido ou espera uma consulta é o `BusyButton`: o `busy` trava o
+     botão, marca `aria-busy` e mostra o giro só no botão tocado; o que não depende do pedido
+     vai no `disabled` (o `conventions.test.ts` confere) (GXP-244).
 5. **Testes:**
    - backend: Minitest com `describe` e `it`, a frase em português dizendo o comportamento
      (`it "pede login"`), um arquivo por classe em `test/`, como em `app/`. Os registros

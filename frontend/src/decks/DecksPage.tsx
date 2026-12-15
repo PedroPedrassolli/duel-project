@@ -7,6 +7,7 @@ import { DECK_LIMIT, useDecks, createDeck, importDeckList, type CreatedDeck } fr
 import { RecipeDialog } from "../characters/RecipeDialog.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { queryKeys } from "../queryKeys.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function DecksPage() {
   const session = useSession();
@@ -67,15 +68,16 @@ export function DecksPage() {
         </p>
       )}
       <p className="deck-actions">
-        <button
+        <BusyButton
           type="button"
           className="cta"
-          disabled={create.isPending || atLimit}
+          busy={create.isPending}
+          disabled={atLimit}
           aria-describedby={atLimit ? "deck-limit" : undefined}
           onClick={() => create.mutate()}
         >
           Criar deck novo
-        </button>
+        </BusyButton>
         <button
           type="button"
           className="secondary"
@@ -128,14 +130,15 @@ export function DecksPage() {
             onChange={(event) => setContent(event.target.value)}
           />
         </div>
-        <button
+        <BusyButton
           type="submit"
           className="cta"
-          disabled={importDeck.isPending || content.trim() === "" || atLimit}
+          busy={importDeck.isPending}
+          disabled={content.trim() === "" || atLimit}
           aria-describedby={atLimit ? "deck-limit" : undefined}
         >
           Importar
-        </button>
+        </BusyButton>
       </form>
     </main>
   );

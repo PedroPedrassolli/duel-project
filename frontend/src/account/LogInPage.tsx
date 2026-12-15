@@ -4,6 +4,7 @@ import { ApiError } from "../api.ts";
 import { useLogIn } from "./api.ts";
 import { TextField } from "./TextField.tsx";
 import { returnPath } from "./returnPath.ts";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function LogInPage() {
   const logIn = useLogIn();
@@ -43,9 +44,9 @@ export function LogInPage() {
             {logIn.error instanceof ApiError ? logIn.error.message : "Sem conexão. Tente de novo."}
           </p>
         )}
-        <button type="submit" className="cta" disabled={logIn.isPending}>
+        <BusyButton type="submit" className="cta" busy={logIn.isPending}>
           {logIn.isPending ? "Entrando…" : "Entrar"}
-        </button>
+        </BusyButton>
       </form>
       <p>
         <Link to="/esqueci-a-senha">Esqueci a senha</Link>

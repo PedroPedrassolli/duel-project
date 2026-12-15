@@ -19,6 +19,7 @@ import { FloatingReportButton } from "./report/FloatingReportButton.tsx";
 import { ReportRoot } from "./report/ReportDialog.tsx";
 import { ExternalLink } from "./ExternalLink.tsx";
 import { readHomeSnapshot } from "./homeSnapshot.ts";
+import { BusyButton } from "./BusyButton.tsx";
 
 export function Layout() {
   const session = useSession();
@@ -315,14 +316,14 @@ function ConfirmEmailNotice({ user }: { user: User }) {
       {resend.isSuccess ? (
         "Mandamos de novo."
       ) : (
-        <button
+        <BusyButton
           type="button"
           className="link-button"
-          disabled={resend.isPending}
+          busy={resend.isPending}
           onClick={() => resend.mutate()}
         >
           Mandar de novo
-        </button>
+        </BusyButton>
       )}
       {resend.error && " Não deu para mandar agora; tente daqui a pouco."}
     </p>

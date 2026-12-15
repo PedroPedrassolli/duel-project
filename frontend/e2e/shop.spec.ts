@@ -236,8 +236,43 @@ test("sem conexão, a loja diz o que houve e tenta de novo", async ({ page }) =>
   );
   await expectAccessible(page);
   offline = false;
-  await page.getByRole("button", { name: "Tentar de novo" }).click();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/shop", async (route) => {
+    await held;
+    return route.fallback();
+  });
+  const retry = page.getByRole("button", { name: "Tentar de novo" });
+  await retry.click();
+  await expect(retry).toHaveAttribute("aria-busy", "true");
+  await expect(retry).toBeDisabled();
+  release();
   await expect(page.getByRole("heading", { name: "Beginner Monsters" })).toBeVisible();
+});
+
+test("enquanto a compra carrega, os botões travam e o tocado gira", async ({ page }) => {
+  await mockShop(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/shop/purchases", async (route) => {
+    await held;
+    return route.fallback();
+  });
+  await page.goto("/loja");
+  const banner = page.getByRole("banner");
+  await expect(banner.getByText("1.234 DP", { exact: true })).toBeVisible();
+
+  const buyOne = page.getByRole("button", { name: "Comprar 1", exact: true });
+  await buyOne.click();
+  await expect(buyOne).toHaveAttribute("aria-busy", "true");
+  await expect(buyOne).toBeDisabled();
+  await expect(buyOne.locator(".spinner")).toBeVisible();
+  const buyTen = page.getByRole("button", { name: "Comprar 10 (500 DP)" });
+  await expect(buyTen).toBeDisabled();
+  await expect(buyTen).not.toHaveAttribute("aria-busy");
+
+  release();
+  await expect(page.getByRole("dialog", { name: "Beginner Monsters" })).toBeVisible();
 });
 
 test("comprar abre o pacote em tela cheia: a mais rara no meio e as outras para virar", async ({

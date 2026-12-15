@@ -5,6 +5,7 @@ import { KINDS } from "./format.ts";
 import { AdminOnly } from "./AdminOnly.tsx";
 import { AdminNav } from "./AdminNav.tsx";
 import { ActionRows } from "./ActionRows.tsx";
+import { BusyButton } from "../BusyButton.tsx";
 
 export function AdminActionsPage() {
   return (
@@ -76,24 +77,20 @@ function ActionHistory() {
         )}
       </div>
       {actions.isError && (
-        <LoadError
-          what="o histórico"
-          error={actions.error}
-          onRetry={() => void actions.refetch()}
-        />
+        <LoadError what="o histórico" error={actions.error} onRetry={() => actions.refetch()} />
       )}
       {actions.isSuccess && rows.length === 0 && <p>Nenhuma ação com estes filtros.</p>}
       <ActionRows actions={rows} />
       {actions.hasNextPage && (
         <p className="actions">
-          <button
+          <BusyButton
             type="button"
             className="secondary"
-            disabled={actions.isFetchingNextPage}
+            busy={actions.isFetchingNextPage}
             onClick={() => actions.fetchNextPage()}
           >
             Carregar mais
-          </button>
+          </BusyButton>
         </p>
       )}
     </main>

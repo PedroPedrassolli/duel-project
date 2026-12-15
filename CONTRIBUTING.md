@@ -64,7 +64,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   anterior da mesma branch. Se falhar, o `auto-merge.yml` não mescla.
 - **Auto-merge** (`auto-merge.yml`): depois da CI. Mescla o PR que não é rascunho, não tem o
   rótulo `segurar`, vem deste repositório, passou na CI no commit atual e está em dia com a
-  `main` (atrás dela, "Update branch"). Do Dependabot, só o grupo "actions" entra sozinho.
+  `main` (atrás dela, "Update branch"). Do Dependabot, só os grupos "actions" e "patch" entram
+  sozinhos; minor, major e os outros grupos esperam revisão.
   Nunca roda o código do PR: só a API do GitHub e o script do Jira da `main`. O
   `actions: write` é para ler as execuções da CI e disparar o *Banco de produção*.
 - **Banco de produção** (`banco.yml`): quando a `main` muda o que vai para o banco (o

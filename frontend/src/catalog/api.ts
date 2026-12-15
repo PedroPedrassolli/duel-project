@@ -173,5 +173,5 @@ export function useCardDetail(id: number) {
   const extra = all.data?.get(id);
   const single = useQuery({ ...cardDetailQuery(id), enabled: id > 0 && !(summary && extra) });
   const data: CardDetail | undefined = summary && extra ? { ...summary, ...extra } : single.data;
-  return { data, isError: !data && single.isError && !all.isPending };
+  return { data, isError: !data && (id <= 0 || (single.isError && !all.isPending)) };
 }

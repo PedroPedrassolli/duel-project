@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CardSummary } from "../catalog/api.ts";
-import { withEngineCards } from "./engineCards.ts";
+import { engineDetail, withEngineCards } from "./engineCards.ts";
 
 const magician: CardSummary = { id: 1, code: 46986414, name: "Dark Magician" };
 const token = {
@@ -24,4 +24,12 @@ test("junta as fichas da mesa ao índice, com id negativo, sem mexer no catálog
   assert.deepEqual(cards.get(46173680), { ...token, id: -46173680 });
   assert.equal(cards.get(46986414), magician);
   assert.equal(byCode.size, 1);
+});
+
+test("a carta de fora do catálogo já traz o próprio detalhe; a do catálogo, não", () => {
+  const cards = withEngineCards(new Map([[magician.code!, magician]]), [{ "46173680": token }]);
+
+  assert.deepEqual(engineDetail(cards.get(46173680)), { ...token, id: -46173680 });
+  assert.equal(engineDetail(cards.get(46986414)), undefined);
+  assert.equal(engineDetail(undefined), undefined);
 });

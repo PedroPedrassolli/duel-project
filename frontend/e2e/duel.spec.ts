@@ -1543,6 +1543,27 @@ test("a pergunta de corrente diz o que abriu a janela e a carta que responde bri
   await expect(page.locator("[data-actionable]")).toHaveCount(1);
 });
 
+test("efeitos obrigatórios juntos perguntam só a ordem, sem oferecer encadear", async ({
+  page,
+}) => {
+  const order = await mockPrompt(page, {
+    type: "select_chain",
+    player: 0,
+    forced: true,
+    spe_count: 1,
+    chains: [
+      { code: 83764718, controller: 0, location: 8, sequence: 0, description: 1, text: null },
+      { code: 46986414, controller: 1, location: 4, sequence: 0, description: 2, text: null },
+    ],
+  });
+  await page.goto("/duelo/5");
+  const dialog = page.getByRole("dialog", { name: "Qual efeito obrigatório resolve primeiro?" });
+  await expect(dialog.getByRole("button", { name: /^Encadear/ })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Não encadear" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /^Resolver Mago Negro/ }).click();
+  await expect.poll(() => order).toEqual([{ seq: 3, response: { index: 1 } }]);
+});
+
 test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) => {
   const chain = await mockPrompt(page, {
     type: "select_chain",

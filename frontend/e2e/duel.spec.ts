@@ -1361,6 +1361,56 @@ for (const [title, prompt] of EVERY_PROMPT) {
   });
 }
 
+test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta, sem carregar para sempre (report 8)", async ({
+  page,
+}) => {
+  const token = {
+    code: 68815402,
+    name: "Wild Fire Token",
+    card_type: "Monster",
+    attribute: "FIRE",
+    race: "Pyro",
+    monster_types: ["Token"],
+    level: 3,
+    atk: 1000,
+    def: 1000,
+    text: 'Special Summoned with the effect of "Wild Fire".',
+  };
+  const mine = STATE.view.sides[0];
+  const view = {
+    sides: [
+      { ...mine, monsters: [{ ...token, face_down: false }, null, null, null, null] },
+      STATE.view.sides[1],
+    ],
+    cards: { [token.code]: token },
+  };
+  await mockPrompt(
+    page,
+    { ...IDLE, repositionable: [{ code: token.code, controller: 0, location: 4, sequence: 0 }] },
+    undefined,
+    view,
+  );
+  await page.goto("/duelo/5");
+  await page.getByRole("button", { name: /Wild Fire Token/ }).click();
+  const actions = page.getByRole("dialog", { name: "Wild Fire Token" });
+  await expect(actions.getByText(/Special Summoned with the effect of "Wild Fire"/)).toBeVisible();
+  await expect(actions.getByText("Carregando o texto…")).toBeHidden();
+
+  await mockPrompt(
+    page,
+    { type: "select_position", player: 0, code: token.code, positions: 5 },
+    undefined,
+    {
+      cards: { [token.code]: token },
+    },
+  );
+  await page.goto("/duelo/5");
+  await expect(
+    page.getByRole("dialog").getByText(/Special Summoned with the effect of "Wild Fire"/),
+  ).toBeVisible();
+  await expect(page.getByText("Carregando o texto…")).toBeHidden();
+});
+
 test("a pergunta sobre uma carta já mostra o texto dela, e ordenar mostra a carta tocada", async ({
   page,
 }) => {

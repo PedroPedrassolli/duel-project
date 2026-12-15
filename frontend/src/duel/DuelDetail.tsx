@@ -1,7 +1,8 @@
-import type { CardDetail, CardSummary } from "../catalog/api.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import type { Language } from "../catalog/cards.ts";
 import { CardPanel } from "../catalog/CardPanel.tsx";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
+import { engineDetail } from "./engineCards.ts";
 
 export function DuelDetail(props: {
   code: number | null;
@@ -16,7 +17,7 @@ export function DuelDetail(props: {
     return (
       <CardPanel
         cardId={card.id}
-        card={card.id < 0 ? (card as CardDetail) : undefined}
+        card={engineDetail(card)}
         language={props.language}
         packs={props.packs}
         wide={wide}

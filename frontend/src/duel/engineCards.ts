@@ -11,3 +11,7 @@ export function withEngineCards(
   for (const card of cards) merged.set(card.code, { ...card, id: -card.code } satisfies CardDetail);
   return merged;
 }
+
+export function engineDetail(card: CardSummary | undefined): CardDetail | undefined {
+  return card && card.id < 0 ? (card as CardDetail) : undefined;
+}

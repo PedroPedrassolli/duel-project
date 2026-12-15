@@ -1,6 +1,7 @@
 import { type CardSummary, useCardDetail } from "../catalog/api.ts";
 import { type Language, cardText, displayName } from "../catalog/cards.ts";
 import { Stats } from "../catalog/Stats.tsx";
+import { engineDetail } from "./engineCards.ts";
 
 export function CardText(props: {
   code: number | null;
@@ -10,7 +11,8 @@ export function CardText(props: {
   const summary = props.code ? props.cards.get(props.code) : undefined;
   const detail = useCardDetail(summary?.id ?? 0);
   if (!summary) return null;
-  const shown = detail.data && cardText(detail.data, props.language);
+  const card = engineDetail(summary) ?? detail.data;
+  const shown = card && cardText(card, props.language);
   return (
     <section className="card-text" aria-labelledby="card-text-title" aria-live="polite">
       <h3 id="card-text-title">{displayName(summary, props.language)}</h3>

@@ -612,7 +612,6 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
   };
   match.set({ ...STATE, status: "finished", winner_team: 0, finish_reason: "surrender", rewards });
   await page.goto("/duelo/5");
-  await expect(page.locator(".balance .dp-change.gain")).toHaveText("+532 DP");
 
   const table = page.getByRole("table", { name: "DP do duelo" });
   await expect(table.getByRole("row")).toHaveText([
@@ -812,6 +811,14 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
   ];
   match.set({ ...STATE, view: { ...STATE.view, events: [...old, ...news] } });
   await expect(page.locator('[data-lp="1"] .lp-change')).toHaveText("−3.000", { timeout: 5000 });
+  match.set({
+    ...STATE,
+    view: {
+      ...STATE.view,
+      events: [...old, ...news, { id: 5, type: "coin", team: 0, results: [1, 0] }],
+    },
+  });
+  await expect(page.locator(".coin-toss .coin")).toHaveText(["Cara", "Coroa"], { timeout: 5000 });
   await expect
     .poll(() =>
       page.evaluate(() => (window as unknown as { animatedPlaces: string[] }).animatedPlaces),
@@ -820,6 +827,7 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
 
   await page.getByLabel("Animações").selectOption("Desligadas");
   await expect(page.locator(".lp-change")).toHaveCount(0);
+  await expect(page.locator(".coin-toss")).toHaveCount(0);
   await expect(page.locator("main")).toHaveAttribute("data-motion", "off");
   expect(await page.evaluate(() => localStorage.getItem("gx-animacoes-do-duelo"))).toBe("off");
 });

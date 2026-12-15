@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, mockSession, apiError, mockCatalog, PLAYER } from "./support.ts";
+import { expectAccessible, mockSession, apiError, mockCatalog } from "./support.ts";
 
 const cards = [
   { id: 1, name: "Dark Magician", name_pt: "Mago Negro", card_type: "Monster", image: 46986414 },
@@ -250,9 +250,7 @@ test("sem conexão, a loja diz o que houve e tenta de novo", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Beginner Monsters" })).toBeVisible();
 });
 
-test("enquanto a compra carrega, os botões travam e o tocado gira; depois a moeda mostra o DP gasto", async ({
-  page,
-}) => {
+test("enquanto a compra carrega, os botões travam e o tocado gira", async ({ page }) => {
   await mockShop(page);
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
@@ -269,31 +267,12 @@ test("enquanto a compra carrega, os botões travam e o tocado gira; depois a moe
   await expect(buyOne).toHaveAttribute("aria-busy", "true");
   await expect(buyOne).toBeDisabled();
   await expect(buyOne.locator(".spinner")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Comprar 10 (500 DP)" })).not.toHaveAttribute(
-    "aria-busy",
-  );
+  const buyTen = page.getByRole("button", { name: "Comprar 10 (500 DP)" });
+  await expect(buyTen).toBeDisabled();
+  await expect(buyTen).not.toHaveAttribute("aria-busy");
 
-  await page.route("**/api/session", (route) =>
-    route.request().method() === "GET"
-      ? route.fulfill({
-          json: {
-            user: { ...PLAYER, dp: PLAYER.dp - 50 },
-            csrf_token: "token-de-teste",
-            duel: null,
-            room: null,
-            maintenance: {},
-          },
-        })
-      : route.fallback(),
-  );
   release();
-  const dialog = page.getByRole("dialog", { name: "Beginner Monsters" });
-  await expect(dialog.locator(".dp-change.spend")).toHaveText("−50 DP");
-  await expect(dialog.locator(".dp-change .coin")).toBeVisible();
-  await expect(banner.locator(".dp-change.spend")).toHaveText("−50 DP");
-  await expect(banner.getByText("1.184 DP", { exact: true })).toBeVisible();
-  await expect(page.locator(".dp-change")).toHaveCount(0);
-  await expect(dialog).toContainText("Saldo: 70 DP. As cartas já estão na sua coleção.");
+  await expect(page.getByRole("dialog", { name: "Beginner Monsters" })).toBeVisible();
 });
 
 test("comprar abre o pacote em tela cheia: a mais rara no meio e as outras para virar", async ({

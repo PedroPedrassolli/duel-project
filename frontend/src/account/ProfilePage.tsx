@@ -27,7 +27,6 @@ import { InstallApp } from "../install/InstallApp.tsx";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
-import { DpAmount } from "../DpAmount.tsx";
 
 const AGE_GROUPS = { "13-17": "13 a 17 anos", "18+": "18 anos ou mais" };
 
@@ -191,7 +190,7 @@ function ProfileHead(props: { user: User; profile: Profile | undefined }) {
       <p className="profile-name">{user.nickname}</p>
       <p className="profile-chips">
         <span className="level-chip">Nível {user.level}</span>
-        <DpAmount className="wallet-chip" value={user.dp} />
+        <span className="wallet-chip">{formatNumber(user.dp)} DP</span>
       </p>
       {profile && (
         <div className="profile-more">

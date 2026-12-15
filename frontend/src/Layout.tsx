@@ -19,7 +19,6 @@ import { FloatingReportButton } from "./report/FloatingReportButton.tsx";
 import { ReportRoot } from "./report/ReportDialog.tsx";
 import { ExternalLink } from "./ExternalLink.tsx";
 import { readHomeSnapshot } from "./homeSnapshot.ts";
-import { DpAmount } from "./DpAmount.tsx";
 import { BusyButton } from "./BusyButton.tsx";
 
 export function Layout() {
@@ -69,7 +68,7 @@ export function Layout() {
         </nav>
         {user && (
           <div className="account">
-            <DpAmount className="wallet-chip" value={user.dp} />
+            <span className="wallet-chip">{user.dp.toLocaleString("pt-BR")} DP</span>
             <span className="level-chip">Nível {user.level}</span>
             <Link to="/perfil" className="avatar-link">
               <AvatarBadge nickname={user.nickname} avatar={user.avatar} />

@@ -7,8 +7,7 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { Thumb } from "../catalog/Thumb.tsx";
 import { roomAction } from "../rooms/api.ts";
 import type { MatchState, Rewards, RewardLine } from "./api.ts";
-import { signedDp } from "../format.ts";
-import { DpAmount } from "../DpAmount.tsx";
+import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { type StatusProps, resultTitle } from "./status.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -75,12 +74,14 @@ function Result({ state, names }: Pick<StatusProps, "state" | "names">) {
   );
 }
 
+const signed = (value: number) => `${value < 0 ? "−" : "+"}${formatNumber(Math.abs(value))} DP`;
+
 function RewardsTable({ rewards }: { rewards: Rewards }) {
   const rows = (lines: RewardLine[], className?: string) =>
     lines.map((line, index) => (
       <tr key={`${line.key}-${index}`} className={className}>
         <th scope="row">{line.label}</th>
-        <td>{signedDp(line.dp)}</td>
+        <td>{signed(line.dp)}</td>
       </tr>
     ));
   const challenges = rewards.challenges ?? [];
@@ -127,13 +128,12 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
         <tfoot>
           <tr>
             <th scope="row">Total</th>
-            <td>{signedDp(rewards.total)}</td>
+            <td>{signed(rewards.total)}</td>
           </tr>
         </tfoot>
       </table>
       <p className="balance">
-        Saldo: <DpAmount value={rewards.balance} from={rewards.balance - rewards.total} />. Nível{" "}
-        {rewards.level}.
+        Saldo: {formatNumber(rewards.balance)} DP. Nível {rewards.level}.
       </p>
     </>
   );

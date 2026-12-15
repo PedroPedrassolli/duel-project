@@ -9,7 +9,6 @@ import { type DrawnCard, type ShopPack } from "./api.ts";
 import { RANK, summarize } from "./summary.ts";
 import { formatNumber } from "../format.ts";
 import { BusyButton } from "../BusyButton.tsx";
-import { DpAmount } from "../DpAmount.tsx";
 
 export type Opened = { pack: ShopPack; openings: DrawnCard[][]; balance: number; number: number };
 
@@ -222,8 +221,7 @@ function Packs(props: { opened: Opened; buying: boolean; error?: string; onBuyAg
           </p>
         )}
         <p className="muted">
-          Saldo: <DpAmount value={balance} from={balance + pack.price * openings.length} />. As
-          cartas já estão na sua coleção.
+          Saldo: {formatNumber(balance)} DP. As cartas já estão na sua coleção.
           {(summary || (done && last)) && missing > 0 && (
             <span id="open-another-dp"> Faltam {formatNumber(missing)} DP para abrir outro.</span>
           )}

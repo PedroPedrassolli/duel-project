@@ -37,7 +37,7 @@ Rack::Attack.throttle("reenvio de confirmação por IP", limit: 5, period: 1.hou
   client_ip.call(request) if request.post? && request.path == "/api/email_verification"
 end
 
-Rack::Attack.throttle("medidas de desempenho por IP", limit: 20, period: 10.minutes) do |request|
+Rack::Attack.throttle("medidas de desempenho por IP", limit: 60, period: 10.minutes) do |request|
   client_ip.call(request) if request.post? && request.path == "/api/vitals"
 end
 

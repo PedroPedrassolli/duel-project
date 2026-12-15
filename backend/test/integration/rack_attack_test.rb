@@ -35,10 +35,10 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     end
   end
 
-  it "barra a 21ª medida de desempenho do mesmo IP dentro de 10 minutos" do
+  it "barra a 61ª medida de desempenho do mesmo IP dentro de 10 minutos" do
     at_noon do
       send = -> { post api_vitals_path, params: { route: "/cartas", device: "mobile", metrics: { LCP: 900 } }, as: :json }
-      20.times { send.call }
+      60.times { send.call }
       _(response.status).must_equal 204
 
       send.call

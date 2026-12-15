@@ -58,6 +58,55 @@ test("ao sair da página, manda num pedido só as medidas da tela de entrada, se
   }
 });
 
+test("cada tela manda o próprio INP, e cada saída da aba manda o que veio depois", async ({
+  page,
+}) => {
+  await asPlayer(page);
+  await mockSession(page);
+  const sent = await catchBeacons(page);
+  await page.goto("/termos");
+  const terms = page.getByRole("heading", { level: 1 });
+  await expect(terms).toBeVisible();
+  await terms.click();
+  await page.evaluate(() =>
+    document.addEventListener("click", () => {
+      const end = performance.now() + 120;
+      while (performance.now() < end);
+    }),
+  );
+  await page.getByRole("main").getByRole("link", { name: "Política de privacidade" }).click();
+  const privacy = page.getByRole("heading", { level: 1, name: "Política de privacidade" });
+  await expect(privacy).toBeVisible();
+  await privacy.click();
+
+  await expect
+    .poll(async () => {
+      await leave(page);
+      return sent.map((beacon) => beacon.route);
+    })
+    .toEqual(["/termos", "/privacidade"]);
+  const [landing, next] = sent;
+  expect(Object.keys(landing?.metrics ?? {})).toEqual(expect.arrayContaining(["FCP", "TTFB"]));
+  expect(next?.metrics.INP).toBeGreaterThanOrEqual(100);
+  expect(next?.metrics.FCP).toBeUndefined();
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await leave(page);
+  expect(sent).toHaveLength(2);
+  await privacy.click();
+  await expect
+    .poll(async () => {
+      await leave(page);
+      return sent.map((beacon) => beacon.route);
+    })
+    .toEqual(["/termos", "/privacidade", "/privacidade"]);
+  expect(sent[2]?.metrics.INP).toBeGreaterThanOrEqual(100);
+  expect(sent[2]?.metrics.TTFB).toBeUndefined();
+});
+
 test("a recarga vai marcada, para separar do primeiro acesso", async ({ page }) => {
   await asPlayer(page);
   await mockSession(page);

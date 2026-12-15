@@ -130,7 +130,12 @@ export function watchVitals(landing: RouteMatch[], router: Router) {
   const readShift = (entry: PerformanceEntry) => {
     const shift = entry as LayoutShiftEntry;
     const source = shift.sources?.find((item) => item.node?.nodeType === 1);
-    addShift(current, shifts, { ...shift, target: selectorOf(source?.node) });
+    addShift(current, shifts, {
+      value: shift.value,
+      startTime: shift.startTime,
+      hadRecentInput: shift.hadRecentInput,
+      target: selectorOf(source?.node),
+    });
   };
   const readInteraction = (entry: PerformanceEntry) => {
     const event = entry as PerformanceEventTiming;

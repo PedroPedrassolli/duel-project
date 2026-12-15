@@ -7,6 +7,7 @@ import {
   chances,
   change,
   issueMarkdown,
+  lcpParts,
   ttfbParts,
   vitalNavigations,
   vitalRating,
@@ -220,6 +221,8 @@ test("as partes do TTFB pulam as que não vieram e usam ms ou s", () => {
       ttfb_dns: 3210,
       ttfb_connection: null,
       ttfb_request: 120,
+      lcp_load_delay: 3900,
+      lcp_load_time: null,
       lcp_render: 1900,
     }),
     "espera 40 ms, DNS 3,2 s, resposta 120 ms",
@@ -230,8 +233,27 @@ test("as partes do TTFB pulam as que não vieram e usam ms ou s", () => {
       ttfb_dns: null,
       ttfb_connection: null,
       ttfb_request: null,
+      lcp_load_delay: null,
+      lcp_load_time: null,
       lcp_render: 10,
     }),
+    "",
+  );
+});
+
+test("as partes do LCP mostram quanto demorou até baixar, o download e a espera para desenhar", () => {
+  const parts = {
+    ttfb_wait: 40,
+    ttfb_dns: null,
+    ttfb_connection: null,
+    ttfb_request: 120,
+    lcp_load_delay: 3900,
+    lcp_load_time: null,
+    lcp_render: 77,
+  };
+  assert.equal(lcpParts(parts), "até começar a baixar 3,9 s, esperando para desenhar 77 ms");
+  assert.equal(
+    lcpParts({ ...parts, lcp_load_delay: null, lcp_load_time: null, lcp_render: null }),
     "",
   );
 });

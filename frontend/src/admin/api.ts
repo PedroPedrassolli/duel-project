@@ -118,7 +118,13 @@ export type Setting = {
 export type VitalMetric = "lcp" | "inp" | "cls" | "fcp" | "ttfb";
 
 export type VitalPart =
-  "ttfb_wait" | "ttfb_dns" | "ttfb_connection" | "ttfb_request" | "lcp_render";
+  | "ttfb_wait"
+  | "ttfb_dns"
+  | "ttfb_connection"
+  | "ttfb_request"
+  | "lcp_load_delay"
+  | "lcp_load_time"
+  | "lcp_render";
 
 export type VitalNavigation =
   "navigate" | "reload" | "back-forward" | "back-forward-cache" | "prerender" | "restore";

@@ -29,22 +29,24 @@ class Api::VitalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "/duelo/:id", "desktop", nil, nil, nil, nil, 120 ], saved
   end
 
-  it "guarda como a página abriu, as partes do TTFB e os elementos do LCP e do CLS" do
-    send_vitals(details: { navigation: "reload", ttfb_wait: 12.4, ttfb_dns: 9000.2, ttfb_connection: 1500, ttfb_request: 80, lcp_render: 2100.6,
+  it "guarda como a página abriu, as partes do TTFB e do LCP e os elementos do LCP e do CLS" do
+    send_vitals(details: { navigation: "reload", ttfb_wait: 12.4, ttfb_dns: 9000.2, ttfb_connection: 1500, ttfb_request: 80,
+                           lcp_load_delay: 3900.4, lcp_load_time: 1200, lcp_render: 2100.6,
                            lcp_target: "main > img.hero-card", cls_target: "a" * 200 })
 
     assert_equal 204, response.status
-    assert_equal [ "reload", 12, 9000, 1500, 80, 2101, "main > img.hero-card", "a" * 120 ],
-                 WebVital.sole.values_at(:navigation, :ttfb_wait, :ttfb_dns, :ttfb_connection, :ttfb_request, :lcp_render, :lcp_target, :cls_target)
+    assert_equal [ "reload", 12, 9000, 1500, 80, 3900, 1200, 2101, "main > img.hero-card", "a" * 120 ],
+                 WebVital.sole.values_at(:navigation, *WebVital::PARTS, *WebVital::TARGETS)
   end
 
   it "descarta o detalhe fora do formato e guarda as medidas mesmo assim" do
-    [ { navigation: "soft-navigation", ttfb_dns: -5, ttfb_request: 70_000, lcp_render: "100", lcp_target: [ "x" ], cls_target: { a: 1 } },
+    [ { navigation: "soft-navigation", ttfb_dns: -5, ttfb_request: 70_000, lcp_load_delay: -1, lcp_load_time: 60_001,
+        lcp_render: "100", lcp_target: [ "x" ], cls_target: { a: 1 } },
       "navigation=reload", [ 1 ] ].each { |details| send_vitals(details:) }
 
     assert_equal [ 204 ], [ response.status ]
     assert_equal 3, WebVital.count
-    assert_equal [ [ nil ] * 8 ] * 3,
+    assert_equal [ [ nil ] * 10 ] * 3,
                  WebVital.order(:id).map { |vital| vital.values_at(:navigation, *WebVital::PARTS, *WebVital::TARGETS) }
   end
 

@@ -123,7 +123,9 @@ const VITALS = [
       ttfb_dns: 3210,
       ttfb_connection: null,
       ttfb_request: 120,
-      lcp_render: 1900,
+      lcp_load_delay: 3900,
+      lcp_load_time: 1160,
+      lcp_render: 77,
     },
     navigations: { navigate: 100, reload: 20 },
     targets: { lcp_target: "main>img.hero-card", cls_target: null },
@@ -157,7 +159,9 @@ test("o admin vê o percentil 75 de cada medida por tela, por período e aparelh
   await expect(item).toContainText("sem medida");
   await expect(item).toContainText("Como a página abriunova: 100, recarga: 20");
   await expect(item).toContainText("TTFB por parteespera 40 ms, DNS 3,2 s, resposta 120 ms");
-  await expect(item).toContainText("LCP esperando para desenhar1,9 s");
+  await expect(item).toContainText(
+    "LCP por parteaté começar a baixar 3,9 s, baixando 1,2 s, esperando para desenhar 77 ms",
+  );
   await expect(item).toContainText("Elemento do LCPmain>img.hero-card");
   await expect(item).not.toContainText("Elemento que mais pulou");
   await expectAccessible(page);

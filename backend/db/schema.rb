@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -446,6 +446,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
     t.integer "lcp_render"
     t.string "lcp_target"
     t.string "cls_target"
+    t.integer "lcp_load_delay"
+    t.integer "lcp_load_time"
     t.index ["created_at"], name: "index_web_vitals_on_created_at"
     t.check_constraint "char_length(cls_target::text) <= 120", name: "web_vitals_cls_target_check"
     t.check_constraint "char_length(lcp_target::text) <= 120", name: "web_vitals_lcp_target_check"
@@ -455,6 +457,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_190000) do
     t.check_constraint "fcp >= 0 AND fcp <= 60000", name: "web_vitals_fcp_check"
     t.check_constraint "inp >= 0 AND inp <= 60000", name: "web_vitals_inp_check"
     t.check_constraint "lcp >= 0 AND lcp <= 60000", name: "web_vitals_lcp_check"
+    t.check_constraint "lcp_load_delay >= 0 AND lcp_load_delay <= 60000", name: "web_vitals_lcp_load_delay_check"
+    t.check_constraint "lcp_load_time >= 0 AND lcp_load_time <= 60000", name: "web_vitals_lcp_load_time_check"
     t.check_constraint "lcp_render >= 0 AND lcp_render <= 60000", name: "web_vitals_lcp_render_check"
     t.check_constraint "navigation::text = ANY (ARRAY['navigate'::character varying, 'reload'::character varying, 'back-forward'::character varying, 'back-forward-cache'::character varying, 'prerender'::character varying, 'restore'::character varying]::text[])", name: "web_vitals_navigation_check"
     t.check_constraint "num_nonnulls(lcp, inp, cls, fcp, ttfb) > 0", name: "web_vitals_metrics_check"

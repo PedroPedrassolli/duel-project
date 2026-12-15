@@ -36,12 +36,22 @@ test("o TTFB leva como a página abriu e as partes do tempo, arredondadas", () =
   assert.equal(detailsOf(soft).navigation, undefined);
 });
 
-test("o LCP e o CLS levam o elemento, cortado em 120 letras, e a espera para desenhar", () => {
+test("o LCP e o CLS levam o elemento, cortado em 120 letras, e o LCP as partes do tempo", () => {
   const lcp = metric({
     name: "LCP",
-    attribution: { target: "main > img.hero-card", elementRenderDelay: 2100.6 },
+    attribution: {
+      target: "main > img.hero-card",
+      resourceLoadDelay: 3900.4,
+      resourceLoadDuration: 1200.5,
+      elementRenderDelay: 2100.6,
+    },
   });
-  assert.deepEqual(detailsOf(lcp), { lcp_render: 2101, lcp_target: "main > img.hero-card" });
+  assert.deepEqual(detailsOf(lcp), {
+    lcp_load_delay: 3900,
+    lcp_load_time: 1201,
+    lcp_render: 2101,
+    lcp_target: "main > img.hero-card",
+  });
   const cls = metric({ name: "CLS", attribution: { largestShiftTarget: "a".repeat(200) } });
   assert.deepEqual(detailsOf(cls), { cls_target: "a".repeat(120) });
   assert.deepEqual(detailsOf(metric({ name: "CLS", attribution: {} })), {});

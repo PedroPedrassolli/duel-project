@@ -6,7 +6,7 @@ class WebVital < ApplicationRecord
   MAX_CLS = 10
   ROUTE = %r{\A/[a-z0-9/:*_-]{0,79}\z}
   NAVIGATIONS = %w[navigate reload back-forward back-forward-cache prerender restore].freeze
-  PARTS = %w[ttfb_wait ttfb_dns ttfb_connection ttfb_request lcp_render].freeze
+  PARTS = %w[ttfb_wait ttfb_dns ttfb_connection ttfb_request lcp_load_delay lcp_load_time lcp_render].freeze
   TARGETS = %w[lcp_target cls_target].freeze
   MAX_TARGET = 120
 

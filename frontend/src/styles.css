@@ -3770,7 +3770,7 @@ button.pile {
   translate: -50% 0;
   opacity: 0;
   pointer-events: none;
-  animation: lp-change-still calc(var(--motion, 300ms) * 8) ease-out;
+  animation: lp-change-still calc(var(--motion, 300ms) * 6) ease-out;
 }
 
 .coin {
@@ -3789,11 +3789,11 @@ button.pile {
 
   @media (prefers-reduced-motion: no-preference) {
     &::before {
-      animation: coin-flip calc(var(--motion, 300ms) * 3) ease-out;
+      animation: coin-flip calc(var(--motion, 300ms) * 2) ease-out;
     }
 
     & > span {
-      animation: coin-result calc(var(--motion, 300ms) * 3) step-end;
+      animation: coin-result calc(var(--motion, 300ms) * 2) step-end;
     }
   }
 }

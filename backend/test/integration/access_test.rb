@@ -19,7 +19,7 @@ class AccessTest < ActionDispatch::IntegrationTest
   }.freeze
 
   SHARED = [ "GET /api/cards/:id", "GET /api/rooms/:code", "POST /api/rooms/:code/join", "POST /api/characters/:id/duels",
-             "POST /api/characters/:id/recipe", "GET /api/shop/converter/groups/:amount" ].freeze
+             "GET /api/characters/:id/recipe", "POST /api/characters/:id/recipe", "GET /api/shop/converter/groups/:amount" ].freeze
 
   def self.routes
     Rails.application.routes.routes.filter_map do |route|

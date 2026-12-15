@@ -85,13 +85,19 @@ const ATTRIBUTE_BITS: [number, string][] = [
 
 export type Option = { bit: number; label: string };
 
-export function announceOptions(prompt: Prompt): Option[] {
-  const available = Number(prompt.available);
-  const race = prompt.type === "announce_race";
+function bitOptions(race: boolean, bits: number): Option[] {
   const labels: Record<string, string> = race ? { ...RACES, ...OTHER_RACES } : ATTRIBUTES;
   return (race ? RACE_BITS : ATTRIBUTE_BITS)
-    .filter(([bit]) => (available & bit) !== 0)
+    .filter(([bit]) => (bits & bit) !== 0)
     .map(([bit, name]) => ({ bit, label: labels[name] ?? name }));
+}
+
+export function announceOptions(prompt: Prompt): Option[] {
+  return bitOptions(prompt.type === "announce_race", Number(prompt.available));
+}
+
+export function declaredLabels(kind: "race" | "attribute", bits: number) {
+  return bitOptions(kind === "race", bits).map((option) => option.label);
 }
 
 export function searchCards(

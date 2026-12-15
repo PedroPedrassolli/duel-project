@@ -1222,7 +1222,7 @@
   preco: 100
   cartas_por_pacote: 5
   tamanho: 94
-  fonte: 5897809
+  fonte: 6055335
   cartas:
     - { nome: "Ancient Gear Gadjiltron Dragon", passcode: 50933533, raridade: "ultra_rara" }
     - { nome: "Doomcaliber Knight", passcode: 78700060, raridade: "ultra_rara" }
@@ -2172,7 +2172,7 @@
   preco: 125
   cartas_por_pacote: 5
   tamanho: 60
-  fonte: 5926058
+  fonte: 6054800
   cartas:
     - { nome: "Book of Life", passcode: 2204140, raridade: "ultra_rara" }
     - { nome: "Necroface", passcode: 28297833, raridade: "ultra_rara" }

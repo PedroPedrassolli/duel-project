@@ -54,6 +54,24 @@ class Duel::ViewTest < ActiveSupport::TestCase
     assert_equal [ { code: 13 }, { hidden: true } ], theirs[:hand]
   end
 
+  it "o valor declarado aparece na carta do campo, menos na carta virada do outro (GXP-236)" do
+    cards = {
+      [ 0, Duel::Query::SPELLS ] => [ { code: 17_078_030, position: 0x5 } ],
+      [ 1, Duel::Query::MONSTERS ] => [ { code: 6, position: 0x8, atk: 0, def: 0 }, { code: 7, position: 0x1, atk: 800, def: 600 } ]
+    }
+    fake = Object.new
+    fake.define_singleton_method(:deck_reversed) { false }
+    fake.define_singleton_method(:query_field) { [ { lp: 8000, deck: 30, extra: 0 }, { lp: 8000, deck: 30, extra: 0 } ] }
+    fake.define_singleton_method(:query_location) { |team, location| cards.fetch([ team, location ], []) }
+    hints = [ { controller: 0, location: 8, sequence: 0, kind: "number", value: 3000 },
+              { controller: 1, location: 4, sequence: 0, kind: "turn", value: 2 },
+              { controller: 1, location: 4, sequence: 1, kind: "turn", value: 1 } ]
+
+    mine, theirs = Duel::View.new(fake, 0).to_h(**state, prompt: nil, hints:)[:sides]
+    assert_equal({ kind: "number", value: 3000 }, mine[:spells].first[:hint])
+    assert_equal [ nil, { kind: "turn", value: 1 } ], theirs[:monsters].first(2).map { |card| card[:hint] }
+  end
+
   it "a pergunta traz o texto de cada descrição (efeitos e opções da carta e o Destiny Draw)" do
     painful = 74191942 << 20
     view = ->(prompt) { Duel::View.new(engine, 0).to_h(**state, prompt:)[:prompt] }

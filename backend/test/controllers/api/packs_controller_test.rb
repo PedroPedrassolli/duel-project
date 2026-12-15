@@ -13,6 +13,8 @@ class Api::PacksControllerTest < ActionDispatch::IntegrationTest
       packs = response.parsed_body["data"]
       _(packs.pluck("name")).must_equal [ "Pack A", "Pack B", "Flag", "Everything" ]
       _(packs[1].slice("price", "cards_per_pack", "card_count")).must_equal({ "price" => 100, "cards_per_pack" => 10, "card_count" => 1 })
+      _(packs.map { |pack| pack["card_ids"].size }).must_equal(packs.pluck("card_count"))
+      _(packs[1]["card_ids"]).must_equal PackCard.where(pack_id: packs[1]["id"]).pluck(:card_id)
       _(packs.flat_map(&:keys).uniq).wont_include "availability"
       _(response.headers["Cache-Control"]).must_include "s-maxage=3600"
     end

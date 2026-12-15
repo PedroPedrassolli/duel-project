@@ -11,6 +11,7 @@ export const queryKeys = {
   decks: ["decks"],
   deck: (id: number) => ["deck", id],
   characters: ["characters"],
+  recipe: (character: string) => ["recipe", character],
   rooms: ["rooms"],
   room: (code: string) => ["room", code],
   match: (id: string) => ["match", id],

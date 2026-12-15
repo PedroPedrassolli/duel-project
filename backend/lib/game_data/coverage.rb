@@ -5,6 +5,7 @@ require "sqlite3"
 module GameData
   class Coverage
     NORMAL_MONSTER = 0x10
+    REASONS = %w[pre_errata sem_passcode anime usar_oficial tirar_do_pool sem_script].freeze
     OFFICIAL_INSTEAD = { 15_259_703 => "Toon World", 28_563_545 => "Dragon Seeker",
                          55_821_894 => "Amazoness Fighter", 23_995_346 => "Blue-Eyes Ultimate Dragon" }.freeze
     ENGINE = Pathname.new(File.expand_path("../../vendor/engine", __dir__))
@@ -42,16 +43,19 @@ module GameData
     attr_writer :era_texts
 
     def entries
-      @entries ||= @cards.map { |card| card["passcode"] ? official(card) : anime(card) }
+      @entries ||= @cards.map do |card|
+        if card["passcode"] then official(card)
+        elsif card["sem_passcode"] then without_passcode(card)
+        else anime(card)
+        end
+      end
     end
 
     def pre_errata_names = entries.select { |entry| entry[:motivo] == "pre_errata" }.pluck(:nome)
 
     def summary
-      { cartas: entries.size, oficiais: entries.count { |entry| entry[:passcode] },
-        normais: entries.count { |entry| entry[:motivo] == "normal" },
-        pre_errata: count("pre_errata"), anime: count("anime"), usar_oficial: count("usar_oficial"),
-        tirar_do_pool: count("tirar_do_pool"), sem_script: count("sem_script"),
+      { cartas: entries.size, oficiais: entries.count { |entry| entry[:passcode] }, normais: count("normal"),
+        **REASONS.to_h { |reason| [ reason.to_sym, count(reason) ] },
         pre_errata_sem_texto: pre_errata_names.count { |name| !era_texts[name] },
         sem_dados: entries.count { |entry| entry[:codigo] && !@by_id[entry[:codigo]] },
         sem_imagem: entries.count { |entry| !entry[:imagem] } }
@@ -64,6 +68,7 @@ module GameData
         "# não tem script) e a imagem do YGOPRODeck. Aqui ficam só as exceções:",
         "#   pre_errata: usa o script antigo da carta (o jogo é de 2008) e o texto da época",
         "#     (texto e fonte_texto: a versão da página \"Card Errata:\" que valia quando o jogo saiu);",
+        "#   sem_passcode: carta oficial impressa sem passcode; usa a carta da engine de mesmo nome;",
         "#   anime: versão do jogo, pelo script não oficial (VG, mesmo nome ou Anime);",
         "#   usar_oficial: carta do anime sem script; usa a carta impressa depois, de mesmo nome;",
         "#   tirar_do_pool: carta do anime sem script nenhum; fica fora até ganhar um script;",
@@ -92,6 +97,11 @@ module GameData
       else "sem_script"
       end
       entry(card, @pre_errata.fetch(code, code), reason, image: @images.include?(code))
+    end
+
+    def without_passcode(card)
+      code = printed_code(card)
+      code ? entry(card, code, "sem_passcode", image: @images.include?(code) && code) : anime(card)
     end
 
     def anime(card)

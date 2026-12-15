@@ -8,6 +8,8 @@ module GameData
     BANLIST = 1_054_589
     DLC = 1_093_942
     MINIGAME_PRIZES = 710_773
+    UMD = 98_120
+    DISCS = { 1 => "primeiro_jogo", 2 => "segundo_jogo" }.freeze
 
     RARITIES = { "Ultra Rare" => "ultra_rara", "Super Rare" => "super_rara", "Rare" => "rara",
                  "Common" => "comum" }.freeze
@@ -42,7 +44,7 @@ module GameData
 
     def page(id)
       @fixed ||= @client.pages_by_id([ GAME, INITIAL_DECK, CONVERTER, CHALLENGES, BANLIST, DLC,
-                                       MINIGAME_PRIZES ])
+                                       MINIGAME_PRIZES, UMD ])
       @fixed.fetch(id)
     end
 
@@ -101,6 +103,7 @@ module GameData
     def banlist = Wikitext.limitation_list(page(BANLIST).text)
     def dlc = Wikitext.linked_items(page(DLC).text, "Downloadable cards")
     def prizes = Wikitext.set_list(page(MINIGAME_PRIZES).text).pluck(:title)
+    def discs = Wikitext.disc_cards(page(UMD).text)
 
     def titles
       @titles ||= (pack_titles + list_titles).uniq
@@ -108,7 +111,8 @@ module GameData
 
     def pack_titles = packs.flat_map { |pack| pack[:cards].pluck(:title) }
 
-    def list_titles = (initial_deck + side_deck).pluck(:title) + converter.values.flatten + banlist.pluck(:title) + dlc + prizes
+    def list_titles = (initial_deck + side_deck).pluck(:title) + converter.values.flatten + banlist.pluck(:title) + extra_titles
+    def extra_titles = dlc + prizes + discs.map(&:last)
 
     def card_pages
       @card_pages ||= begin
@@ -151,10 +155,12 @@ module GameData
 
     def choose(title, in_game, official)
       return in_game if in_game && anime_titles.include?(title)
-      return official if official && passcode(official)
+      return official if official && (passcode(official) || not_for_duels?(in_game))
 
       in_game || official
     end
+
+    def not_for_duels?(card) = card.present? && text_field(card, "limitation_text").to_s.include?("cannot be used in a Duel")
 
     def anime_titles
       @anime_titles ||= Wikitext.links(Wikitext.section(page(GAME).text, "Anime original cards")).to_set
@@ -173,9 +179,11 @@ module GameData
       name_in_game = Wikitext.card_name(title)
       printed = printed_version(card, title)
       { nome: name, nome_no_jogo: (name_in_game unless name_in_game == name), **identity(card),
-        passcode_oficial: printed && passcode(printed), **details(card),
-        impressao: printed && details(printed).merge(fonte: printed.revision).compact, fonte: card.revision }
+        sem_passcode: (true if printed_without_passcode?(card)), passcode_oficial: printed && passcode(printed),
+        **details(card), impressao: printed && details(printed).merge(fonte: printed.revision).compact, fonte: card.revision }
     end
+
+    def printed_without_passcode?(card) = Wikitext.field(card.text, "password").to_s.strip == "none"
 
     def details(card)
       race, *types = text_field(card, "types").to_s.split("/").map(&:strip)
@@ -219,6 +227,7 @@ module GameData
     def cards_file
       document([ "Cartas do jogo de referência, uma por página da Yugipedia.",
                  "nome_no_jogo: o nome que o jogo usa, quando mudou depois.",
+                 "sem_passcode: carta oficial impressa sem passcode (a página diz \"none\").",
                  "passcode_oficial: carta do anime que o OCG imprimiu depois; o passcode da impressão.",
                  "impressao: os mesmos dados (tipo a texto_pt e fonte), da carta impressa.",
                  "tipo a def: como a página da carta mostra (ATK ou DEF \"?\" fica sem valor).",
@@ -271,11 +280,15 @@ module GameData
     end
 
     def extras_file
-      names = ->(list) { json(list.map { |title| reference(title)[:nome] }) }
-      document([ "Cartas que no jogo saem fora dos pacotes: por download (DLC) e num minigame." ],
-               [ "dlc:", "  fonte: #{page(DLC).revision}", "  cartas: #{names.call(dlc)}",
-                 "minigame:", "  fonte: #{page(MINIGAME_PRIZES).revision}", "  cartas: #{names.call(prizes)}" ])
+      document([ "Cartas que no jogo saem fora dos pacotes: por download (DLC), num minigame e no reconhecimento",
+                 "de UMD (ler o disco do primeiro ou do segundo jogo da série)." ],
+               [ "dlc:", "  fonte: #{page(DLC).revision}", "  cartas: #{names(dlc)}",
+                 "minigame:", "  fonte: #{page(MINIGAME_PRIZES).revision}", "  cartas: #{names(prizes)}",
+                 "umd:", "  fonte: #{page(UMD).revision}", *disc_lines ])
     end
+
+    def disc_lines = discs.group_by(&:first).sort.map { |number, items| "  #{DISCS.fetch(number)}: #{names(items.map(&:last))}" }
+    def names(titles) = json(titles.map { |title| reference(title)[:nome] })
 
     def document(notes, lines)
       header = [ *notes.map { |note| "# #{note}" },

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { announceOptions, freeZones, searchCards } from "./announce.ts";
+import { announceOptions, declaredLabels, freeZones, searchCards } from "./announce.ts";
 
 test("as zonas livres saem do flag, dos dois lados, com o nome de cada uma", () => {
   const flag = 0xffffffff & ~(1 << 2) & ~(1 << 29);
@@ -43,4 +43,10 @@ test("a busca do nome ignora acento e caixa e põe primeiro o nome que começa i
   assert.deepEqual(codes("drag", "en"), [20, 10]);
   assert.deepEqual(codes("DRAGOES", "pt"), [20]);
   assert.deepEqual(searchCards(cards, "d", "pt"), []);
+});
+
+test("o Tipo e o Atributo declarados viram os nomes em português (GXP-236)", () => {
+  assert.deepEqual(declaredLabels("race", 0x1 | 0x2000), ["Guerreiro", "Dragão"]);
+  assert.deepEqual(declaredLabels("attribute", 0x20), ["TREVAS"]);
+  assert.deepEqual(declaredLabels("attribute", 0), []);
 });

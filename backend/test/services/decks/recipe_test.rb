@@ -38,12 +38,24 @@ class Decks::RecipeTest < ActiveSupport::TestCase
     assert_equal [ 45, [] ], [ recipe.missing.sum { |item| item[:quantity] }, recipe.missing.flat_map { |item| item[:packs] } ]
   end
 
+  it "a conferência conta as cópias que o jogador tem e lista o que falta, sem criar o deck" do
+    own("Big Koala", 5)
+    own("Master of Oz", 1)
+    preview = Decks::Recipe.new(user, chumley).preview
+
+    assert_equal [ 45, 4, 41 ], [ preview[:cards], preview[:owned], preview[:missing].sum { |item| item[:quantity] } ]
+    refute(preview[:missing].any? { |item| item[:card_id] == card_id("Big Koala") })
+    assert_equal 0, user.decks.count
+  end
+
   it "recusa o personagem que o jogador ainda não venceu e a conta no limite de decks" do
-    error = assert_raises(Decks::Recipe::Refused) { Decks::Recipe.new(user, Characters::Roster.find("syrus")).save }
-    assert_equal "Vença Syrus para usar o deck dele como receita.", error.message
+    syrus = Decks::Recipe.new(user, Characters::Roster.find("syrus"))
+    assert_equal [ "Vença Syrus para usar o deck dele como receita." ] * 2,
+                 [ assert_raises(Decks::Recipe::Refused) { syrus.save }, assert_raises(Decks::Recipe::Refused) { syrus.preview } ].map(&:message)
 
     Deck.insert_all!(Array.new(Deck::LIMIT_PER_USER) { |index| { user_id: user.id, name: "Deck #{index}" } })
     error = assert_raises(Decks::Recipe::Refused) { Decks::Recipe.new(user, chumley).save }
     assert_equal "Você chegou ao limite de #{Deck::LIMIT_PER_USER} decks.", error.message
+    assert_equal 45, Decks::Recipe.new(user, chumley).preview[:cards]
   end
 end

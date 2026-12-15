@@ -13,7 +13,8 @@ module Duel
       @viewer = viewer
     end
 
-    def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [])
+    def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [], hints: [])
+      @hints = hints
       view = { you: @viewer, turn:, turn_team:, phase: phase_name(phase), sides:, waiting_for: prompt_team,
                prompt: (mask(prompt) if prompt && prompt_team == @viewer),
                events: events.map { |event| Events.mask(event, @viewer) }, chain: chain.map { |link| with_text(link) } }.compact
@@ -51,9 +52,9 @@ module Duel
       {
         team:, lp: counts[:lp], deck: counts[:deck], deck_top: deck_top(team), extra: counts[:extra],
         hand: @engine.query_location(team, Query::HAND).map { |card| hand_card(card, mine) },
-        monsters: @engine.query_location(team, Query::MONSTERS).first(5).map { |card| field_card(card, mine) },
-        spells: spells.first(5).map { |card| field_card(card, mine, monster: false) },
-        field_spell: field_card(spells[5], mine, monster: false),
+        monsters: field_row(@engine.query_location(team, Query::MONSTERS).first(5), mine, [ team, Query::MONSTERS ]),
+        spells: field_row(spells.first(5), mine, [ team, Query::SPELLS ], monster: false),
+        field_spell: field_card(spells[5], mine, [ team, Query::SPELLS, 5 ], monster: false),
         grave: @engine.query_location(team, Query::GRAVE).map { |card| { code: card[:code] } },
         banished: @engine.query_location(team, Query::BANISHED).map { |card| card[:public] || mine ? { code: card[:code] } : { hidden: true } },
         extra_cards: (@engine.query_location(team, Query::EXTRA).map { |card| { code: card[:code] } } if mine)
@@ -68,14 +69,24 @@ module Duel
       { code: card[:code], public: (true if mine && card[:public]) }.compact
     end
 
-    def field_card(card, mine, monster: true)
+    def field_row(cards, mine, row, monster: true)
+      cards.each_with_index.map { |card, sequence| field_card(card, mine, [ *row, sequence ], monster:) }
+    end
+
+    def field_card(card, mine, spot, monster: true)
       return if card.nil?
 
       face_down = card[:position].anybits?(FACE_DOWN)
       shown = { face_down:, defense: monster && card[:position].anybits?(DEFENSE) }
       return shown if face_down && !mine
 
-      shown.merge(code: card[:code], atk: card[:atk], def: card[:def])
+      shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def])
+      hint = hint_at(spot)
+      hint ? shown.merge(hint:) : shown
+    end
+
+    def hint_at(spot)
+      @hints.to_a.find { |hint| hint.values_at(:controller, :location, :sequence) == spot }&.slice(:kind, :value)
     end
 
     def mask(prompt)

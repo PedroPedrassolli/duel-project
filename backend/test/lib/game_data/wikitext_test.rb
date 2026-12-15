@@ -3,6 +3,12 @@ require "test_helper"
 describe GameData::Wikitext do
   let(:wikitext) { GameData::Wikitext }
 
+  it "lê as cartas de cada disco: o número no fim do nome do jogo, ou 1" do
+    text = "* [[Game]]: [[Card A]] x 1\n* [[Game Original]]: [[Card B (original)|Card B]] x 1\n* [[Game 2]]: [[Card C]] x 1\ntexto solto\n"
+
+    _(GameData::Wikitext.disc_cards(text)).must_equal [ [ 1, "Card A" ], [ 1, "Card B (original)" ], [ 2, "Card C" ] ]
+  end
+
   it "lê campos da infobox, e campo vazio vira nil" do
     text = "{{Infobox set\n| size   = 68\n| prev   =\n| next   = Beginner Spells (X)\n}}"
 

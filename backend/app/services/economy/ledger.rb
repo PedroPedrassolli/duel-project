@@ -1,7 +1,7 @@
 module Economy
   module Ledger
     class InsufficientBalance < StandardError; end
-    UNEARNED = %w[level_up admin].freeze
+    UNEARNED = %w[level_up admin secret_code].freeze
 
     module_function
 

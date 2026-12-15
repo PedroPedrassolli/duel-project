@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { NetworkError, request } from "../api.ts";
+import type { CardSummary } from "../catalog/api.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type ShopPack = {
@@ -33,11 +34,11 @@ export async function markPacksSeen() {
   await request("POST", "/api/shop/seen");
 }
 
+export type CodeResult = { packs: string[]; again: boolean; dp: number; cards: CardSummary[] };
+
 export async function redeemCode(code: string) {
-  const response = await request<{ data: { packs: string[] } }>("POST", "/api/shop/codes", {
-    code,
-  });
-  return response.data.packs;
+  const response = await request<{ data: CodeResult }>("POST", "/api/shop/codes", { code });
+  return response.data;
 }
 
 export type Converter = {

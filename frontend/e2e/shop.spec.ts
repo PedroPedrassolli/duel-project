@@ -49,6 +49,7 @@ const packs = [
     card_count: 3,
     cover: 1,
     cover_image: 46986414,
+    card_ids: [1, 2],
   },
   {
     id: 11,
@@ -57,6 +58,7 @@ const packs = [
     card_count: 3,
     cover: 2,
     cover_image: 55144522,
+    card_ids: [3],
   },
 ];
 const drawn = (id: number, rarity: string, isNew: boolean) => ({ id, rarity, new: isNew });
@@ -122,6 +124,65 @@ test("a prateleira mostra a capa, o saldo, o preço, o selo de novo e o caminho 
   await expect(page.getByText("Faltam 380 DP para comprar 10.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Comprar 1", exact: true })).toBeEnabled();
   await expectAccessible(page);
+});
+
+test("os filtros da loja: situação, cartas que faltam e ordem, guardados no endereço", async ({
+  page,
+}) => {
+  await mockShop(page);
+  await page.goto("/loja");
+  const names = page.locator("ul.shelf > li h2");
+  const filters = page.getByRole("search", { name: "Filtrar pacotes" });
+  await expect(names).toHaveText(["Beginner Monsters Novo", "Making the Team 1"]);
+  await expect(filters.getByRole("status")).toHaveText("2 pacotes");
+  await expect(filters.getByRole("button", { name: "Limpar filtros" })).toBeDisabled();
+
+  await filters.getByRole("radio", { name: "Trancados" }).check();
+  await expect(names).toHaveText(["Making the Team 1"]);
+  await expect(filters.getByRole("status")).toHaveText("1 de 2 pacotes");
+  await expect(page).toHaveURL(/\/loja\?situacao=trancados$/);
+  await filters.getByRole("radio", { name: "Dá para comprar" }).check();
+  await expect(names).toHaveText(["Beginner Monsters Novo"]);
+  await filters.getByRole("radio", { name: "Todos" }).check();
+
+  await filters.getByLabel("Ordenar").selectOption("Mais cartas faltando");
+  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters Novo"]);
+  await filters.getByRole("checkbox", { name: "Com cartas que faltam" }).check();
+  await expect(names).toHaveCount(2);
+  await expectAccessible(page);
+
+  await page.reload();
+  await expect(filters.getByLabel("Ordenar")).toHaveValue("faltam");
+  await expect(filters.getByRole("checkbox", { name: "Com cartas que faltam" })).toBeChecked();
+  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters Novo"]);
+  await filters.getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(page).toHaveURL(/\/loja$/);
+  await expect(names).toHaveText(["Beginner Monsters Novo", "Making the Team 1"]);
+});
+
+test("a busca acha o pacote pelo nome ou por uma carta dele, e diz qual carta ele tem", async ({
+  page,
+}) => {
+  await mockShop(page);
+  await page.goto("/loja");
+  const names = page.locator("ul.shelf > li h2");
+  const search = page.getByRole("searchbox", { name: "Buscar pacote ou carta" });
+
+  await search.fill("TEAM");
+  await expect(names).toHaveText(["Making the Team 1"]);
+  await search.fill("ganancia");
+  await expect(names).toHaveText(["Beginner Monsters Novo"]);
+  await expect(page.locator("ul.shelf > li").first()).toContainText("Tem Pote da Ganância");
+  await expect(page).toHaveURL(/busca=ganancia/);
+  await expectAccessible(page);
+
+  await search.fill("carta que não existe");
+  await expect(names).toHaveCount(0);
+  const empty = page.getByText("Nenhum pacote com esses filtros.");
+  await expect(empty).toBeVisible();
+  await page.locator(".shop-empty").getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(search).toHaveValue("");
+  await expect(names).toHaveCount(2);
 });
 
 test("a rede cai no meio da compra: tentar de novo manda a mesma chave e mostra a mesma compra", async ({
@@ -345,32 +406,102 @@ test("sem DP para mais um, Abrir outro desativa e diz quanto falta", async ({ pa
   await expect(dialog).toContainText("Faltam 30 DP para abrir outro.");
 });
 
-test("o código secreto se monta nos botões e libera o pacote", async ({ page }) => {
+test("no topo da loja, o conversor e o código secreto, que se monta nos botões e libera o pacote", async ({
+  page,
+}) => {
   await mockShop(page);
   const sent: unknown[] = [];
   await page.route("**/api/shop/codes", (route) => {
     const body = route.request().postDataJSON();
     sent.push(body);
     if (body.code === "↑↓") {
-      return route.fulfill({ status: 201, json: { data: { packs: ["Midday Constellation"] } } });
+      return route.fulfill({
+        status: 201,
+        json: { data: { packs: ["Midday Constellation"], again: false, dp: 0, cards: [] } },
+      });
     }
     return route.fulfill(apiError(422, "Esse código não libera nada."));
   });
   await page.goto("/loja");
 
-  const send = page.getByRole("button", { name: "Enviar o código" });
+  const tools = page.locator(".shop-tools");
+  await expect(tools.getByRole("link", { name: "Conversor de cartas" })).toHaveAttribute(
+    "href",
+    "/loja/conversor",
+  );
+  const shelfTop = await page.locator("ul.shelf").boundingBox();
+  const toolsTop = await tools.boundingBox();
+  expect(toolsTop?.y ?? Infinity).toBeLessThan(shelfTop?.y ?? 0);
+  await tools.getByRole("button", { name: "Código secreto" }).click();
+  const dialog = page.getByRole("dialog", { name: "Código secreto" });
+
+  const send = dialog.getByRole("button", { name: "Enviar o código" });
   await expect(send).toBeDisabled();
-  await page.getByRole("button", { name: "Xis" }).click();
+  await dialog.getByRole("button", { name: "Xis" }).click();
   await send.click();
-  await expect(page.getByRole("alert")).toHaveText("Esse código não libera nada.");
+  await expect(dialog.getByRole("alert")).toHaveText("Esse código não libera nada.");
   await expectAccessible(page);
 
-  await page.getByRole("button", { name: "Apagar" }).click();
-  await page.getByRole("button", { name: "Cima" }).click();
-  await page.getByRole("button", { name: "Baixo" }).click();
-  await expect(page.getByLabel("Código digitado")).toHaveText("↑↓");
+  await dialog.getByRole("button", { name: "Apagar" }).click();
+  await dialog.getByRole("button", { name: "Cima" }).click();
+  await dialog.getByRole("button", { name: "Baixo" }).click();
+  await expect(dialog.getByLabel("Código digitado")).toHaveText("↑↓");
   await send.click();
-  await expect(page.getByText("Pacote liberado: Midday Constellation.")).toBeVisible();
-  await expect(page.getByLabel("Código digitado")).toHaveText("…");
+  await expect(dialog.getByText("Pacote liberado: Midday Constellation.")).toBeVisible();
+  await expect(dialog.getByLabel("Código digitado")).toHaveText("…");
   expect(sent).toEqual([{ code: "×" }, { code: "↑↓" }]);
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("o código de um disco dá DP e cartas uma vez só, e depois só confirma o pacote", async ({
+  page,
+}) => {
+  await mockShop(page);
+  const gods = [
+    {
+      id: 901,
+      name: "Slifer the Sky Dragon",
+      name_pt: "Slifer, o Dragão Celeste",
+      image: 10000020,
+    },
+    { id: 902, name: "The Winged Dragon of Ra", name_pt: "O Dragão Alado de Rá", image: 10000010 },
+  ];
+  let used = false;
+  await page.route("**/api/shop/codes", (route) => {
+    const data = used
+      ? { packs: ["Crush On You"], again: true, dp: 0, cards: [] }
+      : { packs: ["Crush On You"], again: false, dp: 10000, cards: gods };
+    used = true;
+    return route.fulfill({ status: 201, json: { data } });
+  });
+  const refreshed = page.waitForRequest("**/api/shop");
+  await page.goto("/loja");
+  await refreshed;
+
+  await page.getByRole("button", { name: "Código secreto" }).click();
+  const dialog = page.getByRole("dialog", { name: "Código secreto" });
+  await dialog.getByRole("button", { name: "Esquerda" }).click();
+  const again = page.waitForRequest("**/api/shop");
+  await dialog.getByRole("button", { name: "Enviar o código" }).click();
+
+  const result = dialog.locator(".code-result");
+  await expect(result).toContainText("Você ganhou 10.000 DP e 2 cartas:");
+  await expect(result.getByRole("listitem")).toHaveText([
+    "Slifer, o Dragão Celeste",
+    "O Dragão Alado de Rá",
+  ]);
+  await expect(result.getByRole("link", { name: "sua coleção" })).toHaveAttribute(
+    "href",
+    "/colecao",
+  );
+  await expect(result).toContainText("Pacote liberado: Crush On You.");
+  await again;
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Esquerda" }).click();
+  await dialog.getByRole("button", { name: "Enviar o código" }).click();
+  await expect(result).toHaveText(
+    "Você já tinha usado esse código nesta conta.Pacote liberado: Crush On You.",
+  );
 });

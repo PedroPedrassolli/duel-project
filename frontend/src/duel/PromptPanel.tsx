@@ -40,7 +40,7 @@ export function promptTitle(prompt: Prompt, props: Omit<Props, "prompt">) {
     case "select_battlecmd":
       return "Batalha: o que fazer?";
     case "select_chain":
-      return "Encadear?";
+      return prompt.forced ? "Qual efeito obrigatório resolve primeiro?" : "Encadear?";
     case "select_effectyn": {
       const card = prompt as unknown as PromptCard;
       return (
@@ -98,7 +98,7 @@ function body(props: Props): ReactNode {
             {list(prompt, "chains").map((card, index) => (
               <Choice
                 key={index}
-                label={`Encadear ${cardLabel(card, props)}`}
+                label={`${prompt.forced ? "Resolver" : "Encadear"} ${cardLabel(card, props)}`}
                 detail={card.text}
                 onClick={() => onAnswer({ index })}
               />

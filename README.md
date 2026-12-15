@@ -23,7 +23,8 @@ prontas (F0 a F7). O que entra agora são ajustes pedidos depois dos testes com 
   de hoje e mais de 100 desafios. A loja vende os pacotes do jogo, com ultra rara garantida em
   até 20 pacotes do mesmo tipo, e o conversor troca cartas repetidas por outras.
 - **Montar decks:** catálogo com busca e filtros, em português ou inglês, e Deck Edit com Main,
-  Extra e Destiny, validação ao vivo e `.ydk` para importar e exportar.
+  Extra e Destiny, validação ao vivo e `.ydk` para importar e exportar. O deck de um personagem
+  vencido vira um deck seu, com o aviso do que falta antes de criar.
 - **Rever duelos:** replays dos últimos 7 dias, turno a turno.
 - **Cuidar da conta:** perfil com avatar, histórico de DP e progresso, e os direitos da LGPD
   (baixar os dados e excluir a conta). Dá para instalar o site na tela inicial do celular ou
@@ -95,7 +96,7 @@ tabela do [CONTRIBUTING.md](CONTRIBUTING.md#comandos).
 
 ## Backup do banco
 
-O workflow *Backup do banco* roda toda segunda: faz o `pg_dump` do banco de produção (só o
+O workflow *Backup do banco* roda todo domingo: faz o `pg_dump` do banco de produção (só o
 schema `public`), criptografa com a senha do secret `BACKUP_PASSPHRASE` e guarda como
 artefato da Action por 30 dias. Na mesma execução, o job *restaurar* repete o passo a passo
 abaixo num Postgres local e confere que o backup volta inteiro. Para restaurar à mão:

@@ -5,22 +5,22 @@ const character = (
   id: string,
   name: string,
   position: number,
-  group: [string, string],
+  group: [string, string, string],
   extra: Record<string, unknown>,
 ) => ({
   id,
   name,
   position,
   description: `O deck de ${name}.`,
-  group: { id: group[0], name: group[1] },
+  group: { id: group[0], name: group[1], short: group[2] },
   deck: `Deck de ${name}`,
   bonus: 60 * position,
   wins: 0,
   ...extra,
 });
 
-const ALUNOS: [string, string] = ["alunos", "Alunos da Academia"];
-const LENDAS: [string, string] = ["lendas", "Lendas de Duel Monsters"];
+const ALUNOS: [string, string, string] = ["alunos", "Alunos da Academia", "Alunos"];
+const LENDAS: [string, string, string] = ["lendas", "Lendas de Duel Monsters", "Lendas"];
 
 const CHARACTERS = [
   character("chumley", "Chumley", 1, ALUNOS, {
@@ -58,7 +58,7 @@ async function mockCharacters(page: Page, { decks = DECKS } = {}) {
   await page.route("**/api/decks", (route) => route.fulfill({ json: { data: decks } }));
 }
 
-test("o deck do personagem vencido vira receita: cria o deck e diz o que falta, com o pacote", async ({
+test("o deck do personagem vencido vira receita: diz o que falta antes de criar, com o pacote", async ({
   page,
 }) => {
   await mockSession(page, { loggedIn: true });
@@ -69,38 +69,44 @@ test("o deck do personagem vencido vira receita: cria o deck e diz o que falta, 
       { id: 2, name: "Des Koala", card_type: "Monster" },
     ],
   });
-  const recipe = {
-    deck_id: 7,
-    name: "Deck de Chumley (Chumley)",
-    missing: [
-      { card_id: 1, quantity: 1, packs: [{ id: 10, name: "Pacote dos Coalas" }] },
-      { card_id: 2, quantity: 2, packs: [] },
-    ],
-  };
-  const created = page.waitForRequest("**/api/characters/chumley/recipe");
-  await page.route("**/api/characters/chumley/recipe", (route) =>
-    route.fulfill({ status: 201, json: { data: recipe } }),
-  );
+  const missing = [
+    { card_id: 1, quantity: 1, packs: [{ id: 10, name: "Pacote dos Coalas" }] },
+    { card_id: 2, quantity: 2, packs: [] },
+  ];
+  let posted = false;
+  await page.route("**/api/characters/chumley/recipe", (route) => {
+    if (route.request().method() === "GET") {
+      return route.fulfill({ json: { data: { cards: 45, owned: 42, missing } } });
+    }
+    posted = true;
+    return route.fulfill({
+      status: 201,
+      json: { data: { deck_id: 7, name: "Deck de Chumley (Chumley)", missing } },
+    });
+  });
   await page.goto("/personagens");
 
   await expect(page.getByRole("button", { name: /Usar como receita/ })).toHaveCount(1);
   await page.getByRole("button", { name: "Usar como receita o deck de Chumley" }).click();
   const dialog = page.getByRole("dialog", { name: "Receita: Deck de Chumley" });
-  await dialog.getByRole("button", { name: "Criar o deck" }).click();
-  await created;
-
-  await expect(dialog.getByRole("status")).toHaveText("Deck criado: Deck de Chumley (Chumley).");
+  await expect(dialog.getByRole("status")).toHaveText("Você tem 42 de 45 cartas desse deck.");
   await expect(
     dialog.getByRole("list", { name: "Faltam 3 cartas" }).getByRole("listitem"),
   ).toHaveText([
     "Big Koala (1 cópia, sai em Pacote dos Coalas)",
     "Des Koala (2 cópias, não sai em pacote)",
   ]);
+  expect(posted).toBe(false);
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Criar o deck" }).click();
+  await expect(dialog.getByRole("status")).toHaveText("Deck criado: Deck de Chumley (Chumley).");
+  expect(posted).toBe(true);
+  await expect(dialog.getByRole("list", { name: "Faltam 3 cartas" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Abrir no Deck Edit" })).toHaveAttribute(
     "href",
     "/decks/7",
   );
-  await expectAccessible(page);
 });
 
 test("sem conexão, os personagens dizem o que houve e tentam de novo", async ({ page }) => {
@@ -119,17 +125,26 @@ test("sem conexão, os personagens dizem o que houve e tentam de novo", async ({
   await expect(page.locator("ol.characters > li").first()).toBeVisible();
 });
 
-test("a lista em grupos, na ordem: vencido, liberado e bloqueado com a dica", async ({ page }) => {
+test("um grupo por vez: abre no do próximo desafio e a aba escolhida fica no endereço", async ({
+  page,
+}) => {
   await mockSession(page, { loggedIn: true });
   await mockCharacters(page);
   await page.goto("/personagens");
 
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "Alunos da Academia",
-    "Lendas de Duel Monsters",
-  ]);
+  const tabs = page.getByRole("group", { name: "Grupos de personagens" });
+  await expect(
+    tabs.getByRole("button", {
+      name: "Alunos 1 de 2 vencidos, com o próximo desafio",
+      pressed: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos", pressed: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Alunos da Academia"]);
   const items = page.locator("ol.characters > li");
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(2);
   await expect(items.nth(0)).toContainText("Vencido 2 vezes");
   await expect(items.nth(0)).toContainText("Primeira vitória: a carta Master of Oz.");
   await expect(items.nth(1)).toContainText("Toda vitória: +120 DP.");
@@ -137,10 +152,21 @@ test("a lista em grupos, na ordem: vencido, liberado e bloqueado com a dica", as
   await expect(items.nth(1)).toContainText("Próximo desafio");
   await expect(items.nth(0)).not.toContainText("Próximo desafio");
   await expect(page.getByRole("button", { name: "Duelar contra Syrus" })).toBeVisible();
-  await expect(items.nth(2)).toContainText("Vença Kaiba para liberar.");
-  await expect(page.getByRole("button", { name: "Duelar contra Yugi" })).toHaveCount(0);
-  await expect(page.locator("ol.characters").nth(1)).toHaveAttribute("start", "14");
   await expectAccessible(page);
+
+  await tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos" }).click();
+  await expect(page).toHaveURL(/\/personagens\?grupo=lendas$/);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Lendas de Duel Monsters"]);
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText("Vença Kaiba para liberar.");
+  await expect(page.getByRole("button", { name: "Duelar contra Yugi" })).toHaveCount(0);
+  await expect(page.locator("ol.characters")).toHaveAttribute("start", "14");
+
+  await page.reload();
+  await expect(
+    tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos", pressed: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Lendas de Duel Monsters"]);
 });
 
 test("duelar abre o modal do deck e começa o duelo com o deck escolhido", async ({ page }) => {

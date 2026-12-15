@@ -328,6 +328,71 @@ test("na mesa, o monstro mostra o ATK em ataque e o DEF em defesa", async ({ pag
   await expect(monsters.getByText("2500", { exact: true })).toHaveCount(0);
 });
 
+test("o valor declarado aparece em cima da carta no campo (GXP-236)", async ({ page }) => {
+  const match = await mockMatch(page);
+  const [mine, theirs] = STATE.view.sides;
+  const umi = {
+    code: 22702055,
+    face_down: false,
+    defense: false,
+    hint: { kind: "number", value: 3000 },
+  };
+  const counting = {
+    code: 46986414,
+    face_down: false,
+    defense: false,
+    atk: 2500,
+    def: 2100,
+    hint: { kind: "turn", value: 2 },
+  };
+  const sides = [
+    { ...mine, spells: [mine?.spells[0] ?? null, umi, null, null, null] },
+    { ...theirs, monsters: [null, null, counting, null, null] },
+  ];
+  match.set({ ...STATE, view: { ...STATE.view, sides } });
+  await page.goto("/duelo/5");
+
+  const spells = page.getByRole("list", { name: "Magias e armadilhas de JadenYuki" });
+  await expect(spells.getByRole("button", { name: "Umi, Valor declarado: 3000" })).toBeVisible();
+  await expect(spells.getByText("3000", { exact: true })).toBeVisible();
+  const monsters = page.getByRole("list", { name: "Monstros de Syrus" });
+  await expect(
+    monsters.getByRole("button", { name: "Mago Negro, ATK 2500, DEF 2100, Contagem de turnos: 2" }),
+  ).toBeVisible();
+  await expect(monsters.getByText("Turno 2", { exact: true })).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("a escolha logo depois de uma carta revelada mostra a carta e o texto dela (GXP-236)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 384, height: 755 });
+  const link = { code: 89631139, controller: 0, location: 4, sequence: 0, position: 1, link: 1 };
+  const sent = await mockPrompt(
+    page,
+    {
+      type: "select_option",
+      player: 0,
+      options: [1, 2],
+      options_text: ["Deixar no topo do Deck", "Colocar no fundo do Deck"],
+      revealed: [{ code: 46986414, controller: 1, location: 1, sequence: 27 }],
+    },
+    { status: 200 },
+    { chain: [link] },
+  );
+  await page.goto("/duelo/5");
+
+  const dialog = page.getByRole("dialog", { name: "Escolha uma opção" });
+  await expect(dialog.getByRole("heading", { name: "Corrente" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Carta revelada" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Mago Negro (deck do oponente)" })).toBeVisible();
+  await expect(dialog.getByText("O mago supremo.")).toBeVisible();
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Colocar no fundo do Deck" }).click();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { index: 1 } }]);
+});
+
 test("do resultado, volta para a sala reaberta sem cair de novo na mesa", async ({ page }) => {
   const match = await mockMatch(page);
   const seat = { ready: true, deck_chosen: true };
@@ -1476,6 +1541,27 @@ test("a pergunta de corrente diz o que abriu a janela e a carta que responde bri
   const dialog = page.getByRole("dialog", { name: "Encadear?" });
   await expect(dialog.getByText("Syrus invocou Mago Negro.")).toBeVisible();
   await expect(page.locator("[data-actionable]")).toHaveCount(1);
+});
+
+test("efeitos obrigatórios juntos perguntam só a ordem, sem oferecer encadear", async ({
+  page,
+}) => {
+  const order = await mockPrompt(page, {
+    type: "select_chain",
+    player: 0,
+    forced: true,
+    spe_count: 1,
+    chains: [
+      { code: 83764718, controller: 0, location: 8, sequence: 0, description: 1, text: null },
+      { code: 46986414, controller: 1, location: 4, sequence: 0, description: 2, text: null },
+    ],
+  });
+  await page.goto("/duelo/5");
+  const dialog = page.getByRole("dialog", { name: "Qual efeito obrigatório resolve primeiro?" });
+  await expect(dialog.getByRole("button", { name: /^Encadear/ })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Não encadear" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /^Resolver Mago Negro/ }).click();
+  await expect.poll(() => order).toEqual([{ seq: 3, response: { index: 1 } }]);
 });
 
 test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) => {

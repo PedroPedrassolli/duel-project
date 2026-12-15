@@ -3,5 +3,6 @@ export const LEDGER: Record<string, string> = {
   pack: "Pacotes",
   level_up: "Subida de nível",
   daily_mission: "Missão de hoje",
+  secret_code: "Código secreto",
   admin: "Ajuste do admin",
 };

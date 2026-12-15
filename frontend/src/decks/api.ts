@@ -18,6 +18,8 @@ export type Deck = {
   errors: string[];
 };
 
+export const DECK_LIMIT = 50;
+
 export function useDecks(enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.decks,

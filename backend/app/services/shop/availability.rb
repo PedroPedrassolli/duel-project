@@ -43,7 +43,7 @@ module Shop
       when "porcentagem_do_total" then percent(@total, rule["porcentagem"], "de todas as cartas do jogo")
       when "todos_os_desafios" then all_challenges
       when "missao" then { available: @missions.include?(rule["missao"]), hint: "conclua a missão #{Economy::Missions.name_of(rule['missao'])}" }
-      else { available: @codes.include?(Code.normalize(rule["codigo"])), hint: "digite o código secreto na loja" }
+      else { available: @codes.include?(Code.unlock_key(rule["codigo"])), hint: "digite o código secreto na loja" }
       end
     end
 

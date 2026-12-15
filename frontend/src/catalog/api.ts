@@ -40,6 +40,7 @@ export type Pack = {
   card_count: number;
   cover?: number;
   cover_image?: number;
+  card_ids?: number[];
 };
 
 const HOUR = 60 * 60 * 1000;

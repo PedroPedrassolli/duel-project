@@ -1,6 +1,7 @@
 # Personagens para duelar contra o computador, na ordem em que são liberados (escopo 3.10;
 # ADR 0013). Escrito à mão, a partir das listas de deck da Yugipedia.
-# grupos: computador é o jeito de jogar (1 erra de propósito às vezes, 3 joga o melhor que sabe).
+# grupos: computador é o jeito de jogar (1 erra de propósito às vezes, 3 joga o melhor que sabe);
+#   curto é o nome na aba da tela dos personagens.
 # deck: o deck do personagem no jogo de referência, com o nome e o nível (1 a 10) que ele tem lá.
 #   Yugi, Kaiba e Joey não estão no jogo de referência: o deck é o deles em outro jogo da série.
 #   fonte: revisão da página do personagem (yugipedia.com/index.php?oldid=N).
@@ -8,12 +9,12 @@
 # carta_simbolo: o prêmio da primeira vitória contra o personagem.
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 grupos:
-  - { id: alunos, nome: "Alunos da Academia", computador: 1 }
-  - { id: sombras, nome: "Cavaleiros das Sombras", computador: 2 }
-  - { id: rivais, nome: "Rivais e vilões", computador: 2 }
-  - { id: professores, nome: "Professores", computador: 2 }
-  - { id: chefes, nome: "Chefes", computador: 2 }
-  - { id: lendas, nome: "Lendas de Duel Monsters", computador: 3 }
+  - { id: alunos, nome: "Alunos da Academia", curto: "Alunos", computador: 1 }
+  - { id: sombras, nome: "Cavaleiros das Sombras", curto: "Cavaleiros", computador: 2 }
+  - { id: rivais, nome: "Rivais e vilões", curto: "Rivais", computador: 2 }
+  - { id: professores, nome: "Professores", curto: "Professores", computador: 2 }
+  - { id: chefes, nome: "Chefes", curto: "Chefes", computador: 2 }
+  - { id: lendas, nome: "Lendas de Duel Monsters", curto: "Lendas", computador: 3 }
 personagens:
   - id: chumley
     nome: "Chumley"
@@ -1053,7 +1054,6 @@ personagens:
       nivel: 6
       fonte: 5398195
       trocas:
-        - { sai: "Obelisk the Tormentor", entra: "Vorse Raider", quantidade: 1 }
         - { sai: "The Melody of Awakening Dragon", entra: "Trade-In", quantidade: 2 }
       principal:
         - { nome: "Blue-Eyes White Dragon", quantidade: 3 }
@@ -1064,6 +1064,7 @@ personagens:
         - { nome: "Kaibaman", quantidade: 2 }
         - { nome: "Lord of D.", quantidade: 2 }
         - { nome: "The White Stone of Legend", quantidade: 2 }
+        - { nome: "Obelisk the Tormentor", quantidade: 1 }
         - { nome: "Versago the Destroyer", quantidade: 1 }
         - { nome: "Burst Stream of Destruction", quantidade: 1 }
         - { nome: "Dark Factory of Mass Production", quantidade: 2 }
@@ -1077,7 +1078,6 @@ personagens:
         - { nome: "Negate Attack", quantidade: 2 }
         - { nome: "Shadow Spell", quantidade: 1 }
         - { nome: "The Transmigration Prophecy", quantidade: 1 }
-        - { nome: "Vorse Raider", quantidade: 1 }
         - { nome: "Trade-In", quantidade: 2 }
       extra:
         - { nome: "Blue-Eyes Ultimate Dragon", quantidade: 3 }
@@ -1093,7 +1093,6 @@ personagens:
       nivel: 9
       fonte: 5398246
       trocas:
-        - { sai: "Slifer the Sky Dragon", entra: "Dark Magician Girl", quantidade: 1 }
         - { sai: "Black Illusion", entra: "Dark Magic Attack", quantidade: 1 }
         - { sai: "Dark Renewal", entra: "Magical Hats", quantidade: 1 }
         - { sai: "Dark Renewal", entra: "Spellbinding Circle", quantidade: 1 }
@@ -1106,6 +1105,7 @@ personagens:
         - { nome: "Kuriboh", quantidade: 1 }
         - { nome: "Magician's Valkyria", quantidade: 3 }
         - { nome: "Skilled Dark Magician", quantidade: 3 }
+        - { nome: "Slifer the Sky Dragon", quantidade: 1 }
         - { nome: "Dark Hole", quantidade: 1 }
         - { nome: "Dark Magic Curtain", quantidade: 1 }
         - { nome: "Diffusion Wave-Motion", quantidade: 1 }
@@ -1120,7 +1120,6 @@ personagens:
         - { nome: "Swords of Revealing Light", quantidade: 2 }
         - { nome: "Magic Cylinder", quantidade: 2 }
         - { nome: "Mirror Force", quantidade: 2 }
-        - { nome: "Dark Magician Girl", quantidade: 1 }
         - { nome: "Dark Magic Attack", quantidade: 1 }
         - { nome: "Magical Hats", quantidade: 1 }
         - { nome: "Spellbinding Circle", quantidade: 1 }

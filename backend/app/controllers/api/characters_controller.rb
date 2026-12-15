@@ -20,24 +20,14 @@ class Api::CharactersController < Api::BaseController
     render_error(:unprocessable_content, error.message)
   end
 
-  def recipe
-    character = Characters::Roster.find(params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
-    recipe = Decks::Recipe.new(current_user, character)
-    return render_error(:unprocessable_content, "Confira o deck.", recipe.deck.errors.to_hash) unless recipe.save
-
-    render json: { data: { deck_id: recipe.deck.id, name: recipe.deck.name, missing: recipe.missing } }, status: :created
-  rescue Decks::Recipe::Refused => error
-    render_error(:unprocessable_content, error.message)
-  end
-
   private
 
   def character_json(character, progress, card)
     wins = progress.wins(character)
     unlocked = progress.unlocked?(character)
     { id: character.id, position: character.position, name: character.name, description: character.description,
-      group: { id: character.group.id, name: character.group.name }, deck: character.deck.name, bonus: character.victory_bonus,
-      signature: card && { id: card.id, name: card.name, name_pt: card.name_pt, image: card.image_code }.compact,
+      group: character.group.to_h.slice(:id, :name, :short), deck: character.deck.name, bonus: character.victory_bonus,
+      signature: card&.summary,
       wins:, status: status(wins, unlocked),
       unlock_hint: ("Vença #{Characters::Roster.before(character).name} para liberar." unless unlocked) }.compact
   end

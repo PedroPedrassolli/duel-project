@@ -2,6 +2,7 @@ import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName } from "../catalog/cards.ts";
 import type { FieldCard, HandCard } from "./api.ts";
 import type { Props } from "./boardTypes.ts";
+import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -21,6 +22,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const name = data ? displayName(data, props.language) : `Carta ${code}`;
   const faceDown = "face_down" in card && card.face_down;
   const revealed = "public" in card && card.public;
+  const hint = "hint" in card ? card.hint : undefined;
   const monster =
     "atk" in card && card.atk !== undefined && data?.card_type === "Monster" ? card : null;
   const label = [
@@ -30,6 +32,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     revealed && "revelada",
     monster && `ATK ${monster.atk}`,
     typeof monster?.def === "number" && `DEF ${monster.def}`,
+    hint && cardHintLabel(hint, props),
   ];
   return (
     <>
@@ -49,6 +52,11 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           nameIfMissing={data ? name : undefined}
         />
       </button>
+      {hint && (
+        <span className="card-hint" aria-hidden="true">
+          {cardHintValue(hint, props)}
+        </span>
+      )}
       {monster && (
         <span className={defense ? "card-stats def" : "card-stats"} aria-hidden="true">
           {defense ? monster.def : monster.atk}

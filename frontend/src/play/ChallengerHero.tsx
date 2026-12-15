@@ -17,7 +17,9 @@ export function ChallengerHero({
   const card: CardSummary | undefined = rival.signature;
   return (
     <section className="home-hero" aria-labelledby="hero-title">
-      {card && <CardImage card={card} size="m" width={268} height={391} className="hero-card" />}
+      {card && (
+        <CardImage card={card} size="m" width={268} height={391} className="hero-card" priority />
+      )}
       <div>
         {next ? (
           <>

@@ -210,7 +210,9 @@ const router = createBrowserRouter(
 );
 
 const landing = router.state.matches;
-import("./vitals.ts").then(({ watchVitals }) => watchVitals(landing)).catch(() => undefined);
+import("./vitals.ts")
+  .then(({ watchVitals }) => watchVitals(landing, router))
+  .catch(() => undefined);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("elemento #root não encontrado no index.html");

@@ -2,6 +2,8 @@ require "yaml"
 
 module GameData
   module Pool
+    FROM_YUGIPEDIA = %w[yugipedia tela epoca].freeze
+
     module_function
 
     def exceptions(seeds)
@@ -25,7 +27,7 @@ module GameData
 
       case exception["imagem"]
       when Integer then exception["imagem"]
-      when "yugipedia" then exception["codigo"]
+      when *FROM_YUGIPEDIA then exception["codigo"]
       when true then exception["motivo"] == "usar_oficial" ? exception["codigo"] : card["passcode"]
       end
     end
@@ -36,11 +38,15 @@ module GameData
 
     def yugipedia_cards(seeds)
       each_code(seeds) do |card, exceptions|
-        { code: exceptions[key(card)]["codigo"], name: card["nome"], source: card["fonte"] } if yugipedia?(card, exceptions)
+        exception = exceptions[key(card)]
+        next unless yugipedia?(card, exceptions)
+
+        { code: exception["codigo"], name: card["nome"], source: card["fonte"], kind: exception["imagem"],
+          errata: exception["fonte_texto"], text: exception["texto"] }.compact
       end
     end
 
-    def yugipedia?(card, exceptions) = exceptions.dig(key(card), "imagem") == "yugipedia"
+    def yugipedia?(card, exceptions) = FROM_YUGIPEDIA.include?(exceptions.dig(key(card), "imagem"))
 
     def each_code(seeds)
       exceptions = exceptions(seeds)

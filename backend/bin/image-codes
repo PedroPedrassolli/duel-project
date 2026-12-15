@@ -2,6 +2,8 @@
 require_relative "../lib/game_data/pool"
 require_relative "../lib/game_data/auxiliary"
 require_relative "../lib/game_data/yugipedia"
+require_relative "../lib/game_data/wikitext"
+require_relative "../lib/game_data/era_text"
 require_relative "../lib/game_data/card_pictures"
 
 backend = File.expand_path("..", __dir__)

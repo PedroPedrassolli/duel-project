@@ -57,6 +57,26 @@ describe GameData::Yugipedia do
     _(client.images_by_revision([ 5, 6, 5 ])).must_equal({ 5 => "https://img/tela.png" })
   end
 
+  it "busca páginas pela revisão" do
+    body = { "query" => { "pages" => [ page(4, "Card Errata:Sangan", "texto antigo") ] } }
+    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("revids=40") }.returns(answer(body))
+
+    _(client.pages_by_revision([ 40, 40 ]).transform_values(&:title)).must_equal({ 40 => "Card Errata:Sangan" })
+  end
+
+  it "lista os arquivos da galeria da carta e acha o endereço de cada um" do
+    gallery = { "query" => { "pages" => [ { "title" => "Card Gallery:Sangan", "images" => [ { "title" => "File:Sangan-LOB-EN-C-UE.png" } ] } ] } }
+    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("Card+Gallery%3ASangan") }.returns(answer(gallery))
+
+    _(client.gallery_files("Sangan")).must_equal [ "File:Sangan-LOB-EN-C-UE.png" ]
+
+    urls = { "query" => { "pages" => [ { "title" => "File:Sangan-LOB-EN-C-UE.png", "imageinfo" => [ { "url" => "https://img/Sangan.png" } ] },
+                                       { "title" => "File:Sem.png", "missing" => true } ] } }
+    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("iiprop=url") }.returns(answer(urls))
+
+    _(client.file_urls([ "File:Sangan-LOB-EN-C-UE.png", "File:Sem.png" ])).must_equal({ "File:Sangan-LOB-EN-C-UE.png" => "https://img/Sangan.png" })
+  end
+
   it "lista os títulos de uma categoria" do
     body = { "query" => { "categorymembers" => [ { "title" => "Pacote A" }, { "title" => "Pacote B" } ] } }
     Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("cmpageid=7") }.returns(answer(body))

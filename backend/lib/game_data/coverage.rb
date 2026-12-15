@@ -73,9 +73,11 @@ module GameData
         "#   usar_oficial: carta do anime sem script; usa a carta impressa depois, de mesmo nome;",
         "#   tirar_do_pool: carta do anime sem script nenhum; fica fora até ganhar um script;",
         "#   sem_script: carta oficial sem script na engine.",
-        "# imagem: true (a do YGOPRODeck), false (nenhuma), o código da impressão oficial de mesmo",
-        "#   nome (carta do anime impressa depois) ou \"yugipedia\" (a impressão promocional ou a",
-        "#   carta como aparece no jogo de referência, que o workflow das imagens busca e recorta).",
+        "# imagem: a carta mostra o mesmo texto da descrição. true (a do YGOPRODeck), false (nenhuma),",
+        "#   o código da impressão oficial (a mesma carta), \"epoca\" (a impressão em inglês do set",
+        "#   do texto da época), \"tela\" (a carta como aparece no jogo de referência; a impressão",
+        "#   de mesmo nome tem outro texto) ou \"yugipedia\" (a impressão promocional ou a tela).",
+        "#   O workflow das imagens busca e recorta as três últimas na Yugipedia.",
         "# Gerado por `bin/rails dados:cobertura`: não edite à mão.",
         "resumo: #{flow(summary)}", "excecoes:", *exceptions.map { |entry| "  - #{flow(with_era_text(entry))}" } ].join("\n") + "\n"
     end
@@ -96,7 +98,8 @@ module GameData
       elsif script?("official", code) || script?("pre-errata", code) then "oficial"
       else "sem_script"
       end
-      entry(card, @pre_errata.fetch(code, code), reason, image: @images.include?(code))
+      image = reason == "pre_errata" ? "epoca" : @images.include?(code)
+      entry(card, @pre_errata.fetch(code, code), reason, image:)
     end
 
     def without_passcode(card)
@@ -116,7 +119,8 @@ module GameData
     end
 
     def anime_image(name)
-      @by_name[[ false, name.downcase ]]&.map { |row| row[:id] }&.find { |id| @images.include?(id) } || "yugipedia"
+      printed = @by_name[[ false, name.downcase ]]&.any? { |row| @images.include?(row[:id]) }
+      printed ? "tela" : "yugipedia"
     end
 
     def printed_code(card)

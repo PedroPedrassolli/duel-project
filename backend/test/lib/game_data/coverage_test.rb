@@ -63,10 +63,14 @@ describe GameData::Coverage do
     _(data["resumo"]["cartas"]).must_equal 13
   end
 
-  it "dá à carta do anime a imagem da impressão oficial de mesmo nome ou a da Yugipedia" do
+  it "dá à carta do anime a tela do jogo quando a impressão de mesmo nome tem outro texto, senão a da Yugipedia" do
     images = coverage.entries.select { |entry| entry[:motivo] == "anime" }.to_h { |entry| entry.values_at(:nome, :imagem) }
 
-    _(images).must_equal({ "Clear Wall" => "yugipedia", "Frog-hael" => "yugipedia", "Miracle" => 800 })
+    _(images).must_equal({ "Clear Wall" => "yugipedia", "Frog-hael" => "yugipedia", "Miracle" => "tela" })
+  end
+
+  it "dá à carta pré-errata a imagem da época, e não a de hoje, que tem outro texto" do
+    _(coverage.entries.first.values_at(:nome, :imagem)).must_equal [ "Night Assailant", "epoca" ]
   end
 
   it "lê o BabelCDB e os scripts da engine" do

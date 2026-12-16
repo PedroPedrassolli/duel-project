@@ -25,6 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          submodules: recursive
 
       - name: Montar as imagens em ARM, como na Oracle
         working-directory: deploy/oracle
@@ -84,6 +85,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/oracle "ubuntu@$ORACLE_HOST" \
             "cd /opt/gx && git fetch --depth 1 origin $GITHUB_SHA && git reset --hard FETCH_HEAD \
+            && git submodule update --init --recursive --depth 1 \
             && cd deploy/oracle && docker compose up -d --build --remove-orphans && docker image prune -f"
 
       - name: Conferir o site

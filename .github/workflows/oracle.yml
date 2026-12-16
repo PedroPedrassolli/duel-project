@@ -30,7 +30,10 @@ jobs:
         working-directory: deploy/oracle
         run: |
           printf "APP_HOST=':80'\n" > .env
-          docker compose build
+          if ! docker compose build --progress plain > build.log 2>&1; then
+            tail -n 20 build.log | while IFS= read -r line; do echo "::error title=docker compose build::$line"; done
+            exit 1
+          fi
 
   publicar:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

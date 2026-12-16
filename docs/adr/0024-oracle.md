@@ -1,7 +1,7 @@
 # ADR 0024: servidor na Oracle Always Free
 
 - **Data:** 16/12/2026
-- **Situação:** proposta (GXP-245).
+- **Situação:** aceita (GXP-245).
 
 ## Contexto
 
@@ -16,7 +16,9 @@ GX passa do limite, e a meta é aguentar 5 pessoas jogando o dia todo sem ficar 
 O site inteiro sai da Vercel para uma máquina Ampere A1 da Oracle Always Free, em São Paulo
 (o banco continua no Supabase de São Paulo, como pede o ADR 0004):
 
-1. **Máquina:** `VM.Standard.A1.Flex` com 2 OCPUs e 4 GB, Ubuntu 24.04, sempre ligada. O
+1. **Máquina:** `VM.Standard.A1.Flex` com 2 OCPUs e 6 GB, Ubuntu 24.04, sempre ligada, que
+   também vai receber os outros três projetos pessoais (portfólio, Simples Nacional e
+   br_validators). O
    Always Free cobre até 2 OCPUs e 12 GB ligados o mês todo e 10 TB de saída por mês. Sem o
    upgrade da conta, a Oracle não cobra nada.
 2. **Compose com dois serviços** (`deploy/oracle/compose.yml`): o `backend` é a mesma imagem
@@ -26,9 +28,13 @@ O site inteiro sai da Vercel para uma máquina Ampere A1 da Oracle Always Free, 
 3. **Deploy pelo workflow Oracle:** grava o `.env` a partir dos secrets do GitHub, baixa o
    commit e monta as imagens na própria máquina. Nenhum registro de imagens nem token novo,
    só a chave SSH. Em PR que muda o deploy, o mesmo workflow monta as imagens num runner ARM.
-4. **4 GB, não 12:** a Oracle pode parar uma máquina Always Free que passe 7 dias com CPU,
-   rede e memória (no A1) abaixo de 20%. O Rails parado usa perto de 1 GB, acima de 20% de
-   4 GB, mas abaixo de 20% de 12 GB. O swap de 4 GB do `cloud-init.yml` cobre o build.
+4. **6 GB, não 12:** a Oracle pode parar uma máquina Always Free que passe 7 dias com CPU,
+   rede e memória (no A1) abaixo de 20%. Os quatro projetos parados usam mais de 1,2 GB (20%
+   de 6 GB), mas menos de 2,4 GB (20% de 12 GB). O swap de 4 GB do `cloud-init.yml` cobre o
+   build.
+5. **Criação por robô:** São Paulo vive sem vaga para o Ampere grátis. O workflow
+   *Oracle máquina* tenta a cada 5 minutos pela API da Oracle, libera as portas 80 e 443 e se
+   desliga quando consegue. O upgrade para Pay As You Go dá prioridade, mas permite cobrança.
 
 ## Alternativas consideradas
 

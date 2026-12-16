@@ -1,0 +1,147 @@
+name: Oracle máquina
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: oracle-maquina
+  cancel-in-progress: false
+
+env:
+  NOME: gx-project
+  SHAPE: VM.Standard.A1.Flex
+  OCPUS: "2"
+  MEMORIA_GB: "6"
+  DISCO_GB: "50"
+
+jobs:
+  criar:
+    if: vars.ORACLE_SSH_PUBLIC_KEY != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/oracle
+
+      - name: Instalar a CLI da Oracle
+        run: pipx install oci-cli
+
+      - name: Configurar o acesso
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_KEY: ${{ secrets.OCI_KEY }}
+          SSH_PUBLICA: ${{ vars.ORACLE_SSH_PUBLIC_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.oci
+          printf '%s\n' "$OCI_KEY" > ~/.oci/chave.pem
+          printf '%s\n' "$SSH_PUBLICA" > ~/.oci/ssh.pub
+          cat > ~/.oci/config <<EOF
+          [DEFAULT]
+          user=$OCI_USER
+          fingerprint=$OCI_FINGERPRINT
+          tenancy=$OCI_TENANCY
+          region=sa-saopaulo-1
+          key_file=$HOME/.oci/chave.pem
+          EOF
+          echo "TENANCY=$OCI_TENANCY" >> "$GITHUB_ENV"
+
+      - name: Tentar criar a máquina
+        id: criar
+        run: |
+          set -euo pipefail
+
+          existentes=$(oci compute instance list -c "$TENANCY" --display-name "$NOME" --all |
+            jq '[.data[]? | select(."lifecycle-state" != "TERMINATED")] | length')
+          if [ "${existentes:-0}" != "0" ]; then
+            echo "A máquina $NOME já existe." >> "$GITHUB_STEP_SUMMARY"
+            echo "pronto=ja_existe" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          zona=$(oci iam availability-domain list -c "$TENANCY" | jq -r '.data[0].name')
+          subrede=$(oci network subnet list -c "$TENANCY" --all |
+            jq -r '[.data[] | select(."prohibit-public-ip-on-vnic" == false)][0].id')
+          imagem=$(oci compute image list -c "$TENANCY" --operating-system "Canonical Ubuntu" \
+            --operating-system-version "24.04" --shape "$SHAPE" --sort-by TIMECREATED --sort-order DESC --all |
+            jq -r '[.data[] | select(."display-name" | test("Minimal") | not)][0].id')
+
+          for tentativa in 1 2 3 4; do
+            if oci compute instance launch -c "$TENANCY" \
+              --availability-domain "$zona" --display-name "$NOME" \
+              --shape "$SHAPE" --shape-config "{\"ocpus\":$OCPUS,\"memoryInGBs\":$MEMORIA_GB}" \
+              --image-id "$imagem" --boot-volume-size-in-gbs "$DISCO_GB" \
+              --subnet-id "$subrede" --assign-public-ip true \
+              --instance-options '{"areLegacyImdsEndpointsDisabled":true}' \
+              --ssh-authorized-keys-file ~/.oci/ssh.pub \
+              --user-data-file deploy/oracle/cloud-init.yml \
+              --wait-for-state RUNNING --max-wait-seconds 600 > resposta.json 2> erro.txt; then
+              id=$(jq -r '.data.id' resposta.json)
+              ip=$(oci compute instance list-vnics --instance-id "$id" | jq -r '.data[0]."public-ip"')
+              printf 'ip=%s\nsubrede=%s\npronto=criada\n' "$ip" "$subrede" >> "$GITHUB_OUTPUT"
+              echo "Máquina criada na tentativa $tentativa: $ip" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+
+            if grep -qiE "out of (host )?capacity|toomanyrequests|too many requests" erro.txt; then
+              echo "Tentativa $tentativa: sem vaga em São Paulo."
+              [ "$tentativa" -lt 4 ] && sleep 60
+            else
+              cat erro.txt
+              echo "pronto=erro" >> "$GITHUB_OUTPUT"
+              echo "A Oracle recusou por outro motivo; o robô parou. Veja o log." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "Sem vaga nesta rodada." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Liberar as portas 80 e 443
+        if: steps.criar.outputs.pronto == 'criada'
+        env:
+          SUBREDE: ${{ steps.criar.outputs.subrede }}
+        run: |
+          set -euo pipefail
+          subrede=$(oci network subnet get --subnet-id "$SUBREDE")
+          vcn=$(jq -r '.data."vcn-id"' <<< "$subrede")
+          web=$(oci network security-list list -c "$TENANCY" --vcn-id "$vcn" --display-name web --all |
+            jq -r '.data[0].id // empty')
+          if [ -z "$web" ]; then
+            web=$(oci network security-list create -c "$TENANCY" --vcn-id "$vcn" --display-name web \
+              --egress-security-rules '[]' \
+              --ingress-security-rules '[
+                {"source":"0.0.0.0/0","protocol":"6","tcpOptions":{"destinationPortRange":{"min":80,"max":80}}},
+                {"source":"0.0.0.0/0","protocol":"6","tcpOptions":{"destinationPortRange":{"min":443,"max":443}}}]' |
+              jq -r '.data.id')
+          fi
+          listas=$(jq -c --arg web "$web" '.data."security-list-ids" + [$web] | unique' <<< "$subrede")
+          oci network subnet update --subnet-id "$SUBREDE" --security-list-ids "$listas" --force > /dev/null
+
+      - name: Avisar e desligar o robô
+        if: steps.criar.outputs.pronto == 'criada' || steps.criar.outputs.pronto == 'ja_existe' || steps.criar.outputs.pronto == 'erro'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PRONTO: ${{ steps.criar.outputs.pronto }}
+          IP: ${{ steps.criar.outputs.ip }}
+          RODADA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$PRONTO" = "criada" ]; then
+            corpo="IP público: $IP"$'\n\n'"Portas 80 e 443 liberadas. Próximo passo: o deploy, como no docs/ORACLE.md."$'\n\n'"$RODADA"
+            gh issue create -R "$REPO" --title "Máquina da Oracle criada" --body "$corpo"
+          elif [ "$PRONTO" = "erro" ]; then
+            gh issue create -R "$REPO" --title "Robô da Oracle parou com erro" --body "A Oracle recusou por um motivo que não é falta de vaga. Log: $RODADA"
+          fi
+          gh api -X PUT "repos/$REPO/actions/workflows/oracle-maquina.yml/disable"

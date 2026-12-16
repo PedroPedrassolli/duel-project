@@ -4,30 +4,39 @@ O site inteiro (front e API) roda numa máquina Ampere A1 da Oracle Always Free,
 São Paulo, com Docker Compose e o Caddy na frente (HTTPS automático). O porquê está no
 [ADR 0024](adr/0024-oracle.md). Os arquivos ficam em `deploy/oracle/`.
 
-## Criar a máquina (uma vez, no painel da Oracle)
+## Criar a máquina (uma vez)
 
-1. **Conta:** home region Brazil East (São Paulo). Nunca aceite "Upgrade to Pay As You Go":
-   sem o upgrade, a Oracle não cobra nada.
-2. **Compute → Instances → Create instance:**
-   - Image: Canonical Ubuntu 24.04 (a versão aarch64, que aparece com o shape Ampere).
-   - Shape: Ampere `VM.Standard.A1.Flex`, 2 OCPUs e 4 GB de memória (aparece como
-     "Always Free-eligible").
-   - Networking: criar a VCN e a sub-rede públicas que o painel sugere, com IPv4 público.
-   - SSH keys: "Generate a key pair for me" e baixe a chave privada.
-   - Advanced options → Management → cloud-init script: cole o `deploy/oracle/cloud-init.yml`.
-3. **Portas 80 e 443:** Networking → Virtual cloud networks → a VCN → Security Lists →
-   Default Security List → Add Ingress Rules: origem `0.0.0.0/0`, TCP, portas `80` e `443`.
-4. **Endereço:** um nome (domínio ou subdomínio) com um registro A apontando para o IP
-   público da máquina. O Caddy pede o certificado sozinho na primeira visita.
+A região São Paulo vive sem vaga para o Ampere grátis ("Out of capacity"). Por isso a máquina
+é criada pelo workflow **Oracle máquina**, que tenta a cada 5 minutos até conseguir. Nunca
+aceite "Upgrade to Pay As You Go": sem o upgrade, a Oracle não cobra nada.
+
+1. **Chave da API da Oracle:** perfil → My profile → API keys → Add API key → Generate API key
+   pair. Baixe a chave privada e deixe aberto o "Configuration file preview".
+2. **Chave SSH:** no terminal, `ssh-keygen -t ed25519 -f gx-oracle -N ""`. O `gx-oracle` é a
+   privada e o `gx-oracle.pub` é a pública.
+3. **GitHub → Settings → Secrets and variables → Actions:**
+   - Secrets `OCI_USER`, `OCI_TENANCY` e `OCI_FINGERPRINT`: os valores `user`, `tenancy` e
+     `fingerprint` do preview do passo 1.
+   - Secret `OCI_KEY`: o conteúdo inteiro da chave privada do passo 1.
+   - Secret `ORACLE_SSH_KEY`: o conteúdo do `gx-oracle`.
+   - Variable `ORACLE_SSH_PUBLIC_KEY`: o conteúdo do `gx-oracle.pub`. É ela que liga o robô.
+
+O robô pede `VM.Standard.A1.Flex` com 2 OCPUs e 6 GB, Ubuntu 24.04, disco de 50 GB, IPv4
+público e o `deploy/oracle/cloud-init.yml`. Quando consegue, cria a lista de segurança `web`
+com as portas 80 e 443, abre uma issue com o IP público e se desliga. Se a Oracle recusar
+por outro motivo (chave errada, por exemplo), ele abre uma issue com o log e também se desliga.
+Para ligar de novo: Actions → Oracle máquina → Enable workflow.
+
+**Endereço:** um nome (domínio ou subdomínio) com um registro A apontando para o IP público
+da máquina. O Caddy pede o certificado sozinho na primeira visita.
 
 ## Ligar o deploy (uma vez, no GitHub)
 
 Settings → Secrets and variables → Actions:
 
-- Secret `ORACLE_SSH_KEY`: o conteúdo inteiro da chave privada baixada no passo 2.
 - Secret `SECRET_KEY_BASE`: gere com `openssl rand -hex 64`.
 - Variable `ORACLE_HOST`: o IP público da máquina.
-- Variable `APP_HOST`: o nome do passo 4, sem `https://`.
+- Variable `APP_HOST`: o nome do endereço acima, sem `https://`.
 
 Os outros secrets (`DATABASE_PASSWORD`, `ABLY_API_KEY`, os do Brevo e o `SLACK_WEBHOOK_URL`
 opcional) e as variables `DATABASE_HOST` e `DATABASE_USER` já existem e são os mesmos.

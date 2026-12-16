@@ -116,6 +116,10 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   `.env` na máquina da Oracle a partir dos secrets, baixa o commit, monta as imagens lá e
   espera o `/up`. Em PR que muda o deploy ou o Dockerfile, monta as imagens num runner ARM.
   Precisa de `ORACLE_SSH_KEY`, `SECRET_KEY_BASE` e das variables `ORACLE_HOST` e `APP_HOST`.
+- **Oracle máquina** (`oracle-maquina.yml`): a cada 5 minutos, enquanto a variable
+  `ORACLE_SSH_PUBLIC_KEY` existir, tenta criar a máquina Ampere grátis em São Paulo com os
+  secrets `OCI_*`. Quando consegue, libera as portas 80 e 443, abre uma issue com o IP e se
+  desliga. Um erro que não é falta de vaga também abre issue e desliga o robô.
 - **Build da Vercel** (`scripts/vercel-ignorar-build.sh`, em Settings → Git → Ignored Build
   Step, porque com "services" a Vercel não aceita o `ignoreCommand` no `vercel.json`): pula o
   deploy quando a `main` só mudou testes, documentação ou os testes de navegador do front.

@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset({ panicThreshold: "all_errors" })] })],
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(
-      process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
+      (process.env.GIT_COMMIT_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA)?.slice(0, 7) ?? "local",
     ),
   },
   build: {

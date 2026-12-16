@@ -1,0 +1,98 @@
+name: Oracle
+
+on:
+  pull_request:
+    paths:
+      - backend/Dockerfile.vercel
+      - deploy/oracle/**
+      - .github/workflows/oracle.yml
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: oracle-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  imagens:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Montar as imagens em ARM, como na Oracle
+        working-directory: deploy/oracle
+        run: |
+          printf "APP_HOST=':80'\n" > .env
+          if ! docker compose build --progress plain > build.log 2>&1; then
+            tail -n 20 build.log | while IFS= read -r line; do echo "::error title=docker compose build::$line"; done
+            exit 1
+          fi
+
+  publicar:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions: {}
+    env:
+      ORACLE_HOST: ${{ vars.ORACLE_HOST }}
+      APP_HOST: ${{ vars.APP_HOST }}
+    steps:
+      - name: Conferir a configuração
+        env:
+          ORACLE_SSH_KEY: ${{ secrets.ORACLE_SSH_KEY }}
+          SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+        run: |
+          missing=""
+          for name in ORACLE_HOST APP_HOST ORACLE_SSH_KEY SECRET_KEY_BASE; do
+            [ -n "${!name}" ] || missing+=" $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Falta configurar:$missing (docs/ORACLE.md)."
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$ORACLE_SSH_KEY" > ~/.ssh/oracle
+          chmod 600 ~/.ssh/oracle
+          ssh-keyscan -H "$ORACLE_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Gravar o .env no servidor
+        env:
+          SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+          DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+          DATABASE_USER: ${{ vars.DATABASE_USER }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          ABLY_API_KEY: ${{ secrets.ABLY_API_KEY }}
+          BREVO_SMTP_LOGIN: ${{ secrets.BREVO_SMTP_LOGIN }}
+          BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          export APP_URL="https://$APP_HOST" GIT_COMMIT_SHA="$GITHUB_SHA"
+          for name in APP_HOST APP_URL GIT_COMMIT_SHA SECRET_KEY_BASE DATABASE_HOST DATABASE_USER \
+            DATABASE_PASSWORD ABLY_API_KEY BREVO_SMTP_LOGIN BREVO_SMTP_KEY MAIL_FROM SLACK_WEBHOOK_URL; do
+            printf "%s='%s'\n" "$name" "${!name}"
+          done | ssh -i ~/.ssh/oracle "ubuntu@$ORACLE_HOST" 'umask 077 && cat > /opt/gx/deploy/oracle/.env'
+
+      - name: Publicar
+        run: |
+          ssh -i ~/.ssh/oracle "ubuntu@$ORACLE_HOST" \
+            "cd /opt/gx && git fetch --depth 1 origin $GITHUB_SHA && git reset --hard FETCH_HEAD \
+            && git submodule update --init --recursive --depth 1 \
+            && cd deploy/oracle && docker compose up -d --build --remove-orphans && docker image prune -f"
+
+      - name: Conferir o site
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            curl --silent --fail --max-time 30 "https://$APP_HOST/up" > /dev/null && exit 0
+            sleep 20
+          done
+          echo "::error::https://$APP_HOST/up não respondeu depois de publicar."
+          exit 1

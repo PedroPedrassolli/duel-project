@@ -110,10 +110,10 @@ jobs:
       - name: Liberar as portas 80 e 443
         if: steps.criar.outputs.pronto == 'criada'
         env:
-          SUBREDE: ${{ steps.criar.outputs.subrede }}
+          ID_SUBREDE: ${{ steps.criar.outputs.subrede }}
         run: |
           set -euo pipefail
-          subrede=$(oci network subnet get --subnet-id "$SUBREDE")
+          subrede=$(oci network subnet get --subnet-id "$ID_SUBREDE")
           vcn=$(jq -r '.data."vcn-id"' <<< "$subrede")
           web=$(oci network security-list list -c "$TENANCY" --vcn-id "$vcn" --display-name web --all |
             jq -r '.data[0].id // empty')
@@ -126,7 +126,7 @@ jobs:
               jq -r '.data.id')
           fi
           listas=$(jq -c --arg web "$web" '.data."security-list-ids" + [$web] | unique' <<< "$subrede")
-          oci network subnet update --subnet-id "$SUBREDE" --security-list-ids "$listas" --force > /dev/null
+          oci network subnet update --subnet-id "$ID_SUBREDE" --security-list-ids "$listas" --force > /dev/null
 
       - name: Avisar e desligar o robô
         if: steps.criar.outputs.pronto == 'criada' || steps.criar.outputs.pronto == 'ja_existe' || steps.criar.outputs.pronto == 'erro'

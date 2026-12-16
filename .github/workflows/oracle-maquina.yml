@@ -20,7 +20,6 @@ env:
 
 jobs:
   criar:
-    if: vars.ORACLE_SSH_PUBLIC_KEY != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -33,17 +32,19 @@ jobs:
           persist-credentials: false
           sparse-checkout: deploy/oracle
 
-      - name: Instalar a CLI da Oracle
-        run: pipx install oci-cli
-
       - name: Configurar o acesso
+        id: acesso
         env:
           OCI_USER: ${{ secrets.OCI_USER }}
           OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
           OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
           OCI_KEY: ${{ secrets.OCI_KEY }}
-          SSH_PUBLICA: ${{ vars.ORACLE_SSH_PUBLIC_KEY }}
+          SSH_PUBLICA: ${{ vars.ORACLE_SSH_PUBLIC_KEY || secrets.ORACLE_SSH_PUBLIC_KEY }}
         run: |
+          if [ -z "$OCI_KEY" ] || [ -z "$SSH_PUBLICA" ]; then
+            echo "Faltam as chaves da Oracle ou a chave SSH pública no GitHub." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           umask 077
           mkdir -p ~/.oci
           printf '%s\n' "$OCI_KEY" > ~/.oci/chave.pem
@@ -57,9 +58,12 @@ jobs:
           key_file=$HOME/.oci/chave.pem
           EOF
           echo "TENANCY=$OCI_TENANCY" >> "$GITHUB_ENV"
+          echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          pipx install oci-cli > /dev/null
 
       - name: Tentar criar a máquina
         id: criar
+        if: steps.acesso.outputs.pronto == 'sim'
         run: |
           set -euo pipefail
 

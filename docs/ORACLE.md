@@ -19,7 +19,9 @@ aceite "Upgrade to Pay As You Go": sem o upgrade, a Oracle não cobra nada.
      `fingerprint` do preview do passo 1.
    - Secret `OCI_KEY`: o conteúdo inteiro da chave privada do passo 1.
    - Secret `ORACLE_SSH_KEY`: o conteúdo do `gx-oracle`.
-   - Variable `ORACLE_SSH_PUBLIC_KEY`: o conteúdo do `gx-oracle.pub`. É ela que liga o robô.
+   - Variable `ORACLE_SSH_PUBLIC_KEY` (ou secret com o mesmo nome): o conteúdo do `gx-oracle.pub`.
+
+Com tudo isso no lugar, o robô liga sozinho.
 
 O robô pede `VM.Standard.A1.Flex` com 2 OCPUs e 6 GB, Ubuntu 24.04, disco de 50 GB, IPv4
 público e o `deploy/oracle/cloud-init.yml`. Quando consegue, cria a lista de segurança `web`

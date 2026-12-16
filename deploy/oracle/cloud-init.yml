@@ -1,0 +1,17 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - docker-buildx
+  - git
+swap:
+  filename: /swapfile
+  size: 4G
+runcmd:
+  - usermod -aG docker ubuntu
+  - iptables -I INPUT 6 -p tcp -m state --state NEW --dport 80 -j ACCEPT
+  - iptables -I INPUT 6 -p tcp -m state --state NEW --dport 443 -j ACCEPT
+  - netfilter-persistent save
+  - git clone --depth 1 https://github.com/PedroPedrassolli/gx-project.git /opt/gx
+  - chown -R ubuntu:ubuntu /opt/gx

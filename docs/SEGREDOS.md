@@ -9,17 +9,18 @@ As decisões por trás disto estão no [ADR 0020](adr/0020-infraestrutura.md).
 | Segredo | Onde fica | Quem usa | Como trocar |
 | --- | --- | --- | --- |
 | `DATABASE_PASSWORD` | GitHub (secret) e Vercel (sensível) | o Rails em produção e os workflows *Banco de produção* e *Backup do banco* | Supabase → Project Settings → Database → Reset database password. Cole no secret do GitHub, rode o *Banco de produção* (ele copia para a Vercel) e faça um Redeploy do último deploy na Vercel. |
-| `SECRET_KEY_BASE` | Vercel (sensível) | o Rails: assina o cookie da sessão e os links dos e-mails | Gere outro com `openssl rand -hex 64`, troque na Vercel (Settings → Environment Variables) e faça um Redeploy. Todo mundo sai da conta e os links de e-mail já mandados param de valer. |
+| `SECRET_KEY_BASE` | Vercel (sensível) e GitHub (secret, para a Oracle) | o Rails: assina o cookie da sessão e os links dos e-mails | Gere outro com `openssl rand -hex 64`, troque na Vercel (Settings → Environment Variables) e faça um Redeploy. Todo mundo sai da conta e os links de e-mail já mandados param de valer. |
 | `ABLY_API_KEY` | Vercel (sensível) e GitHub (secret) | o Rails, que assina os tokens do tempo real e publica os eventos; o workflow *Teste do Ably* | Ably → o app → API Keys → nova chave só com publish e subscribe em `private:user:*`. Troque na Vercel e no GitHub, faça um Redeploy, rode o *Teste do Ably* e revogue a chave antiga. |
 | `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, `MAIL_FROM` | GitHub (secrets) e Vercel (sensíveis) | o Rails: e-mail de confirmação e de troca de senha | Brevo → SMTP & API → SMTP → nova chave SMTP. Cole no secret e rode o *E-mail na Vercel* (ele copia e publica de novo). Depois apague a chave antiga no Brevo. |
 | `BACKUP_PASSPHRASE` | GitHub (secret) | o *Backup do banco*, que criptografa e testa a restauração | Gere uma senha nova no gerenciador de senhas e troque o secret. Guarde a antiga por 30 dias: os backups feitos com ela só abrem com ela. |
+| `ORACLE_SSH_KEY` | GitHub (secret) | o workflow *Oracle*, que entra na máquina por SSH | No painel da Oracle, a instância → gere outra chave, ponha a pública no `~/.ssh/authorized_keys` da máquina, troque o secret e apague a pública antiga. |
 | `VERCEL_TOKEN` | GitHub (secret) | *Banco de produção*, *E-mail na Vercel* e *Imagens da Vercel* | vercel.com → Account Settings → Tokens → novo token só do time do projeto, com validade. Troque o secret e apague o antigo. |
 | `JIRA_EMAIL`, `JIRA_API_TOKEN` | GitHub (secrets) | *Jira* e *Auto-merge*, que movem o card | id.atlassian.com → Security → API tokens → novo token. Troque o secret e revogue o antigo. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub (secrets) | *Imagens das cartas*, que publica no Cloudflare Pages | dash.cloudflare.com → My Profile → API Tokens → novo token só com Conta → Cloudflare Pages → Editar, nesta conta. Troque o secret e apague o antigo. O ID da conta não é segredo, mas fica junto. |
 | `SLACK_WEBHOOK_URL` (opcional) | Vercel (sensível) | o aviso de report novo no #gx-project | No app do Slack que tem o webhook → Incoming Webhooks → novo endereço. Troque na Vercel, faça um Redeploy e apague o antigo. |
 
-Não são segredos (ficam como variável comum): `DATABASE_HOST` e `DATABASE_USER` (variáveis do
-GitHub), `DATABASE_PORT` e `DATABASE_NAME` (Vercel) e o `APP_URL`, que fica sem valor para os
+Não são segredos (ficam como variável comum): `DATABASE_HOST`, `DATABASE_USER`, `ORACLE_HOST` e
+`APP_HOST` (variáveis do GitHub), `DATABASE_PORT` e `DATABASE_NAME` (Vercel) e o `APP_URL`, que fica sem valor para os
 links dos e-mails irem para o domínio de produção.
 
 Variável nova na Vercel que for segredo entra como **Sensitive**: depois de salva, nem o painel

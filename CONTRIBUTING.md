@@ -112,6 +112,10 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   espera o React Compiler aceitar (com ele, o compilador falhava em 9 componentes; GXP-194).
   Os submódulos da engine não entram sozinhos: atualizar é sempre um PR à parte, com os
   testes de contrato.
+- **Oracle** (`oracle.yml`, `deploy/oracle/` e `docs/ORACLE.md`): manual, na `main`. Grava o
+  `.env` na máquina da Oracle a partir dos secrets, baixa o commit, monta as imagens lá e
+  espera o `/up`. Em PR que muda o deploy ou o Dockerfile, monta as imagens num runner ARM.
+  Precisa de `ORACLE_SSH_KEY`, `SECRET_KEY_BASE` e das variables `ORACLE_HOST` e `APP_HOST`.
 - **Build da Vercel** (`scripts/vercel-ignorar-build.sh`, em Settings → Git → Ignored Build
   Step, porque com "services" a Vercel não aceita o `ignoreCommand` no `vercel.json`): pula o
   deploy quando a `main` só mudou testes, documentação ou os testes de navegador do front.

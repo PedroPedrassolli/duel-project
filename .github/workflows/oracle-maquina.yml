@@ -48,7 +48,11 @@ jobs:
           umask 077
           mkdir -p ~/.oci
           printf '%s\n' "$OCI_KEY" > ~/.oci/chave.pem
-          printf '%s\n' "$SSH_PUBLICA" > ~/.oci/ssh.pub
+          printf '%s\n' "$SSH_PUBLICA" | tr -d '\r' | sed '/^[[:space:]]*$/d' > ~/.oci/ssh.pub
+          if ! ssh-keygen -l -f ~/.oci/ssh.pub > /dev/null; then
+            echo "A ORACLE_SSH_PUBLIC_KEY não é uma chave SSH pública (o conteúdo do gx-oracle.pub)." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           cat > ~/.oci/config <<EOF
           [DEFAULT]
           user=$OCI_USER

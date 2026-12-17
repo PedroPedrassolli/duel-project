@@ -28,12 +28,12 @@ module GameData
 
     def era_prints(cards)
       pages = @client.pages_by_revision(cards.map { |card| card[:errata] })
-      files = cards.to_h do |card|
+      prints = cards.to_h do |card|
         set = era_set(pages[card[:errata]], card[:text])
-        [ card[:name], set && print_of(@client.gallery_files(card[:name]), set) ]
+        [ card[:name], set ? prints_of(@client.gallery_files(card[:name]), set) : [] ]
       end
-      urls = @client.file_urls(files.values.compact)
-      files.transform_values { |file| urls[file] }
+      urls = @client.file_urls(prints.values.flatten)
+      prints.transform_values { |files| files.filter_map { |file| urls[file] }.first }
     end
 
     def era_set(page, text)
@@ -42,9 +42,9 @@ module GameData
       code&.split("-")&.first
     end
 
-    def print_of(files, set)
-      prints = files.select { |file| file.include?("-#{set}-") }
-      prints.find { |file| file.match?(ENGLISH) } || prints.first
+    def prints_of(files, set)
+      english, others = files.select { |file| file.include?("-#{set}-") }.partition { |file| file.match?(ENGLISH) }
+      english + others
     end
   end
 end

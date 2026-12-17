@@ -14,6 +14,10 @@ class Bots::PlayerTest < ActiveSupport::TestCase
   DARK_HOLE = 53129443
   HEAVY_STORM = 19613556
   AXE = 40619825
+  SNIPE_HUNTER = 84290642
+  RAIGEKI_BREAK = 4178474
+  MOBIUS = 4929256
+  EXILED_FORCE = 74131780
 
   def bot(skill: 3, random: FixedRandom.new(0.99)) = Bots::Player.new(team: 0, skill:, random:, codes: [ DARK_MAGICIAN ])
 
@@ -209,6 +213,29 @@ class Bots::PlayerTest < ActiveSupport::TestCase
     it "ativa o que é obrigatório e o próprio gatilho" do
       _(bot.choose(table(chain(traps, forced: true)))).must_equal({ index: 0 })
       _(bot.choose(table(chain(traps, spe_count: 1)))).must_equal({ index: 0 })
+    end
+
+    it "não usa o Snipe Hunter sem carta do oponente no campo, nem mais de duas vezes no turno (report 11)" do
+      player = bot
+      prompt = chain([ card(SNIPE_HUNTER, location: 0x04, description: 1) ], spe_count: 1)
+      target = side(1, spells: [ { face_down: true, defense: false } ])
+
+      _(player.choose(table(prompt))).must_equal({ index: -1 })
+      _(3.times.map { player.choose(table(prompt, theirs: target)) }).must_equal [ { index: 0 }, { index: 0 }, { index: -1 } ]
+    end
+
+    it "não usa carta que tira uma carta qualquer do campo quando só sobrariam as próprias" do
+      empty = side(1)
+      monster_only = side(1, monsters: [ monster(STONE, atk: 1300) ])
+      raigeki = chain([ card(RAIGEKI_BREAK, location: 0x08) ])
+      mobius = { type: "select_effectyn", player: 0, code: MOBIUS, controller: 0, location: 0x04, sequence: 0, description: 0 }
+
+      _(bot.choose(table(idle(activatable: [ card(EXILED_FORCE, location: 0x04) ]), theirs: empty))[:command]).must_equal "end"
+      _(bot.choose(table(idle(activatable: [ card(EXILED_FORCE, location: 0x04) ]), theirs: monster_only))[:command]).must_equal "activate"
+      _(bot.choose(table(raigeki, theirs: empty, events: [ attack ]))).must_equal({ index: -1 })
+      _(bot.choose(table(raigeki, theirs: monster_only, events: [ attack ]))).must_equal({ index: 0 })
+      _(bot.choose(table(mobius, theirs: monster_only))).must_equal({ yes: false })
+      _(bot.choose(table(mobius, theirs: side(1, spells: [ { face_down: true, defense: false } ])))).must_equal({ yes: true })
     end
 
     it "ativa a armadilha quando o oponente ataca ou invoca" do

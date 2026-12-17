@@ -59,6 +59,7 @@ class Matches::GameTest < ActiveSupport::TestCase
   MIND_CONTROL = 37_520_316
   BLUE_EYES = 89_631_139
   DARK_MAGICIAN = 46_986_414
+  SHINING_ANGEL = 95_956_346
   MZONE = Duel::Query::MONSTERS
   HAND = Duel::Query::HAND
   UP = DuelPuzzle::FACE_UP_ATTACK
@@ -120,6 +121,15 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_nil game.send(:automatic, chain_prompt(0, spe_count: 1))
     match.players.find { |player| player.team == 0 }.update!(self_chain: false, chain_mode: "always")
     assert_nil game.send(:automatic, chain_prompt(0, spe_count: 1))
+  end
+
+  it "no Automático, pergunta pelo segundo efeito opcional que ativa junto, como o do outro Shining Angel (report 9)" do
+    match = Match.create!(mode: "1x1", banlist: true, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current,
+                          chain: [ { code: SHINING_ANGEL, controller: 0, location: 0x10, sequence: 0 } ])
+    2.times { |team| match.players.create!(team:, seat: team, deck: { main: [ CHAMBERLAIN ] * 40, extra: [] }) }
+    second = chain_prompt(0, spe_count: Matches::Game::OPTIONAL_TRIGGERS, chains: [ { code: SHINING_ANGEL } ])
+
+    assert_nil Matches::Game.new(match).send(:automatic, second)
   end
 
   it "a ordem dos efeitos que ativam juntos fica com a engine, a menos que o jogador queira escolher" do

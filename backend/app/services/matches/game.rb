@@ -3,6 +3,7 @@ module Matches
     PASS = [ -1 ].pack("l<")
     ENGINE_ORDER = Duel::ResponseEncoder.encode(:sort_chain, {})
     FIRST = Duel::ResponseEncoder.encode(:select_chain, { index: 0 })
+    OPTIONAL_TRIGGERS = 0x7f
     MAX_EVENTS = 50
     BOT_TRIES = 50
     SPOT = %i[controller location sequence].freeze
@@ -332,9 +333,11 @@ module Matches
       case chain_mode(team)
       when "always" then false
       when "never" then true
-      else prompt[:chains].empty? || (!bot?(team) && (prompt[:spe_count].to_i.zero? || own_link?(team)))
+      else prompt[:chains].empty? || (!bot?(team) && (prompt[:spe_count].to_i.zero? || skips_own_link?(team, prompt)))
       end
     end
+
+    def skips_own_link?(team, prompt) = prompt[:spe_count] != OPTIONAL_TRIGGERS && own_link?(team)
 
     def own_link?(team)
       chain.last&.dig(:controller) == team && !@match.players.find { |player| player.team == team }&.self_chain

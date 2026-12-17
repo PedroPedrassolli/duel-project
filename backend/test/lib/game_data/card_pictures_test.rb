@@ -34,11 +34,11 @@ describe GameData::CardPictures do
       end
       fake.define_singleton_method(:pages_by_revision) { |_revisions| { 600 => page } }
       fake.define_singleton_method(:gallery_files) do |name|
-        name == "Ring of Destruction" ? [ "File:RingofDestruction-BP01-EN-R-1E.png", "File:RingofDestruction-CP02-JP-R.png",
-                                          "File:RingofDestruction-CP02-EN-R-UE.png" ] : []
+        name == "Ring of Destruction" ? [ "File:RingofDestruction-BP01-EN-R-1E.png", "File:RingofDestruction-CP02-AE-R.png",
+                                          "File:RingofDestruction-CP02-JP-R.png", "File:RingofDestruction-CP02-EN-R-UE.png" ] : []
       end
       fake.define_singleton_method(:file_urls) do |files|
-        files.to_h { |file| [ file, "https://img/#{file.delete_prefix('File:')}" ] }
+        files.reject { |file| file.include?("-AE-") }.to_h { |file| [ file, "https://img/#{file.delete_prefix('File:')}" ] }
       end
     end
   end
@@ -55,7 +55,7 @@ describe GameData::CardPictures do
     _(GameData::CardPictures.new(client).lines(cards)).must_include "5\thttps://img/ClearWall-GX06-EN-VG-info.png\t5 4 108 154"
   end
 
-  it "usa na carta pré-errata a impressão em inglês do set da versão do texto; sem ela, fica de fora" do
+  it "usa na carta pré-errata a impressão em inglês do set da versão do texto que já tem arquivo; sem ela, fica de fora" do
     lines = GameData::CardPictures.new(client).lines(cards)
 
     _(lines).must_include "6\thttps://img/RingofDestruction-CP02-EN-R-UE.png"

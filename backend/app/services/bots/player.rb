@@ -24,13 +24,37 @@ module Bots
     MYSTICAL_SPACE_TYPHOON = 5_318_639
     TWISTER = 45_939_841
     DUST_TORNADO = 60_082_869
+    SNIPE_HUNTER = 84_290_642
+    RAIGEKI_BREAK = 4_178_474
+    ABYSS_SOLDIER = 18_318_842
+    BRIONAC = 511_002_993
+    CHICK_THE_YELLOW = 61_587_183
+    EXILED_FORCE = 74_131_780
+    NOBLEMAN_OF_CROSSOUT = 71_044_499
+    SHIELD_CRUSH = 30_683_373
+    STAMPING_DESTRUCTION = 81_385_346
+    BREAKER = 71_413_901
+    MOBIUS = 4_929_256
+    CLIFF_THE_TRAP_REMOVER = 6_967_870
     CAREFUL = {
       DARK_HOLE => :behind_in_monsters,
       HEAVY_STORM => :behind_in_spells,
       GIANT_TRUNADE => :behind_in_spells,
       MYSTICAL_SPACE_TYPHOON => :their_spells,
       TWISTER => :their_spells,
-      DUST_TORNADO => :their_spells
+      DUST_TORNADO => :their_spells,
+      STAMPING_DESTRUCTION => :their_spells,
+      BREAKER => :their_spells,
+      MOBIUS => :their_spells,
+      CLIFF_THE_TRAP_REMOVER => :their_spells,
+      EXILED_FORCE => :their_monsters,
+      NOBLEMAN_OF_CROSSOUT => :their_monsters,
+      SHIELD_CRUSH => :their_monsters,
+      SNIPE_HUNTER => :their_cards,
+      RAIGEKI_BREAK => :their_cards,
+      ABYSS_SOLDIER => :their_cards,
+      BRIONAC => :their_cards,
+      CHICK_THE_YELLOW => :their_cards
     }.freeze
 
     def initialize(team:, skill:, random:, codes:)
@@ -76,15 +100,17 @@ module Bots
     end
 
     def activate(prompt)
-      index = prompt[:activatable].each_index.find do |i|
-        card = prompt[:activatable][i]
-        !type?(card[:code], TRAP) && worth_it?(card[:code]) && @activated[card.values_at(:code, :description)] < 2
-      end
+      cards = prompt[:activatable]
+      index = cards.index { |card| !type?(card[:code], TRAP) && usable?(card) }
       return unless index
 
-      @activated[prompt[:activatable][index].values_at(:code, :description)] += 1
+      count_use(cards[index])
       { command: "activate", index: }
     end
+
+    def usable?(card) = worth_it?(card[:code]) && @activated[card.values_at(:code, :description)] < 2
+
+    def count_use(card) = @activated[card.values_at(:code, :description)] += 1
 
     def worth_it?(code)
       return monsters(mine).any? { |card| !card[:face_down] } if type?(code, EQUIP)
@@ -93,6 +119,8 @@ module Bots
       when :behind_in_monsters then monsters(theirs).size > monsters(mine).size
       when :behind_in_spells then spells(theirs).size > spells(mine).size
       when :their_spells then spells(theirs).any?
+      when :their_monsters then monsters(theirs).any?
+      when :their_cards then monsters(theirs).any? || spells(theirs).any?
       else true
       end
     end
@@ -209,11 +237,20 @@ module Bots
 
     def select_chain(prompt)
       chains = prompt[:chains]
-      return { index: 0 } if prompt[:forced] || prompt[:spe_count].to_i.positive?
+      return { index: 0 } if prompt[:forced]
+      return { index: own_effect(chains) } if prompt[:spe_count].to_i.positive?
 
       types = response_types
-      index = chains.index { |card| type?(card[:code], types) } if types && @random.rand < RESPONDS.fetch(@skill)
+      index = chains.index { |card| type?(card[:code], types) && worth_it?(card[:code]) } if types && @random.rand < RESPONDS.fetch(@skill)
       { index: index || -1 }
+    end
+
+    def own_effect(chains)
+      index = chains.index { |card| usable?(card) }
+      return -1 unless index
+
+      count_use(chains[index])
+      index
     end
 
     def response_types
@@ -226,7 +263,7 @@ module Bots
       event[:type] == "chain" ? COUNTER : TRAP | QUICKPLAY
     end
 
-    def select_effectyn(_prompt) = { yes: true }
+    def select_effectyn(prompt) = { yes: worth_it?(prompt[:code]) }
     def select_yesno(_prompt) = { yes: true }
 
     def select_position(prompt)

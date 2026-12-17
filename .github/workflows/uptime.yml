@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  SITE: https://gx-project-349061930173.southamerica-east1.run.app
+  SITE: https://gx-project.cloud.run
 
 jobs:
   check:

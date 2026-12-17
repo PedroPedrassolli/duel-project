@@ -7,7 +7,7 @@ São Paulo, com Docker Compose e o Caddy na frente (HTTPS automático). O porqu�
 ## Criar a máquina (uma vez)
 
 A região São Paulo vive sem vaga para o Ampere grátis ("Out of capacity"). Por isso a máquina
-é criada pelo workflow **Oracle máquina**, que tenta a cada 5 minutos até conseguir. Nunca
+é criada pelo workflow **Oracle máquina**, que tenta a cada minuto até conseguir. Nunca
 aceite "Upgrade to Pay As You Go": sem o upgrade, a Oracle não cobra nada.
 
 1. **Chave da API da Oracle:** perfil → My profile → API keys → Add API key → Generate API key

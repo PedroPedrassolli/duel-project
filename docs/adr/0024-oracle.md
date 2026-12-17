@@ -33,7 +33,7 @@ O site inteiro sai da Vercel para uma máquina Ampere A1 da Oracle Always Free, 
    de 6 GB), mas menos de 2,4 GB (20% de 12 GB). O swap de 4 GB do `cloud-init.yml` cobre o
    build.
 5. **Criação por robô:** São Paulo vive sem vaga para o Ampere grátis. O workflow
-   *Oracle máquina* tenta a cada 5 minutos pela API da Oracle, libera as portas 80 e 443 e se
+   *Oracle máquina* tenta a cada minuto pela API da Oracle, libera as portas 80 e 443 e se
    desliga quando consegue. O upgrade para Pay As You Go dá prioridade, mas permite cobrança.
 
 ## Alternativas consideradas

@@ -21,7 +21,7 @@ env:
 jobs:
   criar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 350
     permissions:
       actions: write
       contents: read
@@ -95,7 +95,10 @@ jobs:
             --operating-system-version "24.04" --shape "$SHAPE" --sort-by TIMECREATED --sort-order DESC --all 2> erro.txt |
             jq -r '[.data[] | select(."display-name" | test("Minimal") | not)][0].id') || parar
 
-          for tentativa in 1 2 3; do
+          fim=$((SECONDS + 5 * 3600 + 30 * 60))
+          tentativa=0
+          while [ "$SECONDS" -lt "$fim" ]; do
+            tentativa=$((tentativa + 1))
             if oci compute instance launch --no-retry -c "$TENANCY" \
               --availability-domain "$zona" --display-name "$NOME" \
               --shape "$SHAPE" --shape-config "{\"ocpus\":$OCPUS,\"memoryInGBs\":$MEMORIA_GB}" \
@@ -114,12 +117,20 @@ jobs:
 
             if grep -qiE "out of (host )?capacity|toomanyrequests|too many requests" erro.txt; then
               echo "Tentativa $tentativa: sem vaga em São Paulo."
-              [ "$tentativa" -lt 3 ] && sleep 60
+              sleep 60
             else
               parar
             fi
           done
-          echo "Sem vaga nesta rodada." >> "$GITHUB_STEP_SUMMARY"
+          echo "Sem vaga em $tentativa tentativas." >> "$GITHUB_STEP_SUMMARY"
+          echo "pronto=sem_vaga" >> "$GITHUB_OUTPUT"
+
+      - name: Continuar tentando
+        if: steps.criar.outputs.pronto == 'sem_vaga'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run oracle-maquina.yml -R "$REPO" --ref main
 
       - name: Liberar as portas 80 e 443
         if: steps.criar.outputs.pronto == 'criada'

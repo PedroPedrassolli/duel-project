@@ -99,7 +99,8 @@ jobs:
             ambiente=$(jq --arg nome "$nome" --arg valor "${!nome}" '. + [{name: $nome, value: $valor}]' <<< "$ambiente")
           done
           jq --arg web "$REGISTRO/gx-web:$GITHUB_SHA" --arg api "$REGISTRO/gx-api:$GITHUB_SHA" \
-            --argjson ambiente "$ambiente" '
+            --argjson ambiente "$ambiente" --arg conta "projetos-run@$GCP_PROJECT.iam.gserviceaccount.com" '
+            .spec.template.spec.serviceAccountName = $conta |
             (.spec.template.spec.containers[] | select(.name == "web") | .image) = $web |
             (.spec.template.spec.containers[] | select(.name == "api")) |= (.image = $api | .env += $ambiente)' \
             deploy/cloudrun/servico.json > servico.json

@@ -18,7 +18,7 @@ serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a m
   `/api` e `/up` para o Rails em `localhost:3000`. O Caddy só sobe depois do `/up` do Rails.
 - Fica sempre uma instância ligada, para o jogo não demorar a acordar. Até 3 nos picos.
 - O build do front gera uma cópia em brotli e outra em gzip de cada arquivo de texto, e o Caddy
-  manda a que o navegador aceita (`precompressed` no `Caddyfile`), como a Vercel fazia. A página
+  manda a que o navegador aceita (`precompressed` no `Caddyfile`). A página
   vai com `Cache-Control: no-cache`: o navegador sempre confere se há versão nova, senão uma página
   guardada de antes do deploy pediria scripts de `/assets/` que já não existem. Os arquivos de
   `/assets/` têm hash no nome e ficam guardados por um ano.
@@ -29,7 +29,9 @@ serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a m
   nenhum deles é segredo.
 - Os segredos são os mesmos do GitHub que a Oracle usa. Sem o secret `SECRET_KEY_BASE`, o
   workflow reaproveita o que já está no serviço, ou gera um na primeira vez.
-- O endereço é `https://gx-project-<número do projeto>.southamerica-east1.run.app`.
+- O endereço é `https://gx-project.cloud.run`; o longo,
+  `https://gx-project-<número do projeto>.southamerica-east1.run.app`, também vale e é o que o
+  workflow confere logo depois de publicar.
 
 ## Conta (uma vez)
 

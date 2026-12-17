@@ -20,8 +20,8 @@ As decisões por trás disto estão no [ADR 0020](adr/0020-infraestrutura.md).
 | `SLACK_WEBHOOK_URL` (opcional) | GitHub (secret) | o aviso de report novo no #gx-project | No app do Slack que tem o webhook → Incoming Webhooks → novo endereço. Troque o secret, rode o *Cloud Run* pelo botão e apague o antigo. |
 
 Não são segredos (ficam como variável comum): `DATABASE_HOST`, `DATABASE_USER`, `ORACLE_HOST`, `ORACLE_SSH_PUBLIC_KEY` e
-`APP_HOST` (variáveis do GitHub) e o `APP_URL`, que fica sem valor para os links dos e-mails irem para o
-endereço do Cloud Run.
+`APP_HOST` (variáveis do GitHub) e o `APP_URL`, que o workflow do *Cloud Run* põe como
+`https://gx-project.cloud.run` para os links dos e-mails e do Slack saírem com o endereço curto.
 
 O Google Cloud não guarda chave nenhuma do GitHub: o *Cloud Run* entra pelo Workload Identity
 Federation, só a partir dos repositórios do Pedro. Os segredos saem dos secrets do GitHub e vão

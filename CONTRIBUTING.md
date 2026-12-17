@@ -116,8 +116,9 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   [docs/CLOUD_RUN.md](docs/CLOUD_RUN.md).
 - **Endereços curtos** (`endereco-curto.yml`): só pelo botão. Cria no Cloud Run os endereços
   `https://NOME.cloud.run` dos 4 projetos (portfólio em `pedrassolli`, `gx-project`,
-  `simples-nacional` e `br-validators`), se ainda não existirem. Os endereços `run.app` continuam
-  valendo. Apagar um desses endereços libera o nome para qualquer pessoa.
+  `simples-nacional` e `br-validators`), se ainda não existirem, e confere que respondem. Os
+  endereços `run.app` continuam valendo. Apagar um desses endereços libera o nome para qualquer
+  pessoa.
 - **Oracle máquina** (`oracle-maquina.yml`): enquanto os secrets `OCI_*` e a chave
   `ORACLE_SSH_PUBLIC_KEY` (variable ou secret) existirem, tenta criar a máquina Ampere grátis em
   São Paulo a cada minuto. Cada rodada dura 5h30 e chama a próxima; o cron de 5 minutos é só

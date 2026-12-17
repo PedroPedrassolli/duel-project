@@ -47,3 +47,10 @@ jobs:
             fi
           done
           exit "$falhou"
+
+      - name: Conferir que os endereços respondem
+        run: |
+          set -euo pipefail
+          for par in $ENDERECOS; do
+            curl -fsS --retry 5 --retry-all-errors --max-time 30 -o /dev/null "https://${par#*=}.cloud.run/"
+          done

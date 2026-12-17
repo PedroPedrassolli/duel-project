@@ -46,7 +46,7 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     end
   end
 
-  it "conta pelo IP do jogador, que a Vercel manda no X-Real-IP" do
+  it "conta pelo IP do jogador, que o Caddy manda no X-Real-IP" do
     at_noon do
       from = ->(ip, email) { post api_session_path, params: { email:, password: "errada123" }, headers: { "X-Real-IP" => ip }, as: :json }
       30.times { |n| from.call("200.1.1.1", "jogador#{n}@example.com") }

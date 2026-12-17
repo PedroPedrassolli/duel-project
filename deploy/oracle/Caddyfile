@@ -1,9 +1,18 @@
+{
+	servers {
+		trusted_proxies static private_ranges 169.254.0.0/16
+		trusted_proxies_strict
+	}
+}
+
 {$APP_HOST} {
 	encode zstd gzip
 
 	@api path /api/* /up /up/db /up/engine
 	handle @api {
-		reverse_proxy {$BACKEND:backend:3000}
+		reverse_proxy {$BACKEND:backend:3000} {
+			header_up X-Real-IP {client_ip}
+		}
 	}
 
 	handle {

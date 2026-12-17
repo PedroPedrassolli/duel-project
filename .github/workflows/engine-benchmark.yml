@@ -11,7 +11,7 @@ on:
 permissions: {}
 
 env:
-  SITE: https://gx-project-two.vercel.app
+  SITE: https://gx-project-349061930173.southamerica-east1.run.app
 
 jobs:
   benchmark:
@@ -73,7 +73,7 @@ jobs:
             row "Ação fria: duelo refeito do zero, no app" cold.txt
             row "Ação quente: engine no cache, no app" warm.txt
             row "Requisição inteira ao /up/engine, vista do GitHub" total.txt
-            row "Só rede, Vercel e Rails (/up), vista do GitHub" base.txt
+            row "Só rede, Cloud Run e Rails (/up), vista do GitHub" base.txt
             row "Rede, Rails e uma consulta ao banco (/up/db), vista do GitHub" db.txt
             echo
             echo "A 1ª chamada pode cair numa instância fria (container subindo e catálogo vazio)."

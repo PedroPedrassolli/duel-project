@@ -105,12 +105,13 @@ export function PrivacyPage() {
 
       <h2>Com quem os dados ficam</h2>
       <p>
-        Usamos serviços de terceiros, que tratam os dados só para nos atender: Vercel (hospedagem,
-        com servidor em São Paulo), Supabase (banco de dados, em São Paulo), Brevo (envio de
-        e-mail), GitHub (cópia de segurança criptografada), Cloudflare (imagens das cartas, sem dado
-        de conta) e Slack (aviso de report novo para o mantenedor, sem dado de conta nem o texto do
-        report). Algumas dessas empresas ficam fora do Brasil, o que é uma transferência
-        internacional de dados (art. 33). Não vendemos dados nem usamos para propaganda.
+        Usamos serviços de terceiros, que tratam os dados só para nos atender: Google Cloud
+        (hospedagem, com servidor em São Paulo), Supabase (banco de dados, em São Paulo), Brevo
+        (envio de e-mail), GitHub (cópia de segurança criptografada), Cloudflare (imagens das
+        cartas, sem dado de conta) e Slack (aviso de report novo para o mantenedor, sem dado de
+        conta nem o texto do report). Algumas dessas empresas ficam fora do Brasil, o que é uma
+        transferência internacional de dados (art. 33). Não vendemos dados nem usamos para
+        propaganda.
       </p>
 
       <h2>Por quanto tempo</h2>

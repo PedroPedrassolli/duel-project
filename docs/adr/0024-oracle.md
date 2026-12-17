@@ -22,8 +22,8 @@ O site inteiro sai da Vercel para uma máquina Ampere A1 da Oracle Always Free, 
    Always Free cobre até 2 OCPUs e 12 GB ligados o mês todo e 10 TB de saída por mês. Sem o
    upgrade da conta, a Oracle não cobra nada.
 2. **Compose com dois serviços** (`deploy/oracle/compose.yml`): o `backend` é a mesma imagem
-   do `backend/Dockerfile.vercel`; o `web` é o Caddy com o build do front, os mesmos cabeçalhos
-   do `vercel.json`, gzip e zstd, e o proxy de `/api` e `/up` para o Rails. O Caddy pede e
+   do `backend/Dockerfile`; o `web` é o Caddy com o build do front, os mesmos cabeçalhos
+   do `frontend/cabecalhos.json`, gzip e zstd, e o proxy de `/api` e `/up` para o Rails. O Caddy pede e
    renova o certificado sozinho.
 3. **Deploy pelo workflow Oracle:** grava o `.env` a partir dos secrets do GitHub, baixa o
    commit e monta as imagens na própria máquina. Nenhum registro de imagens nem token novo,

@@ -6,8 +6,8 @@ mudar o projeto sem quebrar nada.
 ## O projeto
 
 - **Rails 8.1 em modo API** (`backend/`, Postgres) + **React com Vite e TypeScript**
-  (`frontend/`), publicados juntos na Vercel (Vercel Services: site estático + Rails em
-  container).
+  (`frontend/`), publicados juntos no Google Cloud Run (um serviço com dois containers: Caddy com o
+  site estático e o Rails).
 - O código precisa continuar **simples, legível para um dev júnior**: POROs pequenos, nomes
   em inglês e documentação em português. Nada de abstração "para o futuro".
 - **Convenções de código** (ADR 0022): idioma, onde mora cada coisa no backend e no front, testes
@@ -72,16 +72,15 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   auto-merge chama, porque o merge pelo `GITHUB_TOKEN` não dispara o push). Roda as
   migrações, fecha a API de dados do Supabase e grava o catálogo. Usa o pooler em modo
   sessão (porta 5432), que aceita IPv4, como o runner, e a trava de sessão das migrações.
-  A `DATABASE_PASSWORD` é colada só no GitHub, e o workflow copia para a Vercel. Trocou a
-  senha no Supabase? Atualize o secret, rode o workflow e faça um redeploy.
+  A `DATABASE_PASSWORD` é colada só no GitHub. Trocou a senha no Supabase? Atualize o
+  secret e rode o *Cloud Run* pelo botão, que publica com a senha nova.
 - **Jira** (`jira.yml` e `.github/scripts/jira-transition.sh`): branch `gxp-N-...` criada →
   Em andamento (só se estiver em "A fazer"); PR "GXP-N: ..." aberto → Em análise; PR
   mesclado → Concluído. A chave vem só do nome da branch ou do começo do título. Nunca
   reabre card concluído nem tira de "Cancelado", e uma falha do Jira só avisa, sem deixar a
   CI vermelha. Faz o papel da automação do Jira Free (150 passos por mês). Precisa de
   `JIRA_EMAIL` e `JIRA_API_TOKEN`.
-- **Uptime** (`uptime.yml`): a cada 4 h e depois de cada deploy de produção (o status
-  "Vercel" do commit). Confere com curl o site, o `/up`, o `/up/engine`, o `/up/db` (que
+- **Uptime** (`uptime.yml`): a cada 4 h e depois de cada publicação no Cloud Run. Confere com curl o site, o `/up`, o `/up/engine`, o `/up/db` (que
   também evita a pausa do Supabase grátis depois de uma semana sem uso) e os cabeçalhos de
   segurança. A falha abre a issue "Site fora do ar" (ou comenta nela), e a volta fecha;
   deploy com falha abre uma issue com o rótulo `deploy`.
@@ -97,11 +96,6 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   Cloudflare Pages as imagens do pool e das fichas, em WebP nos tamanhos p, m e g. A imagem
   que já está no ar vem do próprio site; só a nova vem do YGOPRODeck, devagar, como ele
   pede. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
-- **Imagens da Vercel** (`vercel-images.yml`): quando um deploy começa. Deixa no máximo 10
-  imagens do container no registro da Vercel (cheio, ele recusa o deploy), e nunca apaga a
-  de produção. Precisa do `VERCEL_TOKEN`; sem ele, só avisa.
-- **E-mail** (`email.yml`): manual, depois de colar ou trocar `BREVO_SMTP_LOGIN`,
-  `BREVO_SMTP_KEY` e `MAIL_FROM`. Copia para a Vercel e publica de novo a produção.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o
   token só assina o canal do jogador e que o evento chega só nele (3 mensagens do plano).
 - **Medição da engine** (`engine-benchmark.yml`): manual. Chama o `/up/engine` várias vezes e
@@ -116,21 +110,18 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   `.env` na máquina da Oracle a partir dos secrets, baixa o commit, monta as imagens lá e
   espera o `/up`. Em PR que muda o deploy ou o Dockerfile, monta as imagens num runner ARM.
   Precisa de `ORACLE_SSH_KEY`, `SECRET_KEY_BASE` e das variables `ORACLE_HOST` e `APP_HOST`.
-- **Cloud Run** (`cloud-run.yml`): a cada push na `main` (e pelo botão), monta as imagens e
-  publica o jogo no Cloud Run em São Paulo, enquanto a máquina da Oracle não sai. Detalhes em
+- **Cloud Run** (`cloud-run.yml`): depois de cada merge automático (o auto-merge chama) e
+  pelo botão, monta as imagens e publica o jogo no Cloud Run em São Paulo. Lê os secrets do
+  GitHub na hora: trocou um (Brevo, Ably, Slack, banco)? Rode pelo botão. Detalhes em
   [docs/CLOUD_RUN.md](docs/CLOUD_RUN.md).
 - **Oracle máquina** (`oracle-maquina.yml`): enquanto os secrets `OCI_*` e a chave
   `ORACLE_SSH_PUBLIC_KEY` (variable ou secret) existirem, tenta criar a máquina Ampere grátis em
   São Paulo a cada minuto. Cada rodada dura 5h30 e chama a próxima; o cron de 5 minutos é só
   reserva, porque o GitHub pula muitos agendamentos. Quando consegue, libera as portas 80 e 443, abre uma issue com o IP e se
   desliga. Um erro que não é falta de vaga também abre issue e desliga o robô.
-- **Build da Vercel** (`scripts/vercel-ignorar-build.sh`, em Settings → Git → Ignored Build
-  Step, porque com "services" a Vercel não aceita o `ignoreCommand` no `vercel.json`): pula o
-  deploy quando a `main` só mudou testes, documentação ou os testes de navegador do front.
-  Cada deploy guarda uma cópia da imagem, e o espaço (10 GB na conta) é limitado.
-- **Container** (`backend/Dockerfile.vercel`): três etapas (engine, gems e a imagem final só
-  com o resultado). O meson vem do PyPI. A imagem apaga o cache e os `.o` das gems (cada MB
-  conta no Function Storage), mas não as pastas `ext`, que algumas gems carregam; leva só os
+- **Container** (`backend/Dockerfile`): três etapas (engine, gems e a imagem final só
+  com o resultado). O meson vem do PyPI. A imagem apaga o cache e os `.o` das gems (imagem menor publica
+  mais rápido), mas não as pastas `ext`, que algumas gems carregam; leva só os
   scripts do pool (`bin/prune-scripts`) e o cache do Bootsnap pronto; o jemalloc entra pelo
   `LD_PRELOAD`. O Ruby acompanha o `.ruby-version` (a CI confere). O `bin/build-engine`
   compila a engine (g++, ninja e meson 1.12 ou mais novo) no `bin/setup`, na CI e no
@@ -140,11 +131,9 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
 
 - **GitHub Actions:** repositório público, minutos sem limite. Mesmo assim, todo job tem
   `timeout-minutes` e um push novo cancela a execução anterior.
-- **Vercel Hobby:** só uso pessoal e não comercial. Prévias desligadas
-  (`git.deploymentEnabled`) e `scripts/vercel-ignorar-build.sh` (no *Ignored Build Step* do
-  projeto, não no `vercel.json`) só publica quando muda o que vai para o ar. Cada deploy
-  guarda a imagem do container (Function Storage, 10 GB na conta toda): evite pushes
-  desnecessários e gems que não são usadas.
+- **Google Cloud Run:** teste de 90 dias com crédito, sem cobrança automática no fim. Uma
+  instância fica sempre ligada (`minScale` 1, para o tempo real não esfriar) e sobe até 3.
+  As imagens ficam no Artifact Registry (`projetos`, em São Paulo).
 - **Jira Free:** sem regras de automação (150 passos/mês). Os cards andam pelo `jira.yml`.
 - Antes de usar um serviço novo, confira o limite do plano gratuito e escreva a conta do
   custo mensal no PR. Nunca deixe ligada uma cobrança por excedente. Os limites conferidos
@@ -193,15 +182,12 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   11 (`npm view eslint dependencies.minimatch`), apague o override.
 - **Rodapé automático**: o `rodape-pr.yml` tira sozinho do corpo de PRs e comentários o
   rodapé que ferramentas acrescentam ao criar o texto pela API.
-- **Segredos** (`SECRET_KEY_BASE`, `DATABASE_PASSWORD`, `ABLY_API_KEY`, tokens) ficam só nos painéis da
-  Vercel e do GitHub. Nunca no repositório, em issue ou em PR. Sem a `ABLY_API_KEY`, os eventos
-  de tempo real ficam na memória (ADR 0002). A `DATABASE_PASSWORD` vai só no GitHub: o workflow
-  *Banco de produção* copia para a Vercel. O `CLOUDFLARE_API_TOKEN` (só Cloudflare Pages: Editar)
+- **Segredos** (`SECRET_KEY_BASE`, `DATABASE_PASSWORD`, `ABLY_API_KEY`, tokens) ficam só no GitHub. Nunca no repositório, em issue ou em PR. Sem a `ABLY_API_KEY`, os eventos
+  de tempo real ficam na memória (ADR 0002). O *Cloud Run* lê todos na hora de publicar. O `CLOUDFLARE_API_TOKEN` (só Cloudflare Pages: Editar)
   e o `CLOUDFLARE_ACCOUNT_ID` também ficam só no GitHub, para o workflow *Imagens das cartas*.
-  Os do Brevo (`BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY` e `MAIL_FROM`) vão no GitHub, e o workflow
-  *E-mail na Vercel* copia para a Vercel e publica de novo. A `BACKUP_PASSPHRASE` fica só no
+  Os do Brevo (`BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY` e `MAIL_FROM`) vão no GitHub. A `BACKUP_PASSPHRASE` fica só no
   GitHub: é a senha que criptografa o backup semanal (veja o README). O `SLACK_WEBHOOK_URL`
-  (webhook de entrada do Slack para o #gx-project) fica só na Vercel, como Sensitive: sem ele,
+  (webhook de entrada do Slack para o #gx-project) fica no GitHub (secret): sem ele,
   o report de problema fica só no admin (ADR 0017). Quem usa cada um, como trocar e o que
   fazer se um vazar: [docs/SEGREDOS.md](docs/SEGREDOS.md).
 - **Tabela nova no banco**: o Supabase publica o schema `public` na API de dados dele. O

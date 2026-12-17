@@ -116,6 +116,9 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   `.env` na máquina da Oracle a partir dos secrets, baixa o commit, monta as imagens lá e
   espera o `/up`. Em PR que muda o deploy ou o Dockerfile, monta as imagens num runner ARM.
   Precisa de `ORACLE_SSH_KEY`, `SECRET_KEY_BASE` e das variables `ORACLE_HOST` e `APP_HOST`.
+- **Cloud Run** (`cloud-run.yml`): a cada push na `main` (e pelo botão), monta as imagens e
+  publica o jogo no Cloud Run em São Paulo, enquanto a máquina da Oracle não sai. Detalhes em
+  [docs/CLOUD_RUN.md](docs/CLOUD_RUN.md).
 - **Oracle máquina** (`oracle-maquina.yml`): enquanto os secrets `OCI_*` e a chave
   `ORACLE_SSH_PUBLIC_KEY` (variable ou secret) existirem, tenta criar a máquina Ampere grátis em
   São Paulo a cada minuto. Cada rodada dura 5h30 e chama a próxima; o cron de 5 minutos é só

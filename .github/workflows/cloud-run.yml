@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GCP_PROJECT: ""
-  GCP_PROVIDER: ""
-  GCP_SA: ""
+  GCP_PROJECT: projetos-pessoais-pedrassolli
+  GCP_PROVIDER: projects/349061930173/locations/global/workloadIdentityPools/github/providers/github
+  GCP_SA: github-deploy@projetos-pessoais-pedrassolli.iam.gserviceaccount.com
   REGIAO: southamerica-east1
   SERVICO: gx-project
 

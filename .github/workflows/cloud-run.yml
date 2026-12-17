@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           registro="$REGIAO-docker.pkg.dev/$GCP_PROJECT/projetos"
           gcloud auth configure-docker "$REGIAO-docker.pkg.dev" --quiet
-          docker build -f backend/Dockerfile.vercel -t "$registro/gx-api:$GITHUB_SHA" backend
+          docker build -f backend/Dockerfile -t "$registro/gx-api:$GITHUB_SHA" backend
           docker build -f deploy/oracle/web.Dockerfile --build-arg GIT_COMMIT_SHA="$GITHUB_SHA" \
             -t "$registro/gx-web:$GITHUB_SHA" .
           docker push -q "$registro/gx-api:$GITHUB_SHA"
@@ -93,7 +93,7 @@ jobs:
           ambiente='[]'
           for nome in APP_URL GIT_COMMIT_SHA SECRET_KEY_BASE DATABASE_HOST DATABASE_USER DATABASE_PASSWORD \
             ABLY_API_KEY BREVO_SMTP_LOGIN BREVO_SMTP_KEY MAIL_FROM SLACK_WEBHOOK_URL; do
-            [ -n "${!nome}" ] || continue
+            [ -n "${!nome}" ] || { echo "::notice title=Sem $nome::O secret ou a variável $nome está vazio no GitHub."; continue; }
             ambiente=$(jq --arg nome "$nome" --arg valor "${!nome}" '. + [{name: $nome, value: $valor}]' <<< "$ambiente")
           done
           jq --arg web "$REGISTRO/gx-web:$GITHUB_SHA" --arg api "$REGISTRO/gx-api:$GITHUB_SHA" \

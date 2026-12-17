@@ -73,7 +73,7 @@ jobs:
       - uses: ./.github/actions/engine
 
       - name: Versão do Ruby igual no Docker e no .ruby-version
-        run: grep -q "ARG RUBY_VERSION=$(cat .ruby-version)$" Dockerfile.vercel
+        run: grep -q "ARG RUBY_VERSION=$(cat .ruby-version)$" Dockerfile
 
       - name: Banco de teste
         run: bin/rails db:prepare
@@ -162,7 +162,7 @@ jobs:
 
       - name: Construir a imagem
         run: |
-          if ! docker build -f Dockerfile.vercel -t gx-backend . > docker-build.log 2>&1; then
+          if ! docker build -f Dockerfile -t gx-backend . > docker-build.log 2>&1; then
             tail -n 20 docker-build.log | while IFS= read -r line; do echo "::error title=docker build::$line"; done
             exit 1
           fi

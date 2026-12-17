@@ -1,13 +1,17 @@
-# Cloud Run (enquanto a Oracle não libera a máquina)
+# Cloud Run
 
-A Vercel pausou a conta em 16/12/2026. Até a máquina da Oracle sair ([ORACLE.md](ORACLE.md)),
-o jogo roda no Cloud Run em São Paulo, dentro do teste grátis de 90 dias do Google Cloud. O teste
-não cobra nada enquanto ninguém faz o upgrade da conta. Quando acaba, o serviço para sozinho.
+O jogo roda no Cloud Run em São Paulo, dentro do teste grátis de 90 dias do Google Cloud (até
+18/03/2027). O teste não cobra nada enquanto ninguém faz o upgrade da conta. Quando acaba, o
+serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a máquina grátis da Oracle
+([ORACLE.md](ORACLE.md)), que fica de vez quando sair. A decisão está no
+[ADR 0025](adr/0025-cloud-run.md).
 
 ## Como funciona
 
-- O workflow **Cloud Run** (`cloud-run.yml`) roda a cada push na `main` e pelo botão. Ele monta
-  a imagem do Rails (`backend/Dockerfile.vercel`) e a do Caddy com o front
+- O workflow **Cloud Run** (`cloud-run.yml`) roda a cada push na `main`, pelo botão e
+  depois de cada merge automático (o *Auto-merge* chama ele, porque o merge feito pelo robô não
+  dispara o push). Ele monta
+  a imagem do Rails (`backend/Dockerfile`) e a do Caddy com o front
   (`deploy/oracle/web.Dockerfile`), manda as duas para o Artifact Registry e publica o serviço
   `gx-project` descrito em `deploy/cloudrun/servico.json`.
 - As duas imagens rodam juntas no mesmo serviço: o Caddy atende na porta 8080 e repassa

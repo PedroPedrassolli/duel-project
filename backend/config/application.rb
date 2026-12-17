@@ -18,7 +18,7 @@ module Backend
     config.autoload_lib(ignore: %w[assets tasks])
 
     config.time_zone = "Brasilia"
-    config.x.app_url = ENV.fetch("APP_URL", "https://gx-project-two.vercel.app")
+    config.x.app_url = ENV.fetch("APP_URL", "https://gx-project-349061930173.southamerica-east1.run.app")
     config.i18n.default_locale = :"pt-BR"
     config.i18n.fallbacks = [ :en ]
 

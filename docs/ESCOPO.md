@@ -213,12 +213,12 @@
 
 ### 5.1 Visão
 ```
-React (Vercel) ──HTTP /api──▶ Rails 8 API (container na Vercel) ──FFI──▶ ygopro-core + scripts Lua
+React (Caddy)  ──HTTP /api──▶ Rails 8 API (mesmo serviço no Cloud Run) ──FFI──▶ ygopro-core + scripts Lua
       ▲                            │            │
       └──── Ably (canal privado) ◀─┘            └──▶ Postgres (Supabase) · GitHub (backup) · Brevo (e-mail)
 ```
 - **Imagens das cartas:** Cloudflare Pages, direto para o navegador (ADR 0004).
-- **Mesmo domínio:** o `vercel.json` repassa `/api/*` para o Rails, então o cookie de sessão é do próprio site.
+- **Mesmo domínio:** o Caddy repassa `/api/*` para o Rails, então o cookie de sessão é do próprio site.
 - **Sem worker:** o prazo vencido é cobrado na consulta seguinte à partida (a tela de quem espera consulta a API, e o `Matches::Clock` encerra quem estourou); as limpezas (salas e partidas abandonadas, reports antigos) rodam junto de outra ação, ao começar um duelo ou mandar um report. Contra personagem, o computador responde na mesma requisição do jogador.
 
 ### 5.2 Módulos do backend (POROs simples, um por arquivo)
@@ -232,7 +232,7 @@ React (Vercel) ──HTTP /api──▶ Rails 8 API (container na Vercel) ──
 - **Ops:** reports de problema → admin e aviso no Slack (`BugReports`, ADR 0017); `Admin`; os valores do jogo no admin (`GameSettings`); o fechamento da API de dados do Supabase (`banco:fechar_api`).
 
 ### 5.3 Engine
-- Fonte: `ygopro-core` do Project Ignis (fork do edo9300) + `CardScripts`, fixados num commit e compilados no `Dockerfile.vercel`. O banco das cartas da engine (`BabelCDB`, em SQLite) entra junto, só como referência (ver o ADR da engine).
+- Fonte: `ygopro-core` do Project Ignis (fork do edo9300) + `CardScripts`, fixados num commit e compilados no `Dockerfile`. O banco das cartas da engine (`BabelCDB`, em SQLite) entra junto, só como referência (ver o ADR da engine).
 - Ruby chama a engine via `ffi`, com as funções `OCG_CreateDuel`, `OCG_DuelNewCard`, `OCG_StartDuel`, `OCG_DuelProcess`, `OCG_DuelGetMessage`, `OCG_DuelSetResponse`, `OCG_DuelQuery*` e `OCG_DestroyDuel`.
 - Modo de regra: **MR1**.
 - Destiny Draw: um script Lua de regra carregado no início do duelo. A escolha do jogador vira uma resposta registrada, o que mantém o replay determinístico.
@@ -277,7 +277,7 @@ React (Vercel) ──HTTP /api──▶ Rails 8 API (container na Vercel) ──
 ### 5.9 Planos gratuitos (conferidos na F0: ADR 0004)
 | Serviço | Uso | Limite que importa |
 | --- | --- | --- |
-| Vercel Hobby | Front + API em container, em São Paulo (`gru1`) | 1 M de invocações e 4 h de CPU por mês; prévias desligadas |
+| Google Cloud Run | Front + API no mesmo serviço, em São Paulo (`southamerica-east1`) | Teste grátis de 90 dias, até 18/03/2027; sem upgrade, não cobra ([CLOUD_RUN.md](CLOUD_RUN.md)) |
 | Supabase Free | Postgres, em São Paulo (`sa-east-1`) | 500 MB de banco, 5 GB de saída; pausa após 7 dias sem uso (o `uptime.yml` chama `/up/db`); **sem backup** |
 | Ably Free | Realtime | 6 M mensagens/mês, 200 conexões, 200 canais, 500 msg/s, 64 KiB por mensagem |
 | Cloudflare Pages | Imagens das cartas | 20 mil arquivos; banda sem limite |
@@ -301,7 +301,7 @@ saiu na conferência: pede cartão para ativar e cobra o excedente (ADR 0004).
 
 ## 7. Integrações e automações
 - **GitHub:** CI, `dependabot.yml`, template de PR, `auto-merge.yml`, `jira.yml`, `uptime.yml` (a cada 4 h), backup semanal e limpeza diária.
-- **Vercel:** Hobby, prévias desligadas, `ignoreCommand`.
+- **Cloud Run:** `cloud-run.yml` publica a cada merge na `main` ([CLOUD_RUN.md](CLOUD_RUN.md)).
 - **Jira:** um épico por fase e um card por PR, com transições automáticas.
 - **Slack:** `#gx-project` com o CI da `main`, PRs e o aviso de report de problema novo (webhook, ADR 0017).
 - **Figma/FigJam:** diagrama de arquitetura; telas do duelo, da loja e do Deck Edit antes da F3.

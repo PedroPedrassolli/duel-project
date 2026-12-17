@@ -83,6 +83,7 @@ jobs:
           gh pr merge "$number" --repo "$REPO" --squash --delete-branch --match-head-commit "$SHA" \
             --subject "$title (#$number)" --body "Mesclado automaticamente: CI aprovada."
           echo "::notice title=Auto-merge::PR #$number mesclado."
+          gh workflow run cloud-run.yml --repo "$REPO" --ref main
 
           files=$(gh api "repos/$REPO/pulls/$number/files" --paginate --jq '.[].filename')
           if grep -qE '^backend/(db/(migrate|seeds)/|app/services/supabase/|lib/tasks/banco\.rake)' <<<"$files"; then

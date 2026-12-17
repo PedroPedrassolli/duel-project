@@ -3,19 +3,15 @@ import { defineConfig } from "vite";
 import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 
-type Route = { src?: string; headers?: Record<string, string> };
-const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")) as {
-  services: { frontend: { routes: Route[] } };
-};
-const pageHeaders = vercel.services.frontend.routes.find(
-  (route) => route.src === "/(.*)" && route.headers,
-)?.headers;
+const pageHeaders = JSON.parse(
+  readFileSync(new URL("./cabecalhos.json", import.meta.url), "utf8"),
+) as Record<string, string>;
 
 export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset({ panicThreshold: "all_errors" })] })],
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(
-      (process.env.GIT_COMMIT_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA)?.slice(0, 7) ?? "local",
+      process.env.GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
     ),
   },
   build: {

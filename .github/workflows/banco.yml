@@ -27,10 +27,6 @@ concurrency:
   group: banco
   cancel-in-progress: false
 
-env:
-  TEAM_ID: team_eX4xb41M3bSeVVVO64KwHMkc
-  PROJECT_ID: prj_muRjAZVGVSTTahcE6Gx0XPiLz5lO
-
 jobs:
   migrar:
     runs-on: ubuntu-24.04
@@ -52,28 +48,6 @@ jobs:
           else
             echo "pronto=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Senha na Vercel
-        if: steps.secret.outputs.pronto == 'true'
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          if [ -z "$VERCEL_TOKEN" ]; then
-            echo "::warning::Falta o secret VERCEL_TOKEN: a senha não foi para a Vercel."
-            exit 0
-          fi
-          resposta="$RUNNER_TEMP/vercel.json"
-          status=$(jq -n --arg value "$DATABASE_PASSWORD" \
-            '{key: "DATABASE_PASSWORD", value: $value, type: "sensitive", target: ["production"],
-              comment: "Copiada do secret do GitHub pelo workflow Banco de produção"}' |
-            curl --silent --show-error --output "$resposta" --write-out "%{http_code}" \
-              -H "Authorization: Bearer $VERCEL_TOKEN" -H "Content-Type: application/json" \
-              --data @- "https://api.vercel.com/v10/projects/$PROJECT_ID/env?upsert=true&teamId=$TEAM_ID")
-          if [ "$status" -ge 300 ]; then
-            echo "::error::A Vercel recusou a senha (HTTP $status): $(jq -r '.error.message // "sem mensagem"' "$resposta")"
-            exit 1
-          fi
-          echo "DATABASE_PASSWORD gravada na Vercel."
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.secret.outputs.pronto == 'true'

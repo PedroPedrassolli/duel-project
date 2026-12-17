@@ -3,7 +3,7 @@ name: Oracle
 on:
   pull_request:
     paths:
-      - backend/Dockerfile.vercel
+      - backend/Dockerfile
       - deploy/oracle/**
       - .github/workflows/oracle.yml
   workflow_dispatch:

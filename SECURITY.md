@@ -17,7 +17,7 @@ Ajuda muito mandar:
 
 ## O que vale testar
 
-- O site no ar, <https://gx-project-349061930173.southamerica-east1.run.app>, e este código.
+- O site no ar, <https://gx-project.cloud.run>, e este código.
 - Teste só com a sua conta. Não mexa na conta, nos decks ou nos duelos de outros jogadores.
 - Ficam de fora: derrubar o site (negação de serviço ou enxurrada de pedidos), engenharia
   social e os serviços que o projeto usa (Google Cloud, Supabase, Ably, Brevo, Cloudflare e

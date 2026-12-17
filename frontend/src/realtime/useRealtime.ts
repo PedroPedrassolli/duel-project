@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { BaseRealtime, FetchRequest, WebSocketTransport } from "ably/modular";
 import type { TokenRequest } from "ably";
 import { noteRealtime } from "../report/journal.ts";
-import { realtimeToken } from "./api.ts";
+import { realtimeToken, tokenWorthRetrying } from "./api.ts";
 
 export type RealtimeMode = "connecting" | "live" | "polling";
 
 const HIDDEN_CLOSE_MS = 2 * 60 * 1000;
+const TOKEN_RETRY_MS = 30 * 1000;
 
 export function useRealtime(
   userId: number | undefined,
@@ -24,35 +25,47 @@ export function useRealtime(
     if (userId === undefined) return;
     let client: BaseRealtime | undefined;
     let hiddenTimer: number | undefined;
+    let retryTimer: number | undefined;
     let stopped = false;
 
-    realtimeToken().then(
-      (first) => {
-        if (stopped) return;
-        let pending: TokenRequest | undefined = first;
-        client = new BaseRealtime({
-          authCallback: (_params, callback) => {
-            const next = pending ? Promise.resolve(pending) : realtimeToken();
-            pending = undefined;
-            next.then(
-              (value) => callback(null, value),
-              (error: unknown) => callback(String(error), null),
-            );
-          },
-          plugins: { WebSocketTransport, FetchRequest },
-        });
-        client.connection.on((change) => {
-          if (change.current === "connected") setMode("live");
-          else if (change.current !== "connecting") setMode("polling");
-        });
-        client.channels
-          .get(`private:user:${userId}`)
-          .subscribe((message) => handler.current(message.name ?? "", message.data));
-      },
-      () => {
-        if (!stopped) setMode("polling");
-      },
-    );
+    function goPolling() {
+      if (!stopped) setMode("polling");
+    }
+
+    function start() {
+      realtimeToken().then(connect, (error: unknown) => {
+        goPolling();
+        if (!stopped && tokenWorthRetrying(error)) {
+          retryTimer = window.setTimeout(start, TOKEN_RETRY_MS);
+        }
+      });
+    }
+
+    function connect(first: TokenRequest) {
+      if (stopped) return;
+      let pending: TokenRequest | undefined = first;
+      client = new BaseRealtime({
+        authCallback: (_params, callback) => {
+          const next = pending ? Promise.resolve(pending) : realtimeToken();
+          pending = undefined;
+          next.then(
+            (value) => callback(null, value),
+            (error: unknown) => callback(String(error), null),
+          );
+        },
+        plugins: { WebSocketTransport, FetchRequest },
+      });
+      client.connection.on((change) => {
+        if (change.current === "connected") setMode("live");
+        else if (change.current !== "connecting") setMode("polling");
+      });
+      client.channels
+        .get(`private:user:${userId}`)
+        .subscribe((message) => handler.current(message.name ?? "", message.data))
+        .catch(goPolling);
+    }
+
+    start();
 
     function onVisibility() {
       if (document.hidden) {
@@ -67,6 +80,7 @@ export function useRealtime(
     return () => {
       stopped = true;
       window.clearTimeout(hiddenTimer);
+      window.clearTimeout(retryTimer);
       document.removeEventListener("visibilitychange", onVisibility);
       client?.close();
     };

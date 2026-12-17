@@ -3,7 +3,7 @@
 
 	@api path /api/* /up /up/db /up/engine
 	handle @api {
-		reverse_proxy backend:3000
+		reverse_proxy {$BACKEND:backend:3000}
 	}
 
 	handle {

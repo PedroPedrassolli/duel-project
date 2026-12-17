@@ -1,0 +1,113 @@
+name: Cloud Run
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cloud-run
+  cancel-in-progress: false
+
+env:
+  GCP_PROJECT: ""
+  GCP_PROVIDER: ""
+  GCP_SA: ""
+  REGIAO: southamerica-east1
+  SERVICO: gx-project
+
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Conferir a configuração
+        id: config
+        run: |
+          if [ -z "$GCP_PROJECT" ]; then
+            echo "Falta a conta do Google Cloud neste workflow (docs/CLOUD_RUN.md)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "pronto=sim" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config.outputs.pronto == 'sim'
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: steps.config.outputs.pronto == 'sim'
+        with:
+          project_id: ${{ env.GCP_PROJECT }}
+          workload_identity_provider: ${{ env.GCP_PROVIDER }}
+          service_account: ${{ env.GCP_SA }}
+
+      - name: Montar e enviar as imagens
+        if: steps.config.outputs.pronto == 'sim'
+        run: |
+          set -euo pipefail
+          registro="$REGIAO-docker.pkg.dev/$GCP_PROJECT/projetos"
+          gcloud auth configure-docker "$REGIAO-docker.pkg.dev" --quiet
+          docker build -f backend/Dockerfile.vercel -t "$registro/gx-api:$GITHUB_SHA" backend
+          docker build -f deploy/oracle/web.Dockerfile --build-arg GIT_COMMIT_SHA="$GITHUB_SHA" \
+            -t "$registro/gx-web:$GITHUB_SHA" .
+          docker push -q "$registro/gx-api:$GITHUB_SHA"
+          docker push -q "$registro/gx-web:$GITHUB_SHA"
+          echo "REGISTRO=$registro" >> "$GITHUB_ENV"
+
+      - name: Publicar no Cloud Run
+        if: steps.config.outputs.pronto == 'sim'
+        env:
+          SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
+          DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+          DATABASE_USER: ${{ vars.DATABASE_USER }}
+          DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          ABLY_API_KEY: ${{ secrets.ABLY_API_KEY }}
+          BREVO_SMTP_LOGIN: ${{ secrets.BREVO_SMTP_LOGIN }}
+          BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+          numero=$(cut -d/ -f2 <<< "$GCP_PROVIDER")
+          export APP_URL="https://$SERVICO-$numero.$REGIAO.run.app" GIT_COMMIT_SHA="$GITHUB_SHA"
+
+          if [ -z "$SECRET_KEY_BASE" ]; then
+            SECRET_KEY_BASE=$(gcloud run services describe "$SERVICO" --region "$REGIAO" --format json 2> /dev/null |
+              jq -r '.spec.template.spec.containers[] | select(.name == "api") | .env[]? |
+                select(.name == "SECRET_KEY_BASE") | .value' || true)
+          fi
+          [ -n "$SECRET_KEY_BASE" ] || SECRET_KEY_BASE=$(openssl rand -hex 64)
+          echo "::add-mask::$SECRET_KEY_BASE"
+          export SECRET_KEY_BASE
+
+          ambiente='[]'
+          for nome in APP_URL GIT_COMMIT_SHA SECRET_KEY_BASE DATABASE_HOST DATABASE_USER DATABASE_PASSWORD \
+            ABLY_API_KEY BREVO_SMTP_LOGIN BREVO_SMTP_KEY MAIL_FROM SLACK_WEBHOOK_URL; do
+            [ -n "${!nome}" ] || continue
+            ambiente=$(jq --arg nome "$nome" --arg valor "${!nome}" '. + [{name: $nome, value: $valor}]' <<< "$ambiente")
+          done
+          jq --arg web "$REGISTRO/gx-web:$GITHUB_SHA" --arg api "$REGISTRO/gx-api:$GITHUB_SHA" \
+            --argjson ambiente "$ambiente" '
+            (.spec.template.spec.containers[] | select(.name == "web") | .image) = $web |
+            (.spec.template.spec.containers[] | select(.name == "api")) |= (.image = $api | .env += $ambiente)' \
+            deploy/cloudrun/servico.json > servico.json
+
+          gcloud run services replace servico.json --region "$REGIAO" --quiet > /dev/null
+          rm servico.json
+          gcloud run services add-iam-policy-binding "$SERVICO" --region "$REGIAO" \
+            --member allUsers --role roles/run.invoker --quiet > /dev/null
+
+          for caminho in /up /up/db /; do
+            curl -fsS --retry 5 --retry-all-errors -o /dev/null "$APP_URL$caminho"
+          done
+          echo "No ar: $APP_URL" >> "$GITHUB_STEP_SUMMARY"

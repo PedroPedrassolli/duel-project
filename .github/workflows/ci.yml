@@ -201,6 +201,52 @@ jobs:
           size=$(docker image inspect gx-backend --format '{{.Size}}')
           echo "::notice title=Imagem do backend::$((size / 1024 / 1024)) MB"
 
+  site:
+    name: Site (Caddy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construir a imagem
+        run: |
+          if ! docker build -f deploy/oracle/web.Dockerfile -t gx-web . > docker-build.log 2>&1; then
+            tail -n 20 docker-build.log | while IFS= read -r line; do echo "::error title=docker build::$line"; done
+            exit 1
+          fi
+
+      - name: Conferir compressão e cache
+        run: |
+          set -euo pipefail
+          docker run -d --name web -p 8080:8080 -e APP_HOST=:8080 -e BACKEND=localhost:3000 gx-web
+          for _ in $(seq 1 30); do
+            curl -fs -o /dev/null http://localhost:8080/ && break
+            sleep 1
+          done
+          pagina=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: br, gzip" http://localhost:8080/)
+          grep -qi "^content-encoding: br" <<< "$pagina"
+          grep -qi "^cache-control: no-cache" <<< "$pagina"
+          grep -qi "^content-security-policy:" <<< "$pagina"
+          html=$(curl -fsS http://localhost:8080/)
+          script=$(grep -oE -m 1 '/assets/[^"]+\.js' <<< "$html")
+          arquivo=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: br, gzip" "http://localhost:8080$script")
+          grep -qi "^content-encoding: br" <<< "$arquivo"
+          grep -qi "^cache-control: public, max-age=31536000, immutable" <<< "$arquivo"
+          rota=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: gzip" http://localhost:8080/cartas)
+          grep -qi "^content-encoding: gzip" <<< "$rota"
+          grep -qi "^cache-control: no-cache" <<< "$rota"
+
+      - name: Diagnóstico (se falhar)
+        if: failure()
+        run: |
+          curl -s -D - -o /dev/null -H "Accept-Encoding: br, gzip" http://localhost:8080/ |
+            while IFS= read -r line; do echo "::error title=Cabeçalho da página::$line"; done
+          docker logs web 2>&1 | tail -n 15 | while IFS= read -r line; do
+            echo "::error title=Log do container::$line"
+          done
+
   frontend:
     name: Frontend (React)
     runs-on: ubuntu-24.04

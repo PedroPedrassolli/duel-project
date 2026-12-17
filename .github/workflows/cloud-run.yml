@@ -111,6 +111,9 @@ jobs:
           for caminho in /up /up/db /; do
             curl -fsS --retry 5 --retry-all-errors -o /dev/null "$APP_URL$caminho"
           done
+          pagina=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: br, gzip" "$APP_URL/")
+          grep -qi "^content-encoding: br" <<< "$pagina"
+          grep -qi "^cache-control: no-cache" <<< "$pagina"
           echo "No ar: $APP_URL" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Pedir a conferência do Uptime

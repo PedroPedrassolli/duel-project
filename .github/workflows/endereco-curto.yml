@@ -1,0 +1,49 @@
+name: Endereços curtos
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  GCP_PROJECT: projetos-pessoais-pedrassolli
+  GCP_PROVIDER: projects/349061930173/locations/global/workloadIdentityPools/github/providers/github
+  GCP_SA: github-deploy@projetos-pessoais-pedrassolli.iam.gserviceaccount.com
+  REGIAO: southamerica-east1
+  ENDERECOS: >-
+    portfolio=pedrassolli
+    gx-project=gx-project
+    simples-nacional=simples-nacional
+    br-validators=br-validators
+
+jobs:
+  criar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          project_id: ${{ env.GCP_PROJECT }}
+          workload_identity_provider: ${{ env.GCP_PROVIDER }}
+          service_account: ${{ env.GCP_SA }}
+
+      - name: Criar o endereço de cada serviço
+        run: |
+          set -uo pipefail
+          falhou=0
+          for par in $ENDERECOS; do
+            servico="${par%%=*}"
+            dominio="${par#*=}.cloud.run"
+            if gcloud beta run domain-mappings describe --domain "$dominio" --region "$REGIAO" --quiet > /dev/null 2>&1; then
+              echo "- https://$dominio já existe ($servico)" >> "$GITHUB_STEP_SUMMARY"
+            elif gcloud beta run domain-mappings create --service "$servico" --domain "$dominio" --region "$REGIAO" --quiet; then
+              echo "- https://$dominio criado ($servico)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- https://$dominio não foi criado ($servico)" >> "$GITHUB_STEP_SUMMARY"
+              falhou=1
+            fi
+          done
+          exit "$falhou"

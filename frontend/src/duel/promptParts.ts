@@ -24,6 +24,7 @@ export type PromptProps = {
   onAnswer: Answer;
   onCard?: (code: number) => void;
   reason?: string | null;
+  chained?: boolean;
 };
 
 export function cardLabel(

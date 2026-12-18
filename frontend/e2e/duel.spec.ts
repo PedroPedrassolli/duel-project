@@ -1299,6 +1299,11 @@ test("na batalha, o ataque e a troca de fase mandam a escolha certa", async ({ p
   await page.goto("/duelo/5");
   await page.getByRole("button", { name: "Ir para a Principal 2" }).click();
   await expect.poll(() => phase).toEqual([{ seq: 3, response: { command: "main2" } }]);
+  await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toHaveCount(0);
+
+  await mockPrompt(page, { ...battle, attackable: [] });
+  await page.goto("/duelo/5");
+  await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toBeVisible();
 });
 
 test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ page }) => {
@@ -1340,7 +1345,7 @@ const OWN = (code: number, location: number, sequence = 0) => ({
 });
 
 const EVERY_PROMPT: [string, Record<string, unknown>][] = [
-  ["Encadear?", { type: "select_chain", player: 0, chains: [OWN(83764718, 8)] }],
+  ["Ativar um efeito agora?", { type: "select_chain", player: 0, chains: [OWN(83764718, 8)] }],
   [
     "Ativar o efeito de Mago Negro (sua zona de monstro, 1ª da esquerda)?",
     { type: "select_effectyn", player: 0, ...OWN(46986414, 4) },
@@ -1654,9 +1659,35 @@ test("a pergunta de corrente diz o que abriu a janela e a carta que responde bri
   );
   await page.goto("/duelo/5");
 
-  const dialog = page.getByRole("dialog", { name: "Encadear?" });
+  const dialog = page.getByRole("dialog", { name: "Ativar um efeito agora?" });
   await expect(dialog.getByText("Syrus invocou Mago Negro.")).toBeVisible();
   await expect(page.locator("[data-actionable]")).toHaveCount(1);
+});
+
+test("depois de um efeito resolvido, ativar outro não diz encadear; com a corrente aberta, diz (reports 13 e 14)", async ({
+  page,
+}) => {
+  const window = {
+    type: "select_chain",
+    player: 0,
+    forced: false,
+    spe_count: 1,
+    hint_timing: 0x8000,
+    chains: [{ code: 83764718, controller: 0, location: 4, sequence: 0, description: 1 }],
+  };
+  const activate = await mockPrompt(page, window);
+  await page.goto("/duelo/5");
+  const dialog = page.getByRole("dialog", { name: "Ativar um efeito agora?" });
+  await expect(dialog.getByRole("button", { name: /^Encadear/ })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /^Ativar / }).click();
+  await expect.poll(() => activate).toEqual([{ seq: 3, response: { index: 0 } }]);
+
+  const link = { code: 46986414, controller: 1, location: 4, sequence: 0, position: 1, link: 1 };
+  const chained = await mockPrompt(page, window, { status: 200 }, { chain: [link] });
+  await page.goto("/duelo/5");
+  const chainDialog = page.getByRole("dialog", { name: "Encadear?" });
+  await chainDialog.getByRole("button", { name: "Não encadear" }).click();
+  await expect.poll(() => chained).toEqual([{ seq: 3, response: { index: -1 } }]);
 });
 
 test("efeitos obrigatórios juntos perguntam só a ordem, sem oferecer encadear", async ({
@@ -1690,7 +1721,7 @@ test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) 
     ],
   });
   await page.goto("/duelo/5");
-  await page.getByRole("button", { name: "Não encadear" }).click();
+  await page.getByRole("button", { name: "Não ativar" }).click();
   await expect.poll(() => chain).toEqual([{ seq: 3, response: { index: -1 } }]);
 
   const yesNo = await mockPrompt(page, {

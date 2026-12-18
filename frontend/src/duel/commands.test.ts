@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { commands, commandsByPlace, isCommandPrompt, phaseCommands } from "./commands.ts";
+import {
+  commands,
+  commandsByPlace,
+  isCommandPrompt,
+  noAttackers,
+  phaseCommands,
+} from "./commands.ts";
 
 const hand = (sequence: number, code: number) => ({ code, controller: 0, location: 2, sequence });
 
@@ -60,4 +66,15 @@ test("os botões de fase seguem o que a pergunta deixa", () => {
     [{ label: "Ir para a Principal 2", command: "main2" }],
   );
   assert.deepEqual(phaseCommands({ type: "select_yesno", player: 0 }), []);
+});
+
+test("avisa quando nenhum monstro pode atacar na batalha", () => {
+  assert.equal(noAttackers({ type: "select_battlecmd", player: 0, attackable: [] }), true);
+  assert.equal(noAttackers({ type: "select_battlecmd", player: 0 }), true);
+  assert.equal(
+    noAttackers({ type: "select_battlecmd", player: 0, attackable: [hand(0, 1)] }),
+    false,
+  );
+  assert.equal(noAttackers({ type: "select_idlecmd", player: 0 }), false);
+  assert.equal(noAttackers(undefined), false);
 });

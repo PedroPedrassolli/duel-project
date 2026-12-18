@@ -129,7 +129,6 @@ export function SideArea(
         PV {side.lp}
         <LpChange event={props.lpChanges?.get(team)} />
       </span>
-      <CoinToss event={props.coinTosses?.get(team)} />
       <button
         type="button"
         className="pile-banished"
@@ -207,19 +206,6 @@ function TopCard(props: Props & { code: number }) {
   return (
     <span className="card" aria-hidden="true">
       <CardImage card={props.cards.get(props.code)} size="p" width={56} height={82} />
-    </span>
-  );
-}
-
-function CoinToss({ event }: { event?: DuelEvent }) {
-  if (!event) return null;
-  return (
-    <span key={event.id} className="coin-toss" aria-hidden="true">
-      {(event.results as number[]).map((heads, index) => (
-        <span key={index} className="coin">
-          <span>{heads ? "Cara" : "Coroa"}</span>
-        </span>
-      ))}
     </span>
   );
 }

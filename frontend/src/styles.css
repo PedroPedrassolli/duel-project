@@ -3646,7 +3646,7 @@ button.pile {
   }
 }
 
-.side.opponent :is(.emote, .coin-toss) {
+.side.opponent .emote {
   top: calc(100% + 0.35rem);
   bottom: auto;
 }
@@ -3755,22 +3755,28 @@ button.pile {
 
 .coin-toss {
   position: absolute;
-  bottom: calc(100% + 0.35rem);
+  top: 50%;
   left: 50%;
   z-index: 2;
   display: flex;
   gap: 0.75rem;
-  padding: 0.3rem 0.75rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
   border: 1px solid var(--dorm-yellow);
   border-radius: var(--radius);
   background: var(--color-surface);
   color: var(--dorm-yellow);
   font-weight: 600;
   white-space: nowrap;
-  translate: -50% 0;
+  translate: -50% -50%;
   opacity: 0;
   pointer-events: none;
   animation: lp-change-still calc(var(--motion, 300ms) * 6) ease-out;
+
+  strong {
+    color: var(--color-text);
+    font-family: var(--font-title);
+  }
 }
 
 .coin {

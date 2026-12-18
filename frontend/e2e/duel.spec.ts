@@ -864,18 +864,10 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
       ],
     },
   });
-  await expect(page.locator(".side:not(.opponent) .coin-toss .coin")).toHaveText(
-    ["Cara", "Coroa"],
-    { timeout: 5000 },
-  );
-  await expect(page.locator(".side.opponent .coin-toss .coin")).toHaveText(["Cara"]);
-  const board = await page.locator(".board").boundingBox();
-  for (const toss of await page.locator(".coin-toss").all()) {
-    const box = await toss.boundingBox();
-    expect(box && board && box.y >= board.y && box.y + box.height <= board.y + board.height).toBe(
-      true,
-    );
-  }
+  const toss = page.locator(".board > .coin-toss");
+  await expect(toss.locator(".coin")).toHaveText(["Cara"], { timeout: 5000 });
+  await expect(toss.locator("strong")).toHaveText("Syrus");
+  await expect(page.locator(".coin-toss")).toHaveCount(1);
   await expect
     .poll(() =>
       page.evaluate(() => (window as unknown as { animatedPlaces: string[] }).animatedPlaces),
@@ -2225,8 +2217,14 @@ const COIN_TURN = {
   },
 };
 
-async function expectOnTop(toss: Locator) {
+async function expectCenteredOnTop(toss: Locator) {
   await expect(toss).toBeInViewport({ ratio: 1 });
+  const board = await toss.page().locator(".board").boundingBox();
+  const box = await toss.boundingBox();
+  expect(board && box).toBeTruthy();
+  if (!board || !box) return;
+  expect(Math.abs(box.x + box.width / 2 - (board.x + board.width / 2))).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - (board.y + board.height / 2))).toBeLessThan(2);
   const onTop = await toss.evaluate((element: HTMLElement) => {
     const box = element.getBoundingClientRect();
     element.style.pointerEvents = "auto";
@@ -2243,21 +2241,22 @@ const COIN_SIZES: [number, number][] = [
   [1280, 720],
 ];
 for (const [width, height] of COIN_SIZES) {
-  test(`no duelo contra o computador, a moeda aparece na frente de tudo em ${width}x${height} (GXP-262)`, async ({
+  test(`no duelo contra o computador, a moeda aparece no meio do tabuleiro e na frente de tudo em ${width}x${height} (GXP-263)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await endTurnAgainstBot(page, COIN_TURN);
 
+    const toss = page.locator(".board > .coin-toss");
     await page.clock.runFor(1000);
-    const theirs = page.locator(".side.opponent .coin-toss");
-    await expect(theirs.locator(".coin")).toHaveText(["Cara"]);
-    await expectOnTop(theirs);
+    await expect(toss.locator("strong")).toHaveText("Chumley");
+    await expect(toss.locator(".coin")).toHaveText(["Cara"]);
+    await expectCenteredOnTop(toss);
 
     await page.clock.runFor(1000);
-    const mine = page.locator(".side:not(.opponent) .coin-toss");
-    await expect(mine.locator(".coin")).toHaveText(["Coroa"]);
-    await expectOnTop(mine);
+    await expect(toss.locator("strong")).toHaveText("JadenYuki");
+    await expect(toss.locator(".coin")).toHaveText(["Coroa"]);
+    await expectCenteredOnTop(toss);
   });
 }
 

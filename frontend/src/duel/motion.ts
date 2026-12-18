@@ -19,8 +19,8 @@ export function lpChanges(events: DuelEvent[]) {
   return lastByTeam(events, "lp");
 }
 
-export function coinTosses(events: DuelEvent[]) {
-  return lastByTeam(events, "coin");
+export function lastCoin(events: DuelEvent[]) {
+  return events.findLast((event) => event.type === "coin");
 }
 
 function lastByTeam(events: DuelEvent[], type: string) {

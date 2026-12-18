@@ -2320,7 +2320,8 @@ async function coveredBy(page: Page, selector: string) {
       element
         ? `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`
         : "fora da tela";
-    return [...document.querySelectorAll(selector)].map((target) => {
+    return [...document.querySelectorAll<HTMLElement>(selector)].map((target) => {
+      target.style.pointerEvents = "auto";
       const box = target.getBoundingClientRect();
       const points = [
         [box.left + box.width / 2, box.top + box.height / 2],
@@ -2351,7 +2352,6 @@ for (const [width, height] of SCREENS) {
     await page.goto("/duelo/5");
     await expect(page.getByText("Turno 3, vez de Syrus")).toBeVisible();
     await page.getByRole("list", { name: "Sua mão" }).getByRole("button").nth(2).hover();
-    await page.addStyleTag({ content: ".lp-change { pointer-events: auto !important; }" });
 
     const events = [
       { id: 1, type: "lp", team: 0, kind: "damage", amount: 1200 },
@@ -2385,20 +2385,21 @@ for (const [width, height] of SCREENS) {
     await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toBeVisible();
     await page.getByRole("button", { name: "Ir para a Principal 2" }).click();
     const busy = page.locator('.turn-actions button[aria-busy="true"]');
+    await expect(busy.first()).toBeVisible();
+    const gaps = await busy.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const outer = button.getBoundingClientRect();
+        const inner = button.querySelector(".spinner")!.getBoundingClientRect();
+        return Math.min(
+          inner.left - outer.left,
+          inner.top - outer.top,
+          outer.right - inner.right,
+          outer.bottom - inner.bottom,
+        );
+      }),
+    );
+    expect(Math.min(...gaps), JSON.stringify(gaps)).toBeGreaterThanOrEqual(0);
     await expect(busy).toHaveCount(1);
-    await page.addStyleTag({ content: ".spinner { pointer-events: auto !important; }" });
-
-    const boxes = await busy.evaluate((button) => {
-      const outer = button.getBoundingClientRect();
-      const inner = button.querySelector(".spinner")!.getBoundingClientRect();
-      return {
-        left: inner.left - outer.left,
-        top: inner.top - outer.top,
-        right: outer.right - inner.right,
-        bottom: outer.bottom - inner.bottom,
-      };
-    });
-    expect(Math.min(...Object.values(boxes)), JSON.stringify(boxes)).toBeGreaterThanOrEqual(0);
     expect(await coveredBy(page, ".turn-actions .spinner")).toEqual(["visível"]);
   });
 }

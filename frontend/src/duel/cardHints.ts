@@ -11,11 +11,15 @@ const TITLES: Record<CardHint["kind"], string> = {
   race: "Tipo declarado",
   attribute: "Atributo declarado",
   number: "Valor declarado",
+  coin: "Resultado da moeda",
 };
+
+const HEADS_EFFECT = 62;
 
 export function cardHintValue(hint: CardHint, names: Names) {
   if (hint.kind === "turn") return `Turno ${hint.value}`;
   if (hint.kind === "number") return String(hint.value);
+  if (hint.kind === "coin") return hint.value === HEADS_EFFECT ? "Cara" : "Coroa";
   if (hint.kind === "card") {
     const card = names.cards.get(hint.value);
     return card ? displayName(card, names.language) : `Carta ${hint.value}`;

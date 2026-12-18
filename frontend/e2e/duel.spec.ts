@@ -363,6 +363,47 @@ test("o valor declarado aparece em cima da carta no campo (GXP-236)", async ({ p
   await expectAccessible(page);
 });
 
+test("a carta que joga moeda pede cara ou coroa antes de jogar (GXP-258)", async ({ page }) => {
+  const sent = await mockPrompt(page, {
+    type: "select_option",
+    player: 0,
+    hint: 552,
+    options: [60, 61],
+    options_text: [null, null],
+  });
+  await page.goto("/duelo/5");
+
+  const dialog = page.getByRole("dialog", { name: "Cara ou coroa?" });
+  await expect(dialog.getByRole("button", { name: "Cara" })).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Coroa" }).click();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { index: 1 } }]);
+});
+
+test("o resultado da moeda fica em cima da carta no campo (GXP-258)", async ({ page }) => {
+  const match = await mockMatch(page);
+  const [mine, theirs] = STATE.view.sides;
+  const arcana = {
+    code: 46986414,
+    face_down: false,
+    defense: false,
+    atk: 2500,
+    def: 2100,
+    hint: { kind: "coin", value: 62 },
+  };
+  const sides = [{ ...mine, monsters: [arcana, null, null, null, null] }, theirs];
+  match.set({ ...STATE, view: { ...STATE.view, sides } });
+  await page.goto("/duelo/5");
+
+  const monsters = page.getByRole("list", { name: "Monstros de JadenYuki" });
+  await expect(
+    monsters.getByRole("button", {
+      name: "Mago Negro, ATK 2500, DEF 2100, Resultado da moeda: Cara",
+    }),
+  ).toBeVisible();
+  await expect(monsters.getByText("Cara", { exact: true })).toBeVisible();
+});
+
 test("a escolha logo depois de uma carta revelada mostra a carta e o texto dela (GXP-236)", async ({
   page,
 }) => {

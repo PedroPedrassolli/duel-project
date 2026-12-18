@@ -31,6 +31,14 @@ test("carta revelada, carta do Deck vista só pelo outro e valor declarado (GXP-
   );
 });
 
+test("o resultado da moeda na carta entra no registro só quando aparece (GXP-258)", () => {
+  assert.equal(
+    line({ type: "hint", code: 46986414, ...at(0, 4), kind: "coin", value: 62 }),
+    "Resultado da moeda em Mago Negro: Cara.",
+  );
+  assert.equal(line({ type: "hint", code: 46986414, ...at(0, 4), kind: "coin", value: 0 }), null);
+});
+
 test("o turno, a Batalha e a compra viram uma linha para cada lado", () => {
   assert.equal(line({ type: "turn", team: 1 }), "Novo turno: vez de Syrus.");
   assert.equal(line({ type: "phase", phase: 0x08 }), "Fase de Batalha.");

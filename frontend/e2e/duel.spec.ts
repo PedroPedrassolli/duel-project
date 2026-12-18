@@ -2305,3 +2305,100 @@ test('na mesa, o report fica na coluna (no celular, no "Mais") e leva a partida'
     .click();
   await expect(page.getByRole("dialog", { name: "Reportar problema" })).toBeVisible();
 });
+
+const SCREENS: [number, number][] = [
+  [360, 780],
+  [390, 844],
+  [844, 390],
+  [1280, 720],
+  [1920, 1080],
+];
+
+async function coveredBy(page: Page, selector: string) {
+  return page.evaluate((selector) => {
+    const name = (element: Element | null) =>
+      element
+        ? `${element.tagName.toLowerCase()}.${[...element.classList].join(".")}`
+        : "fora da tela";
+    return [...document.querySelectorAll(selector)].map((target) => {
+      const box = target.getBoundingClientRect();
+      const points = [
+        [box.left + box.width / 2, box.top + box.height / 2],
+        [box.left + 2, box.top + 2],
+        [box.right - 2, box.bottom - 2],
+      ];
+      for (const [x, y] of points) {
+        const top = document.elementFromPoint(x!, y!);
+        if (!top || !(top === target || target.contains(top))) return name(top);
+      }
+      return "visível";
+    });
+  }, selector);
+}
+
+for (const [width, height] of SCREENS) {
+  test(`a vida que muda fica por cima da mesa nos dois lados, em ${width}x${height} (GXP-265)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const hand = Array.from({ length: 5 }, () => ({ code: 46986414 }));
+    const view = {
+      ...STATE.view,
+      sides: STATE.view.sides.map((side) => (side.team === 0 ? { ...side, hand } : side)),
+    };
+    match.set({ ...STATE, view });
+    await page.goto("/duelo/5");
+    await expect(page.getByText("Turno 3, vez de Syrus")).toBeVisible();
+    await page.getByRole("list", { name: "Sua mão" }).getByRole("button").nth(2).hover();
+    await page.addStyleTag({ content: ".lp-change { pointer-events: auto !important; }" });
+
+    const events = [
+      { id: 1, type: "lp", team: 0, kind: "damage", amount: 1200 },
+      { id: 2, type: "lp", team: 1, kind: "recover", amount: 500 },
+    ];
+    match.set({ ...STATE, view: { ...view, events } });
+    await expect(page.locator(".lp-change")).toHaveCount(2, { timeout: 5000 });
+    expect(await coveredBy(page, ".lp-change")).toEqual(["visível", "visível"]);
+  });
+
+  test(`o giro do botão fica dentro dele com a frase ao lado, em ${width}x${height} (GXP-265)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const battle = {
+      type: "select_battlecmd",
+      player: 0,
+      attackable: [],
+      activatable: [],
+      to_m2: true,
+      to_ep: true,
+    };
+    const mine = {
+      ...STATE,
+      view: { ...STATE.view, turn_team: 0, waiting_for: 0, prompt: battle },
+    };
+    await mockMatch(page);
+    await page.route("**/api/matches/5", (route) => route.fulfill({ json: { data: mine } }));
+    await page.route("**/api/matches/5/responses", () => {});
+    await page.goto("/duelo/5");
+    await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toBeVisible();
+    await page.getByRole("button", { name: "Ir para a Principal 2" }).click();
+    const busy = page.locator('.turn-actions button[aria-busy="true"]');
+    await expect(busy).toHaveCount(1);
+    await page.addStyleTag({ content: ".spinner { pointer-events: auto !important; }" });
+
+    const boxes = await busy.evaluate((button) => {
+      const outer = button.getBoundingClientRect();
+      const inner = button.querySelector(".spinner")!.getBoundingClientRect();
+      return {
+        left: inner.left - outer.left,
+        top: inner.top - outer.top,
+        right: outer.right - inner.right,
+        bottom: outer.bottom - inner.bottom,
+      };
+    });
+    expect(Math.min(...Object.values(boxes)), JSON.stringify(boxes)).toBeGreaterThanOrEqual(0);
+    expect(await coveredBy(page, ".turn-actions .spinner")).toEqual(["visível"]);
+  });
+}

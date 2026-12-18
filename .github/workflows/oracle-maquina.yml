@@ -73,20 +73,29 @@ jobs:
 
           parar() {
             cat erro.txt
-            echo "pronto=erro" >> "$GITHUB_OUTPUT"
-            echo "A Oracle recusou por outro motivo; o robô parou. Veja o log." >> "$GITHUB_STEP_SUMMARY"
+            motivo=$(grep -oE '"message": "[^"]*"' erro.txt | head -1 | cut -d'"' -f4 || true)
+            printf 'pronto=erro\nmotivo=%s\n' "${motivo:-sem mensagem}" >> "$GITHUB_OUTPUT"
+            echo "A Oracle recusou por outro motivo; o robô parou: ${motivo:-veja o log}." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           }
 
-          id=$(oci compute instance list -c "$TENANCY" --display-name "$NOME" --all 2> erro.txt |
-            jq -r '[.data[]? | select(."lifecycle-state" != "TERMINATED")][0].id // empty') || parar
-          if [ -n "$id" ]; then
-            vnic=$(oci compute instance list-vnics --instance-id "$id" 2> erro.txt | jq '.data[0]') || parar
+          buscar() {
+            oci compute instance list -c "$TENANCY" --display-name "$NOME" --all 2> erro.txt |
+              jq -r '[.data[]? | select(."lifecycle-state" != "TERMINATED")][0].id // empty'
+          }
+
+          achou() {
+            oci compute instance get --instance-id "$1" --wait-for-state RUNNING --max-wait-seconds 600 \
+              > /dev/null 2> erro.txt || parar
+            vnic=$(oci compute instance list-vnics --instance-id "$1" 2> erro.txt | jq '.data[0]') || parar
             printf 'ip=%s\nsubrede=%s\npronto=criada\n' "$(jq -r '."public-ip"' <<< "$vnic")" \
               "$(jq -r '."subnet-id"' <<< "$vnic")" >> "$GITHUB_OUTPUT"
             echo "A máquina $NOME já existe." >> "$GITHUB_STEP_SUMMARY"
             exit 0
-          fi
+          }
+
+          id=$(buscar) || parar
+          [ -z "$id" ] || achou "$id"
 
           zona=$(oci iam availability-domain list -c "$TENANCY" 2> erro.txt | jq -r '.data[0].name') || parar
           subrede=$(oci network subnet list -c "$TENANCY" --all 2> erro.txt |
@@ -117,10 +126,14 @@ jobs:
 
             if grep -qiE "out of (host )?capacity|toomanyrequests|too many requests" erro.txt; then
               echo "Tentativa $tentativa: sem vaga em São Paulo."
-              sleep 60
+            elif grep -qiE "timed out|timeout|internalerror|serviceunavailable" erro.txt; then
+              echo "Tentativa $tentativa: a Oracle não respondeu; conferindo se a máquina foi criada."
+              id=$(buscar) || parar
+              [ -z "$id" ] || achou "$id"
             else
               parar
             fi
+            sleep 60
           done
           echo "Sem vaga em $tentativa tentativas." >> "$GITHUB_STEP_SUMMARY"
           echo "pronto=sem_vaga" >> "$GITHUB_OUTPUT"
@@ -160,6 +173,7 @@ jobs:
           REPO: ${{ github.repository }}
           PRONTO: ${{ steps.criar.outputs.pronto }}
           IP: ${{ steps.criar.outputs.ip }}
+          MOTIVO: ${{ steps.criar.outputs.motivo }}
           RODADA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -167,6 +181,6 @@ jobs:
             corpo="IP público: $IP"$'\n\n'"Portas 80 e 443 liberadas. Próximo passo: o deploy, como no docs/ORACLE.md."$'\n\n'"$RODADA"
             gh issue create -R "$REPO" --title "Máquina da Oracle criada" --body "$corpo"
           elif [ "$PRONTO" = "erro" ]; then
-            gh issue create -R "$REPO" --title "Robô da Oracle parou com erro" --body "A Oracle recusou por um motivo que não é falta de vaga. Log: $RODADA"
+            gh issue create -R "$REPO" --title "Robô da Oracle parou com erro" --body "A Oracle recusou por um motivo que não é falta de vaga: $MOTIVO"$'\n\n'"Log: $RODADA"
           fi
           gh api -X PUT "repos/$REPO/actions/workflows/oracle-maquina.yml/disable"

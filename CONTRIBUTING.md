@@ -83,7 +83,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
 - **Uptime** (`uptime.yml`): a cada 4 h e depois de cada publicação no Cloud Run. Confere com curl o site, o `/up`, o `/up/engine`, o `/up/db` (que
   também evita a pausa do Supabase grátis depois de uma semana sem uso) e os cabeçalhos de
   segurança. A falha abre a issue "Site fora do ar" (ou comenta nela), e a volta fecha;
-  deploy com falha abre uma issue com o rótulo `deploy`.
+  deploy com falha abre uma issue com o rótulo `deploy` (o `cloud-run.yml` abre direto quando foi
+  chamado pelo merge automático) e a próxima publicação que passa fecha.
 - **Rodapé dos PRs** (`rodape-pr.yml`): tira do corpo de PRs e dos comentários do dono o
   rodapé que as ferramentas acrescentam quando o texto vem pela API. Só roda quando há
   rodapé e edita com o `GITHUB_TOKEN`, que não dispara outros workflows.
@@ -123,7 +124,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   `ORACLE_SSH_PUBLIC_KEY` (variable ou secret) existirem, tenta criar a máquina Ampere grátis em
   São Paulo a cada minuto. Cada rodada dura 5h30 e chama a próxima; o cron de 5 minutos é só
   reserva, porque o GitHub pula muitos agendamentos. Quando consegue, libera as portas 80 e 443, abre uma issue com o IP e se
-  desliga. Um erro que não é falta de vaga também abre issue e desliga o robô.
+  desliga. Se a Oracle não responde, confere se a máquina saiu e segue tentando; outro erro que
+  não é falta de vaga abre issue com a mensagem da Oracle e desliga o robô.
 - **Container** (`backend/Dockerfile`): três etapas (engine, gems e a imagem final só
   com o resultado). O meson vem do PyPI. A imagem apaga o cache e os `.o` das gems (imagem menor publica
   mais rápido), mas não as pastas `ext`, que algumas gems carregam; leva só os

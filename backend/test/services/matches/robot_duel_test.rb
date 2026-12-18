@@ -99,6 +99,7 @@ class Matches::RobotDuelTest < ActiveSupport::TestCase
     when "attack" then event.values_at(:attacker, :target).compact.any? { |place| place[:code] && !place[:position].anybits?(0x5) }
     end
     assert_not hidden, "semente #{seed}: o log mostra ao time #{viewer} uma carta escondida: #{event}"
+    assert event[:id], "semente #{seed}: o time #{viewer} recebe um evento sem número: #{event}"
   end
 
   it "joga duelos inteiros com o deck inicial nos dois lados" do

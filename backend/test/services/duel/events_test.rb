@@ -142,9 +142,9 @@ class Duel::EventsTest < ActiveSupport::TestCase
   end
 
   it "esconde de cada lado o que ele não vê, como a mesa" do
-    draw = { type: "draw", team: 0, codes: [ 11, 12 ] }
+    draw = { id: 4, type: "draw", team: 0, codes: [ 11, 12 ] }
     assert_equal draw, subject.mask(draw, 0)
-    assert_equal({ type: "draw", team: 0, count: 2 }, subject.mask(draw, 1))
+    assert_equal({ id: 4, type: "draw", team: 0, count: 2 }, subject.mask(draw, 1))
 
     set = { type: "set", code: 8, **at(0, 8, 1, 10) }
     assert_equal 8, subject.mask(set, 0)[:code]

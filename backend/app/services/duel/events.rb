@@ -120,7 +120,7 @@ module Duel
 
     def mask(event, viewer)
       case event[:type]
-      when "draw" then event[:team] == viewer ? event : { type: "draw", team: event[:team], count: event[:codes].size }
+      when "draw" then event[:team] == viewer ? event : event.except(:codes).merge(count: event[:codes].size)
       when "set" then event[:controller] == viewer ? event : event.merge(code: 0)
       when "move" then visible_move?(event, viewer) ? event : event.merge(code: 0)
       when "position" then event[:controller] == viewer || (event[:from] | event[:to]).anybits?(FACE_UP) ? event : event.merge(code: 0)

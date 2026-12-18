@@ -13,6 +13,7 @@ import {
   noteDuel,
   noteFailedRequest,
   noteRealtime,
+  noteRealtimeIssue,
   type Environment,
 } from "./journal.ts";
 
@@ -88,6 +89,7 @@ test("o contexto junta a tela, as escolhas, o tempo real, o catálogo e o duelo"
     animations: "fast",
     chain_mode: "auto",
     realtime: true,
+    realtime_issue: undefined,
     catalog_version: "v42",
     failed_requests: [],
     console_errors: [],
@@ -162,4 +164,16 @@ test("o contexto nunca passa de 16 KB: tira os erros mais velhos, depois os pedi
     ],
     [undefined, 0, 4000, 500, 200, 40],
   );
+});
+
+test("o motivo do tempo real só vai junto quando ele está desligado", () => {
+  noteRealtime(false);
+  noteRealtimeIssue("failed: [ErrorInfo: Token expirado; code=40142]");
+  assert.equal(
+    buildContext(environment).realtime_issue,
+    "failed: [ErrorInfo: Token expirado; code=40142]",
+  );
+
+  noteRealtime(true);
+  assert.equal(buildContext(environment).realtime_issue, undefined);
 });

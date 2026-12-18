@@ -110,6 +110,7 @@ export function issueMarkdown(report: BugReportDetail, appUrl: string, timeZone?
     ["Navegador", [context.browser, context.os, context.viewport].filter(Boolean).join(", ")],
     ["Instalado", yesOrNo(context.installed)],
     ["Tempo real", yesOrNo(context.realtime)],
+    ["Motivo sem tempo real", context.realtime_issue],
     ["Partida", report.match && `${report.match.id}, lado ${report.match.team ?? "?"}`],
     [
       "Duelo",

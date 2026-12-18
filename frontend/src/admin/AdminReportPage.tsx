@@ -194,6 +194,7 @@ function ReportContextView({ report }: { report: BugReportDetail }) {
     ["Animações", context.animations],
     ["Modo da corrente", context.chain_mode],
     ["Tempo real", yesOrNo(context.realtime)],
+    ["Motivo sem tempo real", context.realtime_issue],
     ["Versão do catálogo", context.catalog_version],
     ["Navegador completo", report.user_agent || undefined],
     ["Id do pedido do report", report.request_id || undefined],

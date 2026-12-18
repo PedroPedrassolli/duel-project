@@ -6,7 +6,7 @@ module BugReports
     SCHEMA = {
       "screen" => :text, "route" => :path, "app_version" => :text, "browser" => :text, "os" => :text, "viewport" => :text,
       "installed" => :flag, "language" => :text, "animations" => :text, "chain_mode" => :text, "realtime" => :flag,
-      "catalog_version" => :text,
+      "realtime_issue" => :text, "catalog_version" => :text,
       "failed_requests" => [ { "method" => :text, "path" => :path, "status" => :number, "message" => :text, "request_id" => :text, "at" => :text } ],
       "console_errors" => [ { "message" => :text, "at" => :text } ],
       "duel" => { "match_id" => :number, "seq" => :number, "turn" => :number, "phase" => :text, "prompt" => :text, "events" => [ :text ] },

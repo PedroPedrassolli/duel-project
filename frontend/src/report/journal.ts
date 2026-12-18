@@ -44,6 +44,7 @@ export type ReportContext = {
   animations?: string;
   chain_mode?: string;
   realtime?: boolean;
+  realtime_issue?: string;
   catalog_version?: string;
   failed_requests: FailedRequest[];
   console_errors: ConsoleError[];
@@ -63,6 +64,7 @@ const journal = {
   consoleErrors: [] as ConsoleError[],
   duel: undefined as DuelInfo | undefined,
   realtime: undefined as boolean | undefined,
+  realtimeIssue: undefined as string | undefined,
   catalogVersion: undefined as string | undefined,
 };
 
@@ -100,6 +102,11 @@ export function noteDuel(duel: DuelInfo | undefined) {
 
 export function noteRealtime(live: boolean | undefined) {
   journal.realtime = live;
+  if (live !== false) journal.realtimeIssue = undefined;
+}
+
+export function noteRealtimeIssue(issue: string) {
+  journal.realtimeIssue = shorten(issue);
 }
 
 export function noteCatalogVersion(version: string | undefined) {
@@ -111,6 +118,7 @@ export function forgetJournal() {
   journal.consoleErrors = [];
   journal.duel = undefined;
   journal.realtime = undefined;
+  journal.realtimeIssue = undefined;
   journal.catalogVersion = undefined;
 }
 
@@ -160,6 +168,7 @@ export function buildContext(environment: Environment, crash?: CrashInfo): Repor
     animations: setting(environment.animations),
     chain_mode: setting(environment.chainMode),
     realtime: journal.realtime,
+    realtime_issue: journal.realtime === false ? journal.realtimeIssue : undefined,
     catalog_version: journal.catalogVersion,
     failed_requests: [...journal.failedRequests],
     console_errors: [...journal.consoleErrors],

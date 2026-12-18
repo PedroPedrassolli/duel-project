@@ -2193,7 +2193,8 @@ test("se o computador vence na jogada, o resultado só abre depois do último pa
 const BOT_DRAW = { id: 18, type: "draw", team: 1, count: 1 };
 const ARCANA = { code: 62892347, controller: 1, location: 4, sequence: 1, position: 1 };
 const BOT_COIN = { id: 23, type: "coin", team: 1, results: [1] };
-const MY_COIN = { id: 24, type: "coin", team: 0, results: [0] };
+const ARCANA_HINT = { id: 25, type: "hint", kind: "coin", value: 62, ...ARCANA };
+const MY_COIN = { id: 26, type: "coin", team: 0, results: [0] };
 const BOT_VIEW = { ...STATE.view, phase: "main1", waiting_for: undefined, sides: [MINE, SUMMONED] };
 const COIN_TURN = {
   ...AGAINST_BOT,
@@ -2203,17 +2204,20 @@ const COIN_TURN = {
       step: 5,
       view: {
         ...BOT_VIEW,
-        events: [
-          { id: 22, type: "chain", link: 1, ...ARCANA },
-          BOT_COIN,
-          { id: 25, type: "hint", kind: "coin", value: 62, ...ARCANA },
-        ],
+        events: [{ id: 22, type: "chain", link: 1, ...ARCANA }, BOT_COIN, ARCANA_HINT],
       },
     },
   ],
   view: {
     ...AGAINST_BOT.view,
-    events: [BOT_DRAW, SUMMON, { id: 22, type: "chain", link: 1, ...ARCANA }, BOT_COIN, MY_COIN],
+    events: [
+      BOT_DRAW,
+      SUMMON,
+      { id: 22, type: "chain", link: 1, ...ARCANA },
+      BOT_COIN,
+      ARCANA_HINT,
+      MY_COIN,
+    ],
   },
 };
 

@@ -3754,10 +3754,10 @@ button.pile {
 }
 
 .coin-toss {
-  position: absolute;
+  position: fixed;
   top: 50%;
   left: 50%;
-  z-index: 2;
+  z-index: 15;
   display: flex;
   gap: 0.75rem;
   align-items: center;

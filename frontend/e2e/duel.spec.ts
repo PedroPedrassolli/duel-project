@@ -864,7 +864,7 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
       ],
     },
   });
-  const toss = page.locator(".board > .coin-toss");
+  const toss = page.locator(".duel-page > .coin-toss");
   await expect(toss.locator(".coin")).toHaveText(["Cara"], { timeout: 5000 });
   await expect(toss.locator("strong")).toHaveText("Syrus");
   await expect(page.locator(".coin-toss")).toHaveCount(1);
@@ -2223,12 +2223,12 @@ const COIN_TURN = {
 
 async function expectCenteredOnTop(toss: Locator) {
   await expect(toss).toBeInViewport({ ratio: 1 });
-  const board = await toss.page().locator(".board").boundingBox();
+  const screen = toss.page().viewportSize();
   const box = await toss.boundingBox();
-  expect(board && box).toBeTruthy();
-  if (!board || !box) return;
-  expect(Math.abs(box.x + box.width / 2 - (board.x + board.width / 2))).toBeLessThan(2);
-  expect(Math.abs(box.y + box.height / 2 - (board.y + board.height / 2))).toBeLessThan(2);
+  expect(screen && box).toBeTruthy();
+  if (!screen || !box) return;
+  expect(Math.abs(box.x + box.width / 2 - screen.width / 2)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - screen.height / 2)).toBeLessThan(2);
   const onTop = await toss.evaluate((element: HTMLElement) => {
     const box = element.getBoundingClientRect();
     element.style.pointerEvents = "auto";
@@ -2245,13 +2245,13 @@ const COIN_SIZES: [number, number][] = [
   [1280, 720],
 ];
 for (const [width, height] of COIN_SIZES) {
-  test(`no duelo contra o computador, a moeda aparece no meio do tabuleiro e na frente de tudo em ${width}x${height} (GXP-263)`, async ({
+  test(`no duelo contra o computador, a moeda aparece no meio da tela e na frente de tudo em ${width}x${height} (GXP-264)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await endTurnAgainstBot(page, COIN_TURN);
 
-    const toss = page.locator(".board > .coin-toss");
+    const toss = page.locator(".duel-page > .coin-toss");
     await page.clock.runFor(1000);
     await expect(toss.locator("strong")).toHaveText("Chumley");
     await expect(toss.locator(".coin")).toHaveText(["Cara"]);

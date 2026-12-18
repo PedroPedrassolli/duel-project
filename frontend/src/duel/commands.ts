@@ -35,6 +35,9 @@ const BATTLE: Group[] = [
 export const isCommandPrompt = (prompt?: Prompt) =>
   prompt?.type === "select_idlecmd" || prompt?.type === "select_battlecmd";
 
+export const noAttackers = (prompt?: Prompt) =>
+  prompt?.type === "select_battlecmd" && !(prompt.attackable as unknown[] | undefined)?.length;
+
 const placeKey = (card: Pick<CommandCard, "controller" | "location" | "sequence">) =>
   `${card.controller}-${card.location}-${card.sequence}`;
 

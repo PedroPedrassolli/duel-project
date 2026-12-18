@@ -9,6 +9,7 @@ import { ZoneChoice } from "./ZoneChoice.tsx";
 import { CardChoice } from "./CardChoice.tsx";
 import { SortChoice } from "./SortChoice.tsx";
 import { UnselectChoice } from "./UnselectChoice.tsx";
+import { chainWords } from "./chainWords.ts";
 import { commands, phaseCommands } from "./commands.ts";
 import { hintText, systemText } from "./hints.ts";
 import { cardLabel, cardName, list, type PromptCard, type PromptProps } from "./promptParts.ts";
@@ -42,7 +43,7 @@ export function promptTitle(prompt: Prompt, props: Omit<Props, "prompt">) {
     case "select_battlecmd":
       return "Batalha: o que fazer?";
     case "select_chain":
-      return prompt.forced ? "Qual efeito obrigatório resolve primeiro?" : "Encadear?";
+      return chainWords(Boolean(prompt.forced), Boolean(props.chained)).title;
     case "select_effectyn": {
       const card = prompt as unknown as PromptCard;
       return (
@@ -92,7 +93,8 @@ function body(props: Props): ReactNode {
     case "select_idlecmd":
     case "select_battlecmd":
       return <CommandList {...props} />;
-    case "select_chain":
+    case "select_chain": {
+      const words = chainWords(Boolean(prompt.forced), Boolean(props.chained));
       return (
         <>
           {props.reason && <p className="prompt-reason">{props.reason}</p>}
@@ -100,17 +102,16 @@ function body(props: Props): ReactNode {
             {list(prompt, "chains").map((card, index) => (
               <Choice
                 key={index}
-                label={`${prompt.forced ? "Resolver" : "Encadear"} ${cardLabel(card, props)}`}
+                label={`${words.verb} ${cardLabel(card, props)}`}
                 detail={card.text}
                 onClick={() => onAnswer({ index })}
               />
             ))}
-            {!prompt.forced && (
-              <Choice label="Não encadear" onClick={() => onAnswer({ index: -1 })} />
-            )}
+            {words.skip && <Choice label={words.skip} onClick={() => onAnswer({ index: -1 })} />}
           </p>
         </>
       );
+    }
     case "select_effectyn":
     case "select_yesno":
       return (

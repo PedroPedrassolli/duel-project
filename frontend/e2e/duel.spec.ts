@@ -815,10 +815,26 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
     ...STATE,
     view: {
       ...STATE.view,
-      events: [...old, ...news, { id: 5, type: "coin", team: 0, results: [1, 0] }],
+      events: [
+        ...old,
+        ...news,
+        { id: 5, type: "coin", team: 0, results: [1, 0] },
+        { id: 6, type: "coin", team: 1, results: [1] },
+      ],
     },
   });
-  await expect(page.locator(".coin-toss .coin")).toHaveText(["Cara", "Coroa"], { timeout: 5000 });
+  await expect(page.locator(".side:not(.opponent) .coin-toss .coin")).toHaveText(
+    ["Cara", "Coroa"],
+    { timeout: 5000 },
+  );
+  await expect(page.locator(".side.opponent .coin-toss .coin")).toHaveText(["Cara"]);
+  const board = await page.locator(".board").boundingBox();
+  for (const toss of await page.locator(".coin-toss").all()) {
+    const box = await toss.boundingBox();
+    expect(box && board && box.y >= board.y && box.y + box.height <= board.y + board.height).toBe(
+      true,
+    );
+  }
   await expect
     .poll(() =>
       page.evaluate(() => (window as unknown as { animatedPlaces: string[] }).animatedPlaces),

@@ -3646,7 +3646,7 @@ button.pile {
   }
 }
 
-.side.opponent .emote {
+.side.opponent :is(.emote, .coin-toss) {
   top: calc(100% + 0.35rem);
   bottom: auto;
 }

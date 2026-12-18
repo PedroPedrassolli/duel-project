@@ -2338,7 +2338,7 @@ async function coveredBy(page: Page, selector: string) {
 }
 
 for (const [width, height] of SCREENS) {
-  test(`a vida que muda fica por cima da mesa nos dois lados, em ${width}x${height} (GXP-265)`, async ({
+  test(`a vida que muda e as frases ficam por cima da mesa nos dois lados, em ${width}x${height} (GXP-265)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -2354,16 +2354,24 @@ for (const [width, height] of SCREENS) {
     await expect(page.getByText("Turno 3, vez de Syrus")).toBeVisible();
     await page.getByRole("list", { name: "Sua mão" }).getByRole("button").nth(2).hover();
 
+    const emote_at = new Date().toISOString();
+    const players = STATE.players.map((player) => ({ ...player, emote: "gg", emote_at }));
     const events = [
       { id: 1, type: "lp", team: 0, kind: "damage", amount: 1200 },
       { id: 2, type: "lp", team: 1, kind: "recover", amount: 500 },
     ];
-    match.set({ ...STATE, view: { ...view, events } });
+    match.set({ ...STATE, players, view: { ...view, events } });
     await expect(page.locator(".lp-change")).toHaveCount(2, { timeout: 5000 });
-    expect(await coveredBy(page, ".lp-change")).toEqual(["visível", "visível"]);
+    await expect(page.locator(".emote")).toHaveCount(2);
+    expect(await coveredBy(page, ".lp-change, .emote")).toEqual([
+      "visível",
+      "visível",
+      "visível",
+      "visível",
+    ]);
   });
 
-  test(`o giro do botão fica dentro dele com a frase ao lado, em ${width}x${height} (GXP-265)`, async ({
+  test(`o giro fica só no botão tocado e dentro dele, com a frase ao lado, em ${width}x${height} (GXP-265)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -2385,29 +2393,29 @@ for (const [width, height] of SCREENS) {
     await page.goto("/duelo/5");
     await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toBeVisible();
     await page.getByRole("button", { name: "Ir para a Principal 2" }).click();
+
     const busy = page.locator('.turn-actions button[aria-busy="true"]');
-    await expect(busy.first()).toBeVisible();
-    const gaps = await busy.evaluateAll((buttons) =>
-      buttons.map((button) => {
-        const outer = button.getBoundingClientRect();
-        const inner = button.querySelector(".spinner")!.getBoundingClientRect();
-        return [
+    await expect(busy).toHaveText("Ir para a Principal 2");
+    await expect(page.getByRole("button", { name: "Encerrar o turno" })).toBeDisabled();
+    const fit = await busy.evaluate((button) => {
+      const outer = button.getBoundingClientRect();
+      const inner = button.querySelector(".spinner")!.getBoundingClientRect();
+      const board = document.querySelector(".board")!.getBoundingClientRect();
+      const mine = document.querySelector(".side:not(.opponent)")!.getBoundingClientRect();
+      return {
+        spinner: Math.min(
           inner.left - outer.left,
           inner.top - outer.top,
           outer.right - inner.right,
           outer.bottom - inner.bottom,
-          outer.width,
-          outer.height,
-          button.scrollWidth - button.clientWidth,
-          button.scrollHeight - button.clientHeight,
-        ].map(Math.round);
-      }),
-    );
-    expect(
-      Math.min(...gaps.flatMap((gap) => gap.slice(0, 4))),
-      JSON.stringify(gaps),
-    ).toBeGreaterThanOrEqual(1);
-    await expect(busy).toHaveCount(1);
+        ),
+        text: button.scrollWidth - button.clientWidth,
+        board: Math.ceil(mine.bottom) - Math.floor(board.bottom),
+      };
+    });
+    expect(fit.spinner, "folga do giro dentro do botão").toBeGreaterThanOrEqual(1);
+    expect(fit.text, "texto dentro do botão").toBeLessThanOrEqual(0);
+    expect(fit.board, "cartas dentro da mesa").toBeLessThanOrEqual(0);
     expect(await coveredBy(page, ".turn-actions .spinner")).toEqual(["visível"]);
   });
 }

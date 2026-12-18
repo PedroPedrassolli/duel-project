@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type MatchState } from "./api.ts";
 import { isCommandPrompt, noAttackers, phaseCommands } from "./commands.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -15,6 +16,7 @@ export function TurnActions(props: {
   onSkip?: () => void;
 }) {
   const { state } = props;
+  const [tapped, setTapped] = useState<string>();
   const prompt = state.status === "dueling" ? state.view.prompt : undefined;
   let content;
   if (state.status === "finished") {
@@ -26,16 +28,18 @@ export function TurnActions(props: {
   } else if (prompt && isCommandPrompt(prompt)) {
     content = (
       <>
-        {noAttackers(prompt) && (
-          <span className="turn-waiting">Nenhum monstro seu pode atacar agora.</span>
-        )}
+        {noAttackers(prompt) && <p className="turn-note">Nenhum monstro seu pode atacar agora.</p>}
         {phaseCommands(prompt).map((item) => (
           <BusyButton
             key={item.command}
             type="button"
             className={item.command === "end" ? "secondary" : "cta"}
-            busy={props.pending}
-            onClick={() => props.onAnswer({ command: item.command })}
+            busy={props.pending && tapped === item.command}
+            disabled={props.pending}
+            onClick={() => {
+              setTapped(item.command);
+              props.onAnswer({ command: item.command });
+            }}
           >
             {item.label}
           </BusyButton>

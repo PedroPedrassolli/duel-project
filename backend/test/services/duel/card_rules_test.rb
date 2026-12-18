@@ -18,9 +18,15 @@ class Duel::CardRulesTest < ActiveSupport::TestCase
   TRAP_HOLE = 4_206_964
   WALL_OF_REVEALING_LIGHT = 17_078_030
   DIABOLOS = 29_424_328
+  VOLCANIC_HAMMERER = 54_514_594
+  VOLCANIC_SLICER = 17_415_895
+  VOLCANIC_SHELL = 33_365_932
+  VOLCANIC_DOOMFIRE = 32_543_380
+  VOLCANIC_WALL = 100_000_290
   DECK_TOP = 38
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
+  GRAVE = Duel::Query::GRAVE
   SZONE = Duel::Query::SPELLS
   DECK = Duel::Query::DECK
   UP = DuelPuzzle::FACE_UP_ATTACK
@@ -143,5 +149,52 @@ class Duel::CardRulesTest < ActiveSupport::TestCase
     assert puzzle.deck_reversed
     assert_equal({ 0 => DuelPuzzle::FILLER, 1 => DARK_MAGICIAN }, announced)
     assert_equal [ DuelPuzzle::FILLER, DARK_MAGICIAN ], Duel::View.new(puzzle, 1).sides.pluck(:deck_top)
+  end
+
+  def volcanic_turn
+    puzzle = DuelPuzzle.new([ [ 1, VOLCANIC_HAMMERER, MZONE, 0, UP ], [ 1, VOLCANIC_SLICER, MZONE, 1, UP ],
+                              [ 1, VOLCANIC_SHELL, GRAVE, 0, UP ] ]).start
+    puzzle.choose(puzzle.next_prompt, command: "end")
+    [ puzzle, activate(puzzle, VOLCANIC_SLICER) ]
+  end
+
+  def attackers(puzzle, idle)
+    puzzle.choose(idle, command: "battle")
+    battle = puzzle.next_prompt
+    assert_equal :select_battlecmd, battle[:type]
+    battle[:attackable].pluck(:code)
+  end
+
+  it "depois do Volcanic Slicer resolver, o Hammerer ainda pode ser ativado ou ficar para atacar (report 13)" do
+    puzzle, window = volcanic_turn
+    assert_equal :select_chain, window[:type]
+    assert_equal [ VOLCANIC_HAMMERER ], window[:chains].pluck(:code)
+    assert_equal 7500, puzzle.query_field[0][:lp]
+
+    puzzle.choose(window, index: -1)
+    idle = puzzle.next_prompt
+    assert_includes idle[:activatable].pluck(:code), VOLCANIC_HAMMERER
+    assert_equal [ VOLCANIC_HAMMERER ], attackers(puzzle, idle)
+  end
+
+  it "ativar o Hammerer na janela depois do Slicer causa o dano e impede o ataque dele no turno (report 13)" do
+    puzzle, window = volcanic_turn
+    puzzle.choose(window, index: 0)
+    idle = puzzle.next_prompt
+
+    assert_equal 7300, puzzle.query_field[0][:lp]
+    assert_empty attackers(puzzle, idle)
+  end
+
+  it "o Volcanic Wall impede o ataque dos monstros de quem ativou no turno (report 14)" do
+    cards = [ [ 1, VOLCANIC_DOOMFIRE, MZONE, 0, UP ], [ 1, VOLCANIC_WALL, SZONE, 0, UP ] ]
+    puzzle = DuelPuzzle.new(cards).start
+    puzzle.choose(puzzle.next_prompt, command: "end")
+    assert_equal [ VOLCANIC_DOOMFIRE ], attackers(puzzle, puzzle.next_prompt)
+
+    puzzle = DuelPuzzle.new(cards).start
+    puzzle.choose(puzzle.next_prompt, command: "end")
+    idle = activate(puzzle, VOLCANIC_WALL)
+    assert_empty attackers(puzzle, idle)
   end
 end

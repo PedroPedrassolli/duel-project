@@ -115,6 +115,7 @@ export function DuelPage() {
             language,
           })
         : undefined,
+    chained: chain.length > 0,
     pending: answer.isPending,
     error: answer.error?.message,
     onAnswer: send,

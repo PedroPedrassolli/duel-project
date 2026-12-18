@@ -1,5 +1,5 @@
 import { type MatchState } from "./api.ts";
-import { isCommandPrompt, phaseCommands } from "./commands.ts";
+import { isCommandPrompt, noAttackers, phaseCommands } from "./commands.ts";
 import { BusyButton } from "../BusyButton.tsx";
 
 export function TurnActions(props: {
@@ -26,6 +26,9 @@ export function TurnActions(props: {
   } else if (prompt && isCommandPrompt(prompt)) {
     content = (
       <>
+        {noAttackers(prompt) && (
+          <span className="turn-waiting">Nenhum monstro seu pode atacar agora.</span>
+        )}
         {phaseCommands(prompt).map((item) => (
           <BusyButton
             key={item.command}

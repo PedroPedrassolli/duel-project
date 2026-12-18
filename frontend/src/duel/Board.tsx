@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { imageUrl } from "../catalog/cards.ts";
 import type { Pile, Props } from "./boardTypes.ts";
+import { CoinToss } from "./CoinToss.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
 import { PileDialog } from "./PileDialog.tsx";
 import { SideArea } from "./SideArea.tsx";
@@ -28,6 +29,7 @@ export function Board(props: Props) {
       <SideArea {...props} side={theirs} opponent onPile={setPile} />
       {track && <PhaseTrack {...props} />}
       <SideArea {...props} side={mine} onPile={setPile} />
+      <CoinToss event={props.coinToss} names={props.names} />
       <PileDialog {...props} pile={pile} onClose={() => setPile(null)} />
     </div>
   );

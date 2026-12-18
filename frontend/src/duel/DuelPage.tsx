@@ -28,7 +28,7 @@ import { DuelBar } from "./DuelBar.tsx";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
 import { useEmoteBubbles } from "./useEmoteBubbles.ts";
-import { coinTosses, lpChanges, useFreshEvents } from "./motion.ts";
+import { lastCoin, lpChanges, useFreshEvents } from "./motion.ts";
 import { useMotion } from "./motionSetting.ts";
 import { promptTitle } from "./PromptPanel.tsx";
 import { DuelSettings } from "./DuelSettings.tsx";
@@ -156,7 +156,7 @@ export function DuelPage() {
     },
     finished: !live,
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
-    coinTosses: motion === "off" ? undefined : coinTosses(fresh),
+    coinToss: motion === "off" ? undefined : lastCoin(fresh),
     actionable: actionablePlaces(state.view.prompt),
     emotes,
     chain,

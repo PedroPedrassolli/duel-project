@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coinTosses, lastId, lpChanges } from "./motion.ts";
+import { lastCoin, lastId, lpChanges } from "./motion.ts";
 
 test("lpChanges guarda a última mudança de PV de cada time", () => {
   const events = [
@@ -15,16 +15,15 @@ test("lpChanges guarda a última mudança de PV de cada time", () => {
   assert.equal(changes.get(0)?.kind, "cost");
 });
 
-test("coinTosses guarda a última moeda jogada por cada time", () => {
+test("lastCoin é a última moeda jogada, de qualquer time", () => {
   const events = [
     { id: 1, type: "coin", team: 0, results: [1] },
-    { id: 2, type: "dice", team: 0, results: [4] },
-    { id: 3, type: "coin", team: 0, results: [0, 1] },
+    { id: 2, type: "coin", team: 1, results: [0, 1] },
+    { id: 3, type: "dice", team: 0, results: [4] },
     { id: 4, type: "lp", team: 1, kind: "damage", amount: 500 },
   ];
-  const tosses = coinTosses(events);
-  assert.deepEqual([...tosses.keys()], [0]);
-  assert.deepEqual(tosses.get(0)?.results, [0, 1]);
+  assert.equal(lastCoin(events)?.id, 2);
+  assert.equal(lastCoin(events.slice(2)), undefined);
 });
 
 test("lastId é o maior id, ou 0 sem eventos", () => {

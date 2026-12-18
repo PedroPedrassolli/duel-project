@@ -10,6 +10,7 @@ import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { actionablePlaces } from "./actionable.ts";
 import { Board } from "./Board.tsx";
+import { CoinToss } from "./CoinToss.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
 import { commandsByPlace, isCommandPrompt } from "./commands.ts";
 import { DuelDetail } from "./DuelDetail.tsx";
@@ -156,7 +157,6 @@ export function DuelPage() {
     },
     finished: !live,
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
-    coinToss: motion === "off" ? undefined : lastCoin(fresh),
     actionable: actionablePlaces(state.view.prompt),
     emotes,
     chain,
@@ -210,6 +210,7 @@ export function DuelPage() {
         )}
       </DuelBar>
       <Board {...boardProps} track={!sideColumn} />
+      <CoinToss event={motion === "off" ? undefined : lastCoin(fresh)} names={names} />
       <DuelDetail
         code={selected}
         cards={cards}

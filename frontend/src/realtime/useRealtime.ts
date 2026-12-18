@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BaseRealtime, FetchRequest, WebSocketTransport } from "ably/modular";
 import type { TokenRequest } from "ably";
-import { noteRealtime } from "../report/journal.ts";
+import { noteRealtime, noteRealtimeIssue } from "../report/journal.ts";
 import { realtimeToken, tokenWorthRetrying } from "./api.ts";
 
 export type RealtimeMode = "connecting" | "live" | "polling";
@@ -34,6 +34,7 @@ export function useRealtime(
 
     function start() {
       realtimeToken().then(connect, (error: unknown) => {
+        noteRealtimeIssue(`token: ${String(error)}`);
         goPolling();
         if (!stopped && tokenWorthRetrying(error)) {
           retryTimer = window.setTimeout(start, TOKEN_RETRY_MS);
@@ -57,12 +58,20 @@ export function useRealtime(
       });
       client.connection.on((change) => {
         if (change.current === "connected") setMode("live");
-        else if (change.current !== "connecting") setMode("polling");
+        else if (change.current !== "connecting") {
+          noteRealtimeIssue(
+            `${change.current}: ${change.reason ? String(change.reason) : "sem motivo"}`,
+          );
+          setMode("polling");
+        }
       });
       client.channels
         .get(`private:user:${userId}`)
         .subscribe((message) => handler.current(message.name ?? "", message.data))
-        .catch(goPolling);
+        .catch((error: unknown) => {
+          noteRealtimeIssue(`canal: ${String(error)}`);
+          goPolling();
+        });
     }
 
     start();

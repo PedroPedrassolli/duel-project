@@ -23,6 +23,13 @@ class BugReports::ContextTest < ActiveSupport::TestCase
     assert_equal "/salas/:code", BugReports::Context.call({ "route" => "/salas/ABC234" })["route"]
   end
 
+  it "guarda o motivo do tempo real como texto" do
+    raw = { "realtime" => false, "realtime_issue" => "failed: wss://main.realtime.ably.net/?token=abc" }
+
+    assert_equal({ "realtime" => false, "realtime_issue" => "failed: wss://main.realtime.ably.net/?token=[apagado]" },
+                 BugReports::Context.call(raw))
+  end
+
   it "contexto que não é objeto vira vazio" do
     assert_equal({}, BugReports::Context.call(nil))
     assert_equal({}, BugReports::Context.call([ { "screen" => "Loja" } ]))

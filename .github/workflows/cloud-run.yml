@@ -29,6 +29,7 @@ jobs:
       actions: write
       contents: read
       id-token: write
+      issues: write
     steps:
       - name: Conferir a configuração
         id: config
@@ -120,6 +121,25 @@ jobs:
 
       - name: Pedir a conferência do Uptime
         if: github.event_name == 'workflow_dispatch'
-        run: gh workflow run uptime.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: gh workflow run uptime.yml --repo "$GITHUB_REPOSITORY" --ref main -f publicado="$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ github.token }}
+
+      - name: Avisar a falha do deploy
+        if: failure() && github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DETAILS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create deploy --color B60205 --description "Deploy de produção com falha" 2>/dev/null || true
+          short="${GITHUB_SHA:0:7}"
+          body="$(printf 'O Cloud Run não conseguiu publicar o commit %s na produção. O site continua na versão anterior.\n\nDetalhes e logs: %s' "$GITHUB_SHA" "$DETAILS")"
+          issue=$(gh issue list --label deploy --state open --json number --jq '.[0].number')
+          if [ -z "$issue" ]; then
+            gh issue create --label deploy --title "Deploy de produção falhou ($short)" --body "$body"
+          elif gh issue view "$issue" --json body,comments --jq '.body, .comments[].body' | grep -q "$GITHUB_SHA"; then
+            echo "A issue #$issue já fala do commit $short."
+          else
+            gh issue comment "$issue" --body "$body"
+          fi

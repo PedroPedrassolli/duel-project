@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import {
   expectAccessible,
   mockSession,
@@ -2197,6 +2197,69 @@ test("se o computador vence na jogada, o resultado só abre depois do último pa
   await page.clock.runFor(2000);
   await expect(page.getByRole("dialog", { name: "Chumley venceu." })).toBeVisible();
 });
+
+const BOT_DRAW = { id: 18, type: "draw", team: 1, count: 1 };
+const ARCANA = { code: 62892347, controller: 1, location: 4, sequence: 1, position: 1 };
+const BOT_COIN = { id: 23, type: "coin", team: 1, results: [1] };
+const MY_COIN = { id: 24, type: "coin", team: 0, results: [0] };
+const BOT_VIEW = { ...STATE.view, phase: "main1", waiting_for: undefined, sides: [MINE, SUMMONED] };
+const COIN_TURN = {
+  ...AGAINST_BOT,
+  frames: [
+    { step: 4, view: { ...BOT_VIEW, events: [BOT_DRAW, SUMMON] } },
+    {
+      step: 5,
+      view: {
+        ...BOT_VIEW,
+        events: [
+          { id: 22, type: "chain", link: 1, ...ARCANA },
+          BOT_COIN,
+          { id: 25, type: "hint", kind: "coin", value: 62, ...ARCANA },
+        ],
+      },
+    },
+  ],
+  view: {
+    ...AGAINST_BOT.view,
+    events: [BOT_DRAW, SUMMON, { id: 22, type: "chain", link: 1, ...ARCANA }, BOT_COIN, MY_COIN],
+  },
+};
+
+async function expectOnTop(toss: Locator) {
+  await expect(toss).toBeInViewport({ ratio: 1 });
+  const onTop = await toss.evaluate((element: HTMLElement) => {
+    const box = element.getBoundingClientRect();
+    element.style.pointerEvents = "auto";
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    element.style.pointerEvents = "";
+    return element.contains(hit);
+  });
+  expect(onTop).toBe(true);
+}
+
+const COIN_SIZES: [number, number][] = [
+  [390, 844],
+  [844, 390],
+  [1280, 720],
+];
+for (const [width, height] of COIN_SIZES) {
+  test(`no duelo contra o computador, a moeda aparece na frente de tudo em ${width}x${height} (GXP-262)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await endTurnAgainstBot(page, COIN_TURN);
+
+    await page.clock.runFor(1000);
+    const theirs = page.locator(".side.opponent .coin-toss");
+    await expect(theirs.locator(".coin")).toHaveText(["Cara"]);
+    await expectOnTop(theirs);
+
+    await page.clock.runFor(1000);
+    const mine = page.locator(".side:not(.opponent) .coin-toss");
+    await expect(mine.locator(".coin")).toHaveText(["Coroa"]);
+    await expectOnTop(mine);
+  });
+}
 
 test("o duelo que a moderação encerrou diz isso, sem vencedor", async ({ page }) => {
   const match = await mockMatch(page);

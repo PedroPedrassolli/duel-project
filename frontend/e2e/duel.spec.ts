@@ -2323,11 +2323,10 @@ async function coveredBy(page: Page, selector: string) {
     return [...document.querySelectorAll<HTMLElement>(selector)].map((target) => {
       target.style.pointerEvents = "auto";
       const box = target.getBoundingClientRect();
-      const points = [
-        [box.left + box.width / 2, box.top + box.height / 2],
-        [box.left + 2, box.top + 2],
-        [box.right - 2, box.bottom - 2],
-      ];
+      const points = [0.25, 0.5, 0.75].map((part) => [
+        box.left + box.width * part,
+        box.top + box.height * part,
+      ]);
       for (const [x, y] of points) {
         const top = document.elementFromPoint(x!, y!);
         if (!top || !(top === target || target.contains(top))) return name(top);

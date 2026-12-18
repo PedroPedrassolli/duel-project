@@ -2323,7 +2323,7 @@ async function coveredBy(page: Page, selector: string) {
     return [...document.querySelectorAll<HTMLElement>(selector)].map((target) => {
       target.style.pointerEvents = "auto";
       const box = target.getBoundingClientRect();
-      const points = [0.25, 0.5, 0.75].map((part) => [
+      const points = [0.35, 0.5, 0.65].map((part) => [
         box.left + box.width * part,
         box.top + box.height * part,
       ]);

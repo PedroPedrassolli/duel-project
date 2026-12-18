@@ -15,6 +15,8 @@ test("o selo da carta mostra só o valor; o rótulo diz o que ele é", () => {
     [{ kind: "card", value: 99 }, "Carta 99", "Carta declarada: Carta 99"],
     [{ kind: "race", value: 0x2000 }, "Dragão", "Tipo declarado: Dragão"],
     [{ kind: "attribute", value: 0x20 }, "TREVAS", "Atributo declarado: TREVAS"],
+    [{ kind: "coin", value: 62 }, "Cara", "Resultado da moeda: Cara"],
+    [{ kind: "coin", value: 63 }, "Coroa", "Resultado da moeda: Coroa"],
   ] as const;
   for (const [hint, value, label] of cases) {
     assert.equal(cardHintValue(hint, names), value);

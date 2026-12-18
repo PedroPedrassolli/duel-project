@@ -97,6 +97,21 @@ class Duel::EventsTest < ActiveSupport::TestCase
     ], events
   end
 
+  it "lê na carta o resultado da moeda que vale enquanto ela fica no campo (GXP-258)" do
+    events = subject.from([
+      engine_message(160, loc(0, 4, 1, 1) + [ 6, 62 ].pack("CQ<")),
+      engine_message(160, loc(1, 4, 0, 1) + [ 6, 63 ].pack("CQ<")),
+      engine_message(160, loc(0, 4, 1, 1) + [ 7, 62 ].pack("CQ<")),
+      engine_message(160, loc(0, 4, 2, 1) + [ 7, 9 << 20 ].pack("CQ<"))
+    ])
+
+    assert_equal [
+      { type: "hint", **at(0, 4, 1, 1), kind: "coin", value: 62 },
+      { type: "hint", **at(1, 4, 0, 1), kind: "coin", value: 63 },
+      { type: "hint", **at(0, 4, 1, 1), kind: "coin", value: 0 }
+    ], events
+  end
+
   it "carta do Deck revelada a um só jogador fica escondida do outro; a revelada aos dois, não (GXP-236)" do
     reveal = { type: "reveal", team: 1, cards: [ { code: 9, controller: 0, location: 1, sequence: 27 }, { code: 8, controller: 0, location: 2, sequence: 0 } ] }
 

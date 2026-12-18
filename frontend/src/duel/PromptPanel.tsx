@@ -17,6 +17,8 @@ import { placeLabel } from "./zones.ts";
 
 type Props = PromptProps;
 
+const COIN_CALL = 552;
+
 const POSITIONS: [number, string][] = [
   [0x1, "Ataque, com a face para cima"],
   [0x2, "Ataque, com a face para baixo"],
@@ -52,7 +54,7 @@ export function promptTitle(prompt: Prompt, props: Omit<Props, "prompt">) {
     case "select_yesno":
       return (prompt.text as string) ?? systemText(prompt.description) ?? "Confirmar?";
     case "select_option":
-      return "Escolha uma opção";
+      return Number(prompt.hint) === COIN_CALL ? hintText(prompt) : "Escolha uma opção";
     case "select_position":
       return hintText(prompt) ?? "Em que posição?";
     case "select_card":

@@ -157,6 +157,7 @@ export function describe(event: DuelEvent, ctx: Context): string | null {
     }
     case "hint": {
       const hint = { kind: event.kind, value: Number(event.value) } as CardHint;
+      if (hint.kind === "coin" && hint.value === 0) return null;
       return `${cardHintLabel(hint, ctx, cardName(event.code, ctx))}.`;
     }
     case "coin":

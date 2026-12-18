@@ -18,6 +18,8 @@ class Duel::CardRulesTest < ActiveSupport::TestCase
   TRAP_HOLE = 4_206_964
   WALL_OF_REVEALING_LIGHT = 17_078_030
   DIABOLOS = 29_424_328
+  TIME_WIZARD = 71_625_222
+  ARCANA_FORCE_FOOL = 62_892_347
   DECK_TOP = 38
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
@@ -66,6 +68,31 @@ class Duel::CardRulesTest < ActiveSupport::TestCase
     top = puzzle.query_location(1, DECK).size - 1
     assert_equal [ [ DuelPuzzle::FILLER, 1, DECK, top ] ], Duel::Events.revealed(puzzle.messages, 0).map(&:values)
     assert_empty Duel::Events.revealed(puzzle.messages, 1)
+  end
+
+  it "o Mago do Tempo pede cara ou coroa antes de jogar a moeda (GXP-258)" do
+    puzzle = DuelPuzzle.new([ [ 0, TIME_WIZARD, MZONE, 0, UP ] ]).start
+    call = activate(puzzle, TIME_WIZARD)
+
+    assert_equal [ :select_option, 0, [ 60, 61 ] ], call.values_at(:type, :player, :options)
+    assert_equal 552, Duel::MessageParser.select_hint(puzzle.messages, call)
+    puzzle.choose(call, index: 0)
+    puzzle.next_prompt
+    tosses = Duel::Events.from(puzzle.messages).select { |event| event[:type] == "coin" }
+    assert_equal [ [ 0, 1 ] ], tosses.map { |toss| [ toss[:team], toss[:results].size ] }
+  end
+
+  it "a Força Arcana mostra na carta se a moeda deu cara ou coroa (GXP-258)" do
+    puzzle = DuelPuzzle.new([ [ 0, ARCANA_FORCE_FOOL, HAND, 0, DOWN ] ]).start
+    idle = puzzle.next_prompt
+    puzzle.choose(idle, command: "summon", index: idle[:summonable].index { |card| card[:code] == ARCANA_FORCE_FOOL })
+    puzzle.next_prompt
+    events = Duel::Events.from(puzzle.messages)
+    coin = events.find { |event| event[:type] == "coin" }
+    hint = events.find { |event| event[:type] == "hint" }
+
+    assert_equal [ 0, MZONE, "coin" ], hint.values_at(:controller, :location, :kind)
+    assert_equal coin[:results].first == 1 ? 62 : 63, hint[:value]
   end
 
   it "equipamento só vai para monstro com a face para cima" do

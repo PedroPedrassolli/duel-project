@@ -20,6 +20,9 @@ module Duel
     HAND_RES = 133
     CARD_HINT = 160
     HINTS = { 1 => "turn", 2 => "card", 3 => "race", 4 => "attribute", 5 => "number" }.freeze
+    DESC_ADD = 6
+    DESC_REMOVE = 7
+    COIN_EFFECTS = [ 62, 63 ].freeze
 
     DECK = 0x01
     HAND = 0x02
@@ -96,8 +99,16 @@ module Duel
 
     def hint_event(reader)
       place = reader.location
-      kind = HINTS[reader.u8]
-      { type: "hint", **place, kind:, value: reader.u64 } if kind
+      type = reader.u8
+      value = reader.u64
+      return coin_hint(place, type, value) if [ DESC_ADD, DESC_REMOVE ].include?(type)
+
+      kind = HINTS[type]
+      { type: "hint", **place, kind:, value: } if kind
+    end
+
+    def coin_hint(place, type, effect)
+      { type: "hint", **place, kind: "coin", value: type == DESC_ADD ? effect : 0 } if COIN_EFFECTS.include?(effect)
     end
 
     def hands_event(hands) = { type: "hands", hands: [ hands & 0b11, hands >> 2 ] }

@@ -8,7 +8,7 @@ import type { RealtimeMode } from "../realtime/useRealtime.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type CardHint = {
-  kind: "turn" | "card" | "race" | "attribute" | "number";
+  kind: "turn" | "card" | "race" | "attribute" | "number" | "coin";
   value: number;
 };
 

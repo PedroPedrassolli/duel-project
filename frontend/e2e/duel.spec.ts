@@ -2346,6 +2346,7 @@ for (const [width, height] of SCREENS) {
     const hand = Array.from({ length: 5 }, () => ({ code: 46986414 }));
     const view = {
       ...STATE.view,
+      events: [],
       sides: STATE.view.sides.map((side) => (side.team === 0 ? { ...side, hand } : side)),
     };
     match.set({ ...STATE, view });
@@ -2390,15 +2391,22 @@ for (const [width, height] of SCREENS) {
       buttons.map((button) => {
         const outer = button.getBoundingClientRect();
         const inner = button.querySelector(".spinner")!.getBoundingClientRect();
-        return Math.min(
+        return [
           inner.left - outer.left,
           inner.top - outer.top,
           outer.right - inner.right,
           outer.bottom - inner.bottom,
-        );
+          outer.width,
+          outer.height,
+          button.scrollWidth - button.clientWidth,
+          button.scrollHeight - button.clientHeight,
+        ].map(Math.round);
       }),
     );
-    expect(Math.min(...gaps), JSON.stringify(gaps)).toBeGreaterThanOrEqual(0);
+    expect(
+      Math.min(...gaps.flatMap((gap) => gap.slice(0, 4))),
+      JSON.stringify(gaps),
+    ).toBeGreaterThanOrEqual(1);
     await expect(busy).toHaveCount(1);
     expect(await coveredBy(page, ".turn-actions .spinner")).toEqual(["visível"]);
   });

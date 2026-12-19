@@ -31,10 +31,8 @@ export function ChallengerHero({
       <div className="hero-text">
         {next ? (
           <>
-            <h2 id="hero-title">
-              <span className="hero-kicker">
-                Próximo desafiante<span className="visually-hidden">:</span>
-              </span>{" "}
+            <h2 id="hero-title" aria-label={`Próximo desafiante: ${next.name}`}>
+              <span className="hero-kicker">Próximo desafiante</span>
               <span className="hero-name">{next.name}</span>
             </h2>
             <p className="muted">{next.description}</p>

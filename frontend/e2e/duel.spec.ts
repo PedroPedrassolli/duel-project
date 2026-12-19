@@ -434,6 +434,23 @@ test("a escolha logo depois de uma carta revelada mostra a carta e o texto dela 
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { index: 1 } }]);
 });
 
+test("a mesa não pula quando o duelo acaba, no celular (GXP-266)", async ({ page }) => {
+  await page.setViewportSize({ width: 384, height: 755 });
+  const match = await mockMatch(page);
+  const soon = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+  match.set({ ...STATE, deadline_at: soon(1), ends_at: soon(40) });
+  await page.goto("/duelo/5");
+  const board = page.locator(".board");
+  await expect(page.getByRole("timer").first()).toBeVisible();
+  const before = await board.boundingBox();
+
+  match.set({ ...STATE, status: "finished", winner_team: 0 });
+  await expect(page.getByText("Fim do duelo no turno 3.")).toBeVisible();
+  const after = await board.boundingBox();
+  expect(after?.y).toBe(before?.y);
+  expect(after?.height).toBe(before?.height);
+});
+
 test("do resultado, volta para a sala reaberta sem cair de novo na mesa", async ({ page }) => {
   const match = await mockMatch(page);
   const seat = { ready: true, deck_chosen: true };

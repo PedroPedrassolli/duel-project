@@ -1,7 +1,7 @@
 # ADR 0007: API do catálogo
 
 - **Data:** 07/11/2026
-- **Situação:** aceita (GXP-27).
+- **Situação:** aceita (GXP-27). Cache revisto no Cloud Run, sem CDN (GXP-266).
 
 ## Contexto
 
@@ -40,17 +40,16 @@ mesmo domínio e no mesmo repositório.
    `/api/cards/details` traz o detalhe de todas as cartas, pelo id, sem o que a lista já
    tem (GXP-121): o front baixa em segundo plano logo depois da lista, e o texto de qualquer
    carta aparece na hora; o detalhe de uma carta sozinha fica como plano B.
-5. **Cache:** `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=2592000`
-   e ETag pela versão dos dados (um resumo do conteúdo) junto com os parâmetros. Pedido com
-   `If-None-Match` igual recebe 304. A cópia velha vale 30 dias na CDN (era 1 dia até
-   15/11/2026): o servidor desliga depois de 5 minutos parado e leva uns 4 s para acordar,
-   e quem voltava depois de mais de 25 horas esperava isso e mais a montagem do catálogo.
-   A Vercel tira o `s-maxage` e o `stale-while-revalidate` do que chega ao navegador; ele
-   fica só com os 5 minutos. Não vale contornar isso: com `stale-while-revalidate`, o
-   Safari baixa a lista inteira de novo em vez de receber 304 (bug 275248 do WebKit).
-   Além disso, o front guarda a última lista e os textos no navegador (Cache Storage,
-   GXP-122): na volta ao site, a tela abre com essa cópia, sem esperar o servidor acordar
-   nem a CDN de um deploy novo, e troca pela resposta nova quando ela chega.
+5. **Cache:** `Cache-Control: public, max-age=300` e ETag pela versão dos dados (um resumo
+   do conteúdo) junto com os parâmetros. Pedido com `If-None-Match` igual recebe 304.
+   No Cloud Run não há CDN na frente (ADR 0025): o cabeçalho chega inteiro ao navegador.
+   Por isso nada de `s-maxage` nem de `stale-while-revalidate`: com o segundo, o Safari
+   baixa a lista inteira de novo em vez de receber 304 (bug 275248 do WebKit). Na Vercel
+   (até 16/12/2026) a CDN guardava a cópia por 1 hora e a velha por 30 dias, e tirava os
+   dois do que chegava ao navegador; no Cloud Run uma instância fica sempre ligada, então
+   não há servidor frio para esconder. O front guarda a última lista e os textos no
+   navegador (Cache Storage, GXP-122): na volta ao site, a tela abre com essa cópia e troca
+   pela resposta nova quando ela chega.
 6. **Formato:** `{ data, meta }` (`meta.total` e `meta.version`); erro como
    `{ error: { status, message } }`. Campo vazio não vai na resposta. Os valores ficam como
    a Yugipedia escreve (`Monster`, `DARK`, `Fiend`, `ultra_rare`); a tela traduz. O id é o do
@@ -59,12 +58,9 @@ mesmo domínio e no mesmo repositório.
 ## Consequências
 
 - Uma importação nova aparece em até 30 s no Rails (GXP-120: uma consulta barata confere se
-  o banco mudou, e o catálogo só é remontado quando muda), 1 hora na CDN (a partir da
-  segunda visita, porque a primeira recebe a cópia velha e dispara a busca da nova) e 5
-  minutos no navegador. Cada deploy tem a própria CDN, que começa vazia: o primeiro pedido
-  depois de um deploy espera o servidor.
-- Cada visitante sem cache baixa uns 84 KB da lista inteira; com a CDN, a função quase não
-  roda, e o banco é lido de novo só quando o catálogo muda. Ao subir, o servidor já monta o
-  catálogo em segundo plano.
+  o banco mudou, e o catálogo só é remontado quando muda) e em até 5 minutos no navegador.
+- Cada visitante sem cache baixa a lista inteira (135 KB com gzip em 18/12/2026); depois,
+  cada visita confere a versão e recebe 304 sem corpo. O banco é lido de novo só quando o
+  catálogo muda. Ao subir, o servidor já monta o catálogo em segundo plano.
 - Mudar um filtro ou um campo é mudar o contrato com o front: os dois mudam juntos, com os
   testes de request de cada rota.

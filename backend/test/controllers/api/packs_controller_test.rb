@@ -16,7 +16,7 @@ class Api::PacksControllerTest < ActionDispatch::IntegrationTest
       _(packs.map { |pack| pack["card_ids"].size }).must_equal(packs.pluck("card_count"))
       _(packs[1]["card_ids"]).must_equal PackCard.where(pack_id: packs[1]["id"]).pluck(:card_id)
       _(packs.flat_map(&:keys).uniq).wont_include "availability"
-      _(response.headers["Cache-Control"]).must_include "s-maxage=3600"
+      _(response.headers["Cache-Control"]).must_equal "max-age=300, public"
     end
 
     it "cada pacote tem a capa da loja: a carta mais rara que tem imagem, sem repetir a de outro" do

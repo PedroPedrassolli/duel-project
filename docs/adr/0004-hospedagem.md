@@ -2,6 +2,8 @@
 
 - **Data:** 07/11/2026
 - **Situação:** aceita (GXP-8). O banco, o e-mail e o backup entram na F2; as imagens, na F1.
+  A parte da Vercel foi substituída pelos ADRs 0024 (Oracle) e 0025 (Cloud Run) em dezembro
+  de 2026; o resto (Supabase, Cloudflare Pages, Brevo, Ably e backup) continua valendo.
 
 ## Contexto
 

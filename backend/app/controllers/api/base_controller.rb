@@ -67,7 +67,7 @@ class Api::BaseController < ApplicationController
   end
 
   def catalog_stale?
-    expires_in 5.minutes, public: true, "s-maxage": 1.hour.to_i, stale_while_revalidate: 30.days.to_i
+    expires_in 5.minutes, public: true
     stale?(etag: [ snapshot.version, request.query_string ], public: true)
   end
 

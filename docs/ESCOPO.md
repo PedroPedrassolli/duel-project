@@ -254,7 +254,7 @@ React (Caddy)  ──HTTP /api──▶ Rails 8 API (mesmo serviço no Cloud Run
 
 ### 5.6 API (REST JSON, prefixo `/api`)
 - **Contas:** `session`, `registrations`, `email_verification`, `password`, `me` (`export`, `profile`, `avatar`, `dp` e a exclusão da conta).
-- **Cartas e decks:** `cards` (+ `details`, os textos), `packs`, `banlists` (o catálogo inteiro, com cache na CDN: ADR 0007), `collection` (+ `seen`), `decks` (CRUD + `validate`, `import`, `export`).
+- **Cartas e decks:** `cards` (+ `details`, os textos), `packs`, `banlists` (o catálogo inteiro, com cache no navegador e ETag: ADR 0007), `collection` (+ `seen`), `decks` (CRUD + `validate`, `import`, `export`).
 - **Loja:** `shop` (o que está à venda hoje, `purchases`, `codes`, `seen`, `converter`, `converter/groups/:amount`, `conversions`).
 - **Partidas:** `rooms` (lista, criar, `join`, `leave`, `ready`, `hand`, `first`, `kick`); `matches` (a lista dos replays, o estado, `responses`, `surrender`, `emotes`, `settings`, `replay`); `characters` (`duels`; `recipe`: GET confere o que falta sem criar nada, POST cria o deck).
 - **Outros:** `realtime/token`, `challenges`, `missions`, `bug_reports`, `vitals` (as medidas de desempenho de cada tela visitada, ADR 0023), `admin/*` (`users` com `ban`, `unban` e `dp`; `matches/:id/finish`; `actions`; `bug_reports`; `settings`; `vitals`; `confirmation`).

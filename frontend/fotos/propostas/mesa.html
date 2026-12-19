@@ -6,7 +6,7 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(90% 80% at 5
 .duel { display: grid; grid-template-columns: 290px minmax(0, 1fr) 320px; gap: 14px; height: 100vh; padding: 12px; }
 .panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px; border-radius: 16px; background: rgb(11 13 34 / .88); box-shadow: inset 0 0 0 1px var(--line); }
 .exit { font: 600 13px Sora; color: var(--muted); }
-.lbl { font: 600 11.5px Sora; letter-spacing: .1em; text-transform: uppercase; color: var(--arcane); }
+.lbl { font: 600 12px Sora; letter-spacing: .1em; text-transform: uppercase; color: var(--arcane); }
 .cardbig { padding: 5px; border-radius: 11px; background: linear-gradient(160deg, #2c2470, #0e0c2a); box-shadow: 0 0 0 1px rgb(116 100 230 / .4), 0 18px 40px rgb(0 0 0 / .55); }
 .cardbig img { display: block; width: 100%; border-radius: 7px; }
 .cname { margin: 0; font: 400 18px/1.2 "Marcellus SC"; color: var(--title); }
@@ -15,7 +15,7 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(90% 80% at 5
 .stats { display: flex; gap: 14px; font: 700 15px Sora; align-items: baseline; }
 .up { font: 700 11px Sora; padding: 1px 6px; border-radius: 6px; background: rgb(111 224 176 / .15); color: var(--green); }
 .txt { margin: 0; font-size: 13px; line-height: 1.45; color: #cfd2f0; overflow: auto; }
-.lang { display: flex; gap: 4px; font: 600 12px Sora; } .lang a { padding: 3px 8px; border-radius: 6px; color: var(--muted); } .lang a.on { background: var(--panel-2); color: var(--text); }
+.lang { display: flex; gap: 4px; font: 600 12px Sora; } .lang a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 6px; color: var(--muted); } .lang a.on { background: var(--panel-2); color: var(--text); }
 .hint { margin-top: auto; color: var(--muted); font-size: 12.5px; }
 
 .board { position: relative;  display: grid; grid-template-rows: auto auto 1fr auto auto; justify-items: center; min-height: 0; }
@@ -70,7 +70,7 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(90% 80% at 5
 .log li { display: flex; gap: 8px; align-items: center; }
 .log li img, .log li .back { width: 22px; flex: none; border-radius: 3px; }
 .log li.o { color: #ffc2c8; }
-.log .turn { font: 600 11px Sora; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.log .turn { font: 600 12px Sora; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tools .btn { min-height: 38px; font-size: 13px; padding: 0 10px; }
 .tools .quit { color: #ffb3bc; border-color: rgb(255 96 112 / .4); }
 .mobilebar { display: none; }
@@ -79,23 +79,23 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(90% 80% at 5
   .duel { grid-template-columns: 1fr; height: auto; padding: 8px 8px 150px; gap: 8px; }
   .duel > .panel:first-child, .duel > .panel:last-child { display: none; }
   .mtop { display: flex !important; }
-  .field { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto auto 30px auto auto; gap: 4px; width: 100%; transform: none; }
+  .field { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto auto 44px auto auto; gap: 4px; width: 100%; transform: none; }
   .z { aspect-ratio: 59 / 86; } .z .tag { display: none; }
-  .phases { overflow-x: auto; justify-content: flex-start; gap: 4px; font-size: 11px; height: 28px; } .phases span { flex: none; padding: 4px 8px; }
+  .phases { overflow-x: auto; justify-content: flex-start; gap: 4px; font-size: 12px; height: 44px; } .phases span { flex: none; display: grid; place-items: center; min-height: 36px; padding: 0 10px; }
   .plate { padding: 6px 10px; } .plate .pv { font-size: 22px; } .plate .med { width: 36px; height: 36px; }
   .ohand .back { width: 40px; } .hand { height: 86px; } .hand img { width: 62px; margin: 0 -5px; }
-  .atk { font-size: 10px; padding: 0 4px; } .link { width: 18px; height: 18px; font-size: 10px; }
-  .dmg { right: 38%; top: 30px; font-size: 18px; } .emote { display: none; }
+  .atk { font-size: 12px; padding: 0 4px; } .link { width: 20px; height: 20px; font-size: 12px; }
+  .dmg { right: 12px; top: 66px; font-size: 18px; } .emote { display: none; }
   .mobilebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 12px 18px; background: rgb(5 6 15 / .96); border-top: 1px solid var(--line); }
   .mobilebar .what { font-size: 12.5px; line-height: 1.3; color: #cfd2f0; } .mobilebar .what b { display: block; font: 400 15px "Marcellus SC"; color: var(--title); }
   .mobilebar .timer { display: inline-block; margin-top: 4px; }
-  .mobilebar .btn { min-height: 42px; padding: 0 14px; }
+  .mobilebar .btn { min-height: 48px !important; padding: 0 16px; }
 }
 .mtop { display: none; justify-content: space-between; align-items: center; padding: 4px 4px 0; font: 600 12px Sora; color: var(--muted); }
 </style></head><body>
 <div class="duel">
   <aside class="panel">
-    <a class="exit">← Sair da mesa (o duelo continua)</a>
+    <a class="exit lnk">← Sair da mesa (o duelo continua)</a>
     <span class="lbl">Último lance de Syrus</span>
     <div class="cardbig"><img data-card="44729197" data-size="g"></div>
     <h2 class="cname">Steamroid</h2>
@@ -117,7 +117,7 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(90% 80% at 5
     <div class="hand"><img class="play" data-card="20721928"><img data-card="83764718"><img class="play" data-card="21844576"><img data-card="213326"></div>
   </section>
   <aside class="panel">
-    <section class="box status"><small>Sua vez · Turno 4</small><h2>Fase de Batalha</h2><div class="timers"><span class="timer urgent">Resposta 0:12</span><span class="timer">Duelo 18:20</span></div><p>Escolha o alvo do Flame Wingman, ou ataque direto se o campo dele estiver vazio.</p><div class="two"><a class="btn">Principal 2</a><a class="btn main">Passar a vez</a></div><p style="margin:10px 0 0;display:flex;justify-content:space-between;gap:8px;white-space:nowrap"><a class="all">Todas as jogadas</a><span class="normal">Invocação normal: usada</span></p></section>
+    <section class="box status"><small>Sua vez · Turno 4</small><h2>Fase de Batalha</h2><div class="timers"><span class="timer urgent">Resposta 0:12</span><span class="timer">Duelo 18:20</span></div><p>Escolha o alvo do Flame Wingman, ou ataque direto se o campo dele estiver vazio.</p><div class="two"><a class="btn">Principal 2</a><a class="btn main">Passar a vez</a></div><p style="margin:10px 0 0;display:flex;justify-content:space-between;gap:8px;white-space:nowrap"><a class="all lnk">Todas as jogadas</a><span class="normal">Invocação normal: usada</span></p></section>
     <section class="box chain"><h3>Corrente</h3><span>vazia</span></section>
     <section class="box log"><h3>Histórico</h3><ol>
       <li class="turn">Turno 4 · você</li>
@@ -139,7 +139,7 @@ const img = (c) => `<img data-card="${c}">`;
 const rows = [
   z("pile", B("azul"), 'data-n="28"') + z("") + z("") + z("", B("azul") + '<span class="link">1</span>') + z("") + z("") + z("pile", B("azul"), 'data-n="1"'),
   z("pile", img(18325492), 'data-n="2"') + z("") + z("def tgt", B("azul")) + z("tgt", img(44729197) + '<span class="atk">1800</span>') + z("") + z("") + z("", "", ""),
-  '<div class="phases"><span>Compra</span><span>Apoio</span><span>Principal 1</span><span class="now">Batalha</span><span class="can">Principal 2</span><span class="can">Final</span></div>',
+  '<div class="phases" tabindex="0" aria-label="Fases do turno"><span>Compra</span><span>Apoio</span><span>Principal 1</span><span class="now">Batalha</span><span class="can">Principal 2</span><span class="can">Final</span></div>',
   z("", img(24094653)) + z("") + z("sel", img(35809262) + '<span class="atk buff">2600</span>') + z("") + z("def", img(84327329) + '<span class="atk">2000</span>') + z("") + z("pile", img(58932615), 'data-n="3"'),
   z("pile", B("roxo"), 'data-n="3"') + z("") + z("lit", B("roxo")) + z("") + z("") + z("") + z("pile", B("roxo"), 'data-n="31"'),
 ];

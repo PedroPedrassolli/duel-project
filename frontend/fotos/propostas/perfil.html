@@ -16,11 +16,11 @@
 .duel div span { display: block; color: var(--muted); font-size: 13px; }
 .set { display: grid; gap: 14px; }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #080a1c; }
-.seg a { flex: 1; padding: 8px; border-radius: 7px; text-align: center; font: 600 13px Sora; color: var(--muted); }
+.seg a { flex: 1; display: grid; place-items: center; min-height: 36px; padding: 0 8px; border-radius: 7px; text-align: center; font: 600 13px Sora; color: var(--muted); }
 .seg a.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px rgb(116 100 230 / .5); }
 @media (max-width: 700px) {
   .card { grid-template-columns: 76px 1fr; gap: 14px; padding: 16px; } .big { width: 76px; height: 76px; } .card h2 { font-size: 24px; } .card .btn { grid-column: 1 / -1; }
-  .nums { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; }
+  .nums { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } .seg a { min-height: 44px; }
 }
 </style></head><body>
 <main>
@@ -29,9 +29,9 @@
   <div class="nums"><div class="panel"><b>38</b><small>vitórias</small></div><div class="panel"><b>14</b><small>derrotas</small></div><div class="panel"><b style="color:var(--mana)">1.234</b><small>DP</small></div><div class="panel"><b>54</b><small>cartas</small></div></div>
   <div class="cols">
     <section class="panel box"><h3>Duelos e progresso</h3>
-      <div class="duel"><span class="w">Vitória</span><div>contra Syrus<span>hoje, 14:20 · 6 turnos</span></div><a class="btn" style="min-height:36px">Replay</a></div>
-      <div class="duel"><span class="l">Derrota</span><div>contra KaibaFan<span>ontem, 21:05 · 11 turnos</span></div><a class="btn" style="min-height:36px">Replay</a></div>
-      <div class="duel"><span class="w">Vitória</span><div>contra Chumley<span>ontem, 20:40 · 5 turnos</span></div><a class="btn" style="min-height:36px">Replay</a></div>
+      <div class="duel"><span class="w">Vitória</span><div>contra Syrus<span>hoje, 14:20 · 6 turnos</span></div><a class="btn" >Replay</a></div>
+      <div class="duel"><span class="l">Derrota</span><div>contra KaibaFan<span>ontem, 21:05 · 11 turnos</span></div><a class="btn" >Replay</a></div>
+      <div class="duel"><span class="w">Vitória</span><div>contra Chumley<span>ontem, 20:40 · 5 turnos</span></div><a class="btn" >Replay</a></div>
     </section>
     <section class="panel box set"><h3 style="margin:0">Conta e preferências</h3>
       <div class="field">Animações do duelo<div class="seg"><a class="on">Normais</a><a>Rápidas</a><a>Desligadas</a></div></div>

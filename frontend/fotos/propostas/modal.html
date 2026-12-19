@@ -19,6 +19,7 @@
 .opt.on { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), 0 0 11px -6px rgb(116 100 230 / 0.44); }
 .opt.on i { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 0 45%, transparent 50%); }
 .opt b { font: 600 15px Sora; } .opt span { display: block; color: var(--muted); font-size: 13px; }
+.opt.off { border-style: dashed; } .opt.off b { color: var(--muted); } .opt.off span { color: #a7abcf; }
 .opt .ok { color: var(--green); font: 600 12.5px Sora; }
 .acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
 @media (max-width: 700px) { .scrim { place-items: end stretch; padding: 0; } .dlg { width: 100%; border-radius: 22px 22px 0 0; } .acts { flex-direction: column-reverse; } .acts .btn { width: 100%; } .bgshot .row { grid-template-columns: 1fr 1fr; } }
@@ -29,7 +30,7 @@
   <div class="db"><p>Deck dele: Engrenagens Antigas · nível 9. Sem relógio e sem banlist, dos dois lados. Escolha o seu:</p>
     <div class="opt on"><i></i><div><b>Heróis do Jaden</b><span>40 no Main · 6 no Extra</span></div><span class="ok">✓ Válido</span></div>
     <div class="opt"><i></i><div><b>Lendas</b><span>42 no Main</span></div><span class="ok">✓ Válido</span></div>
-    <div class="opt" style="opacity:.55"><i></i><div><b>Ciber</b><span>Faltam 3 cartas para o mínimo</span></div></div>
+    <div class="opt off"><i></i><div><b>Ciber</b><span>Faltam 3 cartas para o mínimo</span></div></div>
     <div class="acts"><a class="btn">Cancelar</a><a class="btn main">Duelar</a></div>
   </div>
 </div></div>

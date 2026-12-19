@@ -52,3 +52,13 @@ h2, h3 { font-family: Sora; }
   .tabs a b { width: 22px; height: 22px; border-radius: 6px; border: 2px solid currentColor; }
   .tabs a.on { color: var(--mana); }
 }
+
+/* Regras de toque e leitura */
+.brand { min-height: 44px; }
+a.lnk, .lnk { display: inline-flex; align-items: center; min-height: 32px; }
+.chip { font-size: 12px; }
+@media (max-width: 700px) {
+  .btn { min-height: 44px !important; }
+  a.lnk, .lnk { min-height: 44px; }
+  .tabs a { font-size: 12px; }
+}

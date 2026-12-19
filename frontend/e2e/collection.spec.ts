@@ -114,3 +114,42 @@ test("mostra só as cartas do jogador, com as cópias e o progresso", async ({ p
 
   await expectAccessible(page);
 });
+
+test("tocar num pacote do progresso mostra as cartas dele, com as que faltam (GXP-286)", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockCatalog(page, {
+    cards,
+    packs: [
+      { id: 10, name: "Pack A" },
+      { id: 11, name: "Pack B" },
+    ],
+  });
+  await page.route(/\/api\/cards\?pack=10$/, (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          { ...cards[0], rarity: "ultra_rare" },
+          { ...cards[1], rarity: "common" },
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/collection", (route) => route.fulfill({ json: collection }));
+  await page.goto("/colecao");
+
+  await page.getByText("Por pacote").click();
+  const packA = page.getByRole("button", { name: /^Pack A/ });
+  await packA.click();
+  await expect(packA).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/pacote=10/);
+  await expect(page.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+  const results = page.getByRole("region", { name: "Cartas da coleção" });
+  await expect(results.getByRole("status")).toHaveText("2 cartas");
+  await expect(results.getByRole("button", { name: /Pote da Ganância/ })).toHaveClass(/missing/);
+
+  await packA.click();
+  await expect(packA).toHaveAttribute("aria-pressed", "false");
+  await expect(results.getByRole("status")).toHaveText("3 cartas");
+});

@@ -6,8 +6,8 @@ cartas, as regras (Master Rule 1) e a economia (DP por duelo, pacotes e desafios
 jogo portátil de 2008, com algumas mudanças.
 
 > **Projeto de fã, sem fins lucrativos.** Yu-Gi-Oh! é marca registrada da Konami. Este
-> projeto não tem ligação com a Konami nem é aprovado por ela. Não usamos arte, música ou
-> logotipos dos jogos.
+> projeto não tem ligação com a Konami nem é aprovado por ela. Das cartas, usamos só as imagens
+> e o verso; não usamos arte, música ou logotipos dos jogos.
 
 **Situação:** no ar em https://gx-project.cloud.run, com todas as fases do escopo
 prontas (F0 a F7). O que entra agora são ajustes pedidos depois dos testes com jogadores.

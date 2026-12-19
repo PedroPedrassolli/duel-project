@@ -203,7 +203,7 @@ test("no computador, o menu marca a página atual com um traço dourado embaixo 
     const mark = getComputedStyle(link, "::before");
     return { color: mark.backgroundColor, height: mark.height };
   });
-  expect(line).toEqual({ color: "rgb(242, 196, 90)", height: "3px" });
+  expect(line).toEqual({ color: "rgb(114, 98, 226)", height: "3px" });
 });
 
 const SNAPSHOT = "gx-tela-inicial";

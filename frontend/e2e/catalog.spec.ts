@@ -215,6 +215,11 @@ test("mostra a miniatura e a imagem da carta; sem imagem, o verso", async ({ pag
   );
   const failed = page.getByRole("button", { name: /Pote da Ganância/ });
   await expect(failed.locator(".card-placeholder")).toBeVisible();
+  expect(
+    await failed
+      .locator(".card-placeholder")
+      .evaluate((back) => getComputedStyle(back).backgroundImage),
+  ).toContain("https://gx-project-imagens.pages.dev/verso/m.webp");
   await expect(failed.locator("img")).toHaveCount(0);
   const anime = page.getByRole("button", { name: /Força Espelho/ });
   await expect(anime.locator("img")).toHaveCount(0);

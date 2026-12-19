@@ -556,6 +556,27 @@ test("a escolha logo depois de uma carta revelada mostra a carta e o texto dela 
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { index: 1 } }]);
 });
 
+test("no celular, tocar num elo da corrente na mesa abre a carta dele (GXP-287)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const link = { code: 46986414, controller: 1, location: 4, sequence: 0, position: 1, link: 1 };
+  const negated = { ...link, code: 89631139, link: 2, negated: true };
+  match.set({ ...STATE, view: { ...STATE.view, chain: [link, negated] } } as never);
+  await page.goto("/duelo/5");
+
+  const strip = page.locator(".board").getByRole("list", { name: "Corrente com 2 elos" });
+  await expect(
+    strip.getByRole("button", { name: "Elo 2: Blue-Eyes White Dragon, negado" }),
+  ).toBeVisible();
+  const first = strip.getByRole("button", { name: "Elo 1: Mago Negro" });
+  const box = await first.boundingBox();
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  await first.click();
+  await expect(page.getByText("O mago supremo.")).toBeVisible();
+});
+
 test("a mesa não pula quando o duelo acaba, no celular (GXP-266)", async ({ page }) => {
   await page.setViewportSize({ width: 384, height: 755 });
   const match = await mockMatch(page);
@@ -1549,6 +1570,73 @@ test("na batalha, o ataque e a troca de fase mandam a escolha certa", async ({ p
   await mockPrompt(page, { ...battle, attackable: [] });
   await page.goto("/duelo/5");
   await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toBeVisible();
+});
+
+test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (GXP-287)", async ({
+  page,
+}) => {
+  const battle = {
+    type: "select_battlecmd",
+    player: 0,
+    attackable: [{ code: 89631139, controller: 0, location: 4, sequence: 0 }],
+    activatable: [],
+    to_m2: true,
+    to_ep: true,
+  };
+  const target = {
+    type: "select_card",
+    player: 0,
+    min: 1,
+    max: 1,
+    hint: 549,
+    cancelable: true,
+    cards: [
+      { code: 46986414, controller: 1, location: 4, sequence: 0, position: 1 },
+      { code: 0, controller: 1, location: 4, sequence: 1, position: 8 },
+    ],
+  };
+  const sides = STATE.view.sides.map((side) =>
+    side.team === 1
+      ? {
+          ...side,
+          monsters: [
+            { code: 46986414, face_down: false, defense: false, atk: 2500, def: 2100 },
+            { face_down: true, defense: true },
+            null,
+            null,
+            null,
+          ],
+        }
+      : side,
+  );
+  const state = (seq: number, prompt: unknown) => ({
+    ...STATE,
+    seq,
+    view: { ...STATE.view, turn_team: 0, waiting_for: 0, prompt, sides },
+  });
+  let current = state(3, battle);
+  const sent: unknown[] = [];
+  await mockMatch(page);
+  await page.route("**/api/matches/5", (route) => route.fulfill({ json: { data: current } }));
+  await page.route("**/api/matches/5/responses", (route) => {
+    sent.push(route.request().postDataJSON());
+    current = state(4, target);
+    return route.fulfill({ json: { data: current } });
+  });
+  await page.goto("/duelo/5");
+  await page.getByRole("button", { name: "Todas as ações" }).click();
+  await page
+    .getByRole("dialog", { name: "Batalha: o que fazer?" })
+    .getByRole("button", { name: /^Atacar com / })
+    .click();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "attack", index: 0 } }]);
+
+  const preview = page.getByRole("list", { name: "Prévia do combate" });
+  await expect(preview.getByRole("listitem")).toHaveText([
+    /Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV\./,
+    /Está virado para baixo: o resultado depende da DEF dele\./,
+  ]);
+  await expectAccessible(page);
 });
 
 test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ page }) => {

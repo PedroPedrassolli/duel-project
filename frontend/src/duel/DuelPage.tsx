@@ -28,6 +28,7 @@ import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
 import { lastPlay } from "./lastPlay.ts";
+import { combatPreview } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
@@ -38,6 +39,8 @@ import { promptTitle } from "./PromptPanel.tsx";
 import { DuelSettings } from "./DuelSettings.tsx";
 import { TurnActions } from "./TurnActions.tsx";
 import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
+
+type Spot = { controller: number; sequence: number };
 
 const SIDE_COLUMN_LAYOUT = "(width >= 72rem), (orientation: landscape) and (height < 30rem)";
 
@@ -70,6 +73,7 @@ export function DuelPage() {
   const emotes = useEmoteBubbles(match.data?.players ?? []);
   const chainSettings = useChainSettings(id, match.data);
   const { say, giveUp, answer, send } = useDuelActions(id, match, addEmote);
+  const [attacker, setAttacker] = useState<Spot | null>(null);
 
   if (session.isSuccess && !user) {
     return <SignInFirst title="Duelo" reason="para jogar" />;
@@ -129,7 +133,19 @@ export function DuelPage() {
     chained: chain.length > 0,
     pending: answer.isPending,
     error: answer.error?.message,
-    onAnswer: send,
+    onAnswer: (response: Record<string, unknown>) => {
+      if (response.command === "attack") {
+        const attackable = (prompt?.attackable as Spot[] | undefined) ?? [];
+        setAttacker(attackable[Number(response.index)] ?? null);
+      }
+      send(response);
+    },
+    combat: (target: Spot) => {
+      const at = (place: Spot | null) =>
+        place &&
+        state.view.sides.find((side) => side.team === place.controller)?.monsters[place.sequence];
+      return combatPreview(at(attacker), at(target));
+    },
     onCard: setSelected,
   };
   const settings = (

@@ -5,6 +5,8 @@ import { Choice } from "./Choice.tsx";
 import { showCard } from "./showCard.ts";
 import { PickList } from "./PickList.tsx";
 
+const ATTACK_TARGET = 549;
+
 export function CardChoice(props: PromptProps) {
   const { prompt, onAnswer } = props;
   const cards = list(prompt, "cards");
@@ -22,6 +24,13 @@ export function CardChoice(props: PromptProps) {
     if (marking) showCard(props, cards[index]);
   };
   const must = list(prompt, "must");
+  const previews =
+    Number(prompt.hint) === ATTACK_TARGET && props.combat
+      ? cards.flatMap((card) => {
+          const text = props.combat?.(card);
+          return text ? [{ card, text }] : [];
+        })
+      : [];
   return (
     <>
       {must.length > 0 && (
@@ -34,6 +43,15 @@ export function CardChoice(props: PromptProps) {
         type={single ? "radio" : "checkbox"}
         onPick={pick}
       />
+      {previews.length > 0 && (
+        <ul className="combat-preview" aria-label="Prévia do combate">
+          {previews.map(({ card, text }) => (
+            <li key={`${card.controller}-${card.sequence}`}>
+              <strong>{cardLabel(card, props)}</strong> {text}
+            </li>
+          ))}
+        </ul>
+      )}
       {!single && (
         <p className="pick-count" aria-live="polite">
           {progress(prompt, chosen)}

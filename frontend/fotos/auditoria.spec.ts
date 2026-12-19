@@ -19,14 +19,15 @@ async function serve(page: Page) {
     return route.fulfill({ body: readFileSync(`fotos/propostas/${path}`), contentType: TYPES[path.split(".").pop() ?? ""] ?? "text/plain" });
   });
 }
-const NAMES = ["inicio","personagens","modal","jogar","salas","mesa","decks","deck","colecao","cartas","loja","pacote","desafios","perfil","entrar","verso","avatar"];
+const NAMES = ["inicio","personagens","modal","jogar","salas","decks","deck","colecao","cartas","loja","pacote","desafios","perfil","entrar","verso","avatar"];
+NAMES.push(...["duelo?s=comeco", "duelo?s=principal", "duelo?s=tributo", "duelo?s=posicao", "duelo?s=ataque", "duelo?s=corrente", "duelo?s=dano", "duelo?s=escolher", "duelo?s=oponente", "duelo?s=pilha", "duelo?s=moeda", "duelo?s=declarar", "duelo?s=detalhe", "duelo?s=mais", "duelo?s=conexao", "duelo?s=fim"]);
 const report: Record<string, unknown> = {};
 for (const name of NAMES) {
   test(`auditoria ${name}`, async ({ page }) => {
     await serve(page);
     for (const [device, width, height] of [["celular", 390, 844], ["computador", 1440, 900]] as const) {
       await page.setViewportSize({ width, height });
-      await page.goto(`https://propostas.gx/${name}.html`);
+      await page.goto(`https://propostas.gx/${name.includes("?") ? name.replace("?", ".html?") : name + ".html"}`);
       await page.waitForLoadState("networkidle");
       await page.evaluate(() => document.fonts.ready);
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).disableRules(["region", "landmark-one-main", "page-has-heading-one", "html-has-lang", "document-title", "label", "image-alt", "link-name", "select-name"]).analyze();
@@ -56,6 +57,6 @@ for (const name of NAMES) {
         proprio: own,
       };
     }
-    writeFileSync(`fotos/out/auditoria-${name}.json`, JSON.stringify(report, null, 1));
+    writeFileSync(`fotos/out/auditoria-${name.replace("?s=", "-")}.json`, JSON.stringify(report, null, 1));
   });
 }

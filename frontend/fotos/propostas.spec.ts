@@ -43,7 +43,6 @@ const NAMES = [
   "modal",
   "jogar",
   "salas",
-  "mesa",
   "decks",
   "deck",
   "colecao",
@@ -56,19 +55,23 @@ const NAMES = [
   "verso",
   "avatar",
 ];
-const FULL_SCREEN = ["mesa", "modal"];
+const DUEL = ["duelo?s=comeco", "duelo?s=principal", "duelo?s=tributo", "duelo?s=posicao", "duelo?s=ataque", "duelo?s=corrente", "duelo?s=dano", "duelo?s=escolher", "duelo?s=oponente", "duelo?s=pilha", "duelo?s=moeda", "duelo?s=declarar", "duelo?s=detalhe", "duelo?s=mais", "duelo?s=conexao", "duelo?s=fim"];
+NAMES.push(...DUEL);
+const FULL_SCREEN = ["modal", ...DUEL];
+const url = (name: string) => (name.includes("?") ? name.replace("?", ".html?") : `${name}.html`);
+const file = (name: string) => name.replace("?s=", "-");
 
 for (const name of NAMES) {
   test(`proposta ${name}`, async ({ page }) => {
     await serve(page);
     for (const [device, width, height] of SIZES) {
       await page.setViewportSize({ width, height });
-      await page.goto(`https://propostas.gx/${name}.html`);
+      await page.goto(`https://propostas.gx/${url(name)}`);
       await page.waitForLoadState("networkidle");
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
       await page.screenshot({
-        path: `fotos/out/proposta-${name}-${device}.png`,
+        path: `fotos/out/proposta-${file(name)}-${device}.png`,
         fullPage: !FULL_SCREEN.includes(name),
       });
     }

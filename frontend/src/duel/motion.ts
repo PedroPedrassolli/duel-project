@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { DuelEvent, Place } from "./api.ts";
 import type { Motion } from "./motionSetting.ts";
+import { arrowShape } from "./attackArrow.ts";
 
 export const DURATION: Record<Motion, number> = { normal: 300, fast: 150, off: 0 };
 
@@ -44,6 +45,11 @@ export function play(root: HTMLElement, events: DuelEvent[], you: number, durati
         duration,
         easing: "ease-in-out",
       });
+      const target = event.target as Place | null;
+      const aim = target
+        ? root.querySelector(`[data-place="${target.controller}-${MONSTERS}-${target.sequence}"]`)
+        : root.querySelector(`[data-lp="${1 - attacker.controller}"]`);
+      drawArrow(card, aim, duration * 3);
     }
     const to = event.to as Place | undefined;
     if (event.type === "move" && to?.location === GRAVE) {
@@ -52,4 +58,33 @@ export function play(root: HTMLElement, events: DuelEvent[], you: number, durati
         ?.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration, easing: "ease-out" });
     }
   }
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+function center(element: Element) {
+  const box = element.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+function drawArrow(from: Element | null, to: Element | null, lifetime: number) {
+  if (!from || !to) return;
+  const shape = arrowShape(center(from), center(to));
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "attack-arrow");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
+  svg.style.setProperty("--arrow-time", `${lifetime}ms`);
+  for (const [className, d] of [
+    ["arrow-glow", shape.line],
+    ["arrow-line", shape.line],
+    ["arrow-head", shape.head],
+  ] as const) {
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("class", className);
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  document.body.append(svg);
+  setTimeout(() => svg.remove(), lifetime);
 }

@@ -7,7 +7,12 @@ const FONTS: Record<string, string> = {
   "hanken.woff2":
     "node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
 };
-const TYPES: Record<string, string> = { html: "text/html", css: "text/css", js: "text/javascript" };
+const TYPES: Record<string, string> = {
+  html: "text/html",
+  css: "text/css",
+  js: "text/javascript",
+  svg: "image/svg+xml",
+};
 
 async function serve(page: Page) {
   if (process.env.CARTA_FALSA) {
@@ -48,6 +53,8 @@ const NAMES = [
   "desafios",
   "perfil",
   "entrar",
+  "verso",
+  "avatar",
 ];
 const FULL_SCREEN = ["mesa", "modal"];
 

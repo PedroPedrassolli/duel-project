@@ -1,0 +1,23 @@
+.back { --c1: #ffcf7a; --c2: #5a2a0e; --c3: #140804; --rim: #d99a45; --frame1: #4a2c18; --frame2: #1e1109;
+  position: relative; aspect-ratio: 59 / 86; border-radius: 5% / 3.4%; padding: 6%; background: linear-gradient(155deg, var(--frame1), var(--frame2)); box-shadow: 0 10px 24px rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .08); }
+.back .in { position: relative; height: 100%; overflow: hidden; border-radius: 3%; background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--c1) 55%, var(--c2)) 0 8%, var(--c2) 30%, var(--c3) 75%);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--rim) 70%, black), inset 0 0 30px 10px rgb(0 0 0 / .7); }
+.back .in::after { content: ""; position: absolute; inset: -20%; background: radial-gradient(circle, color-mix(in oklab, var(--c1) 55%, transparent) 0 10%, rgb(0 0 0 / .4) 42%, transparent 62%); -webkit-mask: url(espiral.svg) center / cover; mask: url(espiral.svg) center / cover; }
+.back .in::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 50% 50%, transparent 30%, rgb(0 0 0 / .6) 85%); }
+.back .oval { z-index: 2; position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1.45; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--c1) 85%, white), var(--c2) 70%); box-shadow: 0 0 0 2px var(--rim), 0 0 0 4px rgb(0 0 0 / .5), 0 0 14px color-mix(in oklab, var(--c1) 40%, transparent); }
+.back .mark { position: relative; width: 38%; aspect-ratio: 1.2; }
+.back .mark i { position: absolute; top: 10%; width: 38%; height: 80%; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .35); }
+.back .mark i:nth-child(1) { left: 2%; background: #ff5b6b; transform: rotate(-14deg); }
+.back .mark i:nth-child(2) { left: 31%; top: 0; background: #ffd16a; z-index: 1; }
+.back .mark i:nth-child(3) { left: 60%; background: #7ab0ff; transform: rotate(14deg); }
+.back.art .in { background: none; }
+.back.art .in img { position: absolute; top: 50%; left: 50%; width: 175%; transform: translate(-50%, -46%); }
+.back.art .in::before { background: radial-gradient(circle at 50% 50%, transparent 25%, rgb(0 0 0 / .7) 85%); }
+.back.art .in::after { content: none; }
+.back.art .oval { z-index: 2; width: 34%; }
+.back.roxo { --c1: #b8a6ff; --c2: #2a2170; --c3: #0b0920; --rim: #8f80ec; --frame1: #241c4a; --frame2: #0c0a1e; }
+.back.vermelho { --c1: #ff9a8a; --c2: #7a1420; --c3: #1d0508; --rim: #e0606a; --frame1: #4a1a1e; --frame2: #1c0809; }
+.back.amarelo { --c1: #ffe08a; --c2: #7a5a10; --c3: #1d1504; --rim: #e0b84a; --frame1: #4a3a16; --frame2: #1c1508; }
+.back.azul { --c1: #a8d0ff; --c2: #163e7a; --c3: #050f1f; --rim: #5f97e0; --frame1: #1a2f4a; --frame2: #08101c; }
+.back.verde { --c1: #a8f0c4; --c2: #145a32; --c3: #04170c; --rim: #4fbf7a; --frame1: #183a26; --frame2: #07150d; }
+.back.prata { --c1: #f2f4fa; --c2: #3c4252; --c3: #0d0f14; --rim: #b9c0d2; --frame1: #2c3038; --frame2: #0f1114; }

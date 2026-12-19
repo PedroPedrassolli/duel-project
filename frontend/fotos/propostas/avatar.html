@@ -1,0 +1,58 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.med { --ring: linear-gradient(140deg, #8f80ec, #4561cc); position: relative; display: block; aspect-ratio: 1; border-radius: 50%; padding: 4px; background: var(--ring); box-shadow: 0 8px 20px rgb(0 0 0 / .5); }
+.med .face { position: relative; display: block; height: 100%; border-radius: 50%; overflow: hidden; background: #080a1c; box-shadow: inset 0 0 0 2px rgb(0 0 0 / .6); }
+.med .face img { position: absolute; left: 50%; top: 50%; width: var(--zoom, 190%); transform: translate(-50%, var(--y, -42%)); }
+.med .face::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / .16), transparent 45%); }
+.med .lv { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; min-width: 30%; aspect-ratio: 1; border-radius: 50%; background: #0b0d22; box-shadow: 0 0 0 2px #0b0d22, inset 0 0 0 2px #8f80ec; font: 700 clamp(10px, 22%, 18px) Sora; color: #e4e6f5; }
+.red { --ring: linear-gradient(140deg, #ff7a6b, #a3202c); } .yel { --ring: linear-gradient(140deg, #ffd36a, #a3791c); } .blu { --ring: linear-gradient(140deg, #7ab0ff, #2a52a8); } .sil { --ring: linear-gradient(140deg, #e8ecf5, #6a7186); }
+.head { display: grid; grid-template-columns: 132px 1fr; gap: 22px; align-items: center; margin-top: 18px; padding: 22px; }
+.head h2 { margin: 0; font: 400 30px "Marcellus SC"; color: var(--title); } .head p { margin: 4px 0 0; color: var(--muted); }
+.cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-top: 18px; }
+.box { padding: 18px; } .box h3 { margin: 0 0 4px; font: 600 16px Sora; } .box > p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+.faces { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.faces .med { padding: 3px; --ring: rgb(150 140 230 / .25); box-shadow: none; }
+.faces .on { --ring: linear-gradient(140deg, #8f80ec, #4561cc); outline: 2px solid var(--primary); outline-offset: 3px; }
+.rings { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.rings .med { padding: 6px; } .rings .med .face { background: #0b0d22; }
+.rings .on { outline: 2px solid var(--primary); outline-offset: 3px; }
+.where { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 18px; padding: 16px 18px; }
+.where .chipme { display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 99px; background: #080a1c; box-shadow: inset 0 0 0 1px var(--line); font: 600 14px Sora; }
+.where .chipme .med { width: 36px; padding: 2px; }
+.where .plate { display: flex; align-items: center; gap: 12px; } .where .plate .med { width: 56px; padding: 3px; }
+.where .plate b { font: 600 15px Sora; display: block; } .where .plate span { color: var(--muted); font-size: 13px; }
+@media (max-width: 700px) {
+  .head { grid-template-columns: 88px 1fr; gap: 14px; padding: 16px; } .head h2 { font-size: 24px; }
+  .cols { grid-template-columns: 1fr; } .faces { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+}
+</style></head><body>
+<main>
+  <h1>Meu perfil</h1>
+  <section class="panel head"><span class="med" style="--y:-40%"><span class="face"><img data-card="89943723" data-size="g"></span><span class="lv">2</span></span><div><h2>JadenYuki</h2><p>Nível 2 · o avatar aparece no topo, nas salas e na mesa.</p></div></section>
+  <div class="cols">
+    <section class="panel box"><h3>Rosto do avatar</h3><p>Monstros das cartas que você tem, recortados no rosto e em alta resolução.</p>
+      <div class="faces">
+        <span class="med on" style="--y:-40%"><span class="face"><img data-card="89943723" data-size="g"></span></span>
+        <span class="med" style="--y:-44%"><span class="face"><img data-card="57116033" data-size="g"></span></span>
+        <span class="med" style="--y:-46%"><span class="face"><img data-card="35809262" data-size="g"></span></span>
+        <span class="med" style="--y:-40%"><span class="face"><img data-card="21844576" data-size="g"></span></span>
+        <span class="med" style="--y:-42%"><span class="face"><img data-card="58932615" data-size="g"></span></span>
+        <span class="med" style="--y:-44%"><span class="face"><img data-card="84327329" data-size="g"></span></span>
+        <span class="med" style="--y:-42%"><span class="face"><img data-card="20721928" data-size="g"></span></span>
+        <span class="med" style="--y:-48%"><span class="face"><img data-card="40640057" data-size="g"></span></span>
+        <span class="med" style="--y:-40%"><span class="face"><img data-card="74677422" data-size="g"></span></span>
+        <span class="med" style="--y:-44%"><span class="face"><img data-card="70095154" data-size="g"></span></span>
+        <span class="med" style="--y:-38%"><span class="face"><img data-card="83104731" data-size="g"></span></span>
+        <span class="med" style="--y:-42%"><span class="face"><img data-card="36256625" data-size="g"></span></span>
+      </div>
+    </section>
+    <section class="panel box"><h3>Cor do aro</h3><p>As cores dos dormitórios e mais duas.</p>
+      <div class="rings">
+        <span class="med on"><span class="face"></span></span><span class="med red"><span class="face"></span></span><span class="med yel"><span class="face"></span></span><span class="med blu"><span class="face"></span></span><span class="med sil"><span class="face"></span></span>
+      </div>
+    </section>
+  </div>
+  <section class="panel where"><span class="chipme"><span class="med" style="--y:-40%"><span class="face"><img data-card="89943723" data-size="g"></span></span>JadenYuki</span><div class="plate"><span class="med red" style="--y:-46%"><span class="face"><img data-card="35809262" data-size="g"></span></span><div><b>Joey_W</b><span>na sala K7Q2</span></div></div><div class="plate"><span class="med blu" style="--y:-40%"><span class="face"><img data-card="89631139" data-size="g"></span></span><div><b>KaibaFan</b><span>na mesa, 6500 LP</span></div></div></section>
+</main>
+<script>shell("")</script></body></html>

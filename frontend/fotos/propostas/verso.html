@@ -1,0 +1,62 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="verso.css"><script src="shell.js"></script>
+<style>
+.layout { display: grid; grid-template-columns: 300px 1fr; gap: 28px; margin-top: 20px; align-items: start; }
+.big { width: 300px; }
+.pick { padding: 18px; }
+.pick h2 { margin: 0 0 4px; font: 600 18px Sora; } .pick > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #080a1c; margin-bottom: 14px; width: max-content; max-width: 100%; overflow-x: auto; }
+.seg a { padding: 8px 14px; border-radius: 7px; font: 600 13px Sora; color: var(--muted); white-space: nowrap; }
+.seg a.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px rgb(116 100 230 / .5); }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.opt { display: grid; gap: 6px; text-align: center; font: 600 12.5px Sora; color: #cfd2f0; }
+.opt.on .back { outline: 2px solid var(--primary); outline-offset: 3px; }
+.opt small { color: var(--muted); font: 400 11.5px Hanken; }
+.lock .back { filter: grayscale(1) brightness(.5); }
+h3.sec { margin: 18px 0 10px; font: 600 14px Sora; color: #cfd2f0; }
+.table { margin-top: 22px; padding: 18px; }
+.table h2 { margin: 0 0 12px; font: 600 18px Sora; }
+.felt { position: relative; height: 210px; border-radius: 14px; background: radial-gradient(120% 90% at 50% 60%, #121a3a, #070a18); overflow: hidden; }
+.hand { position: absolute; top: -30px; left: 50%; display: flex; transform: translateX(-50%); }
+.hand .back { width: 74px; margin: 0 -14px; }
+.hand .back:nth-child(1) { transform: rotate(8deg); } .hand .back:nth-child(2) { transform: rotate(4deg) translateY(6px); } .hand .back:nth-child(3) { transform: translateY(8px); } .hand .back:nth-child(4) { transform: rotate(-4deg) translateY(6px); } .hand .back:nth-child(5) { transform: rotate(-8deg); }
+.pile { position: absolute; right: 30px; bottom: 26px; width: 84px; aspect-ratio: 59 / 86; }
+.pile .back { position: absolute; inset: 0; width: 84px; }
+.pile .back:nth-child(1) { transform: translate(6px, 6px); } .pile .back:nth-child(2) { transform: translate(3px, 3px); }
+.felt .lbl { position: absolute; left: 18px; bottom: 16px; color: var(--muted); font-size: 13px; }
+.note2 { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: rgb(116 100 230 / .08); box-shadow: inset 0 0 0 1px rgb(116 100 230 / .3); color: #cfd2f0; font-size: 13.5px; }
+@media (max-width: 700px) {
+  .layout { grid-template-columns: 1fr; } .big { width: 170px; margin: 0 auto; }
+  .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .hand .back { width: 54px; margin: 0 -10px; } .pile { width: 60px; right: 16px; } .pile .back { width: 60px; }
+}
+</style></head><body>
+<main>
+  <h1>Verso do deck</h1><p class="sub">Heróis do Jaden · é o verso que o oponente vê na sua mão e no seu deck.</p>
+  <div class="layout">
+    <div class="back roxo big"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>
+    <section class="panel pick"><h2>Escolha o verso deste deck</h2><p>Cada deck tem o seu. Os de personagem liberam quando você vence o personagem.</p>
+      <div class="seg"><a class="on">Cores</a><a>Cartas do deck</a><a>Personagens</a></div>
+      <div class="grid">
+        <label class="opt"><div class="back"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Clássico</label>
+        <label class="opt on"><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Arcano</label>
+        <label class="opt"><div class="back vermelho"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Vermelho</label>
+        <label class="opt"><div class="back amarelo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Amarelo</label>
+        <label class="opt"><div class="back azul"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Azul</label>
+        <label class="opt"><div class="back verde"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Verde</label>
+      </div>
+      <h3 class="sec">Personagens</h3>
+      <div class="grid">
+        <label class="opt"><div class="back art roxo"><div class="in"><img data-card="83104731" data-size="g"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Crowler<small>vencido</small></label>
+        <label class="opt"><div class="back art azul"><div class="in"><img data-card="36256625" data-size="g"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Syrus<small>vencido</small></label>
+        <label class="opt"><div class="back art prata"><div class="in"><img data-card="70095154" data-size="g"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Zane<small>vencido</small></label>
+        <label class="opt lock"><div class="back art vermelho"><div class="in"><img data-card="74677422" data-size="g"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Atticus<small>vença para liberar</small></label>
+        <label class="opt lock"><div class="back art amarelo"><div class="in"><img data-card="46986414" data-size="g"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Yugi<small>vença para liberar</small></label>
+        <label class="opt lock"><div class="back art azul"><div class="in"><img data-card="89631139" data-size="g"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>Kaiba<small>vença para liberar</small></label>
+      </div>
+      <p class="note2">O verso é um desenho nosso, no espírito do verso de verdade (moldura, redemoinho e o oval no meio), sem a logo nem a arte da Konami. Os versos de personagem usam a carta-símbolo de cada um.</p>
+    </section>
+  </div>
+  <section class="panel table"><h2>Na mesa</h2><div class="felt"><div class="hand"><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div></div><div class="pile"><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back roxo"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div></div><span class="lbl">O oponente vê o seu verso na sua mão e no seu deck.</span></div></section>
+</main>
+<script>shell("Decks")</script></body></html>

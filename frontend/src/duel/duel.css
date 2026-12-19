@@ -1251,6 +1251,31 @@ button.pile {
   margin: 0;
 }
 
+.last-play::before {
+  content: none;
+}
+
+.last-play-card {
+  display: block;
+  width: min(100%, 12rem);
+  margin: 0.25rem auto 0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+}
+
+.last-play p {
+  color: var(--color-text);
+}
+
 .duel-detail-empty::before {
   display: block;
   width: min(100%, 12rem);

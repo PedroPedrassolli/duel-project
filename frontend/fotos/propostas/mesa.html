@@ -1,0 +1,115 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+body { height: 100vh; overflow: hidden; background: radial-gradient(120% 90% at 50% 55%, #14243e 0%, #0b1220 55%, #070a12 100%); }
+.top, .tabs { display: none !important; }
+.duel { display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; gap: 14px; height: 100vh; padding: 14px; }
+.panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.box { padding: 12px 14px; border-radius: 12px; background: rgb(16 23 38 / .88); box-shadow: inset 0 0 0 1px var(--line); }
+.cardbig { padding: 5px; border-radius: 11px; background: linear-gradient(160deg, #3d2c14, #17110a); box-shadow: 0 0 0 1px rgb(242 196 90 / .45), 0 18px 40px rgb(0 0 0 / .55); }
+.cardbig img { display: block; width: 100%; border-radius: 7px; }
+.cname { margin: 2px 0 0; font: 700 17px/1.25 Cinzel; color: #f6e7bf; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #c9d1e3; }
+.stats { display: flex; gap: 14px; font: 700 15px Oxanium; }
+.stats em { font-style: normal; color: #ffd27a; } .stats i { font-style: normal; color: #9fd8ff; }
+.txt { margin: 0; padding: 9px 11px; border-radius: 8px; background: var(--parch); color: var(--ink); font-size: 12.5px; line-height: 1.45; }
+.board { position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto; min-width: 0; }
+.plate { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; }
+.plate .por { width: 46px; height: 46px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--c), 0 0 16px var(--c); }
+.plate .por img { width: 150%; margin: -16% 0 0 -25%; }
+.plate .who { flex: 1; min-width: 0; }
+.plate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.plate .n { font-weight: 700; } .plate .n small { color: var(--muted); font-weight: 500; margin-left: 8px; }
+.plate .lp { font: 700 30px/1 Oxanium; color: var(--c); }
+.gauge { height: 7px; margin-top: 5px; border-radius: 4px; background: rgb(255 255 255 / .09); overflow: hidden; }
+.gauge i { display: block; height: 100%; background: var(--c); }
+.opp { --c: var(--red); } .you { --c: var(--cyan); }
+.ohand { display: flex; justify-content: center; margin-top: 2px; }
+.back { border-radius: 5px; background: radial-gradient(circle at 50% 50%, #e4dbff 0 3%, rgb(169 139 255 / .9) 7%, rgb(108 231 255 / .32) 15%, transparent 31%), radial-gradient(130% 100% at 50% 35%, #2a2456, #0d0b1d 72%); box-shadow: inset 0 0 0 2px #8b5a2b, inset 0 0 0 3px #e8bd6f, 0 4px 10px rgb(0 0 0 / .45); }
+.ohand .back { width: 34px; height: 50px; margin: 0 -6px; }
+.field { display: grid; place-items: center; perspective: 1400px; }
+.tilt { display: grid; grid-template-columns: repeat(7, var(--z)); grid-template-rows: var(--zh) var(--zh) 36px var(--zh) var(--zh); gap: 8px 10px; transform: rotateX(16deg); transform-origin: 50% 70%; --z: 84px; --zh: 122px; }
+.z { position: relative; border-radius: 7px; }
+.m { background: rgb(224 130 63 / .08); box-shadow: inset 0 0 0 1px rgb(240 170 110 / .3); }
+.s { background: rgb(53 184 146 / .07); box-shadow: inset 0 0 0 1px rgb(90 210 170 / .28); }
+.p { background: rgb(143 227 255 / .05); box-shadow: inset 0 0 0 1px rgb(143 227 255 / .24); display: grid; place-items: center; font-size: 11px; color: var(--muted); }
+.z img, .z .back { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 4px; }
+.def img, .def .back { inset: auto; left: 50%; top: 50%; width: 76%; height: auto; aspect-ratio: 421/614; transform: translate(-50%, -50%) rotate(90deg); }
+.cnt { position: absolute; right: 4px; bottom: 4px; z-index: 1; font: 700 13px Oxanium; padding: 0 6px; border-radius: 6px; background: rgb(6 10 18 / .9); }
+.atk { position: absolute; left: 50%; bottom: -10px; z-index: 1; transform: translateX(-50%); font: 700 13px Oxanium; padding: 1px 8px; border-radius: 6px; background: rgb(6 10 18 / .92); box-shadow: 0 0 0 1px rgb(143 227 255 / .55); }
+.sel { box-shadow: 0 0 0 2px var(--gold), 0 0 24px rgb(242 196 90 / .6); }
+.tgt { box-shadow: 0 0 0 2px #ff6070, 0 0 22px rgb(255 96 112 / .6); }
+.phases { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; font: 600 12px Oxanium; }
+.phases span { padding: 5px 11px; border-radius: 99px; color: #7f8aa3; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.phases .now { background: var(--gold); color: var(--gold-ink); box-shadow: 0 0 16px rgb(242 196 90 / .55); }
+.phases .can { color: #dfe6f5; box-shadow: inset 0 0 0 1px rgb(143 227 255 / .45); }
+.hand { display: flex; justify-content: center; align-items: flex-end; height: 110px; margin-bottom: -26px; }
+.hand img { width: 96px; border-radius: 6px; margin: 0 -14px; box-shadow: 0 10px 24px rgb(0 0 0 / .55); }
+.hand img:nth-child(1) { transform: rotate(-12deg) translateY(22px); } .hand img:nth-child(2) { transform: rotate(-6deg) translateY(7px); }
+.hand img:nth-child(4) { transform: rotate(6deg) translateY(7px); } .hand img:nth-child(5) { transform: rotate(12deg) translateY(22px); }
+.turn small { font: 600 12px Oxanium; color: #e2cc96; }
+.turn h2 { margin: 2px 0 0; font: 700 19px Cinzel; color: #f6e7bf; }
+.turn p { margin: 6px 0 10px; font-size: 13.5px; color: #c9d1e3; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.two .btn { min-height: 40px; padding: 0 8px; font-size: 13.5px; }
+.log { flex: 1; min-height: 0; overflow: hidden; }
+.log h3 { margin: 0 0 8px; font: 600 13px Oxanium; color: var(--muted); }
+.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12.5px; }
+.log li { display: flex; gap: 8px; align-items: center; } .log li img, .log li .back { width: 24px; height: 35px; flex: none; border-radius: 3px; }
+.log li.o { color: #ffc2c8; }
+.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tools .btn { min-height: 38px; padding: 0; font-size: 12.5px; }
+.tools .quit { color: #ff9aa4; border-color: rgb(255 96 112 / .4); }
+.mobilebar { display: none; }
+@media (max-width: 700px) {
+  .duel { display: block; padding: 8px 8px 0; }
+  .panel { display: none; }
+  .board { height: calc(100vh - 66px); grid-template-rows: auto auto 1fr auto auto; }
+  .plate { padding: 4px 6px; } .plate .por { width: 36px; height: 36px; } .plate .lp { font-size: 24px; }
+  .ohand .back { width: 24px; height: 35px; }
+  .tilt { --z: 47px; --zh: 68px; gap: 5px 4px; grid-template-rows: var(--zh) var(--zh) 30px var(--zh) var(--zh); transform: rotateX(10deg); }
+  .phases { justify-content: flex-start; overflow: hidden; gap: 4px; font-size: 11px; } .phases span { padding: 4px 8px; flex: none; }
+  .atk { font-size: 10px; bottom: -8px; padding: 0 5px; }
+  .cnt { font-size: 10px; padding: 0 4px; }
+  .hand { height: 86px; margin-bottom: -20px; } .hand img { width: 68px; margin: 0 -10px; }
+  .mobilebar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; height: 66px; padding: 8px 10px 12px; background: rgb(8 11 19 / .95); border-top: 1px solid var(--line); }
+  .mobilebar .what { font-size: 12.5px; line-height: 1.25; color: #c9d1e3; } .mobilebar .what b { display: block; font: 700 14px Cinzel; color: #f6e7bf; }
+  .mobilebar .btn { min-height: 42px; padding: 0 12px; font-size: 13px; }
+}
+</style></head><body>
+<div class="duel">
+  <aside class="panel">
+    <div class="cardbig"><img data-card="35809262" data-size="g"></div>
+    <h2 class="cname">Elemental HERO Flame Wingman</h2>
+    <div class="meta"><span class="chip">Vento</span><span style="color:var(--gold)">★★★★★★</span><span>[Guerreiro / Fusão / Efeito]</span></div>
+    <div class="stats"><span>ATK <em>2100</em></span><span>DEF <i>1200</i></span></div>
+    <p class="txt">"Elemental HERO Avian" + "Elemental HERO Burstinatrix". Quando este card destruir um monstro em batalha: cause dano igual ao ATK do monstro destruído.</p>
+  </aside>
+  <section class="board">
+    <div class="plate opp"><span class="por"><img data-card="36256625"></span><div class="who"><div class="row"><span class="n">Syrus<small>Mão 3 · Banidas 0</small></span><span class="lp">8000</span></div><div class="gauge"><i style="width:100%"></i></div></div></div>
+    <div class="ohand"><span class="back"></span><span class="back"></span><span class="back"></span></div>
+    <div class="field"><div class="tilt">
+      <div class="z p"><span class="back"></span><span class="cnt">28</span></div><div class="z s"></div><div class="z s"></div><div class="z s"><span class="back"></span></div><div class="z s"></div><div class="z s"></div><div class="z p"><span class="back"></span><span class="cnt">1</span></div>
+      <div class="z p"><img data-card="18325492" style="opacity:.85"><span class="cnt">2</span></div><div class="z m"></div><div class="z m def tgt"><span class="back"></span></div><div class="z m tgt"><img data-card="44729197"><span class="atk">1800</span></div><div class="z m"></div><div class="z m"></div><div class="z p">Campo</div>
+      <div class="phases"><span>Compra</span><span>Apoio</span><span>Principal 1</span><span class="now">Batalha</span><span class="can">Principal 2</span><span class="can">Final</span></div>
+      <div class="z p"><img data-card="24094653"></div><div class="z m"></div><div class="z m sel"><img data-card="35809262"><span class="atk" style="box-shadow:0 0 0 1px var(--gold)">2100</span></div><div class="z m"></div><div class="z m def"><img data-card="84327329"><span class="atk" style="color:#9fd8ff">2000</span></div><div class="z m"></div><div class="z p"><img data-card="58932615" style="opacity:.85"><span class="cnt">3</span></div>
+      <div class="z p"><span class="back"></span><span class="cnt">1</span></div><div class="z s"></div><div class="z s"><span class="back"></span></div><div class="z s"></div><div class="z s"></div><div class="z s"></div><div class="z p"><span class="back"></span><span class="cnt">31</span></div>
+    </div></div>
+    <div class="plate you"><span class="por" style="display:grid;place-items:center;background:#122339;font:700 18px Oxanium">J</span><div class="who"><div class="row"><span class="n">JadenYuki<small>Banidas 0</small></span><span class="lp">6500</span></div><div class="gauge"><i style="width:81%"></i></div></div></div>
+    <div class="hand"><img data-card="24094653"><img data-card="20721928"><img data-card="83764718"><img data-card="21844576"><img data-card="213326"></div>
+  </section>
+  <aside class="panel">
+    <section class="box turn"><small>Sua vez · Turno 4</small><h2>Fase de Batalha</h2><p>Toque no monstro que o Flame Wingman vai atacar, ou ataque direto.</p><div class="two"><a class="btn">Principal 2</a><a class="btn gold">Passar a vez</a></div></section>
+    <section class="box log"><h3>Histórico</h3><ol>
+      <li><img data-card="35809262">Você invocou Flame Wingman por Invocação-Fusão.</li>
+      <li><img data-card="24094653">Você ativou Polimerização.</li>
+      <li><span class="back"></span>Você baixou uma carta.</li>
+      <li class="o"><img data-card="44729197">Syrus invocou Steamroid.</li>
+      <li class="o"><span class="back"></span>Syrus baixou um monstro em defesa.</li>
+    </ol></section>
+    <div class="tools"><a class="btn">Frases</a><a class="btn">Corrente</a><a class="btn">Ajustes</a><a class="btn quit">Desistir</a></div>
+  </aside>
+</div>
+<div class="mobilebar"><span class="what"><b>Fase de Batalha</b>Escolha o alvo do Flame Wingman</span><a class="btn">Mais</a><a class="btn gold">Passar</a></div>
+<script>shell("Jogar")</script>
+</body></html>

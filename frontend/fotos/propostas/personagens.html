@@ -1,0 +1,64 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.head { display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.groups { display: flex; gap: 6px; margin-top: 18px; overflow-x: auto; scrollbar-width: none; }
+.groups a { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; color: #c9d1e3; }
+.groups a small { font: 600 12px Oxanium; color: var(--muted); }
+.groups a.on { background: var(--gold); color: var(--gold-ink); box-shadow: none; }
+.groups a.on small { color: #5a4310; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 22px; }
+.c { position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.c .art { aspect-ratio: 4 / 3; }
+.c .art img { margin-top: -47.3%; }
+.c .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(16 23 38 / 1) 0%, transparent 55%); }
+.c .name { position: absolute; left: 14px; right: 14px; top: calc(75% * 0 + 0px); }
+.over { position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 1; }
+.over h3 { margin: 0; font: 700 21px/1.1 Cinzel; color: #fff; text-shadow: 0 2px 6px rgb(0 0 0 / .8); }
+.stars { margin-top: 2px; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
+.tag { position: absolute; top: 10px; left: 10px; z-index: 1; }
+.tag.won { background: rgb(111 224 176 / .9); color: #0c2016; }
+.tag.next { background: var(--gold); color: var(--gold-ink); }
+.tag.lock { background: rgb(8 11 19 / .85); color: #c9d1e3; }
+.body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 12px 14px 14px; }
+.body p { margin: 0; color: #c9d1e3; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.body small { color: var(--muted); }
+.body .btn { margin-top: auto; min-height: 40px; }
+.c.next { box-shadow: 0 0 0 2px var(--gold), 0 0 36px -6px rgb(242 196 90 / .6); }
+.c.locked .art img { filter: grayscale(.8) brightness(.45); }
+.c.locked .body p, .c.locked h3 { opacity: .7; }
+@media (max-width: 700px) {
+  .list { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .over h3 { font-size: 16px; }
+  .body { padding: 10px; gap: 8px; }
+  .body p { font-size: 13px; }
+  .body small { display: none; }
+  .head p { display: none; }
+}
+</style></head><body>
+<main>
+  <div class="head"><div><h1>Personagens</h1><p class="sub">Vença um para liberar o próximo. A primeira vitória dá a carta dele.</p></div></div>
+  <div class="groups"><a class="on">Alunos <small>2 de 8</small></a><a>Cavaleiros <small>0 de 6</small></a><a>Rivais <small>0 de 5</small></a><a>Professores <small>0 de 2</small></a><a>Chefes <small>0 de 5</small></a><a>Lendas <small>0 de 4</small></a></div>
+  <div class="list" id="list"></div>
+</main>
+<script>
+const P = [
+  ["Chumley", 2, "27134689", "won", "Coalas e cangurus que se fundem num gigante.", "Vencido 3 vezes · +40 DP"],
+  ["Syrus", 3, "36256625", "won", "Veículos que se fundem em máquinas maiores.", "Vencido 1 vez · +120 DP"],
+  ["Hassleberry", 4, "15894048", "next", "Dinossauros e o Ultimate Tyranno.", "Primeira vitória: Ultimate Tyranno"],
+  ["Blair", 5, "8445808", "lock", "Apaixonada: rouba os monstros do oponente.", "Vença Hassleberry"],
+  ["Alexis", 6, "10248389", "lock", "Bailarinas cibernéticas.", "Vença Blair"],
+  ["Chazz", 6, "73879377", "lock", "Dragões armados que sobem de nível.", "Vença Alexis"],
+  ["Bastion", 7, "85066822", "lock", "Hidrogênio e oxigênio viram um dragão.", "Vença Chazz"],
+  ["Atticus", 8, "88264978", "lock", "Dragões de Olhos Vermelhos.", "Vença Bastion"],
+];
+const tag = { won: "✓ Vencido", next: "Próximo desafio", lock: "🔒 Trancado" };
+document.getElementById("list").innerHTML = P.map(([n, lv, card, st, d, s]) => `
+  <article class="c ${st === "next" ? "next" : st === "lock" ? "locked" : ""}">
+    <div class="art"><img data-card="${card}" data-size="g"></div>
+    <span class="chip tag ${st}">${tag[st]}</span>
+    <div class="body"><div><h3 style="margin:0;font:700 19px Cinzel;color:#f6e7bf">${n}</h3><div class="stars">${"★".repeat(lv)}</div></div><p>${d}</p><small>${s}</small>${st === "lock" ? '<a class="btn" style="opacity:.5">Trancado</a>' : `<a class="btn ${st === "next" ? "gold" : ""}">${st === "next" ? "Duelar" : "Revanche"}</a>`}</div>
+  </article>`).join("");
+</script>
+<script>shell("Jogar")</script>
+</body></html>

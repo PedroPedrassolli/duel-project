@@ -1,6 +1,7 @@
 :root {
   --font-text: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
   --font-title: "Oxanium Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Cinzel Variable", Georgia, serif;
   --color-bg: #0a0d16;
   --color-surface: #141a29;
   --color-surface-2: #1c2337;
@@ -21,15 +22,23 @@
   --frame-spell: #35b892;
   --frame-trap: #d85a97;
   --frame-token: #a9b0c0;
+  --color-gold: #f2c45a;
+  --color-gold-ink: #1b1406;
+  --color-parchment: #efe5cb;
+  --color-ink: #2b2318;
+  --color-rival: #ff7a86;
   --card-back:
-    radial-gradient(ellipse 34% 26% at 50% 50%, rgb(169 139 255 / 0.55), transparent 70%),
     radial-gradient(
-      ellipse 46% 36% at 50% 50%,
-      transparent 60%,
-      rgb(255 255 255 / 0.18) 61% 63%,
-      transparent 64%
+      circle at 50% 50%,
+      #e4dbff 0 3%,
+      rgb(169 139 255 / 0.9) 7%,
+      rgb(108 231 255 / 0.32) 15%,
+      transparent 31%
     ),
-    linear-gradient(160deg, #1a2140, #0d1124);
+    radial-gradient(ellipse 34% 24% at 50% 50%, transparent 84%, #e0b267 88% 92%, transparent 96%),
+    radial-gradient(130% 100% at 50% 35%, #2a2456, #0d0b1d 72%);
+  --card-back-frame: inset 0 0 0 3px #8b5a2b, inset 0 0 0 4px #e8bd6f, inset 0 0 0 6px #3b2412;
+  --card-back-frame-small: inset 0 0 0 2px #8b5a2b, inset 0 0 0 3px #e8bd6f;
   --radius: 14px;
   --gutter: clamp(1rem, 4vw, 2rem);
   --tabbar-h: 0px;
@@ -89,7 +98,9 @@ h3 {
 
 h1 {
   margin: 0.5rem 0 0.75rem;
-  font-size: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.3rem);
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -384,12 +395,12 @@ progress::-webkit-progress-bar {
 
 progress::-webkit-progress-value {
   border-radius: 999px;
-  background: var(--holo);
+  background: var(--color-gold);
 }
 
 progress::-moz-progress-bar {
   border-radius: 999px;
-  background: var(--holo);
+  background: var(--color-gold);
 }
 
 .cta {
@@ -399,27 +410,30 @@ progress::-moz-progress-bar {
   gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  background:
-    linear-gradient(var(--color-surface-2), var(--color-surface-2)) padding-box,
-    var(--holo) border-box;
-  color: var(--color-text);
-  font-family: var(--font-title);
-  font-weight: 600;
+  border: 1px solid #f7d98f;
+  border-radius: 10px;
+  background: var(--color-gold);
+  box-shadow: 0 0 22px -6px rgb(242 196 90 / 0.55);
+  color: var(--color-gold-ink);
+  font-family: var(--font-text);
+  font-weight: 700;
   letter-spacing: 0.01em;
   text-decoration: none;
 }
 
 .cta:hover {
-  background:
-    linear-gradient(#232b43, #232b43) padding-box,
-    var(--holo) border-box;
+  background: #f7d27a;
 }
 
 .cta.secondary {
-  border: 1px solid var(--color-field-border);
+  border: 1px solid rgb(255 255 255 / 0.25);
   background: transparent;
+  box-shadow: none;
+  color: var(--color-text);
+}
+
+.cta.secondary:hover {
+  background: rgb(255 255 255 / 0.06);
 }
 
 .catalog-page {
@@ -531,7 +545,7 @@ progress::-moz-progress-bar {
   width: min(40rem, 100% - 2rem);
   max-height: min(42rem, 100dvh - 2rem);
   padding: 1.25rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid rgb(242 196 90 / 0.45);
   border-radius: 18px;
   background: var(--color-surface);
   color: var(--color-text);
@@ -551,6 +565,8 @@ progress::-moz-progress-bar {
 
 .filter-sheet h2 {
   margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
 }
 
 .filter-sheet .actions {
@@ -930,6 +946,7 @@ button[aria-busy="true"] {
 
 .card-img {
   background: var(--card-back);
+  box-shadow: var(--card-back-frame-small);
   color: transparent;
 }
 
@@ -939,7 +956,7 @@ button[aria-busy="true"] {
   aspect-ratio: 421 / 614;
   border-radius: 4px;
   background: var(--card-back);
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.16);
+  box-shadow: var(--card-back-frame);
 }
 
 .card-placeholder-name {
@@ -1048,6 +1065,8 @@ button[aria-busy="true"] {
 .detail h2 {
   margin: 0 -1rem 0.5rem;
   padding: 0.45rem 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
   border-radius: calc(var(--radius) - 3px) calc(var(--radius) - 3px) 0 0;
   background: var(--frame);
   color: #1d1708;
@@ -1155,8 +1174,8 @@ button[aria-busy="true"] {
 }
 
 .mainnav a[aria-current="page"] {
-  background: var(--color-surface-2);
-  color: var(--color-text);
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
 }
 
 .mainnav svg,
@@ -1287,10 +1306,11 @@ button[aria-busy="true"] {
 
   .mainnav a[aria-current="page"] {
     background: none;
+    color: var(--color-text);
   }
 
   .mainnav a[aria-current="page"] svg {
-    color: var(--color-accent);
+    color: var(--color-gold);
   }
 
   .mainnav a[aria-current="page"]::before {
@@ -1300,7 +1320,7 @@ button[aria-busy="true"] {
     left: 30%;
     height: 3px;
     border-radius: 0 0 3px 3px;
-    background: var(--holo);
+    background: var(--color-gold);
     content: "";
   }
 }
@@ -2956,17 +2976,19 @@ html:has(.deck-bar) {
   border: 0;
   border-radius: 6px;
   background: var(--card-back);
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.16);
+  box-shadow: var(--card-back-frame);
 }
 
 .card-back:hover {
-  box-shadow: inset 0 0 0 2px rgb(158 230 255 / 0.6);
+  box-shadow:
+    var(--card-back-frame),
+    0 0 18px -2px rgb(242 196 90 / 0.6);
 }
 
 .featured .card-back {
   box-shadow:
-    inset 0 0 0 2px rgb(255 255 255 / 0.3),
-    0 0 32px -6px rgb(169 139 255 / 0.9);
+    var(--card-back-frame),
+    0 0 32px -6px rgb(242 196 90 / 0.9);
 }
 
 .pack-cards .face img,
@@ -3524,8 +3546,9 @@ button.pile {
 }
 
 .card.back {
-  border: 2px solid var(--color-accent);
-  background: repeating-linear-gradient(45deg, #1d2d57 0 5px, #121c36 5px 10px);
+  border: 0;
+  background: var(--card-back);
+  box-shadow: var(--card-back-frame-small);
 }
 
 .card-stats {
@@ -4176,11 +4199,13 @@ button.pile {
 }
 
 .result-title {
+  font-family: var(--font-display);
   font-size: 1.75rem;
+  font-weight: 700;
 }
 
 .result-title.win {
-  color: #ffd27a;
+  color: var(--color-gold);
   text-shadow: 0 0 24px rgb(255 210 122 / 0.45);
 }
 
@@ -4189,14 +4214,15 @@ button.pile {
 }
 
 button.secondary {
-  border-color: var(--color-border);
+  border-color: rgb(255 255 255 / 0.22);
   background: transparent;
-  color: var(--color-muted);
+  color: var(--color-text);
 }
 
 button.danger {
-  border-color: #c96a5c;
-  color: #f2b8ad;
+  border-color: rgb(255 96 112 / 0.6);
+  background: transparent;
+  color: #ffb0b7;
 }
 
 .dialog-actions {
@@ -4339,9 +4365,10 @@ button.danger {
   width: min(34rem, 100%);
   max-width: 100%;
   padding: 1rem;
-  border: 2px solid var(--color-accent);
+  border: 1px solid rgb(242 196 90 / 0.55);
   border-radius: var(--radius);
   background: var(--color-surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
   color: var(--color-text);
 }
 
@@ -4389,7 +4416,9 @@ button.danger {
 
 .duel-dialog-header h2 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .duel-dialog-header button {
@@ -4541,8 +4570,8 @@ button.danger {
 }
 
 .pick-thumb.back {
-  border: 1px solid var(--color-accent);
-  background: repeating-linear-gradient(45deg, #1d2d57 0 3px, #121c36 3px 6px);
+  background: var(--card-back);
+  box-shadow: var(--card-back-frame-small);
 }
 
 .counter-input {
@@ -4563,9 +4592,10 @@ button.danger {
 .pile-dialog {
   width: min(28rem, 92vw);
   padding: 1rem 1.25rem;
-  border: 2px solid var(--color-accent);
+  border: 1px solid rgb(242 196 90 / 0.55);
   border-radius: var(--radius);
   background: var(--color-surface);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
   color: var(--color-text);
 }
 
@@ -4608,7 +4638,9 @@ button.danger {
 
 .pile-dialog h2 {
   margin: 0 0 0.75rem;
+  font-family: var(--font-display);
   font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .pile-list {

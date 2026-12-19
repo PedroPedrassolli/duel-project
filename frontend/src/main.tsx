@@ -18,6 +18,7 @@ import { ApiError } from "./api.ts";
 import { recordPageErrors } from "./report/collect.ts";
 import { watchInstall } from "./install/install.ts";
 import { ErrorBoundary } from "./report/ErrorBoundary.tsx";
+import "@fontsource-variable/cinzel/wght.css";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import "@fontsource-variable/oxanium/index.css";
 import "./styles.css";

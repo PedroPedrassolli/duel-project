@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { imageUrl } from "../catalog/cards.ts";
+import { LinkLines } from "./LinkLines.tsx";
 import type { Pile, Props } from "./boardTypes.ts";
 import { PhaseSlot } from "./PhaseSlot.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
@@ -35,6 +36,7 @@ export function Board(props: Props) {
         </div>
       )}
       <SideArea {...props} side={mine} onPile={setPile} />
+      <LinkLines sides={view.sides} />
       <PileDialog {...props} pile={pile} onClose={() => setPile(null)} />
     </div>
   );

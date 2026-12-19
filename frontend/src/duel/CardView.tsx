@@ -25,6 +25,11 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const hint = "hint" in card ? card.hint : undefined;
   const monster =
     "atk" in card && card.atk !== undefined && data?.card_type === "Monster" ? card : null;
+  const field: Partial<FieldCard> = card;
+  const shown = defense ? monster?.def : monster?.atk;
+  const base = defense ? field.base_def : field.base_atk;
+  const change = shown === undefined || base === undefined ? "" : shown > base ? " up" : " down";
+  const owner = field.owner === undefined ? undefined : props.names[field.owner];
   const label = [
     name,
     faceDown && "virada para baixo",
@@ -32,13 +37,24 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     revealed && "revelada",
     monster && `ATK ${monster.atk}`,
     typeof monster?.def === "number" && `DEF ${monster.def}`,
+    field.base_atk !== undefined && `ATK original ${field.base_atk}`,
+    field.base_def !== undefined && `DEF original ${field.base_def}`,
+    field.counters && (field.counters === 1 ? "1 marcador" : `${field.counters} marcadores`),
+    owner && `carta de ${owner}`,
+    field.disabled && "efeito negado",
     hint && cardHintLabel(hint, props),
   ];
   return (
     <>
       <button
         type="button"
-        className={["card", defense && "defense", faceDown && "face-down", revealed && "revealed"]
+        className={[
+          "card",
+          defense && "defense",
+          faceDown && "face-down",
+          revealed && "revealed",
+          owner && "borrowed",
+        ]
           .filter(Boolean)
           .join(" ")}
         aria-label={label.filter(Boolean).join(", ")}
@@ -58,8 +74,18 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
         </span>
       )}
       {monster && (
-        <span className={defense ? "card-stats def" : "card-stats"} aria-hidden="true">
-          {defense ? monster.def : monster.atk}
+        <span className={(defense ? "card-stats def" : "card-stats") + change} aria-hidden="true">
+          {shown}
+        </span>
+      )}
+      {field.counters ? (
+        <span className="card-counters" aria-hidden="true">
+          {field.counters}
+        </span>
+      ) : null}
+      {field.disabled && (
+        <span className="card-negated" aria-hidden="true">
+          Negada
         </span>
       )}
     </>

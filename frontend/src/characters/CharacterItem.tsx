@@ -16,9 +16,34 @@ export function CharacterItem(props: {
   const card = character.signature;
   const cardName = card ? displayName(card, language) : null;
   const locked = character.status === "locked";
+  const wins = character.wins === 1 ? "1 vez" : `${character.wins} vezes`;
   return (
     <li className={`character ${character.status}${props.next ? " next" : ""}`}>
-      <div className="character-bar">
+      <span className="character-art card-art">
+        <CardImage
+          card={card}
+          size="m"
+          width={IMAGE_WIDTHS.m}
+          height={391}
+          sizes="(width >= 36rem) 19rem, 60vw"
+          lazy
+        />
+        {locked ? (
+          <span className="character-tag">
+            <LockIcon className="character-lock-icon" />
+            Trancado
+          </span>
+        ) : props.next ? (
+          <span className="character-tag">Próximo desafio</span>
+        ) : (
+          character.status === "beaten" && (
+            <span className="character-tag">
+              <span aria-hidden="true">✓ </span>Vencido {wins}
+            </span>
+          )
+        )}
+      </span>
+      <div className="character-text">
         <h3>{character.name}</h3>
         {character.level > 0 && (
           <span
@@ -29,13 +54,6 @@ export function CharacterItem(props: {
             {"★".repeat(character.level)}
           </span>
         )}
-      </div>
-      <span className="character-art card-art">
-        <CardImage card={card} size="m" width={IMAGE_WIDTHS.m} height={391} lazy />
-        {locked && <LockIcon className="character-lock-icon" />}
-      </span>
-      <div className="character-text">
-        {props.next && <p className="character-next">Próximo desafio</p>}
         <p className="character-description">{character.description}</p>
         <p className="hint">
           {cardName && <>Primeira vitória: a carta {cardName}. </>}
@@ -46,11 +64,6 @@ export function CharacterItem(props: {
             <p className="character-lock">{character.unlock_hint}</p>
           ) : (
             <>
-              {character.status === "beaten" && (
-                <p className="character-wins">
-                  Vencido {character.wins === 1 ? "1 vez" : `${character.wins} vezes`}
-                </p>
-              )}
               <button type="button" className="cta" onClick={onDuel}>
                 Duelar<span className="visually-hidden"> contra {character.name}</span>
               </button>

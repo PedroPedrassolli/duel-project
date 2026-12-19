@@ -170,7 +170,7 @@ test("um grupo por vez: abre no do próximo desafio e a aba escolhida fica no en
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Lendas de Duel Monsters"]);
 });
 
-test("cada personagem é uma carta: nome, estrelas do nível do deck e o cadeado se está trancado", async ({
+test("cada personagem é uma carta com a arte em cima, a etiqueta do andamento, o nome e as estrelas do deck, 2 por linha no celular", async ({
   page,
 }) => {
   await mockSession(page, { loggedIn: true });
@@ -182,11 +182,23 @@ test("cada personagem é uma carta: nome, estrelas do nível do deck e o cadeado
   await expect(items.nth(0).getByRole("img", { name: "Deck de nível 2" })).toHaveText("★★");
   await expect(items.nth(1).getByRole("img", { name: "Deck de nível 3" })).toHaveText("★★★");
   await expect(items.locator(".character-lock-icon")).toHaveCount(0);
+  await expect(items.nth(0).locator(".character-tag")).toHaveText("✓ Vencido 2 vezes");
+  await expect(items.nth(1).locator(".character-tag")).toHaveText("Próximo desafio");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tops = await items.evaluateAll((list) => list.map((li) => li.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+  const tabTops = await page
+    .getByRole("group", { name: "Grupos de personagens" })
+    .getByRole("button")
+    .evaluateAll((list) => list.map((button) => button.getBoundingClientRect().top));
+  expect(new Set(tabTops).size).toBe(1);
 
   await page.goto("/personagens?grupo=lendas");
   await expect(items.first().getByRole("img", { name: "Deck de nível 10" })).toHaveText(
     "★".repeat(10),
   );
+  await expect(items.first().locator(".character-tag")).toHaveText("Trancado");
   await expect(items.first().locator(".character-lock-icon")).toBeVisible();
   expect(
     await items

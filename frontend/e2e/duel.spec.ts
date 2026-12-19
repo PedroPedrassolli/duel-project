@@ -898,6 +898,11 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
   await page.addInitScript(() => {
     const places: string[] = [];
     Object.assign(window, { animatedPlaces: places });
+    const original = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
+      places.push(this.closest("[data-place]")?.getAttribute("data-place") ?? "");
+      return original.apply(this, args);
+    };
     const arrows: string[] = [];
     Object.assign(window, { attackArrows: arrows });
     new MutationObserver((changes) => {
@@ -905,12 +910,7 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
         for (const node of change.addedNodes)
           if (node instanceof SVGElement && node.classList.contains("attack-arrow"))
             arrows.push(node.querySelector(".arrow-head")?.getAttribute("d") ?? "");
-    }).observe(document.documentElement, { childList: true, subtree: true });
-    const original = Element.prototype.animate;
-    Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
-      places.push(this.closest("[data-place]")?.getAttribute("data-place") ?? "");
-      return original.apply(this, args);
-    };
+    }).observe(document, { childList: true, subtree: true });
   });
   const match = await mockMatch(page);
   const old = [{ id: 1, type: "lp", team: 1, kind: "damage", amount: 300 }];

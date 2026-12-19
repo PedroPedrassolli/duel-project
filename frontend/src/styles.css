@@ -689,20 +689,6 @@ progress::-moz-progress-bar {
   max-width: 72rem;
 }
 
-.catalog-header::after {
-  display: block;
-  height: 4px;
-  margin-top: 0.75rem;
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--dorm-red) 0 33%,
-    var(--dorm-yellow) 33% 66%,
-    var(--dorm-blue) 66%
-  );
-  content: "";
-}
-
 .filters {
   display: grid;
   gap: 0.75rem;
@@ -1733,37 +1719,86 @@ button[aria-busy="true"] {
   accent-color: var(--color-accent);
 }
 
+.collection-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: end;
+  justify-content: space-between;
+
+  h1 {
+    margin-bottom: 0;
+  }
+}
+
+.progress {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
 .progress h2 {
-  margin-top: 0;
+  margin: 0 0 0.4rem;
   font-family: var(--font-text);
-  font-size: 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
 .progress progress {
   width: 100%;
-  max-width: 32rem;
-  height: 0.75rem;
+  height: 0.5rem;
+}
+
+.pack-progress-box {
+  margin: 1rem 0 0;
+
+  summary {
+    min-height: 2.75rem;
+    align-content: center;
+    font-family: var(--font-title);
+    font-weight: 600;
+    cursor: pointer;
+  }
 }
 
 .pack-progress {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.5rem;
   max-width: 32rem;
+  margin: 0.25rem 0 0;
   padding: 0;
-  color: var(--color-muted);
   list-style: none;
-}
 
-.pack-progress li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1rem;
-}
+  button {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: start;
+  }
 
-.pack-progress progress {
-  height: 0.4rem;
+  button > span:nth-child(2) {
+    color: var(--color-muted);
+  }
+
+  button[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+  }
+
+  progress {
+    width: 100%;
+    height: 0.35rem;
+  }
 }
 
 input[type="file"]::file-selector-button {

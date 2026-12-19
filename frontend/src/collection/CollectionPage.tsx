@@ -84,30 +84,42 @@ export function CollectionPage() {
   const meta = collection.data?.meta;
   return (
     <main className="page catalog-page">
-      <header className="catalog-header">
+      <header className="catalog-header collection-header">
         <h1>Coleção</h1>
+        {meta && (
+          <section aria-labelledby="progress-title" className="progress">
+            <h2 id="progress-title">Você tem {progressText(meta.total)} cartas do jogo</h2>
+            <progress
+              value={meta.total.owned}
+              max={meta.total.cards}
+              aria-labelledby="progress-title"
+            />
+          </section>
+        )}
       </header>
 
-      {meta && (
-        <section aria-labelledby="progress-title" className="progress">
-          <h2 id="progress-title">Você tem {progressText(meta.total)} cartas do jogo</h2>
-          <progress
-            value={meta.total.owned}
-            max={meta.total.cards}
-            aria-labelledby="progress-title"
-          />
-          <details>
-            <summary>Por pacote</summary>
-            <ul className="pack-progress">
-              {meta.packs.map((item) => (
-                <li key={item.id}>
+      {meta && meta.packs.length > 0 && (
+        <details className="pack-progress-box">
+          <summary>Por pacote</summary>
+          <ul className="pack-progress">
+            {meta.packs.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  aria-pressed={pack === String(item.id)}
+                  onClick={() => {
+                    setPack(pack === String(item.id) ? "" : String(item.id));
+                    setAll(true);
+                    setShown(PAGE);
+                  }}
+                >
                   <span>{packNames.get(item.id)}</span> <span>{progressText(item)}</span>
                   <progress value={item.owned} max={item.cards} aria-hidden="true" />
-                </li>
-              ))}
-            </ul>
-          </details>
-        </section>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       <div className="segmented" role="group" aria-label="Quais cartas mostrar">

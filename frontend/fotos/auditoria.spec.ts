@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { test, type Page } from "@playwright/test";
 
-const TYPES: Record<string, string> = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml" };
+const TYPES: Record<string, string> = { html: "text/html", css: "text/css", js: "text/javascript", svg: "image/svg+xml", png: "image/png" };
 const FONTS: Record<string, string> = {
   "marcellus.woff2": "fotos/propostas/fontes/marcellus.woff2",
   "sora.woff2": "fotos/propostas/fontes/sora.woff2",

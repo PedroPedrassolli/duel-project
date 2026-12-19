@@ -12,6 +12,7 @@ const TYPES: Record<string, string> = {
   css: "text/css",
   js: "text/javascript",
   svg: "image/svg+xml",
+  png: "image/png",
 };
 
 async function serve(page: Page) {

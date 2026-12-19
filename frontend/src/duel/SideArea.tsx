@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName, imageUrl } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
@@ -71,7 +72,7 @@ export function SideArea(
         onOpen={open(label("Cemitério", "Seu cemitério"), side.grave, 16)}
       />
       <div
-        className="zone pile pile-deck"
+        className={side.deck <= LOW_DECK ? "zone pile pile-deck low" : "zone pile pile-deck"}
         role="group"
         data-actionable={lit("1")}
         aria-label={`${label("Deck", "Seu deck")}, ${count(side.deck)}${deckTop(props, side.deck_top)}`}
@@ -110,7 +111,11 @@ export function SideArea(
     </div>
   );
   const hand = (
-    <ol className="hand" aria-label={props.opponent ? `Mão de ${name}` : "Sua mão"}>
+    <ol
+      className="hand"
+      aria-label={props.opponent ? `Mão de ${name}` : "Sua mão"}
+      style={{ "--count": side.hand.length } as CSSProperties}
+    >
       {side.hand.map((card, index) => (
         <li key={index} data-actionable={lit(`2-${index}`)}>
           <CardView {...props} card={card} place={`${team}-2-${index}`} />
@@ -143,6 +148,60 @@ export function SideArea(
       >
         Banidas {side.banished.length}
       </button>
+      <span className="side-piles">
+        <span className="side-counts">
+          <span className={side.deck <= LOW_DECK ? "side-deck low" : "side-deck"}>
+            Deck {side.deck}
+          </span>
+          {side.extra_cards ? (
+            <button
+              type="button"
+              className="side-extra"
+              data-actionable={lit("64")}
+              onClick={open("Seu Extra", side.extra_cards, 64)}
+            >
+              Extra {side.extra_cards.length}
+            </button>
+          ) : (
+            <span>Extra {side.extra}</span>
+          )}
+        </span>
+        <button
+          type="button"
+          className="side-pile side-grave"
+          data-actionable={lit("16")}
+          data-target={aimed("16")}
+          aria-label={`${label("Cemitério", "Seu cemitério")}, ${count(side.grave.length)}`}
+          onClick={open(label("Cemitério", "Seu cemitério"), side.grave, 16)}
+        >
+          {side.grave.at(-1)?.code ? (
+            <TopCard {...props} code={side.grave.at(-1)?.code ?? 0} />
+          ) : (
+            <span className="card empty" aria-hidden="true" />
+          )}
+          <span aria-hidden="true">{side.grave.length}</span>
+        </button>
+        {side.deck_top && (
+          <span
+            className="side-pile side-deck-top"
+            role="img"
+            aria-label={`${label("Deck", "Seu deck")}${deckTop(props, side.deck_top)}`}
+          >
+            <TopCard {...props} code={side.deck_top} />
+          </span>
+        )}
+        {side.field_spell?.code && (
+          <button
+            type="button"
+            className="side-pile side-field"
+            aria-label={`Magia de campo de ${name}`}
+            data-target={aimed("8-5")}
+            onClick={() => props.onCard(side.field_spell?.code ?? 0)}
+          >
+            <TopCard {...props} code={side.field_spell.code} />
+          </button>
+        )}
+      </span>
     </div>
   );
   return (
@@ -163,6 +222,8 @@ export function SideArea(
     </section>
   );
 }
+
+const LOW_DECK = 5;
 
 const count = (total: number) => (total === 1 ? "1 carta" : `${total} cartas`);
 

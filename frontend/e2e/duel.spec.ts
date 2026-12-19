@@ -199,6 +199,17 @@ test("com o Deck virado (Convulsion of Nature), o monte mostra a carta do topo p
     }),
   ).toBeVisible();
   await expectAccessible(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(deck).toBeHidden();
+  await expect(
+    page.getByRole("img", {
+      name: "Deck de Syrus, virado com a face para cima: Mago Negro no topo",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: "Seu deck, virado com a face para cima: Mago Negro no topo" }),
+  ).toBeVisible();
 });
 
 test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", async ({ page }) => {
@@ -1347,6 +1358,53 @@ test("a mesa cheia cabe na tela, sem rolar, do celular pequeno ao monitor, em p�
     expect(fit.board, `mesa em ${width}x${height}`).toBeLessThanOrEqual(0);
     expect(fit.mat, `cartas dentro da mesa em ${width}x${height}`).toBeLessThanOrEqual(0);
   }
+});
+
+test("no celular, monte, cemitério e Extra ficam no cartão de cada jogador, e o deck no fim fica vermelho", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const low = {
+    ...STATE.view,
+    sides: STATE.view.sides.map((side) =>
+      side.team === 1
+        ? {
+            ...side,
+            deck: 4,
+            field_spell: { code: 22702055, face_down: false, defense: false },
+          }
+        : side,
+    ),
+  };
+  await mockMatch(page);
+  await page.route("**/api/matches/5", (route) =>
+    route.fulfill({ json: { data: { ...STATE, view: low } } }),
+  );
+  await page.goto("/duelo/5");
+
+  const mine = page.getByRole("region", { name: "Lado de JadenYuki" });
+  await expect(mine.locator(".pile-deck")).toBeHidden();
+  await expect(mine.locator(".side-info")).toContainText("Deck 30");
+  await expect(mine.locator(".side-info")).toContainText("Extra 0");
+  const grave = mine.getByRole("button", { name: "Seu cemitério, 1 carta" });
+  await expect(grave).toBeInViewport();
+  await expect(grave).toHaveText("1");
+
+  const theirs = page.getByRole("region", { name: "Lado de Syrus" });
+  const deck = theirs.locator(".side-deck");
+  await expect(deck).toHaveText("Deck 4");
+  await expect(deck).toHaveCSS("color", "rgb(255, 154, 165)");
+  await expect(mine.locator(".side-deck")).not.toHaveCSS("color", "rgb(255, 154, 165)");
+
+  const phases = page.getByRole("list", { name: "Fases do turno" });
+  await expect(phases.getByText("Batalha")).toBeInViewport();
+  await expect(phases.getByText("Final")).toBeInViewport();
+  await expect(phases.getByText("Compra")).not.toBeInViewport();
+
+  await expect(theirs.getByRole("button", { name: "Magia de campo de Syrus" })).toBeVisible();
+
+  await grave.click();
+  await expect(page.getByRole("dialog", { name: "Seu cemitério" })).toBeVisible();
 });
 
 test("girar o celular no meio de uma pergunta mantém a pergunta; deitado, a mesa fica com a tela", async ({

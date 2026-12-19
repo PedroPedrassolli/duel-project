@@ -53,9 +53,9 @@
   container-type: inline-size;
   gap: 0.75rem;
   padding: clamp(0.5rem, 2vw, 1rem);
-  border: 1px solid rgb(143 227 255 / 0.14);
+  border: 1px solid rgb(168 146 230 / 0.16);
   border-radius: var(--radius);
-  background: radial-gradient(120% 90% at 50% 55%, #15284a 0%, #0b1220 60%, #070a12 100%);
+  background: radial-gradient(120% 90% at 50% 55%, #1a1a45 0%, #0b0d22 60%, #05060f 100%);
 }
 
 .board-terrain {
@@ -1614,4 +1614,178 @@ button.pile-card {
   to {
     stroke-dashoffset: 0;
   }
+}
+
+.side-piles {
+  display: none;
+}
+
+.pile-deck.low .pile-count,
+.side-deck.low {
+  color: #ff9aa5;
+  font-weight: 700;
+}
+
+@media (orientation: portrait) {
+  @container (width < 40rem) {
+    .duel-page > .board:has(.turn-actions) .side {
+      --mobile-fixed: 23rem;
+    }
+
+    .duel-page > .board .side {
+      --zone: clamp(
+        var(--zone-min, 1.75rem),
+        min((100cqi - 4 * var(--gap)) / 5, (100cqh - var(--mobile-fixed, 19rem)) / 5.6),
+        5.5rem
+      );
+    }
+
+    .field-grid {
+      grid-template-areas:
+        "monsters"
+        "spells";
+      grid-template-columns: auto;
+    }
+
+    .opponent .field-grid {
+      grid-template-areas:
+        "spells"
+        "monsters";
+    }
+
+    :is(.pile-field, .pile-grave, .pile-deck, .pile-extra) {
+      display: none;
+    }
+
+    .side-info {
+      gap: 0.4rem;
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .side-info .lp {
+      margin-inline-start: auto;
+    }
+
+    .opponent .hand .card {
+      width: calc(var(--zone) * 0.42);
+    }
+
+    .opponent .hand {
+      padding: 0;
+    }
+
+    .side-info .pile-banished {
+      display: none;
+    }
+
+    .side-piles {
+      display: flex;
+      gap: 0.3rem;
+      align-items: center;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .side-counts {
+      display: grid;
+      text-align: end;
+    }
+
+    .side-pile {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0.2rem;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: rgb(255 255 255 / 0.03);
+      color: var(--color-text);
+      font: inherit;
+    }
+
+    .side-pile .card {
+      width: 1.5rem;
+    }
+
+    .side-pile > span:last-child:not(.card) {
+      position: absolute;
+      right: -0.2rem;
+      bottom: -0.2rem;
+      min-width: 1.1rem;
+      padding: 0 0.2rem;
+      border-radius: 6px;
+      background: var(--color-bg);
+      box-shadow: 0 0 0 1px var(--color-border);
+      font-weight: 700;
+      line-height: 1.1rem;
+    }
+
+    .side-pile .card.empty {
+      aspect-ratio: 421 / 614;
+      border: 1px dashed var(--color-border);
+      border-radius: 2px;
+    }
+
+    .side-pile[data-actionable] {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0.5rem rgb(95 207 230 / 0.45);
+    }
+
+    .side-pile[data-target] {
+      border-color: var(--color-rival);
+    }
+
+    .hand .card {
+      width: calc(var(--zone) * 1.25);
+    }
+
+    .hand li + li {
+      margin-inline-start: min(
+        calc(var(--zone) * -0.42),
+        (100cqi - 2rem - var(--count, 1) * 1.25 * var(--zone)) / max(var(--count, 1) - 1, 1)
+      );
+    }
+
+    .phase-list {
+      display: flex;
+      gap: 0.2rem;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .phase-list li {
+      padding: 0 0.4rem;
+    }
+
+    .phase-list li:has(~ li[aria-current="step"]) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+@media (orientation: portrait) and (height < 36rem) {
+  .duel-page > .board .side:not(.opponent) .hand {
+    padding-top: 0;
+  }
+
+  .duel-page > .board .side:not(.opponent) .hand .card {
+    width: calc(var(--zone) * 1.05);
+  }
+}
+
+.side-extra {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
 }

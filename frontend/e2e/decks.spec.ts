@@ -109,14 +109,12 @@ test("mostra o deck em grade, com o resumo por tipo, e valida ao vivo", async ({
   await expect(main.getByRole("listitem").first()).toContainText("×2");
   const summary = page.getByRole("list", { name: "Monstros, magias e armadilhas" });
   await expect(summary.getByRole("listitem")).toHaveText(["2 monstros", "1 magia", "0 armadilhas"]);
-  const [monster, spell] = await main
-    .getByRole("listitem")
-    .evaluateAll((items) =>
-      items.map((item) => ({
-        group: item.classList.contains("group-start"),
-        top: item.getBoundingClientRect().top,
-      })),
-    );
+  const [monster, spell] = await main.getByRole("listitem").evaluateAll((items) =>
+    items.map((item) => ({
+      group: item.classList.contains("group-start"),
+      top: item.getBoundingClientRect().top,
+    })),
+  );
   expect(monster?.group).toBe(false);
   expect(spell?.group).toBe(true);
   expect(spell?.top ?? 0).toBeGreaterThan(monster?.top ?? 0);

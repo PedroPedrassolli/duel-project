@@ -184,7 +184,7 @@ function ProfileHead(props: { user: User; profile: Profile | undefined }) {
   const progress = profile && levelProgress(profile.next_level);
   return (
     <div className="profile-head">
-      <AvatarBadge nickname={user.nickname} avatar={user.avatar} />
+      <AvatarBadge nickname={user.nickname} avatar={user.avatar} large />
       <p className="profile-name">{user.nickname}</p>
       <p className="profile-chips">
         <span className="level-chip">Nível {user.level}</span>

@@ -932,6 +932,17 @@ button.pile {
   display: grid;
 }
 
+.chain-strip button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .chain-strip img,
 .chain-strip .card-placeholder {
   width: 1.9rem;
@@ -1537,6 +1548,22 @@ button.pile {
 .counter-input {
   width: 4.5rem;
   margin-left: auto;
+}
+
+.combat-preview {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: rgb(114 98 226 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(114 98 226 / 0.35);
+  font-size: 0.875rem;
+  list-style: none;
+
+  strong {
+    display: block;
+  }
 }
 
 .pick-count {

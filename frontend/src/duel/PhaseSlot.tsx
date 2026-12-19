@@ -39,14 +39,16 @@ function ChainStrip(props: Props & { chain: ChainLink[] }) {
         const name = data ? displayName(data, props.language) : `Carta ${link.code}`;
         return (
           <li key={link.link} className={link.negated ? "negated" : undefined}>
-            <span className="chain-number" aria-hidden="true">
-              {link.link}
-            </span>
-            <CardImage card={data} size="p" width={28} height={41} />
-            <span className="visually-hidden">
-              Elo {link.link}: {name}
-              {link.negated && ", negado"}
-            </span>
+            <button
+              type="button"
+              aria-label={`Elo ${link.link}: ${name}${link.negated ? ", negado" : ""}`}
+              onClick={() => props.onCard(link.code)}
+            >
+              <span className="chain-number" aria-hidden="true">
+                {link.link}
+              </span>
+              <CardImage card={data} size="p" width={28} height={41} />
+            </button>
           </li>
         );
       })}

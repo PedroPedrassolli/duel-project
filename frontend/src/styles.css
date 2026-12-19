@@ -1634,8 +1634,9 @@ button[aria-busy="true"] {
 
   .avatar-initial {
     grid-row: span 2;
-    width: 4rem;
-    height: 4rem;
+    width: clamp(4.5rem, 14vw, 6rem);
+    height: clamp(4.5rem, 14vw, 6rem);
+    border-width: 3px;
     font-size: 1.75rem;
   }
 
@@ -4420,9 +4421,31 @@ button.danger {
   --avatar-fill: linear-gradient(#1f4f8f, #12305a);
 }
 
-.avatar-card {
-  object-fit: cover;
-  object-position: 50% 28%;
+.avatar-initial.avatar-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(#080a1c, #080a1c) padding-box,
+    var(--avatar-ring) border-box;
+}
+
+.avatar-initial.avatar-card > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190%;
+  max-width: none;
+  height: auto;
+  border-radius: 0;
+  translate: -50% -41%;
+}
+
+.avatar-initial.avatar-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, rgb(255 255 255 / 0.16), transparent 45%);
+  content: "";
 }
 
 .profile-page {

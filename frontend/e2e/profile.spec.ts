@@ -204,9 +204,17 @@ test("troca o avatar entre os liberados, e o topo muda na hora", async ({ page }
   await expect(dialog.getByRole("status")).toHaveText("Avatar trocado.");
   await expect(page.getByRole("banner").locator(".avatar-initial")).toHaveClass(/avatar-blue/);
   await dialog.getByRole("button", { name: "Chumley" }).click();
-  await expect(page.getByRole("banner").locator("img.avatar-card")).toHaveAttribute(
-    "src",
-    /\/cards\/p\/81866673\.webp$/,
-  );
+  const medal = page.getByRole("banner").locator(".avatar-card");
+  await expect(medal.locator("img")).toHaveAttribute("src", /\/cards\/p\/81866673\.webp$/);
+  const fit = await medal.evaluate((badge) => {
+    const ring = badge.getBoundingClientRect();
+    const art = badge.querySelector("img")!.getBoundingClientRect();
+    return {
+      round: getComputedStyle(badge).borderRadius,
+      wider: art.width > ring.width * 1.5,
+      centered: Math.abs(art.left + art.width / 2 - (ring.left + ring.width / 2)) < 1,
+    };
+  });
+  expect(fit).toEqual({ round: "50%", wider: true, centered: true });
   expect(chosen).toEqual(["blue", "character:chumley"]);
 });

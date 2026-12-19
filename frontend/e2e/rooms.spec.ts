@@ -180,7 +180,7 @@ test("cada lugar da sala mostra o avatar que o jogador escolheu no perfil", asyn
 
   const seats = page.locator(".seat");
   await expect(seats.first().locator(".avatar-initial.avatar-red")).toHaveText("J");
-  await expect(seats.nth(1).locator("img.avatar-card")).toHaveAttribute("src", /81866673/);
+  await expect(seats.nth(1).locator(".avatar-card img")).toHaveAttribute("src", /81866673/);
   await expectAccessible(page);
 });
 

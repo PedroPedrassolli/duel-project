@@ -399,7 +399,6 @@ const states = {
       <p class="q">E - Chamada de Emergência: a carta vai do seu deck para a sua mão. Segure uma carta para ler.</p>
       <div class="grid">
         ${[["burst", 0], ["bubble", 0], ["spark", 1], ["clay", 0], ["avian", 0]].map(([k, on]) => `<a class="gc ${on ? "on" : ""}"><span class="im">${I(N[k][0])}</span>${N[k][1]}</a>`).join("")}
-        <a class="gc no"><span class="im">${I(89943723)}</span>Neos (na mão)</a>
       </div>
       <div class="actions"><a class="btn">Ver o campo</a><a class="btn main">Pegar Sparkman</a></div>` },
   },

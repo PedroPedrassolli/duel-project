@@ -26,7 +26,8 @@ import { ChainModeButton } from "./ChainModeButton.tsx";
 import { withEngineCards } from "./engineCards.ts";
 import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
-import { chainReason } from "./log.ts";
+import { chainReason, describe } from "./log.ts";
+import { lastPlay } from "./lastPlay.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
@@ -104,6 +105,7 @@ export function DuelPage() {
     (team) => state.players.find((player) => player.team === team)?.nickname ?? "Duelista",
   );
   const prompt = live ? state.view.prompt : undefined;
+  const play = lastPlay(state.view.events ?? [], state.you);
   const byPlace = commandsByPlace(prompt);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
@@ -238,6 +240,14 @@ export function DuelPage() {
         cards={cards}
         packs={packs}
         language={language}
+        lastPlay={
+          play && {
+            code: play.code,
+            who: names[1 - state.you] ?? "Duelista",
+            text: describe(play.event, { you: state.you, names, cards, language }) ?? "",
+          }
+        }
+        onCard={setSelected}
         onClose={() => setSelected(null)}
       />
       {sideColumn && (

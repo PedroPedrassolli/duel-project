@@ -274,6 +274,29 @@ test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", asyn
   await expectAccessible(page);
 });
 
+test("sem carta escolhida, o painel mostra o último lance do oponente e abre a carta", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const match = await mockMatch(page);
+  const played = structuredClone(STATE);
+  played.view = {
+    ...played.view,
+    events: [
+      { id: 1, type: "summon", controller: 1, code: 46986414, kind: "normal" },
+      { id: 2, type: "summon", controller: 0, code: 89631139, kind: "normal" },
+    ],
+  } as never;
+  match.set(played);
+  await page.goto("/duelo/5");
+
+  const panel = page.getByRole("region", { name: "Último lance de Syrus" });
+  await expect(panel).toContainText("Syrus invocou Mago Negro.");
+  await panel.getByRole("button", { name: "Ver Mago Negro" }).click();
+  await expect(page.getByText("O mago supremo.")).toBeVisible();
+  await expect(panel).toHaveCount(0);
+});
+
 test("clicar numa carta mostra o detalhe dela", async ({ page }) => {
   await mockMatch(page);
   await page.goto("/duelo/5");

@@ -11,6 +11,7 @@ export type Character = {
   description: string;
   group: { id: string; name: string; short: string };
   deck: string;
+  level: number;
   bonus: number;
   signature?: SignatureCard;
   wins: number;

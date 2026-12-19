@@ -9,6 +9,7 @@ const character = (id: string, group: string, position: number): Character => ({
   description: "",
   group: { id: group, name: group.toUpperCase(), short: group },
   deck: "",
+  level: 1,
   bonus: 60 * position,
   wins: 0,
   status: "locked",

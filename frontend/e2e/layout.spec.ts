@@ -49,6 +49,7 @@ const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((status, inde
     short: index < 2 ? "Alunos" : "Lendas",
   },
   deck: "Medieval Ages",
+  level: 10,
   bonus: 840,
   wins: status === "beaten" ? 12 : 0,
   status,

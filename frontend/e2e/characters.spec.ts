@@ -14,6 +14,7 @@ const character = (
   description: `O deck de ${name}.`,
   group: { id: group[0], name: group[1], short: group[2] },
   deck: `Deck de ${name}`,
+  level: position < 3 ? position + 1 : 10,
   bonus: 60 * position,
   wins: 0,
   ...extra,
@@ -167,6 +168,33 @@ test("um grupo por vez: abre no do próximo desafio e a aba escolhida fica no en
     tabs.getByRole("button", { name: "Lendas 0 de 1 vencidos", pressed: true }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Lendas de Duel Monsters"]);
+});
+
+test("cada personagem é uma carta: nome, estrelas do nível do deck e o cadeado se está trancado", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockCharacters(page);
+  await page.goto("/personagens");
+
+  const items = page.locator("ol.characters > li");
+  await expect(items.nth(0).getByRole("heading", { level: 3 })).toHaveText("Chumley");
+  await expect(items.nth(0).getByRole("img", { name: "Deck de nível 2" })).toHaveText("★★");
+  await expect(items.nth(1).getByRole("img", { name: "Deck de nível 3" })).toHaveText("★★★");
+  await expect(items.locator(".character-lock-icon")).toHaveCount(0);
+
+  await page.goto("/personagens?grupo=lendas");
+  await expect(items.first().getByRole("img", { name: "Deck de nível 10" })).toHaveText(
+    "★".repeat(10),
+  );
+  await expect(items.first().locator(".character-lock-icon")).toBeVisible();
+  expect(
+    await items
+      .first()
+      .locator(".character-art img")
+      .evaluate((img) => getComputedStyle(img).filter),
+  ).toContain("brightness");
+  await expectAccessible(page);
 });
 
 test("duelar abre o modal do deck e começa o duelo com o deck escolhido", async ({ page }) => {

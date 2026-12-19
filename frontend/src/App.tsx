@@ -96,6 +96,24 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
         <ChallengerHero characters={live ?? snapshot?.characters} />
       )}
 
+      <nav className="home-shortcuts" aria-label="Seções do jogo">
+        {SHORTCUTS.map((shortcut) => (
+          <Link
+            key={shortcut.to}
+            to={shortcut.to}
+            className={`home-shortcut frame-${shortcut.frame}`}
+          >
+            <span className="card-art">
+              <CardImage card={shortcut.card} size="m" width={268} height={391} lazy />
+            </span>
+            <span className="home-shortcut-text">
+              <strong>{shortcut.title}</strong>
+              <span>{shortcut.text}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
+
       <div className="home-tiles">
         <Link to="/colecao" className="home-tile">
           <span className="tile-label">Coleção</span>
@@ -151,6 +169,37 @@ function DuelHero({ matchId }: { matchId: number }) {
     </section>
   );
 }
+
+const SHORTCUTS = [
+  {
+    to: "/jogar",
+    title: "Jogar",
+    text: "Personagens e salas",
+    frame: "effect",
+    card: { image: 57116033 },
+  },
+  {
+    to: "/decks",
+    title: "Decks",
+    text: "Monte e ajuste",
+    frame: "spell",
+    card: { image: 24094653 },
+  },
+  {
+    to: "/colecao",
+    title: "Coleção",
+    text: "Suas cartas",
+    frame: "normal",
+    card: { image: 46986414 },
+  },
+  {
+    to: "/loja",
+    title: "Loja",
+    text: "Pacotes e conversor",
+    frame: "fusion",
+    card: { image: 1546123 },
+  },
+];
 
 const SHOWCASE: CardSummary[] = [
   { id: 1, name: "Winged Kuriboh", image: 57116033 },

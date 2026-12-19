@@ -13,6 +13,7 @@ export type Props = {
   lpChanges?: Map<number, DuelEvent>;
   actionable?: Set<string>;
   emotes?: Map<number, string>;
+  portraits?: Map<number, number>;
   onCardAt?: (place: string, code: number) => void;
   center?: ReactNode;
   chain?: ChainLink[];

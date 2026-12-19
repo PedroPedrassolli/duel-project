@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./duel.css";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ApiError } from "../api.ts";
 import { useSession } from "../account/api.ts";
@@ -170,7 +171,7 @@ export function ReplayPage() {
         onClose={() => setSelected(null)}
       />
       <div className="duel-side">
-        {wide && <PhaseTrack {...boardProps} />}
+        {wide && <PhaseTrack {...boardProps} slot={false} />}
         <ChainStack
           chain={current.view.chain ?? []}
           you={data.you}

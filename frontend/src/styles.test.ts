@@ -21,11 +21,26 @@ function topSelectors(css: string) {
   return selectors.filter((selector) => !selector.startsWith("@"));
 }
 
-test("o styles.css não repete o mesmo seletor em duas regras", () => {
-  const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
-  const selectors = topSelectors(css);
+const SHEETS = ["./styles.css", "./duel/duel.css"];
+
+test("as folhas de estilo não repetem o mesmo seletor em duas regras, nem de uma para a outra", () => {
+  const selectors = SHEETS.flatMap((sheet) =>
+    topSelectors(readFileSync(new URL(sheet, import.meta.url), "utf8")),
+  );
   const repeated = selectors.filter((selector, index) => selectors.indexOf(selector) !== index);
   assert.deepEqual(repeated, []);
+});
+
+test("a folha da mesa só é importada pelas telas do duelo e do replay", () => {
+  const importers = [
+    "./duel/DuelPage.tsx",
+    "./duel/ReplayPage.tsx",
+    "./main.tsx",
+    "./App.tsx",
+  ].filter((file) =>
+    readFileSync(new URL(file, import.meta.url), "utf8").includes('import "./duel.css";'),
+  );
+  assert.deepEqual(importers, ["./duel/DuelPage.tsx", "./duel/ReplayPage.tsx"]);
 });
 
 test("a leitura dos seletores ignora comentários, @media e o que vem dentro das regras", () => {

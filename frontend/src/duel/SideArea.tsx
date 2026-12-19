@@ -1,9 +1,10 @@
 import { CardImage } from "../catalog/CardImage.tsx";
-import { displayName } from "../catalog/cards.ts";
+import { displayName, imageUrl } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
 import { targetPlaces } from "./actionable.ts";
 import type { Pile, Props } from "./boardTypes.ts";
 import { CardView } from "./CardView.tsx";
+import { initial, lpPercent } from "./lpGauge.ts";
 
 export function SideArea(
   props: Props & { side: Side; opponent?: boolean; onPile: (pile: Pile) => void },
@@ -119,6 +120,7 @@ export function SideArea(
   );
   const info = (
     <div className="side-info">
+      <Portrait name={name} image={props.portraits?.get(team)} />
       <strong>{name}</strong>
       {props.emotes?.has(team) && (
         <span className="emote" role="status">
@@ -126,9 +128,12 @@ export function SideArea(
         </span>
       )}
       <span className="lp" data-lp={team}>
-        PV {side.lp}
+        <span className="lp-label">PV</span> {side.lp}
         <LpChange event={props.lpChanges?.get(team)} />
       </span>
+      <svg className="lp-gauge" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <rect width={lpPercent(side.lp)} height="4" />
+      </svg>
       <button
         type="button"
         className="pile-banished"
@@ -206,6 +211,14 @@ function TopCard(props: Props & { code: number }) {
   return (
     <span className="card" aria-hidden="true">
       <CardImage card={props.cards.get(props.code)} size="p" width={56} height={82} />
+    </span>
+  );
+}
+
+function Portrait({ name, image }: { name: string; image?: number }) {
+  return (
+    <span className="side-portrait" aria-hidden="true">
+      {image ? <img src={imageUrl(image, "p")} alt="" decoding="async" /> : initial(name)}
     </span>
   );
 }

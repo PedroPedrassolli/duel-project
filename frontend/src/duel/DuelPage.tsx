@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
+import "./duel.css";
 import { ApiError } from "../api.ts";
 import { Link, useParams } from "react-router";
 import { useSession } from "../account/api.ts";
+import { useCharacters } from "../characters/api.ts";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { NO_CARDS, NO_PACKS, useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
@@ -43,6 +45,7 @@ export function DuelPage() {
   const session = useSession();
   const user = session.data?.user;
   const { match, addEmote } = useDuelMatch(id, user?.id);
+  const characters = useCharacters(Boolean(match.data?.character));
   const [motion, setMotion] = useMotion();
   const playback = usePlayback(match.data, motion);
   const shown = match.data && playback.frame ? shownState(match.data, playback.frame) : match.data;
@@ -56,6 +59,7 @@ export function DuelPage() {
   const [allCommandsSeq, setAllCommandsSeq] = useState<number | null>(null);
   const [minimizedSeq, setMinimizedSeq] = useState<number | null>(null);
   const [more, setMore] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [resultClosed, setResultClosed] = useState(false);
   const sideColumn = useMediaQuery(SIDE_COLUMN_LAYOUT);
   const engineCards = match.data?.view.cards;
@@ -103,6 +107,10 @@ export function DuelPage() {
   const byPlace = commandsByPlace(prompt);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
+  const signature = characters.data?.characters.find(
+    (character) => character.id === state.character,
+  )?.signature?.image;
+  const portraits = signature === undefined ? undefined : new Map([[1 - state.you, signature]]);
   const common = {
     you: state.you,
     cards,
@@ -122,6 +130,18 @@ export function DuelPage() {
     onAnswer: send,
     onCard: setSelected,
   };
+  const settings = (
+    <DuelSettings
+      motion={motion}
+      onMotion={setMotion}
+      chainMode={chainSettings.chainMode}
+      onChainMode={chainSettings.setChainMode}
+      selfChain={chainSettings.selfChain}
+      onSelfChain={chainSettings.setSelfChain}
+      chooseOrder={chainSettings.chooseOrder}
+      onChooseOrder={chainSettings.setChooseOrder}
+    />
+  );
   const side = (
     <>
       <ChainStack chain={chain} you={state.you} names={names} cards={cards} language={language} />
@@ -132,16 +152,17 @@ export function DuelPage() {
         cards={cards}
         language={language}
       />
-      <DuelSettings
-        motion={motion}
-        onMotion={setMotion}
-        chainMode={chainSettings.chainMode}
-        onChainMode={chainSettings.setChainMode}
-        selfChain={chainSettings.selfChain}
-        onSelfChain={chainSettings.setSelfChain}
-        chooseOrder={chainSettings.chooseOrder}
-        onChooseOrder={chainSettings.setChooseOrder}
-      />
+      {sideColumn ? (
+        <button
+          type="button"
+          className="secondary duel-settings-open"
+          onClick={() => setSettingsOpen(true)}
+        >
+          Ajustes
+        </button>
+      ) : (
+        settings
+      )}
       <ReportLink label="Reportar problema" />
     </>
   );
@@ -159,6 +180,7 @@ export function DuelPage() {
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),
     emotes,
+    portraits,
     chain,
     center: (
       <TurnActions
@@ -220,9 +242,19 @@ export function DuelPage() {
       />
       {sideColumn && (
         <div className="duel-side">
-          <PhaseTrack {...boardProps} />
+          <PhaseTrack {...boardProps} slot={false} />
           {side}
         </div>
+      )}
+      {sideColumn && (
+        <PlainDialog
+          id="settings-title"
+          title="Ajustes da mesa"
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+        >
+          {settings}
+        </PlainDialog>
       )}
       {!sideColumn && (
         <PlainDialog id="more-title" title="Duelo" open={more} onClose={() => setMore(false)}>

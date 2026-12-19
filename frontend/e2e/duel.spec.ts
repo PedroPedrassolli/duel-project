@@ -149,12 +149,17 @@ test("mostra os dois lados da mesa, escondendo o que é do outro", async ({ page
     page.getByRole("list", { name: "Fases do turno" }).getByText("Batalha"),
   ).toHaveAttribute("aria-current", "step");
   await expect(
-    page.locator(".duel-side").getByRole("list", { name: "Fases do turno" }),
+    page.locator(".board .phase-row").getByRole("list", { name: "Fases do turno" }),
   ).toBeVisible();
-  await expect(page.locator(".board").getByRole("list", { name: "Fases do turno" })).toHaveCount(0);
+  await expect(
+    page.locator(".duel-side").getByRole("list", { name: "Fases do turno" }),
+  ).toHaveCount(0);
+  await expect(page.locator(".duel-side")).toContainText("Turno 3, vez de Syrus");
 
   const theirs = page.getByRole("region", { name: "Lado de Syrus" });
   await expect(theirs.getByText("PV 8000")).toBeVisible();
+  await expect(theirs.locator(".lp-gauge rect")).toHaveAttribute("width", "100");
+  await expect(theirs.locator(".side-portrait")).toHaveText("S");
   await expect(theirs.getByRole("list", { name: "Mão de Syrus" }).getByRole("img")).toHaveCount(3);
   await expect(
     theirs.getByRole("list", { name: "Monstros de Syrus" }).getByRole("img"),
@@ -162,6 +167,8 @@ test("mostra os dois lados da mesa, escondendo o que é do outro", async ({ page
 
   const mine = page.getByRole("region", { name: "Lado de JadenYuki" });
   await expect(mine.getByText("PV 6500")).toBeVisible();
+  await expect(mine.locator(".lp-gauge rect")).toHaveAttribute("width", "81.25");
+  await expect(mine.locator(".side-portrait")).toHaveText("J");
   await expect(
     mine.getByRole("button", { name: "Blue-Eyes White Dragon, ATK 3000, DEF 2500" }),
   ).toBeVisible();
@@ -577,18 +584,28 @@ async function mockChainSettings(page: Page, match: { set: (state: unknown) => v
   return { modes: () => sent.map((body) => body.chain_mode), sent };
 }
 
+async function openSettings(page: Page) {
+  await page.getByRole("button", { name: "Ajustes", exact: true }).click();
+  return page.getByRole("dialog", { name: "Ajustes da mesa" });
+}
+
 test("o modo da corrente fica no navegador e vai para cada duelo", async ({ page }) => {
   const match = await mockMatch(page);
   const { modes } = await mockChainSettings(page, match);
   await page.goto("/duelo/5");
 
-  await expect(page.getByLabel("Perguntar na corrente")).toHaveValue("auto");
-  await page.getByLabel("Perguntar na corrente").selectOption("Sempre");
+  await expect(page.locator(".duel-side").getByLabel("Perguntar na corrente")).toHaveCount(0);
+  let settings = await openSettings(page);
+  await expect(settings.getByLabel("Perguntar na corrente")).toHaveValue("auto");
+  await settings.getByLabel("Perguntar na corrente").selectOption("Sempre");
   await expect.poll(modes).toEqual(["always"]);
+  await settings.getByRole("button", { name: "Fechar" }).click();
+  await expect(settings).toBeHidden();
 
   match.set({ ...STATE, ...CHAIN_DEFAULTS });
   await page.reload();
-  await expect(page.getByLabel("Perguntar na corrente")).toHaveValue("always");
+  settings = await openSettings(page);
+  await expect(settings.getByLabel("Perguntar na corrente")).toHaveValue("always");
   await expect.poll(modes).toEqual(["always", "always"]);
 });
 
@@ -599,11 +616,13 @@ test("encadear nos próprios efeitos não pergunta por padrão e a escolha vai p
   const { sent } = await mockChainSettings(page, match);
   await page.goto("/duelo/5");
 
-  await expect(page.getByLabel("Encadear nos meus efeitos")).toHaveValue("skip");
-  await page.getByLabel("Encadear nos meus efeitos").selectOption("Perguntar");
+  let settings = await openSettings(page);
+  await expect(settings.getByLabel("Encadear nos meus efeitos")).toHaveValue("skip");
+  await settings.getByLabel("Encadear nos meus efeitos").selectOption("Perguntar");
   await expect.poll(() => sent).toEqual([{ ...CHAIN_DEFAULTS, self_chain: true }]);
   await page.reload();
-  await expect(page.getByLabel("Encadear nos meus efeitos")).toHaveValue("ask");
+  settings = await openSettings(page);
+  await expect(settings.getByLabel("Encadear nos meus efeitos")).toHaveValue("ask");
 });
 
 test("a ordem dos efeitos simultâneos é automática e quem quiser escolhe", async ({ page }) => {
@@ -611,11 +630,13 @@ test("a ordem dos efeitos simultâneos é automática e quem quiser escolhe", as
   const { sent } = await mockChainSettings(page, match);
   await page.goto("/duelo/5");
 
-  await expect(page.getByLabel("Ordem dos efeitos simultâneos")).toHaveValue("auto");
-  await page.getByLabel("Ordem dos efeitos simultâneos").selectOption("Eu escolho");
+  let settings = await openSettings(page);
+  await expect(settings.getByLabel("Ordem dos efeitos simultâneos")).toHaveValue("auto");
+  await settings.getByLabel("Ordem dos efeitos simultâneos").selectOption("Eu escolho");
   await expect.poll(() => sent).toEqual([{ ...CHAIN_DEFAULTS, choose_order: true }]);
   await page.reload();
-  await expect(page.getByLabel("Ordem dos efeitos simultâneos")).toHaveValue("choose");
+  settings = await openSettings(page);
+  await expect(settings.getByLabel("Ordem dos efeitos simultâneos")).toHaveValue("choose");
 });
 
 test("o botão da corrente troca o modo no toque e vale Sempre enquanto segura", async ({
@@ -713,9 +734,37 @@ test("contra personagem: sem frases, e o resultado mostra a carta ganha e o pró
     { team: 1, nickname: "Chumley" },
   ];
   match.set({ ...STATE, character: "chumley", players });
+  await page.route("**/api/characters", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          characters: [
+            {
+              id: "chumley",
+              position: 1,
+              name: "Chumley",
+              description: "Coalas e cangurus.",
+              group: { id: "alunos", name: "Alunos da Academia", short: "Alunos" },
+              deck: "Oz Show",
+              bonus: 40,
+              signature: { id: 9, name: "Master of Oz", image: 27134689 },
+              wins: 0,
+              status: "unlocked",
+            },
+          ],
+        },
+      },
+    }),
+  );
   await page.goto("/duelo/5");
   await expect(page.getByRole("status")).toContainText("Vez de Chumley");
   await expect(page.getByRole("button", { name: "Frases" })).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Lado de Chumley" }).locator(".side-portrait img"),
+  ).toHaveAttribute("src", /\/cards\/p\/27134689\.webp$/);
+  await expect(
+    page.getByRole("region", { name: "Lado de JadenYuki" }).locator(".side-portrait"),
+  ).toHaveText("J");
 
   const rewards = {
     lines: [{ key: "character", label: "Vitória contra Chumley", dp: 60 }],
@@ -795,7 +844,10 @@ test("o replay passa lance a lance e turno a turno, e reproduz sozinho na veloci
 
   const theirs = page.getByRole("region", { name: "Lado de Syrus" });
   await expect(page.getByText("Turno 1 de 2")).toBeVisible();
-  await expect(page.locator(".board").getByRole("list", { name: "Fases do turno" })).toHaveCount(0);
+  await expect(page.locator(".board").getByRole("list", { name: "Fases do turno" })).toBeVisible();
+  await expect(
+    page.locator(".duel-side").getByRole("list", { name: "Fases do turno" }),
+  ).toHaveCount(0);
   await expect(page.getByText("Lance 1 de 2")).toBeVisible();
   await expect(page.getByRole("button", { name: "Anterior" })).toBeDisabled();
   await page.getByRole("button", { name: "Próximo" }).click();
@@ -891,7 +943,9 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
     )
     .toEqual(["0-4-0", "1-16"]);
 
-  await page.getByLabel("Animações").selectOption("Desligadas");
+  const settings = await openSettings(page);
+  await settings.getByLabel("Animações").selectOption("Desligadas");
+  await settings.getByRole("button", { name: "Fechar" }).click();
   await expect(page.locator(".lp-change")).toHaveCount(0);
   await expect(page.locator(".coin-toss")).toHaveCount(0);
   await expect(page.locator("main")).toHaveAttribute("data-motion", "off");

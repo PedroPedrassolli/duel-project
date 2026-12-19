@@ -10,6 +10,7 @@
   --effect: #e0823f; --spell: #35b892; --trap: #d85a97; --fusion: #a77be0; --normal: #d9b25f;
 }
 * { box-sizing: border-box; }
+html { background: var(--bg); }
 body { margin: 0; background: radial-gradient(90% 50% at 50% -12%, #1a1645 0%, #0c0d26 45%, var(--bg) 80%) fixed; color: var(--text); font: 15px/1.45 Hanken, system-ui, sans-serif; min-height: 100vh; }
 a { color: inherit; text-decoration: none; }
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 28px; height: 60px; padding: 0 max(24px, calc((100% - 1280px) / 2)); background: rgb(5 6 15 / .86); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }

@@ -21,3 +21,25 @@ export function combatPreview(
   if (atk === other) return `Seu ${atk} empata com o ATK ${other}: os dois são destruídos.`;
   return `Seu ${atk} contra ATK ${other}: o seu é destruído e você perde ${other - atk} PV.`;
 }
+
+export type Spot = { controller: number; sequence: number };
+
+const ATTACKER = "gx-atacante";
+
+export function savedAttacker(match: string): Spot | null {
+  try {
+    const spot = JSON.parse(sessionStorage.getItem(`${ATTACKER}-${match}`) ?? "null");
+    const valid = Number.isInteger(spot?.controller) && Number.isInteger(spot?.sequence);
+    return valid ? { controller: spot.controller, sequence: spot.sequence } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAttacker(match: string, spot: Spot | null) {
+  try {
+    sessionStorage.setItem(`${ATTACKER}-${match}`, JSON.stringify(spot));
+  } catch {
+    return;
+  }
+}

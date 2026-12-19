@@ -1637,6 +1637,11 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
     /Está virado para baixo: o resultado depende da DEF dele\./,
   ]);
   await expectAccessible(page);
+
+  await page.reload();
+  await expect(preview.getByRole("listitem").first()).toContainText(
+    "Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV.",
+  );
 });
 
 test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ page }) => {

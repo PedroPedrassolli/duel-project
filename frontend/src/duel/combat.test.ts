@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { combatPreview } from "./combat.ts";
+import { combatPreview, saveAttacker, savedAttacker } from "./combat.ts";
 
 const card = (stats: { atk?: number; def?: number; defense?: boolean; face_down?: boolean }) => ({
   code: 1,
@@ -52,4 +52,23 @@ test("virado para baixo não revela a DEF, e sem atacante ou alvo não há prév
   );
   assert.equal(combatPreview(undefined, card({ atk: 1 })), null);
   assert.equal(combatPreview(card({ atk: 1 }), null), null);
+});
+
+test("o atacante escolhido fica guardado por duelo e o que não é zona válida é ignorado", () => {
+  const store = new Map<string, string>();
+  Object.assign(globalThis, {
+    sessionStorage: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    },
+  });
+  saveAttacker("5", { controller: 0, sequence: 2 });
+  assert.deepEqual(savedAttacker("5"), { controller: 0, sequence: 2 });
+  assert.equal(savedAttacker("6"), null);
+  store.set("gx-atacante-7", "{quebrado");
+  store.set("gx-atacante-8", JSON.stringify({ controller: "0", sequence: 1 }));
+  assert.equal(savedAttacker("7"), null);
+  assert.equal(savedAttacker("8"), null);
+  saveAttacker("5", null);
+  assert.equal(savedAttacker("5"), null);
 });

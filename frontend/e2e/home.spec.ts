@@ -14,6 +14,7 @@ async function mockHomeApi(page: Page) {
           description: "Coalas.",
           group: { id: "alunos", name: "Alunos" },
           deck: "",
+          level: 2,
           bonus: 60,
           wins: 1,
           status: "beaten",
@@ -25,6 +26,7 @@ async function mockHomeApi(page: Page) {
           description: "Veículos que se fundem em máquinas maiores.",
           group: { id: "alunos", name: "Alunos" },
           deck: "",
+          level: 3,
           bonus: 120,
           signature: {
             id: 9,
@@ -120,6 +122,31 @@ test("com conta, o início mostra o próximo personagem, o progresso e a loja", 
   await expect(
     page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Jogar" }),
   ).toHaveAttribute("href", "/jogar");
+});
+
+test("com conta, o início tem um atalho em forma de carta para cada seção, 2 por linha no celular", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockHomeApi(page);
+  await page.goto("/");
+  const shortcuts = page.getByRole("navigation", { name: "Seções do jogo" }).getByRole("link");
+  await expect(shortcuts).toHaveText([/^Jogar/, /^Decks/, /^Coleção/, /^Loja/]);
+  expect(
+    await shortcuts.evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+  ).toEqual(["/jogar", "/decks", "/colecao", "/loja"]);
+  await expect(shortcuts.first()).toHaveClass(/frame-effect/);
+  await expect(shortcuts.nth(1)).toHaveClass(/frame-spell/);
+  await expect(page.locator(".home-hero .hero-name")).toHaveText("Syrus");
+
+  const rows = async () =>
+    new Set(
+      await shortcuts.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top)),
+    ).size;
+  expect(await rows()).toBe(1);
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await rows()).toBe(2);
+  await expectAccessible(page);
 });
 
 const SNAPSHOT = "gx-tela-inicial";

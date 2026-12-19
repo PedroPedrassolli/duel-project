@@ -49,6 +49,7 @@ const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((status, inde
     short: index < 2 ? "Alunos" : "Lendas",
   },
   deck: "Medieval Ages",
+  level: 10,
   bonus: 840,
   wins: status === "beaten" ? 12 : 0,
   status,
@@ -420,8 +421,20 @@ function outsideSafeArea(page: Page, insets: Insets) {
         element,
       ) !== null;
     const targets = "a[href], button, input, select, textarea, summary, h1, h2, p, img";
-    for (const element of document.querySelectorAll(targets)) {
+    const visibleBox = (element: Element) => {
       const box = element.getBoundingClientRect();
+      for (let node = element.parentElement; node; node = node.parentElement) {
+        if (getComputedStyle(node).overflowX === "visible") continue;
+        const clip = node.getBoundingClientRect();
+        const left = Math.max(box.left, clip.left);
+        const right = Math.min(box.right, clip.right);
+        box.x = left;
+        box.width = Math.max(0, right - left);
+      }
+      return box;
+    };
+    for (const element of document.querySelectorAll(targets)) {
+      const box = visibleBox(element);
       if (box.width < 2 || box.height < 2 || element.closest(".skip-link")) continue;
       const name = `${element.tagName.toLowerCase()} "${element.textContent?.trim().slice(0, 30)}"`;
       if (box.left < left - 1 || box.right > innerWidth - right + 1)

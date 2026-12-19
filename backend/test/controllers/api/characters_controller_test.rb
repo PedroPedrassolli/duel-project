@@ -30,6 +30,7 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "beaten", 2, 40, "Master of Oz", { "id" => "alunos", "name" => "Alunos da Academia", "short" => "Alunos" }, "Oz Show" ],
                  [ chumley["status"], chumley["wins"], chumley["bonus"], chumley.dig("signature", "name"), chumley["group"], chumley["deck"] ]
     assert_equal [ "unlocked", nil, nil ], [ syrus["status"], syrus["unlock_hint"], syrus["signature"] ]
+    assert_equal [ 2, 3 ], [ chumley["level"], syrus["level"] ]
     assert_equal [ "locked", "Vença Syrus para liberar." ], hassleberry.values_at("status", "unlock_hint")
   end
 

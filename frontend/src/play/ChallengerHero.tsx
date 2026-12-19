@@ -15,25 +15,34 @@ export function ChallengerHero({
   const rival = next ?? rematchCharacter(characters);
   if (!rival) return null;
   const card: CardSummary | undefined = rival.signature;
+  const cardName = card && (card.name_pt ?? card.name);
   return (
     <section className="home-hero" aria-labelledby="hero-title">
       {card && (
-        <CardImage card={card} size="m" width={268} height={391} className="hero-card" priority />
+        <span className="hero-backdrop card-art" aria-hidden="true">
+          <CardImage card={card} size="m" width={268} height={391} ifMissing="nothing" />
+        </span>
       )}
-      <div>
+      {card && (
+        <span className="hero-card">
+          <CardImage card={card} size="m" width={268} height={391} priority />
+        </span>
+      )}
+      <div className="hero-text">
         {next ? (
           <>
-            <h2 id="hero-title">Próximo desafiante: {next.name}</h2>
+            <h2 id="hero-title" aria-label={`Próximo desafiante: ${next.name}`}>
+              <span className="hero-kicker">Próximo desafiante</span>
+              <span className="hero-name">{next.name}</span>
+            </h2>
             <p className="muted">{next.description}</p>
-            {card && (
-              <p className="hero-prize">
-                A primeira vitória dá a carta {card.name_pt ?? card.name}.
-              </p>
-            )}
+            {cardName && <p className="hero-prize">A primeira vitória dá a carta {cardName}.</p>}
           </>
         ) : (
           <>
-            <h2 id="hero-title">Você venceu todos os personagens</h2>
+            <h2 id="hero-title">
+              <span className="hero-kicker">Você venceu todos os personagens</span>
+            </h2>
             <p className="muted">
               Que tal uma revanche contra {rival.name}? Toda vitória: +{rival.bonus} DP.
             </p>

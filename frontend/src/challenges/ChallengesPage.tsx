@@ -28,19 +28,9 @@ export function ChallengesPage() {
   return (
     <main className="page challenges-page">
       <h1>Missões e desafios</h1>
-      {daily.isError && (
-        <LoadError what="as missões de hoje" error={daily.error} onRetry={() => daily.refetch()} />
-      )}
-      {missions.isError && (
-        <LoadError what="as missões" error={missions.error} onRetry={() => missions.refetch()} />
-      )}
-      {challenges.isError && (
-        <LoadError
-          what="os desafios"
-          error={challenges.error}
-          onRetry={() => challenges.refetch()}
-        />
-      )}
+      <LoadError what="as missões de hoje" query={daily} />
+      <LoadError what="as missões" query={missions} />
+      <LoadError what="os desafios" query={challenges} />
       {user && loading && <p role="status">Carregando as missões e os desafios…</p>}
       {!loading && daily.data && (
         <section aria-labelledby="daily-title">

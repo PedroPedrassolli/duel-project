@@ -85,7 +85,7 @@ export function DuelPage() {
             </p>
           </>
         ) : (
-          <LoadError what="a mesa" error={match.error} onRetry={() => match.refetch()} />
+          <LoadError what="a mesa" query={match} />
         )}
       </PageNotice>
     );

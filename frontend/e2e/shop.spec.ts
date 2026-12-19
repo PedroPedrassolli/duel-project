@@ -247,8 +247,10 @@ test("sem conexão, a loja diz o que houve e tenta de novo", async ({ page }) =>
   await retry.click();
   await expect(retry).toHaveAttribute("aria-busy", "true");
   await expect(retry).toBeDisabled();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Sem conexão");
   release();
   await expect(page.getByRole("heading", { name: "Beginner Monsters" })).toBeVisible();
+  await expect(retry).toHaveCount(0);
 });
 
 test("enquanto a compra carrega, os botões travam e o tocado gira", async ({ page }) => {

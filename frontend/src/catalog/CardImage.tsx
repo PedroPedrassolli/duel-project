@@ -14,6 +14,7 @@ type Props = {
   lazy?: boolean;
   priority?: boolean;
   zoom?: boolean;
+  sizes?: string;
   ifMissing?: "face" | "nothing";
   nameIfMissing?: string;
 };
@@ -52,17 +53,18 @@ export function CardImage(props: Props) {
     );
   }
   const retry = (url: string) => retryUrl(url, failures);
+  const big = props.zoom || props.sizes ? card?.image : undefined;
   const classes = [props.className, props.ifMissing !== "nothing" && "card-img"];
   return (
     <img
       className={classes.filter(Boolean).join(" ") || undefined}
       src={retry(src)}
       srcSet={
-        props.zoom && card?.image !== undefined
-          ? `${retry(imageUrl(card.image, "m"))} ${IMAGE_WIDTHS.m}w, ${retry(imageUrl(card.image, "g"))} ${IMAGE_WIDTHS.g}w`
+        big !== undefined
+          ? `${retry(imageUrl(big, "m"))} ${IMAGE_WIDTHS.m}w, ${retry(imageUrl(big, "g"))} ${IMAGE_WIDTHS.g}w`
           : undefined
       }
-      sizes={props.zoom ? `${IMAGE_WIDTHS.m}px` : undefined}
+      sizes={big !== undefined ? (props.sizes ?? `${IMAGE_WIDTHS.m}px`) : undefined}
       alt={props.alt ?? ""}
       width={props.width}
       height={props.height}

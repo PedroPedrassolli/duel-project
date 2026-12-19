@@ -95,9 +95,7 @@ function ReportList() {
           </button>
         )}
       </div>
-      {reports.isError && (
-        <LoadError what="os reports" error={reports.error} onRetry={() => reports.refetch()} />
-      )}
+      <LoadError what="os reports" query={reports} />
       {reports.isSuccess && rows.length === 0 && <p>Nenhum report com estes filtros.</p>}
       <ul className="admin-rows">
         {rows.map((report) => (

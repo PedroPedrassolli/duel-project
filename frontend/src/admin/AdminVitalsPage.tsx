@@ -85,13 +85,7 @@ function Vitals() {
           </select>
         </div>
       </div>
-      {vitals.isError && (
-        <LoadError
-          what="as medidas de desempenho"
-          error={vitals.error}
-          onRetry={() => vitals.refetch()}
-        />
-      )}
+      <LoadError what="as medidas de desempenho" query={vitals} />
       {vitals.isPending && <p role="status">Carregando…</p>}
       {vitals.data?.length === 0 && <p>Nenhuma visita medida nesse período.</p>}
       {vitals.data && vitals.data.length > 0 && (

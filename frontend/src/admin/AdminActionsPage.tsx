@@ -76,9 +76,7 @@ function ActionHistory() {
           </button>
         )}
       </div>
-      {actions.isError && (
-        <LoadError what="o histórico" error={actions.error} onRetry={() => actions.refetch()} />
-      )}
+      <LoadError what="o histórico" query={actions} />
       {actions.isSuccess && rows.length === 0 && <p>Nenhuma ação com estes filtros.</p>}
       <ActionRows actions={rows} />
       {actions.hasNextPage && (

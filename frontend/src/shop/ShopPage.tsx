@@ -140,9 +140,7 @@ export function ShopPage() {
           }}
         />
       </PlainDialog>
-      {shop.isError && (
-        <LoadError what="a loja" error={shop.error} onRetry={() => shop.refetch()} />
-      )}
+      <LoadError what="a loja" query={shop} />
       {user && shop.isPending && <p role="status">Carregando a loja…</p>}
       {buy.error && !opened && (
         <p role="alert" className="form-error">

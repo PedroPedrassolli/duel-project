@@ -51,13 +51,7 @@ function GameSettings() {
     <main className="page admin-page">
       <h1>Jogo</h1>
       <AdminNav />
-      {settings.isError && (
-        <LoadError
-          what="os valores do jogo"
-          error={settings.error}
-          onRetry={() => settings.refetch()}
-        />
-      )}
+      <LoadError what="os valores do jogo" query={settings} />
       {settings.data &&
         ["rarity_weights", "anti_farm", ...SWITCHES].map((key) => {
           const item = find(key);

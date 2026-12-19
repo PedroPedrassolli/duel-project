@@ -69,13 +69,7 @@ export function CharactersPage() {
         Duele contra o computador com os decks dos personagens do anime. Vencer um libera o próximo,
         e a primeira vitória contra cada um dá a carta dele.
       </p>
-      {characters.isError && (
-        <LoadError
-          what="os personagens"
-          error={characters.error}
-          onRetry={() => characters.refetch()}
-        />
-      )}
+      <LoadError what="os personagens" query={characters} />
       {shown && (
         <>
           <div className="group-tabs" role="group" aria-label="Grupos de personagens">

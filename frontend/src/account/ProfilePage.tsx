@@ -86,9 +86,7 @@ export function ProfilePage() {
     <main className="page profile-page">
       <h1>Meu perfil</h1>
       <ProfileHead user={user} profile={profile.data} />
-      {profile.isError && (
-        <LoadError what="o perfil" error={profile.error} onRetry={() => profile.refetch()} />
-      )}
+      <LoadError what="o perfil" query={profile} />
       {profile.data && (
         <>
           <DuelRecord profile={profile.data} />
@@ -359,9 +357,7 @@ function DpHistory({ history }: { history: ReturnType<typeof useDpHistory> }) {
   return (
     <section aria-labelledby="perfil-dp" className="profile-section profile-half">
       <h2 id="perfil-dp">Extrato de DP</h2>
-      {history.isError && (
-        <LoadError what="o extrato" error={history.error} onRetry={() => history.refetch()} />
-      )}
+      <LoadError what="o extrato" query={history} />
       {history.isSuccess && rows.length === 0 && <p>Nenhuma movimentação ainda.</p>}
       <ul className="admin-rows">
         {rows.map((row) => (

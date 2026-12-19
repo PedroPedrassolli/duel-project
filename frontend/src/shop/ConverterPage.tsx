@@ -117,13 +117,7 @@ export function ConverterPage() {
         que pode sair. Você sempre fica com as cópias que escolher guardar e com as que os seus
         decks usam.
       </p>
-      {converter.isError && (
-        <LoadError
-          what="as suas repetidas"
-          error={converter.error}
-          onRetry={() => converter.refetch()}
-        />
-      )}
+      <LoadError what="as suas repetidas" query={converter} />
       {user && converter.isPending && <p role="status">Carregando as suas repetidas…</p>}
       {data && (data.cards.length === 0 || (all.length === 0 && keep === 1)) && catalog.data && (
         <p className="notice">

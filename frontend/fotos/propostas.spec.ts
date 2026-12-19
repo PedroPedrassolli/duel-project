@@ -56,7 +56,7 @@ const NAMES = [
   "verso",
   "avatar",
 ];
-const DUEL = ["duelo?s=comeco", "duelo?s=principal", "duelo?s=tributo", "duelo?s=posicao", "duelo?s=ataque", "duelo?s=corrente", "duelo?s=dano", "duelo?s=escolher", "duelo?s=oponente", "duelo?s=pilha", "duelo?s=moeda", "duelo?s=declarar", "duelo?s=detalhe", "duelo?s=mais", "duelo?s=conexao", "duelo?s=fim"];
+const DUEL = ["duelo?s=comeco", "duelo?s=principal", "duelo?s=tributo", "duelo?s=posicao", "duelo?s=ataque", "duelo?s=corrente", "duelo?s=dano", "duelo?s=escolher", "duelo?s=oponente", "duelo?s=pilha", "duelo?s=moeda", "duelo?s=declarar", "duelo?s=detalhe", "duelo?s=mais", "duelo?s=conexao", "duelo?s=fim", "duelo?s=elos", "duelo?s=equipar", "duelo?s=continua", "duelo?s=controle", "duelo?s=fichas", "duelo?s=virar", "duelo?s=ritual", "duelo?s=descartar", "duelo?s=revelar", "duelo?s=ordem", "duelo?s=gatilho", "duelo?s=fusao", "duelo?s=derrota"];
 NAMES.push(...DUEL);
 const FULL_SCREEN = ["modal", ...DUEL];
 const url = (name: string) => (name.includes("?") ? name.replace("?", ".html?") : `${name}.html`);

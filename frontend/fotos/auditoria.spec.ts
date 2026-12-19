@@ -20,7 +20,7 @@ async function serve(page: Page) {
   });
 }
 const NAMES = ["inicio","personagens","modal","jogar","salas","decks","deck","colecao","cartas","loja","pacote","desafios","perfil","entrar","verso","avatar"];
-NAMES.push(...["duelo?s=comeco", "duelo?s=principal", "duelo?s=tributo", "duelo?s=posicao", "duelo?s=ataque", "duelo?s=corrente", "duelo?s=dano", "duelo?s=escolher", "duelo?s=oponente", "duelo?s=pilha", "duelo?s=moeda", "duelo?s=declarar", "duelo?s=detalhe", "duelo?s=mais", "duelo?s=conexao", "duelo?s=fim"]);
+NAMES.push(...["duelo?s=comeco", "duelo?s=principal", "duelo?s=tributo", "duelo?s=posicao", "duelo?s=ataque", "duelo?s=corrente", "duelo?s=dano", "duelo?s=escolher", "duelo?s=oponente", "duelo?s=pilha", "duelo?s=moeda", "duelo?s=declarar", "duelo?s=detalhe", "duelo?s=mais", "duelo?s=conexao", "duelo?s=fim", "duelo?s=elos", "duelo?s=equipar", "duelo?s=continua", "duelo?s=controle", "duelo?s=fichas", "duelo?s=virar", "duelo?s=ritual", "duelo?s=descartar", "duelo?s=revelar", "duelo?s=ordem", "duelo?s=gatilho", "duelo?s=fusao", "duelo?s=derrota"]);
 const report: Record<string, unknown> = {};
 for (const name of NAMES) {
   test(`auditoria ${name}`, async ({ page }) => {

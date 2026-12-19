@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .z .prev.safe { background: #0c2a22; color: #bff3dc; box-shadow: 0 0 0 1px rgb(111 224 176 / .6); }
 .token { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 6px; background: repeating-linear-gradient(135deg, #2a2f52 0 8px, #232845 8px 16px); box-shadow: inset 0 0 0 2px #8a91c2; text-align: center; }
 .token b { font: 400 15px "Marcellus SC"; color: #e9ebff; } .token span { font: 600 12px Sora; color: #c3c8ec; }
-.z.def .token { inset: 14% -6%; }
+.z.def .token { inset: auto; left: 50%; top: 50%; width: 100%; aspect-ratio: 59 / 86; transform: translate(-50%, -50%) rotate(90deg) scale(.8); }
 .ctr { position: absolute; left: -6px; top: -8px; z-index: 4; padding: 0 6px; border-radius: 99px; background: #1b4d5c; color: #c7f3ff; font: 700 12px/20px Sora; box-shadow: 0 0 0 2px #05060f; }
 .hintc { position: absolute; left: 50%; top: -10px; z-index: 4; transform: translateX(-50%); padding: 0 6px; border-radius: 6px; background: #2a2160; color: #ddd6ff; font: 600 12px/20px Sora; white-space: nowrap; box-shadow: 0 0 0 1px rgb(168 146 230 / .6); }
 .neg { position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%) rotate(-14deg); padding: 2px 6px; border: 2px solid #ff6070; border-radius: 4px; background: rgb(20 4 8 / .85); color: #ffb3bc; font: 800 12px Sora; letter-spacing: .04em; text-transform: uppercase; }
@@ -85,7 +85,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .order li img { width: 40px; border-radius: 3px; } .order .no { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); font: 800 12px Sora; }
 .order li small { display: block; font: 400 12.5px Hanken; color: var(--muted); }
 .order .mv { display: flex; gap: 4px; } .order .mv a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgb(150 140 230 / .3); }
-.gc small { display: block; color: var(--muted); }
+.gc small { display: block; color: var(--muted); font-size: 12px; }
 .gc.can .im::after { content: "Pode"; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 8px; border-radius: 6px; background: #0c2a22; color: #bff3dc; font: 700 12px/20px Sora; box-shadow: 0 0 0 1px rgb(111 224 176 / .6); }
 .arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
 
@@ -166,7 +166,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sheet { display: none; }
 .sheet.on { display: grid; gap: 12px; align-content: start; padding: 16px; border-radius: 16px; background: #0e1030; box-shadow: inset 0 0 0 1px rgb(150 140 230 / .3), 0 24px 60px rgb(0 0 0 / .65); }
 .sheet.small.on { position: absolute; z-index: 9; right: 12px; top: 12px; width: 340px; }
-.sheet.compact.on { right: auto; top: auto; left: 50%; bottom: 168px; width: 400px; transform: translateX(-54%); }
+
 .sheet.big.on { position: absolute; z-index: 9; left: 50%; top: 50%; width: min(760px, calc(100% - 720px)); max-height: calc(100% - 60px); overflow: auto; transform: translate(-50%, -50%); }
 .scrim { display: none; }
 .scrim.on { display: block; position: absolute; inset: 0; z-index: 8; background: rgb(3 4 12 / .55); }
@@ -195,6 +195,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .picked img { width: 28px; border-radius: 3px; }
 .slot { width: 28px; aspect-ratio: 59 / 86; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); }
 .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.grid.g4 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .gc { display: grid; gap: 6px; font-size: 12.5px; line-height: 1.25; text-align: center; color: #cfd2f0; }
 .gc .im { position: relative; }
 .gc img { display: block; width: 100%; border-radius: 6px; }
@@ -266,7 +267,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .chainstack { right: 4px; padding: 6px; } .chainstack .l img { width: 28px; } .chainstack .l span.nm { display: none; }
   .revealed { top: 60px; } .revealed img { width: 44px; }
   .order li { grid-template-columns: 24px 34px 1fr auto; gap: 8px; }
-  .hand { flex: 1; min-height: 0; align-items: center; margin: auto -8px 0; padding: 0 8px; justify-content: flex-start; overflow: hidden; }
+  .hand { flex: 1; min-height: 0; align-items: center; width: calc(100% + 16px); margin: auto -8px 0; padding: 0 8px; justify-content: flex-start; overflow: hidden; }
   .hand .c { width: calc(var(--cw) * 1.28); flex: none; margin: 0 -9px; transform: translateY(8px); }
   .hand .c:first-child { margin-left: auto; } .hand .c:last-child { margin-right: auto; }
   .hand .c.on { transform: translateY(-8px) scale(1.04); }
@@ -286,6 +287,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .scrim.on { background: rgb(3 4 12 / .45); }
   .sheet.small.on ~ .scrim { display: none; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+  .grid.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; font-size: 12px; }
   .tools.mob { display: grid; } .seg a, .lang a { min-height: 44px; } .box.mob { display: block; } .sheet .log { overflow: visible; min-height: auto; }
   .s-mais .sheet.big.on { height: auto; }
   .actions { display: grid; grid-template-columns: 1fr 1.4fr; }
@@ -531,6 +533,170 @@ const states = {
     overlay: `<div class="offline"><i></i>Sem conexão. Tentando voltar…</div>`,
     timer: "0:51", barTitle: "Sem conexão", barText: "Suas jogadas esperam a conexão", barMain: "", barChain: 0, normal: "",
   },
+  elos: {
+    phase: "Batalha", can: [], ok: [], opv: 4000, opct: 50, olost: 50,
+    mM: [null, { c: "wing", v: "2100", cls: "sel" }, null, { c: "clay", def: 1, v: "2000", vc: "def" }, null],
+    oST: [{ c: "mirror", cls: "tgt", link: "1" }, { c: "solemn", cls: "act", link: "3" }, { b: 1 }, null, null],
+    mST: [{ c: "mst", link: "2", neg: 1 }, null, null, null, null],
+    mid: `<span class="band red">Resolvendo o elo 3</span>`,
+    overlay: `<div class="chainstack"><span class="t">Corrente</span>
+      <span class="l now"><span class="no">3</span>${I(41420027)}<span class="nm">Julgamento Solene<br><span class="muted">Syrus · nega o elo 2</span></span></span>
+      <span class="l off"><span class="no">2</span>${I(5318639)}<span class="nm">Tufão Espacial Místico<br><span class="muted">você · negado</span></span></span>
+      <span class="l"><span class="no">1</span>${I(44095762)}<span class="nm">Força do Espelho<br><span class="muted">Syrus · resolve por último</span></span></span>
+      <span class="t2">De cima para baixo</span></div>
+      <div class="float" style="left:14px;top:58px">−4.000<small style="text-align:left">Syrus pagou o Julgamento Solene</small></div>`,
+    chain: [["3", "solemn", "Julgamento Solene, de Syrus"], ["2", "mst", "Tufão Espacial Místico, seu (negado)"], ["1", "mirror", "Força do Espelho, de Syrus"]], chainDone: 1,
+    left: { c: "solemn", title: "Resolvendo agora" },
+    timer: "0:42", barTitle: "Corrente", barText: "O elo 3 nega o seu Tufão", barMain: "Pular", barSecond: "Ver a corrente",
+  },
+  equipar: {
+    ok: [0, 2], hand: ["spark", "reborn", "avian", "call"],
+    mM: [null, { c: "wing", v: "3100", vc: "up", cls: "sel" }, null, { c: "clay", def: 1, v: "2000", vc: "def" }, null],
+    mST: [{ b: 1, mine: 1, cls: "setmine" }, null, { c: "axe", cls: "eq" }, null, null],
+    equip: ["mST2", "mM1"],
+    left: { c: "wing", title: "Por que o ATK mudou", atk: "ATK 3100 (2100 + 1000)" },
+    barText: "Homem-Alado está equipado",
+    sheet: { size: "small compact", html: `
+      <div class="head"><h2>Homem-Alado <span class="muted" style="font:600 13px Sora">ATK 3100</span></h2><a class="btn" style="min-height:44px;min-width:44px;padding:0 14px" aria-label="Fechar">✕</a></div>
+      <ul class="mods"><li><span>ATK original</span><b>2100</b></li><li><span>${N.axe[1]}, equipado</span><b class="up">+1000</b></li></ul>
+      <div class="row2"><a class="btn">Ler Homem-Alado</a><a class="btn">Ler o Machado</a></div>` },
+  },
+  continua: {
+    ok: [], hand: ["spark", "reborn", "avian", "call", "neos"],
+    oST: [null, { c: "swords", hint: "Turno 2 de 3" }, { b: 1 }, null, null],
+    mM: [null, { c: "wing", v: "2100" }, { c: "breaker", v: "1900", vc: "up", ctr: "1", cls: "sel" }, { c: "clay", def: 1, v: "2000", vc: "def" }, null],
+    mid: `<span class="band">Espadas de Syrus: você não ataca até o turno 6</span>`,
+    left: { c: "breaker", title: "Carta escolhida" },
+    barText: "Breaker tem 1 marcador de magia", can: ["Final"],
+    sheet: { size: "small compact", html: `
+      <div class="head"><h2>Breaker <span class="muted" style="font:600 13px Sora">◆ 1 marcador</span></h2><a class="btn" style="min-height:44px;min-width:44px;padding:0 14px" aria-label="Fechar">✕</a></div>
+      <div class="acts"><a class="btn main">Usar efeito</a><a class="btn">Defesa</a><a class="btn">Ler a carta</a></div>
+      <p class="q muted" style="font-size:12.5px">Usar o efeito tira o marcador (−300 ATK) e destrói 1 magia ou armadilha, como as Espadas.</p>` },
+  },
+  controle: {
+    ok: [], hand: ["spark", "reborn", "avian", "call"], phase: "Principal 1",
+    oM: [null, null, { b: 1, def: 1 }, null, null],
+    mM: [null, { c: "wing", v: "2100" }, { c: "steam", v: "1800", own: 1, cls: "new" }, { c: "clay", def: 1, v: "2000", vc: "def" }, null],
+    overlay: `<div class="toast" style="top:calc(50% - 21px)">${I(4031928)}<span><b>Vaporoide agora é seu</b><br><span class="muted">Mudança de Opinião: volta para Syrus no fim do turno</span></span></div>`,
+    left: { c: "heart", title: "Você ativou" },
+    piles: { o: { gy: ["gyro", 2], ban: 0, ex: 1, dk: 28 }, m: { gy: ["heart", 4], ban: 0, ex: 2, dk: 31 } },
+    barText: "Vaporoide é seu neste turno",
+  },
+  fichas: {
+    ok: [0, 1, 2], hand: ["spark", "reborn", "avian"], mine: false, turn: 5,
+    mM: [{ tok: "0 / 0", def: 1 }, { c: "wing", v: "2100" }, { tok: "0 / 0", def: 1 }, { tok: "0 / 0", def: 1 }, { tok: "0 / 0", def: 1 }],
+    oM: [{ c: "steam", v: "1800" }, { c: "gyro", v: "1000" }, null, null, null], mST: [null, null, null, null, null],
+    mid: `<span class="band">4 Fichas de Bode, em defesa</span>`,
+    left: { c: "goat", title: "Você ativou na vez de Syrus" },
+    timer: "0:51", barTitle: "Vez de Syrus", barText: "As Fichas não podem ser oferecidas para Tributo", barMain: "", barChain: 1, normal: "",
+  },
+  virar: {
+    mine: false, turn: 5, phase: "Batalha", ok: [],
+    oM: [{ c: "steam", v: "1800", cls: "lit pick" }, { c: "gyro", v: "1000", cls: "lit" }, null, null, null],
+    mM: [null, { c: "wing", v: "2100", cls: "lit" }, { c: "bug", v: "600", vc: "def", def: 1, cls: "new" }, { c: "clay", def: 1, v: "2000", vc: "def", cls: "lit" }, null],
+    mid: `<span class="band">Syrus atacou e virou o seu monstro</span>`,
+    left: { c: "bug", title: "Seu monstro virado" },
+    barTitle: "Efeito de virar", barText: "Toque no monstro que vai ser destruído",
+    sheet: { size: "small", html: `
+      <div class="head"><h2>Destruir qual monstro?</h2><span class="timer">0:30</span></div>
+      <div class="from" style="background:rgb(95 207 230/.06);box-shadow:inset 0 0 0 1px rgb(95 207 230/.35)">${I(54652250)}<span><b>Inseto Devorador de Homens foi virado</b><span>Escolha 1 monstro no campo, seu ou dele. Toque nele.</span></span></div>
+      <div class="actions"><a class="btn">Ler a carta</a><a class="btn main">Destruir Vaporoide</a></div>` },
+  },
+  ritual: {
+    on: 4, ok: [], hand: ["spark", "reborn", "kaze", "blsr", "bls"],
+    mM: [null, { c: "wing", v: "2100", lv: "6" }, null, { c: "clay", def: 1, v: "2000", vc: "def", lv: "4", cls: "lit sel", ck: 1 }, null],
+    mid: `<span class="band">Soma dos níveis: 4 de 8</span>`,
+    left: { c: "bls", title: "Invocação-Ritual" },
+    barText: "Escolha monstros que somem nível 8",
+    sheet: { size: "small", html: `
+      <div class="head"><h2>Invocar o Soldado</h2><span class="timer">0:40</span></div>
+      <p class="q">Ofereça monstros da mão ou do campo cujos níveis somem 8 ou mais.</p>
+      <div class="sumbar"><span>Níveis: 4 de 8 (Clayman)</span><div><i style="width:50%"></i></div></div>
+      <div class="opts" style="grid-template-columns:1fr 1fr;display:grid"><a class="opt">${I(20721928)}<span>Sparkman<small>Nv 4, na mão</small></span></a><a class="opt">${I(62340868)}<span>Kazejin<small>Nv 7, na mão</small></span></a></div>
+      <div class="actions"><a class="btn">Cancelar</a><a class="btn main" aria-disabled="true">Faltam 4 níveis</a></div>` },
+  },
+  descartar: {
+    phase: "Final", can: [], ok: [], hand: ["spark", "reborn", "avian", "call", "neos", "kaze", "frog"],
+    left: { c: "frog", title: "Mão cheia" },
+    barTitle: "Fim do turno", barText: "Descarte até ficar com 6 cartas",
+    sheet: { size: "big", html: `
+      <div class="grab"></div>
+      <div class="head"><h2>Descarte 1 carta</h2><span class="timer">0:45</span></div>
+      <p class="q">Você terminou o turno com 7 cartas na mão; o máximo é 6.</p>
+      <div class="grid g4">
+        ${["spark", "reborn", "avian", "call", "neos", "kaze", "frog"].map((k) => `<a class="gc ${k === "frog" ? "on" : ""}"><span class="im">${I(N[k][0])}</span>${N[k][1]}</a>`).join("")}
+      </div>
+      <div class="actions one"><a class="btn main">Descartar Sapo Arbóreo</a></div>` },
+  },
+  revelar: {
+    ok: [], hand: ["spark", "reborn", "avian", "neos"], ohand: 3,
+    overlay: `<div class="revealed"><span>👁 Mão de Syrus, revelada por Confiscar</span><div>${I(44095762)}${I(36256625)}${I(18325492)}</div></div>`,
+    left: { c: "confisc", title: "Você ativou" }, mpv: 5500, mpct: 69,
+    barText: "Escolha 1 carta da mão dele para descartar",
+    sheet: { size: "small", html: `
+      <div class="head"><h2>Descartar qual?</h2><span class="timer">0:40</span></div>
+      <div class="opts"><a class="opt main">${I(44095762)}<span>Força do Espelho<small>Armadilha</small></span></a><a class="opt">${I(36256625)}<span>Super Veicroide Perfuratriz Gigante<small>Monstro</small></span></a><a class="opt">${I(18325492)}<span>Giroide<small>Monstro</small></span></a></div>
+      <p class="q muted" style="font-size:12.5px">Só você vê a mão dele, e só até o efeito terminar.</p>` },
+  },
+  ordem: {
+    ok: [], phase: "Principal 1",
+    mM: [null, { c: "wing", v: "2100" }, { c: "breaker", v: "1900", vc: "up", ctr: "1" }, { c: "library", def: 1, v: "2000", vc: "def", ctr: "2" }, null],
+    left: { c: "library", title: "Dois efeitos ao mesmo tempo" },
+    barText: "Escolha a ordem dos efeitos",
+    sheet: { size: "small", html: `
+      <div class="head"><h2>Em que ordem?</h2><span class="timer">0:30</span></div>
+      <p class="q">Os dois efeitos começaram juntos. O de baixo entra por último na corrente e resolve primeiro.</p>
+      <ol class="order">
+        <li><span class="no">1</span>${I(70791313)}<span>Biblioteca Mágica Real<small>ganha 1 marcador</small></span><span class="mv"><a aria-label="Descer">↓</a></span></li>
+        <li><span class="no">2</span>${I(71413901)}<span>Breaker<small>ganha 1 marcador</small></span><span class="mv"><a aria-label="Subir">↑</a></span></li>
+      </ol>
+      <div class="actions one"><a class="btn main">Confirmar a ordem</a></div>` },
+  },
+  gatilho: {
+    phase: "Apoio", can: [], ok: [], turn: 6,
+    piles: { o: { gy: ["steam", 4], ban: 0, ex: 1, dk: 27 }, m: { gy: ["frog", 5], ban: 0, ex: 2, dk: 30 } },
+    mM: [null, { c: "wing", v: "2100" }, null, null, null],
+    left: { c: "frog", title: "No seu cemitério" },
+    barTitle: "Fase de Apoio", barText: "Efeito opcional do Sapo Arbóreo",
+    sheet: { size: "small", html: `
+      <div class="head"><h2>Usar o efeito?</h2><span class="timer">0:30</span></div>
+      <div class="from" style="background:rgb(95 207 230/.06);box-shadow:inset 0 0 0 1px rgb(95 207 230/.35)">${I(12538374)}<span><b>Sapo Arbóreo, no seu cemitério</b><span>Pode voltar ao campo agora, porque você não tem magias nem armadilhas.</span></span></div>
+      <div class="actions"><a class="btn">Não usar</a><a class="btn main">Usar</a></div>` },
+  },
+  fusao: {
+    ok: [], hand: ["spark", "avian", "neos"], on: -1,
+    mM: [null, null, null, { c: "clay", def: 1, v: "2000", vc: "def" }, null],
+    mST: [null, { c: "poly", cls: "act", link: "1" }, null, null, null],
+    left: { c: "poly", title: "Você ativou" },
+    barText: "Escolha o monstro de Fusão",
+    sheet: { size: "big", html: `
+      <div class="grab"></div>
+      <div class="head"><h2>Que Fusão invocar?</h2><span class="timer">0:40</span></div>
+      <p class="q">Do seu Extra. Depois você escolhe os materiais na mão ou no campo.</p>
+      <div class="grid">
+        <a class="gc can on"><span class="im">${I(35809262)}</span>Homem-Alado das Chamas<small>Aviário + Burstinatrix</small></a>
+        <a class="gc can"><span class="im">${I(61204971)}</span>Gigante do Trovão<small>Sparkman + Clayman</small></a>
+        <a class="gc no"><span class="im">${I(25366484)}</span>Homem-Alado da Chama Brilhante<small>falta Homem-Alado</small></a>
+      </div>
+      <div class="actions"><a class="btn">Ver o campo</a><a class="btn main">Escolher este</a></div>` },
+  },
+  derrota: {
+    turn: 22, mpv: 2300, mpct: 29, opv: 1200, opct: 15, ok: [], hand: ["spark", "neos"],
+    piles: { o: { gy: ["steam", 14], ban: 2, ex: 0, dk: 6 }, m: { gy: ["frog", 17], ban: 1, ex: 0, dk: 0 } },
+    sheet: { size: "big", html: `
+      <div class="result" style="display:grid;gap:12px">
+        <h2 style="background:none;color:#ffb3bc">Derrota</h2>
+        <p class="q">Seu deck acabou: você não tinha carta para comprar no turno 22.</p>
+        <table class="rew"><tbody>
+          <tr><th>Prêmio do duelo</th><td>+300 DP</td></tr>
+          <tr><th>Derrota</th><td>+10 DP</td></tr>
+          <tr><th>22 turnos</th><td>+22 DP</td></tr>
+        </tbody><tfoot><tr><th>Total</th><td>+332 DP</td></tr></tfoot></table>
+        <p class="q muted" style="font-size:13px">Saldo: 1.566 DP. Nível 7. Os valores aqui são de exemplo.</p>
+        <div class="actions" style="width:100%"><a class="btn">Ver o replay</a><a class="btn main">Tentar de novo</a></div>
+        <a class="lnk muted" style="justify-self:center">Ver a mesa</a>
+      </div>` },
+  },
   fim: {
     turn: 6, opv: 0, opct: 0, olost: 67.5, ok: [], hand: ["reborn", "avian", "neos"],
     oM: [{ c: "gyro", v: "1000", def: 0, cls: "gone" }, null, null, null, null], oST: [null, null, null, null, null],
@@ -588,7 +754,7 @@ function strip(owner) {
     ? `<span class="minihand">${Array.from({ length: st.ohand }, () => `<span class="back ${OPP}"><span class="in"></span></span>`).join("")}</span> Mão ${st.ohand}`
     : turnOn && st.turn ? `<span style="color:var(--mana)">Sua vez · Turno ${st.turn}</span>` : `Turno ${st.turn}`;
   const p = st.piles[owner];
-  const counts = `<span class="mob">Deck ${p.dk} · Extra ${p.ex}${p.ban ? " · Banidas " + p.ban : ""}</span>`;
+  const counts = `<span class="mob"><span style="${p.dk <= 5 ? "color:#ff9aa5;font-weight:700" : ""}">Deck ${p.dk}</span> · Extra ${p.ex}${p.ban ? " · Banidas " + p.ban : ""}</span>`;
   return `<div class="strip ${o ? "opp" : "you"} ${turnOn && st.turn ? "turn" : ""}">
     <span class="med">${I(o ? 36256625 : 89943723)}</span>
     <div class="who"><span class="n">${name}</span><div class="sub">${o && !st.mine && st.turn ? `<span style="color:#ffc2c9">Vez dele ·</span> ` : ""}${sub}</div>${o ? `<div class="sub">${counts}</div>` : ""}</div>
@@ -613,7 +779,7 @@ function phases() {
 }
 function right() {
   const chain = st.chain.length
-    ? `<ol class="chainlist">${st.chain.map(([n, k, t]) => `<li><span class="no">${n}</span>${I(N[k][0])}${t}</li>`).join("")}<li class="muted"><span class="no" style="background:none;box-shadow:inset 0 0 0 2px rgb(255 255 255 / .3)">2</span>Esperando a sua resposta</li></ol>`
+    ? `<ol class="chainlist">${st.chain.map(([n, k, t]) => `<li><span class="no">${n}</span>${I(N[k][0])}${t}</li>`).join("")}${st.chainDone ? "" : `<li class="muted"><span class="no" style="background:none;box-shadow:inset 0 0 0 2px rgb(255 255 255 / .3)">2</span>Esperando a sua resposta</li>`}</ol>`
     : "";
   const who = st.mine ? `Sua vez · Turno ${st.turn}` : `Vez de Syrus · Turno ${st.turn}`;
   const buttons = st.barMain
@@ -621,10 +787,10 @@ function right() {
     : `<div class="two"><a class="btn">Corrente: automática</a><a class="btn">Frases</a></div>`;
   return `<aside class="panel">
     <section class="turnbox"><small>${who}</small><h2>${st.phase}</h2>${phases()}
-      <div class="timers"><span class="timer ${st.urgent ? "urgent" : ""}">${st.timer}</span><span class="timer">${st.duel}</span></div>
+      <div class="timers"><span class="timer ${st.urgent ? "urgent" : ""}">${/^\d/.test(st.timer) ? "Resposta " + st.timer : st.timer}</span><span class="timer">${st.duel}</span></div>
       <p>${st.barText}${/[?.]$/.test(st.barText) ? "" : "."}</p>${buttons}
       <div class="foot"><a class="lnk">Todas as jogadas</a><span>${st.normal}</span></div></section>
-    <section class="box"><h3>Corrente <span>${st.chain.length ? st.chain.length + " elo" : "vazia"}</span></h3>${chain}</section>
+    <section class="box"><h3>Corrente <span>${st.chain.length ? st.chain.length + (st.chain.length > 1 ? " elos" : " elo") : "vazia"}</span></h3>${chain}</section>
     <section class="box log"><h3>Histórico <span>por turno</span></h3><ol>
       ${S === "dano" ? `<li>${I(44729197)}Vaporoide foi destruído: Syrus perdeu 800 e 1800 PV.</li><li>${I(5318639)}Você destruiu a Força do Espelho.</li>` : ""}
       <li class="t">Turno 4 · você</li>
@@ -648,12 +814,22 @@ function left() {
     spark: ["Sparkman, o HERÓI do Elemento", "Luz", "★★★★", "[Guerreiro / Normal]", "ATK 1600", "DEF 1400", "Um HERÓI do Elemento que luta com a luz."],
     gyro: ["Giroide", "Vento", "★★★", "[Máquina / Efeito]", "ATK 1000", "DEF 1000", "Na primeira vez que este card seria destruído em batalha a cada turno, ele não é destruído."],
     wizard: ["Mago do Tempo", "Luz", "★★", "[Mago / Efeito]", "ATK 500", "DEF 400", "Uma vez por turno: lance uma moeda e escolha cara ou coroa. Se acertar, destrua todos os monstros que o oponente controla."],
+    solemn: ["Julgamento Solene", "Armadilha", "", "[Armadilha de Resposta]", "", "", "Quando um monstro seria Invocado, ou uma Magia ou Armadilha for ativada: pague metade dos seus PV; anule a Invocação ou a ativação e destrua esse card."],
+    breaker: ["Breaker, o Guerreiro Mágico", "Trevas", "★★★★", "[Mago / Efeito]", "ATK 1600 → 1900", "DEF 1000", "Ganha 1 marcador de magia ao ser Invocado (+300 de ATK por marcador). Remova 1 marcador para destruir 1 Magia ou Armadilha no campo."],
+    heart: ["Mudança de Opinião", "Magia", "", "[Magia Normal]", "", "", "Escolha 1 monstro que seu oponente controla; tome o controle dele até a Fase Final."],
+    goat: ["Bode Expiatório", "Magia", "", "[Magia Rápida]", "", "", "Invoque 4 Fichas de Bode (Fera/TERRA/Nível 1/ATK 0/DEF 0) em Posição de Defesa. Elas não podem ser oferecidas para uma Invocação-Tributo."],
+    bug: ["Inseto Devorador de Homens", "Terra", "★★", "[Inseto / Virar / Efeito]", "ATK 450", "DEF 600", "VIRAR: escolha 1 monstro no campo; destrua o alvo."],
+    bls: ["Soldado do Lustro Negro", "Terra", "★★★★★★★★", "[Guerreiro / Ritual]", "ATK 3000", "DEF 2500", "Você só pode Invocar este card por Invocação-Ritual com o Ritual do Lustro Negro."],
+    frog: ["Sapo Arbóreo", "Água", "★", "[Aqua / Efeito]", "ATK 100", "DEF 100", "Uma vez por turno, na sua Fase de Apoio, se este card estiver no Cemitério e você não controlar Magias nem Armadilhas: você pode Invocá-lo por Invocação-Especial."],
+    library: ["Biblioteca Mágica Real", "Luz", "★★★★", "[Mago / Efeito]", "ATK 0", "DEF 2000", "Cada vez que uma Magia for ativada, coloque 1 marcador de magia neste card (máx. 3). Remova 3 para comprar 1 card."],
+    poly: ["Polimerização", "Magia", "", "[Magia Normal]", "", "", "Invoque por Invocação-Fusão 1 monstro de Fusão do seu Extra Deck, usando monstros da sua mão ou do seu campo como Matéria de Fusão."],
+    confisc: ["Confiscar", "Magia", "", "[Magia Normal]", "", "", "Pague 1000 PV. Olhe a mão do seu oponente, selecione 1 card daí e descarte esse card."],
     proib: ["Proibição", "Magia", "", "[Magia Contínua]", "", "", "Ative ao declarar 1 nome de card. Cards com esse nome, e seus efeitos, não podem ser usados."],
   }[k] || [N[k][1], "", "", "", "", "", ""];
   return `<aside class="panel"><a class="exit lnk">← Sair da mesa (o duelo continua)</a><span class="lbl">${st.left.title}</span>
     <div class="cardbig">${I(code, "g")}</div><h2 class="cname">${texts[0]}</h2>
     <div class="meta"><span class="chip">${texts[1]}</span><span class="stars">${texts[2]}</span><span>${texts[3]}</span></div>
-    <div class="stats"><span>${texts[4]}</span><span>${texts[5]}</span></div>
+    <div class="stats"><span>${st.left.atk || texts[4]}</span><span>${texts[5]}</span></div>
     <div class="lang"><a class="on">Português</a><a>Inglês</a></div><p class="txt">${texts[6]}</p>
     <p class="hint">Passe o mouse ou clique numa carta para ler aqui. Atalhos: Espaço passa, Esc cancela.</p></aside>`;
 }
@@ -687,7 +863,16 @@ function drawArrow() {
   const op = st.arrowDim ? 0.35 : 1;
   svg.innerHTML = `<defs><marker id="h" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#ff6070"/></marker></defs><path d="M${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}" stroke="#ff6070" stroke-opacity="${op}" stroke-width="3" fill="none" stroke-dasharray="9 6" marker-end="url(#h)"/>`;
 }
+function drawEquip() {
+  if (!st.equip) return;
+  const svg = document.getElementById("arrow"), field = document.getElementById("field");
+  const box = svg.getBoundingClientRect();
+  const [a, b] = st.equip.map((k) => field.querySelector(`[data-k="${k}"]`).getBoundingClientRect());
+  const x1 = a.left + a.width / 2 - box.left, y1 = a.top - box.top + 6, x2 = b.left + b.width / 2 - box.left, y2 = b.bottom - box.top - 6;
+  svg.innerHTML += `<path d="M${x1} ${y1} C ${x1} ${y1 - 30}, ${x2} ${y2 + 30}, ${x2} ${y2}" stroke="#a892e6" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="5" fill="#a892e6"/><circle cx="${x2}" cy="${y2}" r="5" fill="#a892e6"/>`;
+}
 addEventListener("load", drawArrow);
+addEventListener("load", drawEquip);
 addEventListener("resize", drawArrow);
 </script>
 </body></html>

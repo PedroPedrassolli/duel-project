@@ -30,9 +30,19 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
     data = response.parsed_body["data"]
     assert_equal [ 300, 1 ], data.values_at("balance", "level")
     assert_equal({ "id" => pack_a.id, "name" => "Pack A", "price" => 50, "cards_per_pack" => 5, "available" => true, "hint" => nil,
-                   "progress" => nil, "new" => true, "card_count" => 2, "missing" => 2, "ultra_left" => 20 }, data["packs"].first)
+                   "progress" => nil, "new" => true, "card_count" => 2, "missing" => 2, "ultra_left" => 20 }, data["packs"].first.except("chances"))
     assert_nil data["packs"].second["ultra_left"]
     assert_equal [ false, "Chegue ao nível 10.", 10, false ], data["packs"].second.values_at("available", "hint", "progress", "new")
+  end
+
+  it "cada pacote mostra o peso de cada raridade que ele tem, na ordem das raridades (GXP-283)" do
+    get api_shop_path
+
+    packs = response.parsed_body.dig("data", "packs").index_by { |pack| pack["name"] }
+    expected = GameSettings.rarity_weights.select { |rarity, _weight| PackCard.exists?(pack: pack_a, rarity:) }
+    assert_equal expected, packs["Pack A"]["chances"]
+    assert_equal [ "rare", "ultra_rare" ], packs["Pack A"]["chances"].keys - [ "common" ]
+    assert_equal({ "common" => 75 }, packs["Pack B"]["chances"])
   end
 
   it "cada pacote diz quantas cartas dele o jogador ainda não tem (GXP-152)" do

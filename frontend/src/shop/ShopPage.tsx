@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "../account/api.ts";
 import { catalogQuery, packsQuery } from "../catalog/api.ts";
 import { LoadError } from "../LoadError.tsx";
+import { chances } from "./chances.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { buyPacks, markPacksSeen, useRetryKey, useShop, type ShopPack } from "./api.ts";
 import { Opening, type Opened } from "./Opening.tsx";
@@ -203,6 +204,7 @@ export function ShopPage() {
                 </Link>
               </p>
             )}
+            {Object.keys(pack.chances).length > 0 && <PackChances weights={pack.chances} />}
             {pack.available ? (
               <>
                 <p className="pack-buy">
@@ -266,5 +268,16 @@ export function ShopPage() {
         />
       )}
     </main>
+  );
+}
+
+function PackChances({ weights }: { weights: Record<string, number> }) {
+  const odds = chances(weights);
+  return (
+    <details className="pack-chances">
+      <summary>Chances de cada carta</summary>
+      <p>Cada carta: {odds.card.join(" · ")}</p>
+      {odds.last.length > 0 && <p>Última carta, sempre Rara ou melhor: {odds.last.join(" · ")}</p>}
+    </details>
   );
 }

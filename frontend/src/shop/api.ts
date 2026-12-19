@@ -16,6 +16,7 @@ export type ShopPack = {
   card_count: number;
   missing: number;
   ultra_left: number | null;
+  chances: Record<string, number>;
 };
 
 export type Shop = { balance: number; level: number; packs: ShopPack[] };

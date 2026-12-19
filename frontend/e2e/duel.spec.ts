@@ -898,6 +898,14 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
   await page.addInitScript(() => {
     const places: string[] = [];
     Object.assign(window, { animatedPlaces: places });
+    const arrows: string[] = [];
+    Object.assign(window, { attackArrows: arrows });
+    new MutationObserver((changes) => {
+      for (const change of changes)
+        for (const node of change.addedNodes)
+          if (node instanceof SVGElement && node.classList.contains("attack-arrow"))
+            arrows.push(node.querySelector(".arrow-head")?.getAttribute("d") ?? "");
+    }).observe(document.documentElement, { childList: true, subtree: true });
     const original = Element.prototype.animate;
     Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
       places.push(this.closest("[data-place]")?.getAttribute("data-place") ?? "");
@@ -942,6 +950,18 @@ test("animações: o que chega depois de abrir anima; desligadas, nada anima", a
       page.evaluate(() => (window as unknown as { animatedPlaces: string[] }).animatedPlaces),
     )
     .toEqual(["0-4-0", "1-16"]);
+  const arrows = () =>
+    page.evaluate(() => (window as unknown as { attackArrows: string[] }).attackArrows);
+  await expect.poll(arrows).toHaveLength(1);
+  const [head] = await arrows();
+  const tip =
+    (head ?? "")
+      .match(/^M(-?\d+) (-?\d+)/)
+      ?.slice(1)
+      .map(Number) ?? [];
+  const lp = await page.locator('[data-lp="1"]').boundingBox();
+  expect(Math.abs((tip[0] ?? 0) - ((lp?.x ?? 0) + (lp?.width ?? 0) / 2))).toBeLessThan(2);
+  await expect(page.locator(".attack-arrow")).toHaveCount(0);
 
   const settings = await openSettings(page);
   await settings.getByLabel("Animações").selectOption("Desligadas");

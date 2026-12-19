@@ -66,8 +66,8 @@ export function CharactersPage() {
     <main className="page characters-page">
       <h1>Personagens</h1>
       <p className="lead">
-        Duele contra o computador com os decks dos personagens do anime. Vencer um libera o próximo,
-        e a primeira vitória contra cada um dá a carta dele.
+        Duele com os decks do anime. Vencer um libera o próximo, e a primeira vitória dá a carta
+        dele.
       </p>
       <LoadError what="os personagens" query={characters} />
       {shown && (

@@ -7,7 +7,7 @@
 .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font: 600 13px Sora; color: #c9d1e3; }
 .legend span { display: flex; align-items: center; gap: 6px; } .legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--c); }
 .lay { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; margin-top: 16px; align-items: start; }
-.pane { padding: 6px 16px 16px; border-radius: 16px; background: rgb(16 23 38 / .8); box-shadow: inset 0 0 0 1px var(--line); }
+.pane { padding: 6px 16px 16px; border-radius: 16px; background: rgb(11 13 34 / .85); box-shadow: inset 0 0 0 1px var(--line); }
 .pane h2 { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; font: 600 14px Sora; color: #dfe6f5; }
 .pane h2 i { width: 11px; height: 11px; border-radius: 3px; background: var(--c); }
 .pane h2 small { color: var(--muted); font-weight: 500; }
@@ -16,16 +16,19 @@
 .t img { display: block; width: 100%; border-radius: 5px; box-shadow: 0 4px 10px rgb(0 0 0 / .45); }
 .q { position: absolute; right: -4px; top: -6px; font: 700 12px Sora; padding: 1px 7px; border-radius: 99px; background: #0a0d16; box-shadow: 0 0 0 1px rgb(255 255 255 / .35); }
 .t.on img { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pen { font-size: 20px; color: var(--muted); }
+.chest h2 small { font: 400 12px Hanken; color: var(--muted); margin-left: 6px; }
 .chest h2 { margin: 6px 0 10px; font: 400 20px "Marcellus SC"; color: var(--title); }
 .search { width: 100%; min-height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .18); background: rgb(0 0 0 / .25); color: var(--text); font: 500 14px Hanken; }
-.chips { display: flex; gap: 6px; margin: 10px 0 12px; } .chips a { padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--c, rgb(255 255 255 / .2)); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; } .chips a { padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--c, rgb(255 255 255 / .2)); }
 .chips a.on { background: #eef1f8; color: #0a0d16; }
 .g2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .detail { position: fixed; right: max(24px, calc((100% - 1280px) / 2 + 24px)); bottom: 24px; display: grid; grid-template-columns: 110px 1fr; gap: 14px; width: 420px; padding: 14px; border-radius: 16px; background: rgb(12 18 31 / .97); box-shadow: 0 0 0 1px rgb(116 100 230 / .4), 0 24px 60px rgb(0 0 0 / .6); }
 .detail img { width: 110px; border-radius: 6px; }
 .detail h3 { margin: 0; font: 400 16px/1.25 "Marcellus SC"; color: var(--title); }
 .detail p { margin: 6px 0 10px; font-size: 13px; color: #c9d1e3; }
-.detail .row { display: flex; gap: 8px; } .detail .btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
+.detail .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .chk { display: flex; align-items: center; gap: 6px; font: 600 13px Sora; color: #cfd2f0; }
+.ban { position: absolute; left: 3px; bottom: 3px; font: 700 10px Sora; padding: 1px 5px; border-radius: 4px; background: #c03a4a; color: #fff; } .detail .btn { min-height: 38px; padding: 0 12px; font-size: 13px; }
 .mtabs { display: none; }
 @media (max-width: 700px) {
   .bar .acts { margin-left: 0; width: 100%; } .bar .acts .btn { flex: 1; min-height: 40px; }
@@ -38,15 +41,15 @@
 }
 </style></head><body>
 <main>
-  <div class="bar"><h1>Heróis do Jaden</h1><span class="ok">Válido · 40 no Main</span><div class="acts"><a class="btn">Exportar</a><a class="btn main">Salvar</a></div></div>
+  <div class="bar"><h1>Heróis do Jaden <span class="pen">✎</span></h1><span class="ok">✓ Válido · 40 no Main</span><div class="acts"><a class="btn">Testar mão</a><a class="btn">Verso</a><a class="btn">Exportar</a><a class="btn danger">Apagar</a><a class="btn main">Salvar</a></div></div>
   <div class="legend"><span style="--c:var(--effect)"><i></i>18 monstros</span><span style="--c:var(--spell)"><i></i>18 magias</span><span style="--c:var(--trap)"><i></i>4 armadilhas</span><span style="--c:var(--fusion)"><i></i>4 no Extra</span></div>
   <div class="mtabs"><a class="on">Deck 40</a><a>Baú</a></div>
   <div class="lay">
     <section class="pane" id="deck"></section>
-    <section class="pane chest"><h2>Baú</h2><input class="search" placeholder="Buscar carta"><div class="chips"><a class="on">Todas</a><a style="--c:var(--effect)">Monstro</a><a style="--c:var(--spell)">Magia</a><a style="--c:var(--trap)">Armadilha</a></div><div class="g2" id="chest"></div></section>
+    <section class="pane chest"><h2>Baú <small>arraste ou toque para pôr</small></h2><input class="search" placeholder="Buscar pelo nome ou texto"><div class="chips"><a class="on">Todas</a><a style="--c:var(--effect)">Monstro</a><a style="--c:var(--spell)">Magia</a><a style="--c:var(--trap)">Armadilha</a></div><div class="chips"><a>Filtros (atributo, nível, ATK…)</a><a>Ordenar: nome ▾</a><a>Só as novas</a></div><div class="g2" id="chest"></div></section>
   </div>
 </main>
-<aside class="detail"><img data-card="86188410"><div><h3>Elemental HERO Wildheart</h3><p>Terra · Nível 4 · ATK 1500 / DEF 1600. Você tem 2, as 2 já estão no deck.</p><div class="row"><a class="btn" style="opacity:.5">Pôr mais uma</a><a class="btn">Tirar uma</a></div></div></aside>
+<aside class="detail"><img data-card="86188410"><div><h3>Elemental HERO Wildheart</h3><p>Terra · Nível 4 · ATK 1500 / DEF 1600. Você tem 2, as 2 já estão no deck.</p><div class="row"><a class="btn" style="opacity:.5">Pôr mais uma</a><a class="btn">Tirar uma</a><label class="chk"><input type="checkbox" checked> Destiny</label></div></div></aside>
 <script>
 const G = [
   ["Monstros", "var(--effect)", [[21844576,3],[58932615,3],[20721928,3],[84327329,2],[79979666,2],[86188410,2,1],[59793705,1],[57116033,2],[85087012,2],[70095154,1]]],
@@ -54,7 +57,7 @@ const G = [
   ["Armadilhas", "var(--trap)", [[22020907,3],[44095762,1]]],
   ["Extra", "var(--fusion)", [[35809262,2],[61204971,1],[1546123,1]]],
 ];
-document.getElementById("deck").innerHTML = G.map(([n, c, cs]) => `<h2 style="--c:${c}"><i></i>${n} <small>${cs.reduce((s, x) => s + x[1], 0)}</small></h2><div class="g">${cs.map(([id, q, on]) => `<div class="t ${on ? "on" : ""}"><img data-card="${id}"><span class="q">${q}</span></div>`).join("")}</div>`).join("");
+document.getElementById("deck").innerHTML = G.map(([n, c, cs]) => `<h2 style="--c:${c}"><i></i>${n} <small>${cs.reduce((s, x) => s + x[1], 0)}</small></h2><div class="g">${cs.map(([id, q, on]) => `<div class="t ${on ? "on" : ""}"><img data-card="${id}"><span class="q">${q}</span>${id === 55144522 ? '<span class="ban">Limitada</span>' : ""}</div>`).join("")}</div>`).join("");
 document.getElementById("chest").innerHTML = [89943723,42129512,18325492,44729197,27134689,8445808,85066822,73879377].map((id, i) => `<div class="t"><img data-card="${id}"><span class="q">${i + 1}</span></div>`).join("");
 </script>
 <script>shell("Decks")</script>

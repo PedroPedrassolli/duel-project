@@ -20,20 +20,33 @@
 .t.miss img { filter: grayscale(1) brightness(.35); }
 .t.miss::after { content: "Falta"; position: absolute; inset: 40% 0 auto; text-align: center; font: 600 12px Sora; color: #c4c7e6; }
 .t p { margin: 6px 0 0; font-size: 12.5px; color: #c9cdee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.body { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; margin-top: 14px; align-items: start; }
+.packs { position: sticky; top: 132px; padding: 14px; }
+.packs summary { font: 600 15px Sora; cursor: pointer; margin-bottom: 8px; }
+.packs ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.packs a { display: grid; gap: 3px; font-size: 13.5px; }
+.packs small { color: var(--muted); font-size: 12px; }
+.packs i { display: block; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--primary) var(--p), rgb(255 255 255 / .08) var(--p)); }
+.count { margin: 0; color: var(--muted); font-size: 13px; }
+.grid { margin-top: 8px !important; }
 @media (max-width: 700px) {
   .prog { min-width: 0; width: 100%; }
   .filters { top: 54px; margin: 14px -16px 0; padding: 10px 16px; }
   .seg { overflow-x: auto; max-width: 100%; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .body { grid-template-columns: minmax(0, 1fr); } .packs { position: static; }
 }
 </style></head><body>
 <main>
-  <div class="head"><h1>Coleção</h1><div class="prog"><b>54</b> <small>de 3.484 cartas · 1,5%</small><div class="bar"><i></i></div></div></div>
-  <div class="filters"><span class="search">Buscar pelo nome ou texto</span><div class="seg"><a class="on">Todas</a><a>Monstros</a><a>Magias</a><a>Armadilhas</a><a>Extra</a></div><div class="seg"><a class="on">Tenho</a><a>Faltam</a></div></div>
-  <div class="grid" id="g"></div>
+  <div class="head"><h1>Coleção</h1><div class="prog"><b>54</b> <small>de 3.484 cartas do jogo · 1,5%</small><div class="bar"><i></i></div></div></div>
+  <div class="filters"><span class="search">Buscar pelo nome ou texto</span><div class="seg"><a class="on">Todas</a><a>Monstros</a><a>Magias</a><a>Armadilhas</a><a>Extra</a></div><div class="seg"><a class="on">Tenho</a><a>Todas</a></div><a class="btn" style="min-height:40px">Mais filtros</a><a class="btn" style="min-height:40px">Só as novas (2)</a></div>
+  <div class="body"><aside class="panel packs"><details open><summary>Por pacote</summary><ul id="pp"></ul></details></aside><div><p class="count">54 cartas</p><div class="grid" id="g"></div></div></div>
 </main>
 <script>
+const pp=[["Elemental Heroes",28,40],["Cyber Style",14,40],["Lendas de Duel Monsters",6,50],["Monstros de Apoio",30,30],["Ancient Gear",0,40],["Deck inicial",24,24]];
+document.getElementById("pp").innerHTML=pp.map(([n,o,t])=>'<li><a><span>'+n+'</span><small>'+o+' de '+t+' ('+Math.round(o/t*100)+'%)</small><i style="--p:'+Math.round(o/t*100)+'%"></i></a></li>').join("");
 const cards=[[89943723,"Elemental HERO Neos",2],[35809262,"Flame Wingman",1,1],[21844576,"Avian",3],[58932615,"Burstinatrix",2],[84327329,"Clayman",1],[20721928,"Sparkman",1],[24094653,"Polimerização",3],[57116033,"Winged Kuriboh",1,1],[46986414,"Mago Negro",0],[89631139,"Dragão Branco de Olhos Azuis",0],[74677422,"Dragão Negro de Olhos Vermelhos",1],[44095762,"Força Espelho",1],[53129443,"Buraco Negro",2],[83764718,"Monstro Renascido",1],[5318639,"Tufão Místico",2],[40640057,"Kuriboh",1],[70095154,"Ciber Dragão",0],[1546123,"Ciber Dragão Final",0]];
 document.getElementById("g").innerHTML=cards.map(([c,n,q,nw])=>'<div class="t'+(q?'':' miss')+'"><img data-card="'+c+'">'+(q>1?'<span class="q">×'+q+'</span>':'')+(nw?'<span class="chip nw">Nova</span>':'')+'<p>'+n+'</p></div>').join("");
+if (innerWidth < 700) document.querySelector(".packs details").removeAttribute("open");
 shell("Coleção")
 </script></body></html>

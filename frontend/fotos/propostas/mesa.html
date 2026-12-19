@@ -1,115 +1,157 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="verso.css"><script src="shell.js"></script>
 <style>
-body { height: 100vh; overflow: hidden; background: radial-gradient(120% 90% at 50% 55%, #14243e 0%, #0b1220 55%, #070a12 100%); }
+body { height: 100vh; overflow: hidden; background: radial-gradient(90% 80% at 50% 50%, #10143a 0%, #080a1e 55%, #05060f 100%); }
 .top, .tabs { display: none !important; }
-.duel { display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; gap: 14px; height: 100vh; padding: 14px; }
-.panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.box { padding: 12px 14px; border-radius: 12px; background: rgb(11 13 34 / .9); box-shadow: inset 0 0 0 1px var(--line); }
-.cardbig { padding: 5px; border-radius: 11px; background: linear-gradient(160deg, #2c2470, #0e0c2a); box-shadow: 0 0 0 1px rgb(116 100 230 / .45), 0 18px 40px rgb(0 0 0 / .55); }
+.duel { display: grid; grid-template-columns: 290px minmax(0, 1fr) 320px; gap: 14px; height: 100vh; padding: 12px; }
+.panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 14px; border-radius: 16px; background: rgb(11 13 34 / .88); box-shadow: inset 0 0 0 1px var(--line); }
+.exit { font: 600 13px Sora; color: var(--muted); }
+.lbl { font: 600 11.5px Sora; letter-spacing: .1em; text-transform: uppercase; color: var(--arcane); }
+.cardbig { padding: 5px; border-radius: 11px; background: linear-gradient(160deg, #2c2470, #0e0c2a); box-shadow: 0 0 0 1px rgb(116 100 230 / .4), 0 18px 40px rgb(0 0 0 / .55); }
 .cardbig img { display: block; width: 100%; border-radius: 7px; }
-.cname { margin: 2px 0 0; font: 400 17px/1.25 "Marcellus SC"; color: var(--title); }
-.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #c9d1e3; }
-.stats { display: flex; gap: 14px; font: 700 15px Sora; }
-.stats em { font-style: normal; color: #ffd27a; } .stats i { font-style: normal; color: #9fd8ff; }
-.txt { margin: 0; padding: 9px 11px; border-radius: 8px; background: var(--parch); color: var(--ink); font-size: 12.5px; line-height: 1.45; }
-.board { position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto; min-width: 0; }
-.plate { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; }
-.plate .por { width: 46px; height: 46px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--c), 0 0 16px var(--c); }
-.plate .por img { width: 150%; margin: -16% 0 0 -25%; }
+.cname { margin: 0; font: 400 18px/1.2 "Marcellus SC"; color: var(--title); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #c9cdee; }
+.stars { color: var(--arcane); letter-spacing: 1px; }
+.stats { display: flex; gap: 14px; font: 700 15px Sora; align-items: baseline; }
+.up { font: 700 11px Sora; padding: 1px 6px; border-radius: 6px; background: rgb(111 224 176 / .15); color: var(--green); }
+.txt { margin: 0; font-size: 13px; line-height: 1.45; color: #cfd2f0; overflow: auto; }
+.lang { display: flex; gap: 4px; font: 600 12px Sora; } .lang a { padding: 3px 8px; border-radius: 6px; color: var(--muted); } .lang a.on { background: var(--panel-2); color: var(--text); }
+.hint { margin-top: auto; color: var(--muted); font-size: 12.5px; }
+
+.board { position: relative;  display: grid; grid-template-rows: auto auto 1fr auto auto; justify-items: center; min-height: 0; }
+.plate { display: flex; align-items: center; gap: 12px; width: min(620px, 100%); padding: 8px 12px; border-radius: 14px; background: rgb(11 13 34 / .75); box-shadow: inset 0 0 0 1px var(--line); }
+.plate .med { width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--ring, #8f80ec); }
+.plate .med img { width: 190%; margin: -40% 0 0 -45%; }
 .plate .who { flex: 1; min-width: 0; }
-.plate .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.plate .n { font-weight: 700; } .plate .n small { color: var(--muted); font-weight: 500; margin-left: 8px; }
-.plate .lp { font: 700 30px/1 Sora; color: var(--c); }
-.gauge { height: 7px; margin-top: 5px; border-radius: 4px; background: rgb(255 255 255 / .09); overflow: hidden; }
-.gauge i { display: block; height: 100%; background: var(--c); }
-.opp { --c: var(--red); } .you { --c: var(--cyan); }
-.ohand { display: flex; justify-content: center; margin-top: 2px; }
-.back { border-radius: 5px; background: radial-gradient(circle at 50% 50%, #e4dbff 0 3%, rgb(169 139 255 / .9) 7%, rgb(108 231 255 / .32) 15%, transparent 31%), radial-gradient(130% 100% at 50% 35%, #2a2456, #0d0b1d 72%); box-shadow: inset 0 0 0 2px #8b5a2b, inset 0 0 0 3px #e8bd6f, 0 4px 10px rgb(0 0 0 / .45); }
-.ohand .back { width: 34px; height: 50px; margin: 0 -6px; }
-.field { display: grid; place-items: center; perspective: 1400px; }
-.tilt { display: grid; grid-template-columns: repeat(7, var(--z)); grid-template-rows: var(--zh) var(--zh) 36px var(--zh) var(--zh); gap: 8px 10px; transform: rotateX(16deg); transform-origin: 50% 70%; --z: 84px; --zh: 122px; }
-.z { position: relative; border-radius: 7px; }
-.m { background: rgb(224 130 63 / .08); box-shadow: inset 0 0 0 1px rgb(240 170 110 / .3); }
-.s { background: rgb(53 184 146 / .07); box-shadow: inset 0 0 0 1px rgb(90 210 170 / .28); }
-.p { background: rgb(143 227 255 / .05); box-shadow: inset 0 0 0 1px rgb(143 227 255 / .24); display: grid; place-items: center; font-size: 11px; color: var(--muted); }
-.z img, .z .back { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 4px; }
-.def img, .def .back { inset: auto; left: 50%; top: 50%; width: 76%; height: auto; aspect-ratio: 421/614; transform: translate(-50%, -50%) rotate(90deg); }
-.cnt { position: absolute; right: 4px; bottom: 4px; z-index: 1; font: 700 13px Sora; padding: 0 6px; border-radius: 6px; background: rgb(6 10 18 / .9); }
-.atk { position: absolute; left: 50%; bottom: -10px; z-index: 1; transform: translateX(-50%); font: 700 13px Sora; padding: 1px 8px; border-radius: 6px; background: rgb(6 10 18 / .92); box-shadow: 0 0 0 1px rgb(143 227 255 / .55); }
-.sel { box-shadow: 0 0 0 2px var(--primary), 0 0 13px rgb(116 100 230 / 0.33); }
-.tgt { box-shadow: 0 0 0 2px #ff6070, 0 0 12px rgb(255 96 112 / 0.33); }
-.phases { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; font: 600 12px Sora; }
-.phases span { padding: 5px 11px; border-radius: 99px; color: #7f8aa3; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
-.phases .now { background: var(--primary); color: var(--on-primary); box-shadow: 0 0 9px rgb(116 100 230 / 0.3); }
-.phases .can { color: #dfe6f5; box-shadow: inset 0 0 0 1px rgb(143 227 255 / .45); }
-.hand { display: flex; justify-content: center; align-items: flex-end; height: 120px; margin-bottom: -30px; }
-.hand img { width: 84px; border-radius: 6px; margin: 0 -14px; box-shadow: 0 10px 24px rgb(0 0 0 / .55); }
-.hand img:nth-child(1) { transform: rotate(-12deg) translateY(22px); } .hand img:nth-child(2) { transform: rotate(-6deg) translateY(7px); }
-.hand img:nth-child(4) { transform: rotate(6deg) translateY(7px); } .hand img:nth-child(5) { transform: rotate(12deg) translateY(22px); }
-.turn small { font: 600 12px Sora; color: #c9bfff; }
-.turn h2 { margin: 2px 0 0; font: 400 19px "Marcellus SC"; color: var(--title); }
-.turn p { margin: 6px 0 10px; font-size: 13.5px; color: #c9d1e3; }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.two .btn { min-height: 40px; padding: 0 8px; font-size: 13.5px; }
+.plate .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.plate .n { font: 600 15px Sora; } .plate .n small { margin-left: 8px; font: 400 12px Hanken; color: var(--muted); }
+.plate .pv { font: 700 26px/1 Sora; } .plate .pv small { font-size: 12px; color: var(--muted); margin-right: 4px; }
+.gauge { height: 5px; margin-top: 5px; border-radius: 3px; background: rgb(255 255 255 / .07); overflow: hidden; } .gauge i { display: block; height: 100%; background: var(--c); }
+.opp { --c: #ff7a8a; --ring: #5f97e0; } .you { --c: var(--mana); }
+.dmg { position: absolute; right: 24%; top: 58px; z-index: 5; font: 800 22px Sora; color: #ff7a8a; text-shadow: 0 2px 8px rgb(0 0 0 / .8); }
+.emote { position: absolute; left: 18%; top: 62px; padding: 6px 12px; border-radius: 12px 12px 12px 2px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; }
+.ohand { display: flex; justify-content: center; height: 50px; overflow: hidden; margin-top: 4px; }
+.ohand .back { width: 50px; margin: 0 -6px; transform: translateY(-26px); }
+.field { display: grid; grid-template-columns: repeat(7, 78px); grid-template-rows: 114px 114px 34px 114px 114px; gap: 8px; align-content: center; transform: perspective(1200px) rotateX(14deg); transform-origin: 50% 60%; }
+.z { position: relative; border-radius: 7px; background: rgb(255 255 255 / .025); box-shadow: inset 0 0 0 1px rgb(150 140 230 / .14); }
+.z img, .z .back { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.z.def img, .z.def .back { position: absolute; left: 50%; top: 50%; width: 100%; height: auto; aspect-ratio: 59 / 86; transform: translate(-50%, -50%) rotate(90deg) scale(.78); }
+.z.pile::after { content: attr(data-n); position: absolute; right: 4px; bottom: 4px; z-index: 2; padding: 0 6px; border-radius: 6px; background: rgb(5 6 15 / .9); font: 700 12px Sora; }
+.z .tag { position: absolute; left: 0; right: 0; bottom: -17px; text-align: center; font: 600 10.5px Sora; color: var(--muted); }
+.z.lit { box-shadow: 0 0 0 2px rgb(95 207 230 / .8), 0 0 12px rgb(95 207 230 / .35); }
+.z.sel { box-shadow: 0 0 0 2px var(--primary), 0 0 14px rgb(116 100 230 / .5); }
+.z.tgt { box-shadow: 0 0 0 2px #ff6070, 0 0 14px rgb(255 96 112 / .45); }
+.atk { position: absolute; left: 50%; bottom: -9px; z-index: 2; transform: translateX(-50%); padding: 1px 7px; border-radius: 6px; background: rgb(5 6 15 / .94); box-shadow: 0 0 0 1px rgb(150 140 230 / .4); font: 700 12px Sora; white-space: nowrap; }
+.atk.buff { color: var(--green); box-shadow: 0 0 0 1px rgb(111 224 176 / .6); }
+.link { position: absolute; top: -8px; right: -8px; z-index: 3; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #ff6070; font: 800 12px Sora; color: #fff; box-shadow: 0 0 0 2px #05060f; }
+.phases { grid-column: 1 / -1; display: flex; justify-content: center; gap: 6px; align-items: center; height: 30px; font: 600 12px Sora; }
+.phases span { padding: 5px 11px; border-radius: 99px; color: #6f7499; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+.phases .now { background: var(--primary); color: #fff; box-shadow: none; }
+.phases .can { color: #dfe1f5; box-shadow: inset 0 0 0 1px rgb(95 207 230 / .5); }
+.arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.hand { display: flex; justify-content: center; height: 108px; margin-top: 6px; }
+.hand img { width: 82px; margin: 0 -6px; border-radius: 6px; box-shadow: 0 10px 22px rgb(0 0 0 / .6); transform: translateY(12px); }
+.hand img.play { transform: translateY(-2px); box-shadow: 0 0 0 2px rgb(95 207 230 / .8), 0 10px 22px rgb(0 0 0 / .6); }
+
+.status small { font: 600 12px Sora; color: #c9bfff; }
+.status h2 { margin: 2px 0 0; font: 400 20px "Marcellus SC"; color: var(--title); }
+.status p { margin: 6px 0 10px; font-size: 13.5px; color: #cfd2f0; }
+.timers { display: flex; gap: 8px; flex-wrap: wrap; }
+.timer { padding: 3px 10px; border-radius: 99px; font: 700 12.5px Sora; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px var(--line); }
+.timer.urgent { color: #ffb3bc; box-shadow: inset 0 0 0 1px rgb(255 122 138 / .6); background: rgb(255 122 138 / .08); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .two .btn { min-height: 40px; font-size: 14px; }
+.all { font: 600 13px Sora; color: var(--mana); }
+.normal { font: 600 12px Sora; color: var(--muted); }
+.box { padding: 12px 14px; border-radius: 12px; background: rgb(5 6 15 / .55); box-shadow: inset 0 0 0 1px var(--line); }
+.chain { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
 .log { flex: 1; min-height: 0; overflow: hidden; }
-.log h3 { margin: 0 0 8px; font: 600 13px Sora; color: var(--muted); }
-.log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12.5px; }
-.log li { display: flex; gap: 8px; align-items: center; } .log li img, .log li .back { width: 24px; height: 35px; flex: none; border-radius: 3px; }
+.log h3, .chain h3 { margin: 0; font: 600 13px Sora; color: var(--text); }
+.log ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; font-size: 13px; color: #cfd2f0; }
+.log li { display: flex; gap: 8px; align-items: center; }
+.log li img, .log li .back { width: 22px; flex: none; border-radius: 3px; }
 .log li.o { color: #ffc2c8; }
-.tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.tools .btn { min-height: 38px; padding: 0; font-size: 12.5px; }
-.tools .quit { color: #ff9aa4; border-color: rgb(255 96 112 / .4); }
+.log .turn { font: 600 11px Sora; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .tools .btn { min-height: 38px; font-size: 13px; padding: 0 10px; }
+.tools .quit { color: #ffb3bc; border-color: rgb(255 96 112 / .4); }
 .mobilebar { display: none; }
 @media (max-width: 700px) {
-  .duel { display: block; padding: 8px 8px 0; }
-  .panel { display: none; }
-  .board { height: calc(100vh - 66px); grid-template-rows: auto auto 1fr auto auto; }
-  .plate { padding: 4px 6px; } .plate .por { width: 36px; height: 36px; } .plate .lp { font-size: 24px; }
-  .ohand .back { width: 24px; height: 35px; }
-  .tilt { --z: 49px; --zh: 72px; gap: 6px 4px; grid-template-rows: var(--zh) var(--zh) 30px var(--zh) var(--zh); transform: rotateX(10deg); }
-  .phases { justify-content: flex-start; overflow: hidden; gap: 4px; font-size: 11px; } .phases span { padding: 4px 8px; flex: none; }
-  .atk { font-size: 10px; bottom: -8px; padding: 0 5px; }
-  .cnt { font-size: 10px; padding: 0 4px; }
-  .hand { height: 96px; margin-bottom: -22px; } .hand img { width: 62px; margin: 0 -9px; }
-  .mobilebar { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; height: 66px; padding: 8px 10px 12px; background: rgb(8 11 19 / .95); border-top: 1px solid var(--line); }
-  .mobilebar .what { font-size: 12.5px; line-height: 1.25; color: #c9d1e3; } .mobilebar .what b { display: block; font: 400 14px "Marcellus SC"; color: var(--title); }
-  .mobilebar .btn { min-height: 42px; padding: 0 12px; font-size: 13px; }
+  body { overflow: auto; height: auto; }
+  .duel { grid-template-columns: 1fr; height: auto; padding: 8px 8px 150px; gap: 8px; }
+  .duel > .panel:first-child, .duel > .panel:last-child { display: none; }
+  .mtop { display: flex !important; }
+  .field { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto auto 30px auto auto; gap: 4px; width: 100%; transform: none; }
+  .z { aspect-ratio: 59 / 86; } .z .tag { display: none; }
+  .phases { overflow-x: auto; justify-content: flex-start; gap: 4px; font-size: 11px; height: 28px; } .phases span { flex: none; padding: 4px 8px; }
+  .plate { padding: 6px 10px; } .plate .pv { font-size: 22px; } .plate .med { width: 36px; height: 36px; }
+  .ohand .back { width: 40px; } .hand { height: 86px; } .hand img { width: 62px; margin: 0 -5px; }
+  .atk { font-size: 10px; padding: 0 4px; } .link { width: 18px; height: 18px; font-size: 10px; }
+  .dmg { right: 38%; top: 30px; font-size: 18px; } .emote { display: none; }
+  .mobilebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 10px 12px 18px; background: rgb(5 6 15 / .96); border-top: 1px solid var(--line); }
+  .mobilebar .what { font-size: 12.5px; line-height: 1.3; color: #cfd2f0; } .mobilebar .what b { display: block; font: 400 15px "Marcellus SC"; color: var(--title); }
+  .mobilebar .timer { display: inline-block; margin-top: 4px; }
+  .mobilebar .btn { min-height: 42px; padding: 0 14px; }
 }
+.mtop { display: none; justify-content: space-between; align-items: center; padding: 4px 4px 0; font: 600 12px Sora; color: var(--muted); }
 </style></head><body>
 <div class="duel">
   <aside class="panel">
-    <div class="cardbig"><img data-card="35809262" data-size="g"></div>
-    <h2 class="cname">Elemental HERO Flame Wingman</h2>
-    <div class="meta"><span class="chip">Vento</span><span style="color:var(--primary)">★★★★★★</span><span>[Guerreiro / Fusão / Efeito]</span></div>
-    <div class="stats"><span>ATK <em>2100</em></span><span>DEF <i>1200</i></span></div>
-    <p class="txt">"Elemental HERO Avian" + "Elemental HERO Burstinatrix". Quando este card destruir um monstro em batalha: cause dano igual ao ATK do monstro destruído.</p>
+    <a class="exit">← Sair da mesa (o duelo continua)</a>
+    <span class="lbl">Último lance de Syrus</span>
+    <div class="cardbig"><img data-card="44729197" data-size="g"></div>
+    <h2 class="cname">Steamroid</h2>
+    <div class="meta"><span class="chip">Terra</span><span class="stars">★★★★</span><span>[Máquina / Efeito]</span></div>
+    <div class="stats"><span>ATK 1800</span><span>DEF 1800</span></div>
+    <div class="lang"><a class="on">Português</a><a>Inglês</a></div>
+    <p class="txt">Se este card atacar, ele ganha 500 de ATK apenas durante o Passo de Dano. Se este card for atacado, ele perde 500 de ATK apenas durante o Passo de Dano.</p>
+    <p class="hint">Toque em qualquer carta para ver o detalhe aqui. Segure no celular.</p>
   </aside>
   <section class="board">
-    <div class="plate opp"><span class="por"><img data-card="36256625"></span><div class="who"><div class="row"><span class="n">Syrus<small>Mão 3 · Banidas 0</small></span><span class="lp">8000</span></div><div class="gauge"><i style="width:100%"></i></div></div></div>
-    <div class="ohand"><span class="back"></span><span class="back"></span><span class="back"></span></div>
-    <div class="field"><div class="tilt">
-      <div class="z p"><span class="back"></span><span class="cnt">28</span></div><div class="z s"></div><div class="z s"></div><div class="z s"><span class="back"></span></div><div class="z s"></div><div class="z s"></div><div class="z p"><span class="back"></span><span class="cnt">1</span></div>
-      <div class="z p"><img data-card="18325492" style="opacity:.85"><span class="cnt">2</span></div><div class="z m"></div><div class="z m def tgt"><span class="back"></span></div><div class="z m tgt"><img data-card="44729197"><span class="atk">1800</span></div><div class="z m"></div><div class="z m"></div><div class="z p">Campo</div>
-      <div class="phases"><span>Compra</span><span>Apoio</span><span>Principal 1</span><span class="now">Batalha</span><span class="can">Principal 2</span><span class="can">Final</span></div>
-      <div class="z p"><img data-card="24094653"></div><div class="z m"></div><div class="z m sel"><img data-card="35809262"><span class="atk" style="box-shadow:0 0 0 1px var(--primary)">2100</span></div><div class="z m"></div><div class="z m def"><img data-card="84327329"><span class="atk" style="color:#9fd8ff">2000</span></div><div class="z m"></div><div class="z p"><img data-card="58932615" style="opacity:.85"><span class="cnt">3</span></div>
-      <div class="z p"><span class="back"></span><span class="cnt">1</span></div><div class="z s"></div><div class="z s"><span class="back"></span></div><div class="z s"></div><div class="z s"></div><div class="z s"></div><div class="z p"><span class="back"></span><span class="cnt">31</span></div>
-    </div></div>
-    <div class="plate you"><span class="por" style="display:grid;place-items:center;background:#122339;font:700 18px Sora">J</span><div class="who"><div class="row"><span class="n">JadenYuki<small>Banidas 0</small></span><span class="lp">6500</span></div><div class="gauge"><i style="width:81%"></i></div></div></div>
-    <div class="hand"><img data-card="24094653"><img data-card="20721928"><img data-card="83764718"><img data-card="21844576"><img data-card="213326"></div>
+    <div class="mtop"><span>← Sair</span><span>Turno 4 · Resposta 0:42</span></div>
+    <span class="dmg">−300</span><div class="plate opp"><span class="med"><img data-card="36256625"></span><div class="who"><div class="row"><span class="n">Syrus<small>Mão 3 · Deck 28 · Extra 1 · Cemitério 2 · Banidas 0</small></span><span class="pv"><small>PV</small>8000</span></div><div class="gauge"><i style="width:100%"></i></div></div></div>
+    <div class="ohand"><div class="back azul"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back azul"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div><div class="back azul"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div></div>
+    <div style="position:relative;display:grid;place-items:center;width:100%">
+    <div class="field" id="field"></div>
+    <svg class="arrow" id="arrow"></svg>
+    </div>
+    <div class="plate you"><span class="med"><img data-card="89943723"></span><div class="who"><div class="row"><span class="n">JadenYuki<small>Deck 31 · Extra 3 · Cemitério 3 · Banidas 0</small></span><span class="pv"><small>PV</small>6500</span></div><div class="gauge"><i style="width:81%"></i></div></div></div>
+    <div class="hand"><img class="play" data-card="20721928"><img data-card="83764718"><img class="play" data-card="21844576"><img data-card="213326"></div>
   </section>
   <aside class="panel">
-    <section class="box turn"><small>Sua vez · Turno 4</small><h2>Fase de Batalha</h2><p>Toque no monstro que o Flame Wingman vai atacar, ou ataque direto.</p><div class="two"><a class="btn">Principal 2</a><a class="btn main">Passar a vez</a></div></section>
+    <section class="box status"><small>Sua vez · Turno 4</small><h2>Fase de Batalha</h2><div class="timers"><span class="timer urgent">Resposta 0:12</span><span class="timer">Duelo 18:20</span></div><p>Escolha o alvo do Flame Wingman, ou ataque direto se o campo dele estiver vazio.</p><div class="two"><a class="btn">Principal 2</a><a class="btn main">Passar a vez</a></div><p style="margin:10px 0 0;display:flex;justify-content:space-between;gap:8px;white-space:nowrap"><a class="all">Todas as jogadas</a><span class="normal">Invocação normal: usada</span></p></section>
+    <section class="box chain"><h3>Corrente</h3><span>vazia</span></section>
     <section class="box log"><h3>Histórico</h3><ol>
+      <li class="turn">Turno 4 · você</li>
       <li><img data-card="35809262">Você invocou Flame Wingman por Invocação-Fusão.</li>
       <li><img data-card="24094653">Você ativou Polimerização.</li>
-      <li><span class="back"></span>Você baixou uma carta.</li>
+      <li><div class="back roxo"><div class="in"></div></div>Você baixou uma carta.</li>
+      <li class="turn">Turno 3 · Syrus</li>
       <li class="o"><img data-card="44729197">Syrus invocou Steamroid.</li>
-      <li class="o"><span class="back"></span>Syrus baixou um monstro em defesa.</li>
+      <li class="o"><div class="back azul"><div class="in"></div></div>Syrus baixou um monstro em defesa.</li>
     </ol></section>
-    <div class="tools"><a class="btn">Frases</a><a class="btn">Corrente</a><a class="btn">Ajustes</a><a class="btn quit">Desistir</a></div>
+    <div class="tools"><a class="btn">Frases</a><a class="btn">Corrente: automática</a><a class="btn">Ajustes</a><a class="btn">Reportar</a><a class="btn quit" style="grid-column:1/-1">Desistir</a></div>
   </aside>
 </div>
-<div class="mobilebar"><span class="what"><b>Fase de Batalha</b>Escolha o alvo do Flame Wingman</span><a class="btn">Mais</a><a class="btn main">Passar</a></div>
-<script>shell("Jogar")</script>
+<div class="mobilebar"><span class="what"><b>Fase de Batalha</b>Escolha o alvo do Flame Wingman<br><span class="timer urgent">Resposta 0:12</span></span><a class="btn">Mais</a><a class="btn main">Passar</a></div>
+<script>
+const B = (c) => `<div class="back ${c}"><div class="in"><span class="oval"><span class="mark"><i></i><i></i><i></i></span></span></div></div>`;
+const z = (cls, inner = "", extra = "") => `<div class="z ${cls}" ${extra}>${inner}</div>`;
+const img = (c) => `<img data-card="${c}">`;
+const rows = [
+  z("pile", B("azul"), 'data-n="28"') + z("") + z("") + z("", B("azul") + '<span class="link">1</span>') + z("") + z("") + z("pile", B("azul"), 'data-n="1"'),
+  z("pile", img(18325492), 'data-n="2"') + z("") + z("def tgt", B("azul")) + z("tgt", img(44729197) + '<span class="atk">1800</span>') + z("") + z("") + z("", "", ""),
+  '<div class="phases"><span>Compra</span><span>Apoio</span><span>Principal 1</span><span class="now">Batalha</span><span class="can">Principal 2</span><span class="can">Final</span></div>',
+  z("", img(24094653)) + z("") + z("sel", img(35809262) + '<span class="atk buff">2600</span>') + z("") + z("def", img(84327329) + '<span class="atk">2000</span>') + z("") + z("pile", img(58932615), 'data-n="3"'),
+  z("pile", B("roxo"), 'data-n="3"') + z("") + z("lit", B("roxo")) + z("") + z("") + z("") + z("pile", B("roxo"), 'data-n="31"'),
+];
+document.getElementById("field").innerHTML = rows.join("");
+shell("Jogar");
+addEventListener("load", () => {
+  const box = document.getElementById("arrow").getBoundingClientRect();
+  const a = document.querySelector(".z.sel").getBoundingClientRect();
+  const b = document.querySelectorAll(".z.tgt")[1].getBoundingClientRect();
+  const x1 = a.left + a.width / 2 - box.left, y1 = a.top - box.top + 6;
+  const x2 = b.left + b.width / 2 - box.left, y2 = b.bottom - box.top - 4;
+  document.getElementById("arrow").innerHTML = `<defs><marker id="h" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#ff6070"/></marker></defs><path d="M${x1} ${y1} Q ${(x1 + x2) / 2 - 20} ${(y1 + y2) / 2} ${x2} ${y2}" stroke="#ff6070" stroke-width="3" fill="none" stroke-dasharray="9 6" marker-end="url(#h)"/>`;
+});
+</script>
 </body></html>

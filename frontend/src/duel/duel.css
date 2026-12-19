@@ -53,9 +53,9 @@
   container-type: inline-size;
   gap: 0.75rem;
   padding: clamp(0.5rem, 2vw, 1rem);
-  border: 1px solid var(--color-border);
+  border: 1px solid rgb(143 227 255 / 0.14);
   border-radius: var(--radius);
-  background: radial-gradient(ellipse at 50% 50%, #18264a, var(--color-bg) 75%);
+  background: radial-gradient(120% 90% at 50% 55%, #15284a 0%, #0b1220 60%, #070a12 100%);
 }
 
 .board-terrain {
@@ -126,7 +126,7 @@
 }
 
 .duel-page > .board.no-track .side {
-  --board-fixed: 9.5rem;
+  --board-fixed: 12.75rem;
 }
 
 @media (height < 36rem) {
@@ -267,19 +267,45 @@
   place-items: center;
   width: var(--zone);
   aspect-ratio: 1;
-  border: 1px dashed var(--color-border);
+  border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 6px;
 }
 
+.monster-row > .zone {
+  border-color: rgb(240 170 110 / 0.34);
+  background: rgb(224 130 63 / 0.09);
+}
+
+.spell-row > .zone {
+  border-color: rgb(90 210 170 / 0.32);
+  background: rgb(53 184 146 / 0.08);
+}
+
 .field-zone {
-  border-style: solid;
+  border-color: rgb(143 227 255 / 0.3);
+  background: rgb(143 227 255 / 0.05);
+}
+
+.duel-page > .board .field-grid {
+  --tilt: 10deg;
+
+  transform: perspective(60rem) rotateX(var(--tilt));
+  transform-origin: 50% 0;
+
+  @media (width < 40rem) {
+    --tilt: 7deg;
+  }
+}
+
+.duel-page > .board .opponent .field-grid {
+  transform-origin: 50% 100%;
 }
 
 .pile {
   position: relative;
   padding: 0;
-  border-style: solid;
-  background: rgb(11 19 36 / 0.45);
+  border-color: rgb(143 227 255 / 0.3);
+  background: rgb(143 227 255 / 0.05);
   color: var(--color-text);
   font: inherit;
 }
@@ -330,9 +356,9 @@ button.pile {
 [data-actionable] > .card,
 .pile[data-actionable],
 .pile-banished[data-actionable] {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-gold);
   outline-offset: 1px;
-  box-shadow: 0 0 0.75rem rgb(216 184 104 / 0.55);
+  box-shadow: 0 0 0.85rem rgb(242 196 90 / 0.6);
 }
 
 [data-target] > .card,
@@ -364,20 +390,26 @@ button.pile {
 
 .card-stats {
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  border-radius: 0 0 6px 6px;
-  background: rgb(11 19 36 / 0.85);
-  color: var(--color-text);
-  font-size: 0.625rem;
+  bottom: -0.3rem;
+  left: 50%;
+  padding: 0 0.3rem;
+  border-radius: 5px;
+  background: rgb(6 10 18 / 0.92);
+  box-shadow: 0 0 0 1px rgb(143 227 255 / 0.55);
+  color: #fff;
+  font-family: var(--font-title);
+  font-size: clamp(0.625rem, var(--zone) * 0.19, 0.875rem);
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1.4;
+  line-height: 1.35;
   text-align: center;
+  white-space: nowrap;
+  translate: -50% 0;
   pointer-events: none;
 }
 
 .card-stats.def {
-  color: #9cc3ef;
+  color: #9fd8ff;
 }
 
 .card-hint {
@@ -448,11 +480,69 @@ button.pile {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   margin: 0;
   color: var(--color-muted);
   font-size: 0.9375rem;
+}
+
+.side-portrait {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  margin-block: -0.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #122339;
+  box-shadow:
+    0 0 0 2px var(--color-accent),
+    0 0 0.75rem rgb(143 227 255 / 0.4);
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+
+  img {
+    place-self: start;
+    width: 131.2%;
+    max-width: none;
+    height: auto;
+    margin: -34.8% 0 0 -15.6%;
+  }
+}
+
+.side.opponent .side-portrait {
+  box-shadow:
+    0 0 0 2px var(--color-rival),
+    0 0 0.75rem rgb(255 96 112 / 0.4);
+}
+
+.lp-gauge {
+  position: absolute;
+  bottom: -0.3rem;
+  left: 2.75rem;
+  width: calc(100% - 2.75rem);
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+
+  rect {
+    fill: var(--color-accent);
+  }
+}
+
+.side.opponent .lp-gauge rect {
+  fill: var(--color-rival);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .duel-page:is([data-motion="normal"], [data-motion="fast"]) .lp-gauge rect {
+    transition: width calc(var(--motion) * 2) ease-out;
+  }
 }
 
 .side-info strong {
@@ -509,6 +599,10 @@ button.pile {
   font-size: 1.375rem;
   font-weight: 600;
   font-variant-numeric: lining-nums tabular-nums;
+}
+
+.side.opponent .lp {
+  color: var(--color-rival);
 }
 
 .side:not(.opponent) .lp {
@@ -704,9 +798,19 @@ button.pile {
 }
 
 .phase-list li[aria-current="step"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-bg);
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  box-shadow: 0 0 0.75rem rgb(242 196 90 / 0.5);
+  color: var(--color-gold-ink);
+}
+
+.phase-list li:has(~ li[aria-current="step"]) {
+  border-color: transparent;
+}
+
+.phase-row {
+  display: grid;
+  container-type: inline-size;
 }
 
 .phase-slot {
@@ -1049,6 +1153,21 @@ button.pile {
   margin: 0;
 }
 
+.duel-detail-empty::before {
+  display: block;
+  width: min(100%, 12rem);
+  aspect-ratio: 421 / 614;
+  margin: 0.25rem auto 0.75rem;
+  border-radius: 8px;
+  background: var(--card-back);
+  box-shadow: var(--card-back-frame);
+  content: "";
+}
+
+.duel-settings-open {
+  justify-self: start;
+}
+
 .duel-side {
   display: grid;
   gap: 1rem;
@@ -1057,7 +1176,7 @@ button.pile {
 
 .duel-side > .phase-track {
   padding: 0.75rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid rgb(242 196 90 / 0.4);
   border-radius: var(--radius);
   background: var(--color-surface);
 

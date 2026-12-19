@@ -171,7 +171,7 @@ export function ReplayPage() {
         onClose={() => setSelected(null)}
       />
       <div className="duel-side">
-        {wide && <PhaseTrack {...boardProps} />}
+        {wide && <PhaseTrack {...boardProps} slot={false} />}
         <ChainStack
           chain={current.view.chain ?? []}
           you={data.you}

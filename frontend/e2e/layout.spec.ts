@@ -424,12 +424,20 @@ function outsideSafeArea(page: Page, insets: Insets) {
     const visibleBox = (element: Element) => {
       const box = element.getBoundingClientRect();
       for (let node = element.parentElement; node; node = node.parentElement) {
-        if (getComputedStyle(node).overflowX === "visible") continue;
+        const style = getComputedStyle(node);
         const clip = node.getBoundingClientRect();
-        const left = Math.max(box.left, clip.left);
-        const right = Math.min(box.right, clip.right);
-        box.x = left;
-        box.width = Math.max(0, right - left);
+        if (style.overflowX !== "visible") {
+          const left = Math.max(box.left, clip.left);
+          const right = Math.min(box.right, clip.right);
+          box.x = left;
+          box.width = Math.max(0, right - left);
+        }
+        if (style.overflowY !== "visible") {
+          const top = Math.max(box.top, clip.top);
+          const bottom = Math.min(box.bottom, clip.bottom);
+          box.y = top;
+          box.height = Math.max(0, bottom - top);
+        }
       }
       return box;
     };

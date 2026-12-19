@@ -9,6 +9,7 @@ import { type DrawnCard, type ShopPack } from "./api.ts";
 import { RANK, summarize } from "./summary.ts";
 import { formatNumber } from "../format.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { savedMotion } from "../duel/motionSetting.ts";
 
 export type Opened = { pack: ShopPack; openings: DrawnCard[][]; balance: number; number: number };
 
@@ -20,6 +21,7 @@ export function Opening(props: {
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [motion] = useState(savedMotion);
   useEffect(() => {
     const element = dialog.current;
     if (element && !element.open) element.showModal();
@@ -29,6 +31,7 @@ export function Opening(props: {
     <dialog
       ref={dialog}
       className="pack-dialog"
+      data-motion={motion}
       aria-labelledby="opening-title"
       onClose={props.onClose}
     >

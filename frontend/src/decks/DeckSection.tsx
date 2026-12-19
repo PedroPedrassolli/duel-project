@@ -11,6 +11,7 @@ import {
   sectionCount,
   typeCounts,
   sectionFull,
+  groupStarts,
   addBlocked,
 } from "./deck.ts";
 import { Destiny } from "./Destiny.tsx";
@@ -33,6 +34,7 @@ export function DeckSection(props: SectionProps) {
     cards,
     props.language,
   );
+  const starts = groupStarts(list, cards);
   return (
     <section aria-labelledby={`${section}-title`} className="deck-section">
       <div className="section-head">
@@ -53,7 +55,7 @@ export function DeckSection(props: SectionProps) {
       ) : (
         <ul className="card-grid deck-grid" aria-label={title}>
           {list.map((row) => (
-            <DeckCard key={row.card_id} row={row} {...props} />
+            <DeckCard key={row.card_id} row={row} groupStart={starts.has(row.card_id)} {...props} />
           ))}
         </ul>
       )}
@@ -79,7 +81,11 @@ function TypeCounts({ counts }: { counts: ReturnType<typeof typeCounts> }) {
   );
 }
 
-function DeckCard({ row, ...props }: SectionProps & { row: DeckRow }) {
+function DeckCard({
+  row,
+  groupStart,
+  ...props
+}: SectionProps & { row: DeckRow; groupStart: boolean }) {
   const card = props.cards.get(row.card_id);
   const name = card ? displayName(card, props.language) : `Carta ${row.card_id}`;
   const blocked = addBlocked(props.rows, row.card_id, row.section);
@@ -88,7 +94,7 @@ function DeckCard({ row, ...props }: SectionProps & { row: DeckRow }) {
     props.onEdit({ type, cardId: row.card_id, section: row.section });
   return (
     <li
-      className="deck-card"
+      className={groupStart ? "deck-card group-start" : "deck-card"}
       draggable
       onDragStart={(event) => dragRow(event, row.card_id, row.section)}
     >

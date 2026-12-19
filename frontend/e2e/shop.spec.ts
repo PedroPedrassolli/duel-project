@@ -106,6 +106,7 @@ test("a prateleira mostra a capa, o saldo, o preço, o selo de novo e o caminho 
   await seen;
   const open = page.getByRole("listitem").filter({ hasText: "Beginner Monsters" });
   await expect(open.locator(".pack-cover img")).toHaveAttribute("src", /46986414/);
+  await expect(open.locator(".pack-name")).toHaveText("Beginner Monsters");
   await expect(open.getByText("Ultra rara garantida em até 7 pacotes")).toBeVisible();
   await expect(open.getByRole("link", { name: "Faltam 1 de 3 cartas" })).toHaveAttribute(
     "href",
@@ -320,6 +321,45 @@ test("comprar abre o pacote em tela cheia: a mais rara no meio e as outras para 
   await dialog.getByRole("button", { name: "Fechar o pacote" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "Comprar 1", exact: true })).toBeVisible();
+});
+
+test("a abertura tem raios de luz e a 5ª carta em dourado, e segue a velocidade das animações do duelo", async ({
+  page,
+}) => {
+  await mockShop(page);
+  await page.goto("/loja");
+  await page.getByRole("button", { name: "Comprar 1", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Beginner Monsters" });
+  await expect(dialog).toHaveAttribute("data-motion", "normal");
+  const rays = () =>
+    dialog
+      .locator(".pack-screen")
+      .evaluate((screen) => getComputedStyle(screen, "::before").animationName);
+  expect(await rays()).toBe("rays-turn");
+  await dialog.getByRole("button", { name: "Virar todas" }).click();
+  expect(
+    await dialog.locator(".foil").evaluate((foil) => getComputedStyle(foil).boxShadow),
+  ).toContain("rgb(242, 196, 90)");
+  expect(
+    await dialog
+      .locator(".pack-cards .face")
+      .first()
+      .evaluate((face) => getComputedStyle(face).animationName),
+  ).toBe("flip-in");
+  await dialog.getByRole("button", { name: "Fechar o pacote" }).click();
+
+  await page.evaluate(() => localStorage.setItem("gx-animacoes-do-duelo", "off"));
+  await page.getByRole("button", { name: "Comprar 1", exact: true }).click();
+  await expect(dialog).toHaveAttribute("data-motion", "off");
+  expect(await rays()).toBe("none");
+  await dialog.getByRole("button", { name: "Virar todas" }).click();
+  expect(
+    await dialog
+      .locator(".pack-cards .face")
+      .first()
+      .evaluate((face) => getComputedStyle(face).animationName),
+  ).toBe("none");
+  await expectAccessible(page);
 });
 
 test("a imagem que falha dá lugar ao verso da carta na hora e volta na nova tentativa", async ({

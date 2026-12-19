@@ -170,6 +170,7 @@ export function ShopPage() {
           <li key={pack.id} className={pack.available ? "pack-tile" : "pack-tile locked"}>
             <PackCover
               image={covers.get(pack.id)}
+              name={pack.name}
               locked={!pack.available}
               priority={index < FIRST_COVERS}
             />

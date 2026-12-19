@@ -44,6 +44,15 @@ export function deckOrder(rows: DeckRow[], cards: Map<number, CardSummary>, lang
   return [...rows].sort((a, b) => type(a) - type(b) || name(a).localeCompare(name(b), "pt-BR"));
 }
 
+export function groupStarts(list: DeckRow[], cards: Map<number, CardSummary>) {
+  const type = (row: DeckRow | undefined) => row && cards.get(row.card_id)?.card_type;
+  return new Set(
+    list
+      .filter((row, index) => index > 0 && type(row) !== type(list[index - 1]))
+      .map((row) => row.card_id),
+  );
+}
+
 export function sectionFull(rows: DeckRow[], section: Section) {
   return sectionCount(rows, section) >= SECTIONS[section].max;
 }

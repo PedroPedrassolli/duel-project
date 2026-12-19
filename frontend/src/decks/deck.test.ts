@@ -7,6 +7,7 @@ import {
   deckOrder,
   deckSizeProblem,
   editDeck,
+  groupStarts,
   sectionCount,
   typeCounts,
   type DeckRow,
@@ -163,4 +164,16 @@ test("a grade do deck põe monstros, magias e armadilhas, cada grupo pelo nome",
     deckOrder(rows, typed, "en").map((item) => item.card_id),
     [3, 1, 4, 2],
   );
+});
+
+test("na grade do deck, a primeira carta de cada tipo começa uma linha nova", () => {
+  const list = deckOrder(
+    [row(2, "main", 1), row(4, "main", 1), row(1, "main", 1), row(3, "main", 1)],
+    typed,
+    "en",
+  );
+
+  assert.deepEqual([...groupStarts(list, typed)], [4, 2]);
+  assert.deepEqual([...groupStarts([row(1, "main", 1), row(3, "main", 1)], typed)], []);
+  assert.deepEqual([...groupStarts([], typed)], []);
 });

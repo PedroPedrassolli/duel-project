@@ -13,9 +13,20 @@ module Duel
     POSITION = 0x2
     ATTACK = 0x100
     DEFENSE = 0x200
+    BASE_ATTACK = 0x400
+    BASE_DEFENSE = 0x800
+    EQUIP_CARD = 0x4000
+    TARGET_CARD = 0x8000
+    COUNTERS = 0x20000
+    OWNER = 0x40000
+    STATUS = 0x80000
     IS_PUBLIC = 0x100000
     LAST = 0x80000000
-    CARD_FLAGS = CODE | POSITION | ATTACK | DEFENSE | IS_PUBLIC
+    CARD_FLAGS = CODE | POSITION | ATTACK | DEFENSE | BASE_ATTACK | BASE_DEFENSE | EQUIP_CARD | TARGET_CARD |
+                 COUNTERS | OWNER | STATUS | IS_PUBLIC
+    DISABLED = 0x1
+    PLACE = "CCL<L<"
+    PLACE_SIZE = 10
 
     module_function
 
@@ -42,12 +53,30 @@ module Duel
         when POSITION then card[:position] = value.unpack1("L<")
         when ATTACK then card[:atk] = value.unpack1("l<")
         when DEFENSE then card[:def] = value.unpack1("l<")
+        when BASE_ATTACK then card[:base_atk] = value.unpack1("l<")
+        when BASE_DEFENSE then card[:base_def] = value.unpack1("l<")
+        when EQUIP_CARD then card[:equip] = place(value)
+        when TARGET_CARD then card[:targets] = places(value)
+        when COUNTERS then card[:counters] = counters(value)
+        when OWNER then card[:owner] = value.getbyte(0)
+        when STATUS then card[:disabled] = value.unpack1("L<").anybits?(DISABLED)
         when IS_PUBLIC then card[:public] = value.getbyte(0) == 1
         end
         size = reader.u16
       end
       card
     end
+
+    def place(bytes)
+      controller, location, sequence = bytes.unpack(PLACE)
+      { controller:, location:, sequence: } if location.positive?
+    end
+
+    def places(bytes)
+      Array.new(bytes.unpack1("L<")) { |index| place(bytes.byteslice(4 + (index * PLACE_SIZE), PLACE_SIZE)) }.compact
+    end
+
+    def counters(bytes) = bytes.byteslice(4..).unpack("L<*").sum { |counter| counter >> 16 }
 
     def field(bytes)
       reader = ByteReader.new(bytes)

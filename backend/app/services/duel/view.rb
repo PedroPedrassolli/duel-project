@@ -7,6 +7,7 @@ module Duel
     PROMPT_LISTS = %i[summonable spsummonable repositionable msetable ssetable activatable attackable
                       cards must selectable unselectable chains].freeze
     CODE_KEYS = %i[code codes deck_top].freeze
+    ZONES = { Query::MONSTERS => "monsters", Query::SPELLS => "spells" }.freeze
 
     def initialize(engine, viewer)
       @engine = engine
@@ -80,9 +81,27 @@ module Duel
       shown = { face_down:, defense: monster && card[:position].anybits?(DEFENSE) }
       return shown if face_down && !mine
 
-      shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def])
+      shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def], **details(card, spot.first, monster))
       hint = hint_at(spot)
       hint ? shown.merge(hint:) : shown
+    end
+
+    def details(card, team, monster)
+      {
+        base_atk: (card[:base_atk] if monster && card[:base_atk] != card[:atk]),
+        base_def: (card[:base_def] if monster && card[:base_def] != card[:def]),
+        counters: (card[:counters] if card[:counters].to_i.positive?),
+        owner: (card[:owner] if card[:owner] && card[:owner] != team),
+        disabled: (true if card[:disabled]),
+        links: links(card).presence
+      }.compact
+    end
+
+    def links(card)
+      [ card[:equip], *card[:targets] ].compact.filter_map do |place|
+        zone = ZONES[place[:location]]
+        { team: place[:controller], zone:, sequence: place[:sequence] } if zone
+      end
     end
 
     def hint_at(spot)

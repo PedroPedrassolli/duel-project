@@ -24,6 +24,7 @@ class Duel::QueryTest < ActiveSupport::TestCase
       assert_equal engine.query_field[1][:hand], hand.size
       assert(hand.all? { |card| recording[:decks][1][:main].include?(card[:code]) })
       assert_equal [ nil ] * 7, engine.query_location(1, Duel::Query::MONSTERS)
+      assert(hand.all? { |card| card[:owner] == 1 && card.key?(:base_atk) })
     end
   end
 
@@ -48,6 +49,25 @@ class Duel::QueryTest < ActiveSupport::TestCase
       body = empty + card
 
       assert_equal [ nil, { code: 46_986_414, atk: -2, public: true } ], Duel::Query.cards([ body.bytesize ].pack("L<") + body)
+    end
+
+    it "lê ATK original, dono, carta negada, marcadores e as cartas ligadas (equipamento e alvos)" do
+      place = ->(controller, location, sequence) { [ controller, location, sequence, 1 ].pack("CCL<L<") }
+      card = field(Duel::Query::BASE_ATTACK, [ 2100 ].pack("l<")) + field(Duel::Query::OWNER, "\x01") +
+             field(Duel::Query::STATUS, [ 0x1 | 0x100 ].pack("L<")) +
+             field(Duel::Query::COUNTERS, [ 2, 0x1 | (2 << 16), 0x9 | (1 << 16) ].pack("L<*")) +
+             field(Duel::Query::EQUIP_CARD, place.call(0, Duel::Query::MONSTERS, 3)) +
+             field(Duel::Query::TARGET_CARD, [ 2 ].pack("L<") + place.call(1, Duel::Query::MONSTERS, 0) + place.call(1, Duel::Query::SPELLS, 4)) + last
+      plain = field(Duel::Query::EQUIP_CARD, ("\x00" * 10)) + field(Duel::Query::STATUS, [ 0x100 ].pack("L<")) +
+              field(Duel::Query::COUNTERS, [ 0 ].pack("L<")) + field(Duel::Query::TARGET_CARD, [ 0 ].pack("L<")) + last
+      body = card + plain
+
+      read, other = Duel::Query.cards([ body.bytesize ].pack("L<") + body)
+      assert_equal({ base_atk: 2100, owner: 1, disabled: true, counters: 3,
+                     equip: { controller: 0, location: Duel::Query::MONSTERS, sequence: 3 },
+                     targets: [ { controller: 1, location: Duel::Query::MONSTERS, sequence: 0 },
+                                { controller: 1, location: Duel::Query::SPELLS, sequence: 4 } ] }, read)
+      assert_equal({ equip: nil, disabled: false, counters: 0, targets: [] }, other)
     end
 
     it "buffer cortado no meio dá erro" do

@@ -171,6 +171,7 @@ export function DuelPage() {
   const boardProps = {
     view: state.view,
     names,
+    sleeves: [0, 1].map((team) => state.players.find((player) => player.team === team)),
     cards,
     language,
     onCard: setSelected,

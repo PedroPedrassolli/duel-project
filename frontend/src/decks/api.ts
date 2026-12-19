@@ -1,3 +1,4 @@
+import type { Sleeve } from "../sleeve.ts";
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api.ts";
 import type { DeckRow } from "./deck.ts";
@@ -16,7 +17,7 @@ export type Deck = {
   cards: DeckRow[];
   valid: boolean;
   errors: string[];
-};
+} & Sleeve;
 
 export const DECK_LIMIT = 50;
 
@@ -44,7 +45,7 @@ export const createDeck = () =>
 export const importDeckList = (kind: string, content: string) =>
   request<CreatedDeck>("POST", "/api/decks/import", { name: "", kind, content });
 
-export const saveDeck = (id: number, name: string, cards: DeckRow[]) =>
-  request<{ data: Deck }>("PATCH", `/api/decks/${id}`, { name, cards });
+export const saveDeck = (id: number, name: string, cards: DeckRow[], sleeve: string) =>
+  request<{ data: Deck }>("PATCH", `/api/decks/${id}`, { name, cards, sleeve });
 
 export const deleteDeck = (id: number) => request("DELETE", `/api/decks/${id}`);

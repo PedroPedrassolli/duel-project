@@ -1,3 +1,4 @@
+import type { Sleeve } from "../sleeve.ts";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { request, type Avatar } from "../api.ts";
 import type { CardDetail } from "../catalog/api.ts";
@@ -114,7 +115,7 @@ export type MatchState = {
   rewards?: Rewards | null;
   seq: number;
   you: number;
-  players: { team: number; nickname: string; emote?: string; emote_at?: string }[];
+  players: ({ team: number; nickname: string; emote?: string; emote_at?: string } & Sleeve)[];
   view: View;
   frames?: Frame[];
 };

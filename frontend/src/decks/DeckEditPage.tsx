@@ -17,6 +17,8 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { useCollection } from "../collection/api.ts";
 import { useDeck, type Deck, saveDeck, deleteDeck } from "./api.ts";
 import { Chest } from "./Chest.tsx";
+import { SleevePicker } from "./SleevePicker.tsx";
+import { sleeveLook, type Sleeve } from "../sleeve.ts";
 import { CardActions } from "./CardActions.tsx";
 import { DeckSection } from "./DeckSection.tsx";
 import { allowDrop, droppedCard } from "./drag.ts";
@@ -89,13 +91,21 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
   const packNames = new Map(packs.map((item) => [item.id, item.name]));
   const cardList = [...cards.values()];
   const [name, setName] = useState(deck.name);
+  const [sleeve, setSleeve] = useState<Sleeve>({
+    sleeve: deck.sleeve,
+    sleeve_image: deck.sleeve_image,
+  });
+  const [picking, setPicking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const warnings: string[] =
     (useLocation().state as { warnings?: string[] } | null)?.warnings ?? [];
   const client = useQueryClient();
   const navigate = useNavigate();
   const errors = deckErrors(rows, cards, owned, language);
-  const unsaved = name !== deck.name || JSON.stringify(rows) !== JSON.stringify(deck.cards);
+  const unsaved =
+    name !== deck.name ||
+    (sleeve.sleeve ?? "original") !== (deck.sleeve ?? "original") ||
+    JSON.stringify(rows) !== JSON.stringify(deck.cards);
   const [undo, setUndo] = useState<{ rows: DeckRow[]; cardId: number } | null>(null);
   const leaving = useRef(false);
   const blocker = useBlocker(
@@ -107,7 +117,7 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
   });
 
   const save = useMutation({
-    mutationFn: () => saveDeck(deck.id, name, rows),
+    mutationFn: () => saveDeck(deck.id, name, rows, sleeve.sleeve ?? "original"),
     onSuccess: ({ data }) => {
       setUndo(null);
       client.setQueryData(queryKeys.deck(deck.id), data);
@@ -146,6 +156,13 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
             Baú
           </button>
         </div>
+        <button type="button" className="secondary sleeve-button" onClick={() => setPicking(true)}>
+          <span
+            className={`sleeve-preview ${sleeveLook(sleeve).className}`}
+            style={sleeveLook(sleeve).style}
+          />
+          Verso
+        </button>
         <BusyButton
           type="button"
           className="cta"
@@ -191,6 +208,15 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
           </ul>
         </section>
       )}
+
+      <PlainDialog
+        id="sleeve-title"
+        title="Verso do deck"
+        open={picking}
+        onClose={() => setPicking(false)}
+      >
+        <SleevePicker value={sleeve} onChange={setSleeve} />
+      </PlainDialog>
 
       <PlainDialog
         id="leave-deck-title"

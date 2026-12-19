@@ -6,12 +6,14 @@ import { targetPlaces } from "./actionable.ts";
 import type { Pile, Props } from "./boardTypes.ts";
 import { CardView } from "./CardView.tsx";
 import { initial, lpPercent } from "./lpGauge.ts";
+import { sleeveLook } from "../sleeve.ts";
 
 export function SideArea(
   props: Props & { side: Side; opponent?: boolean; onPile: (pile: Pile) => void },
 ) {
   const { side } = props;
   const name = props.names[side.team] ?? "Duelista";
+  const look = sleeveLook(props.sleeves?.[side.team]);
   const team = side.team;
   const label = (pile: string, own: string) => (props.opponent ? `${pile} de ${name}` : own);
   const lit = (place: string) => props.actionable?.has(`${team}-${place}`) || undefined;
@@ -205,7 +207,11 @@ export function SideArea(
     </div>
   );
   return (
-    <section className={props.opponent ? "side opponent" : "side"} aria-label={`Lado de ${name}`}>
+    <section
+      className={`${props.opponent ? "side opponent" : "side"} ${look.className}`}
+      style={look.style}
+      aria-label={`Lado de ${name}`}
+    >
       {props.opponent ? (
         <>
           {info}

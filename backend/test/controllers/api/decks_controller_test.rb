@@ -32,9 +32,9 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     _(data).must_equal [ { "id" => first.id, "name" => "Deck inicial", "updated_at" => first.updated_at.as_json,
-                           "counts" => { "main" => 40, "extra" => 0 } },
+                           "counts" => { "main" => 40, "extra" => 0 }, "sleeve" => "original" },
                          { "id" => second.id, "name" => "Rascunho", "updated_at" => second.updated_at.as_json,
-                           "counts" => { "main" => 0, "extra" => 0 } } ]
+                           "counts" => { "main" => 0, "extra" => 0 }, "sleeve" => "original" } ]
   end
 
   it "mostra o deck com as cartas, se é válido e os erros" do
@@ -45,6 +45,27 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
     _(data["cards"]).must_include({ "card_id" => card("D.D. Assailant").id, "section" => "main", "quantity" => 1, "destiny" => true })
     _(data["valid"]).must_equal true
     _(data["errors"]).must_be_empty
+  end
+
+  it "troca o verso do deck por uma cor ou por um personagem já vencido, e recusa o resto (GXP-284)" do
+    patch api_deck_path(starter), params: { sleeve: "vermelho" }, as: :json
+    assert_response :success
+    _(data.values_at("sleeve", "sleeve_image")).must_equal [ "vermelho", nil ]
+    _(starter.reload.sleeve).must_equal "vermelho"
+
+    [ "personagem:chumley", "dourado", "personagem:ninguem", { a: 1 } ].each do |sleeve|
+      patch api_deck_path(starter), params: { sleeve: }, as: :json
+      assert_response :unprocessable_content
+      _(response.parsed_body.dig("error", "fields", "sleeve")).must_equal [ "precisa ser uma das cores ou um personagem que você já venceu" ]
+    end
+    _(starter.reload.sleeve).must_equal "vermelho"
+
+    user.character_wins.create!(character: "chumley", wins: 1)
+    patch api_deck_path(starter), params: { sleeve: "personagem:chumley" }, as: :json
+    assert_response :success
+    _(data["sleeve"]).must_equal "personagem:chumley"
+    signature = Card.find_by(name: Characters::Roster.find("chumley").signature)
+    _([ data["sleeve_image"] ]).must_equal [ signature&.image_code ]
   end
 
   it "não mostra nem mexe no deck de outro jogador" do

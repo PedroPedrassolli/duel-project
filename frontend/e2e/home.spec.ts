@@ -124,11 +124,20 @@ test("com conta, o início mostra o próximo personagem, o progresso e a loja", 
   ).toHaveAttribute("href", "/jogar");
 });
 
-test("com conta, o início tem um atalho em forma de carta para cada seção, 2 por linha no celular", async ({
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64",
+);
+
+test("com conta, o início tem o herói largo, o progresso ao lado e um atalho com arte para cada seção, 2 por linha no celular", async ({
   page,
 }) => {
+  await page.route("https://gx-project-imagens.pages.dev/**", (route) =>
+    route.fulfill({ contentType: "image/png", body: PIXEL }),
+  );
   await mockSession(page, { loggedIn: true });
   await mockHomeApi(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const shortcuts = page.getByRole("navigation", { name: "Seções do jogo" }).getByRole("link");
   await expect(shortcuts).toHaveText([/^Jogar/, /^Decks/, /^Coleção/, /^Loja/]);
@@ -138,11 +147,32 @@ test("com conta, o início tem um atalho em forma de carta para cada seção, 2 
   await expect(shortcuts.first()).toHaveClass(/frame-effect/);
   await expect(shortcuts.nth(1)).toHaveClass(/frame-spell/);
   await expect(page.locator(".home-hero .hero-name")).toHaveText("Syrus");
+
   const hero = page.locator(".home-hero");
   await expect(hero.locator(".hero-backdrop")).toHaveCSS("position", "absolute");
+  const gapUnderActions = async () => {
+    const heroBox = await hero.boundingBox();
+    const actionsBox = await hero.locator(".hero-actions").boundingBox();
+    return (
+      (heroBox?.y ?? 0) + (heroBox?.height ?? 0) - (actionsBox?.y ?? 0) - (actionsBox?.height ?? 0)
+    );
+  };
+  expect(await gapUnderActions()).toBeLessThan(48);
+
+  for (const image of [
+    hero.locator(".hero-backdrop img"),
+    hero.locator(".hero-card img"),
+    shortcuts.first().locator("img"),
+  ]) {
+    await expect(image).toHaveAttribute("srcset", /\/cards\/g\/\d+\.webp 813w/);
+    await expect(image).toHaveAttribute("sizes", /rem/);
+  }
+
+  const side = page.locator(".home-side");
   const heroBox = await hero.boundingBox();
-  const cardBox = await hero.locator(".hero-card").boundingBox();
-  expect(heroBox?.height ?? 0).toBeLessThan((cardBox?.height ?? 0) + 120);
+  const sideBox = await side.boundingBox();
+  expect(sideBox?.x ?? 0).toBeGreaterThan((heroBox?.x ?? 0) + (heroBox?.width ?? 0));
+  expect(sideBox?.y ?? 0).toBe(heroBox?.y ?? -1);
 
   const rows = async () =>
     new Set(
@@ -151,7 +181,29 @@ test("com conta, o início tem um atalho em forma de carta para cada seção, 2 
   expect(await rows()).toBe(1);
   await page.setViewportSize({ width: 360, height: 800 });
   expect(await rows()).toBe(2);
+  const phoneHero = await hero.boundingBox();
+  const phoneSide = await side.boundingBox();
+  expect(phoneSide?.y ?? 0).toBeGreaterThan((phoneHero?.y ?? 0) + (phoneHero?.height ?? 0));
+  expect(await gapUnderActions()).toBeLessThan(32);
   await expectAccessible(page);
+});
+
+test("no computador, o menu marca a página atual com um traço dourado embaixo do nome", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const current = page
+    .getByRole("navigation", { name: "Principal" })
+    .getByRole("link", { name: "Início" });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const line = await current.evaluate((link) => {
+    const mark = getComputedStyle(link, "::before");
+    return { color: mark.backgroundColor, height: mark.height };
+  });
+  expect(line).toEqual({ color: "rgb(242, 196, 90)", height: "3px" });
 });
 
 const SNAPSHOT = "gx-tela-inicial";

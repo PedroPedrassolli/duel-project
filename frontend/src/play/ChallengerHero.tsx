@@ -20,12 +20,26 @@ export function ChallengerHero({
     <section className="home-hero" aria-labelledby="hero-title">
       {card && (
         <span className="hero-backdrop card-art" aria-hidden="true">
-          <CardImage card={card} size="m" width={268} height={391} ifMissing="nothing" />
+          <CardImage
+            card={card}
+            size="m"
+            width={268}
+            height={391}
+            sizes="(width >= 60rem) 62rem, 131vw"
+            ifMissing="nothing"
+          />
         </span>
       )}
       {card && (
         <span className="hero-card">
-          <CardImage card={card} size="m" width={268} height={391} priority />
+          <CardImage
+            card={card}
+            size="m"
+            width={268}
+            height={391}
+            sizes="(width >= 36rem) 11rem, 6.5rem"
+            priority
+          />
         </span>
       )}
       <div className="hero-text">

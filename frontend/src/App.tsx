@@ -90,11 +90,57 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
   return (
     <main className="page home">
       <h1>Olá, {nickname}</h1>
-      {duel ? (
-        <DuelHero matchId={duel.match_id} />
-      ) : (
-        <ChallengerHero characters={live ?? snapshot?.characters} />
-      )}
+      <div className="home-grid">
+        {duel ? (
+          <DuelHero matchId={duel.match_id} />
+        ) : (
+          <ChallengerHero characters={live ?? snapshot?.characters} />
+        )}
+
+        <div className="home-side">
+          <Link to="/colecao" className="home-stat">
+            <StatArt image={89943723} />
+            <span className="stat-text">
+              <span className="tile-label">Coleção</span>
+              <span className="tile-number">
+                {total ? total.owned.toLocaleString("pt-BR") : "…"}{" "}
+                <small>
+                  {total ? `de ${total.cards.toLocaleString("pt-BR")} cartas` : "cartas"}
+                </small>
+              </span>
+              <progress value={total?.owned ?? 0} max={total?.cards || 1} aria-hidden="true" />
+            </span>
+          </Link>
+          <Link to="/desafios" className="home-stat">
+            <StatArt image={35809262} />
+            <span className="stat-text">
+              <span className="tile-label">Desafios</span>
+              <span className="tile-number">
+                {progress ? progress.done : "…"}{" "}
+                <small>{progress ? `de ${progress.total} concluídos` : "concluídos"}</small>
+              </span>
+              <progress value={progress?.done ?? 0} max={progress?.total || 1} aria-hidden="true" />
+            </span>
+          </Link>
+          <Link to="/loja" className="home-stat">
+            <span className="stat-icon">
+              <ShopIcon />
+            </span>
+            <span className="stat-text">
+              <strong>
+                {newPacks > 0
+                  ? `${newPacks} ${newPacks === 1 ? "pacote novo" : "pacotes novos"} na loja`
+                  : "Loja de pacotes"}
+              </strong>
+              <span className="tile-label">
+                {wallet
+                  ? `Você tem ${wallet.balance.toLocaleString("pt-BR")} DP para gastar.`
+                  : "Gaste o DP dos duelos em pacotes."}
+              </span>
+            </span>
+          </Link>
+        </div>
+      </div>
 
       <nav className="home-shortcuts" aria-label="Seções do jogo">
         {SHORTCUTS.map((shortcut) => (
@@ -103,8 +149,15 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
             to={shortcut.to}
             className={`home-shortcut frame-${shortcut.frame}`}
           >
-            <span className="card-art">
-              <CardImage card={shortcut.card} size="m" width={268} height={391} lazy />
+            <span className="shortcut-art" aria-hidden="true">
+              <CardImage
+                card={shortcut.card}
+                size="m"
+                width={268}
+                height={391}
+                sizes="(width >= 48rem) 24rem, 66vw"
+                lazy
+              />
             </span>
             <span className="home-shortcut-text">
               <strong>{shortcut.title}</strong>
@@ -114,43 +167,16 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
         ))}
       </nav>
 
-      <div className="home-tiles">
-        <Link to="/colecao" className="home-tile">
-          <span className="tile-label">Coleção</span>
-          <span className="tile-number">{total ? total.owned.toLocaleString("pt-BR") : "…"}</span>
-          <span className="tile-label">
-            {total ? `de ${total.cards.toLocaleString("pt-BR")} cartas` : "cartas"}
-          </span>
-          <progress value={total?.owned ?? 0} max={total?.cards || 1} aria-hidden="true" />
-        </Link>
-        <Link to="/desafios" className="home-tile">
-          <span className="tile-label">Desafios</span>
-          <span className="tile-number">{progress ? progress.done : "…"}</span>
-          <span className="tile-label">
-            {progress ? `de ${progress.total} concluídos` : "concluídos"}
-          </span>
-          <progress value={progress?.done ?? 0} max={progress?.total || 1} aria-hidden="true" />
-        </Link>
-      </div>
-
-      <Link to="/loja" className="home-shop">
-        <ShopIcon />
-        <span>
-          <strong>
-            {newPacks > 0
-              ? `${newPacks} ${newPacks === 1 ? "pacote novo" : "pacotes novos"} na loja`
-              : "Loja de pacotes"}
-          </strong>
-          <span className="tile-label">
-            {wallet
-              ? `Você tem ${wallet.balance.toLocaleString("pt-BR")} DP para gastar.`
-              : "Gaste o DP dos duelos em pacotes."}
-          </span>
-        </span>
-      </Link>
-
       <InstallApp />
     </main>
+  );
+}
+
+function StatArt({ image }: { image: number }) {
+  return (
+    <span className="card-art" aria-hidden="true">
+      <CardImage card={{ image }} size="m" width={268} height={391} lazy />
+    </span>
   );
 }
 

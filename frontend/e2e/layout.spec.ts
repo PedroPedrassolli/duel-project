@@ -358,7 +358,11 @@ function problems(page: Page) {
       scrollTo(0, root.scrollHeight);
       const targets = "a[href], button, input, select, textarea, summary, img, [tabindex='0']";
       for (const element of document.querySelectorAll(targets)) {
-        if (element.closest(".report-button") || element.closest("dialog")?.matches(":modal"))
+        if (
+          element.closest(".report-button") ||
+          element.closest("dialog")?.matches(":modal") ||
+          element.closest("[aria-hidden='true']")
+        )
           continue;
         const box = element.getBoundingClientRect();
         const covered =

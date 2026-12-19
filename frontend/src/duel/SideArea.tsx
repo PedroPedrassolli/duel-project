@@ -128,7 +128,7 @@ export function SideArea(
         </span>
       )}
       <span className="lp" data-lp={team}>
-        PV {side.lp}
+        <span className="lp-label">PV</span> {side.lp}
         <LpChange event={props.lpChanges?.get(team)} />
       </span>
       <svg className="lp-gauge" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">

@@ -478,13 +478,21 @@ button.pile {
 .side-info {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   margin: 0;
   color: var(--color-muted);
   font-size: 0.9375rem;
+
+  > * {
+    flex: none;
+  }
+
+  @container (width < 24rem) {
+    gap: 0.25rem 0.5rem;
+  }
 }
 
 .side-portrait {
@@ -546,8 +554,13 @@ button.pile {
 }
 
 .side-info strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-text);
   font-family: var(--font-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .emote {
@@ -603,6 +616,22 @@ button.pile {
 
 .side.opponent .lp {
   color: var(--color-rival);
+}
+
+.lp-label {
+  font-size: 0.55em;
+  letter-spacing: 0.04em;
+}
+
+@container (width < 24rem) {
+  .side-portrait {
+    width: 1.75rem;
+  }
+
+  .side-info .pile-banished {
+    padding: 0 0.35rem;
+    font-size: 0.8125rem;
+  }
 }
 
 .side:not(.opponent) .lp {

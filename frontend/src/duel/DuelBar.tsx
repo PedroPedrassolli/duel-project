@@ -22,7 +22,11 @@ export function DuelBar(
       <p className="duel-status" role="status">
         {finished ? resultTitle(props) : turnText(props)}
       </p>
-      {!finished && <Timers key={state.deadline_at ?? "sem-prazo"} {...props} />}
+      {finished ? (
+        <p className="duel-timers">Fim do duelo no turno {state.view.turn}.</p>
+      ) : (
+        <Timers key={state.deadline_at ?? "sem-prazo"} {...props} />
+      )}
       {props.chain && <span className="duel-bar-chain">{props.chain}</span>}
       <span className="duel-bar-actions">
         {props.children}

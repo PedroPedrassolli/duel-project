@@ -103,24 +103,22 @@ class Api::CardsControllerTest < ActionDispatch::IntegrationTest
       _(response.parsed_body.dig("meta", "version")).must_equal Catalog::Snapshot.current.version
     end
 
-    it "fica na CDN como o catálogo e responde 304 quando nada mudou" do
+    it "fica 5 minutos no navegador como o catálogo e responde 304 quando nada mudou" do
       get details_api_cards_path
       etag = response.headers["ETag"]
 
-      _(response.headers["Cache-Control"].split(", ")).must_include "s-maxage=3600"
+      _(response.headers["Cache-Control"]).must_equal "max-age=300, public"
       get details_api_cards_path, headers: { "If-None-Match" => etag }
       assert_response :not_modified
     end
   end
 
   describe "cache" do
-    it "deixa a CDN guardar e responde 304 quando nada mudou" do
+    it "fica 5 minutos no navegador, sem stale-while-revalidate, e responde 304 quando nada mudou (GXP-266)" do
       get api_cards_path, params: { q: "trap" }
       etag = response.headers["ETag"]
 
-      _(response.headers["Cache-Control"].split(", ")).must_include "s-maxage=3600"
-      _(response.headers["Cache-Control"]).must_include "stale-while-revalidate=2592000"
-      _(response.headers["Cache-Control"]).must_include "public"
+      _(response.headers["Cache-Control"]).must_equal "max-age=300, public"
       get api_cards_path, params: { q: "trap" }, headers: { "If-None-Match" => etag }
       assert_response :not_modified
       get api_cards_path, params: { q: "hole" }, headers: { "If-None-Match" => etag }

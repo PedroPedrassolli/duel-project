@@ -33,6 +33,38 @@ serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a m
   `https://gx-project-<número do projeto>.southamerica-east1.run.app`, também vale e é o que o
   workflow confere logo depois de publicar.
 
+## Crédito do teste
+
+O teste vale US$ 300 até 18/03/2027 e é dividido pelos 4 projetos, que ficam no mesmo projeto do
+Google Cloud, cada um com uma instância sempre ligada. A conta, com os preços de 18/12/2026
+(cobrança por requisição; a instância parada paga US$ 0,0000025 por vCPU-segundo e por
+GiB-segundo nas regiões mais baratas):
+
+| Serviço | vCPU | Memória |
+| --- | --- | --- |
+| `gx-project` (Caddy + Rails) | 2 | 1,5 GiB |
+| portfólio (Caddy + Rails) | 2 | 1 GiB |
+| `simples-nacional` | 1 | 256 MiB |
+| `br-validators` | 1 | 256 MiB |
+| **Total** | **6** | **3 GiB** |
+
+- Só as instâncias ligadas e paradas: 6 × 2.592.000 s × 0,0000025 + 3 × 2.592.000 s ×
+  0,0000025 = **US$ 58 por mês, uns US$ 175 nos 90 dias**. São Paulo fica na segunda faixa de
+  preço do Cloud Run, mais cara: a conta real fica acima disso.
+- O tempo atendendo pedidos custa quase 10 vezes mais por vCPU-segundo. Duas horas de duelo
+  por dia no `gx-project` somam uns US$ 9 por mês.
+- O nível gratuito mensal (180 mil vCPU-segundos e 360 mil GiB-segundos) desconta só uns
+  US$ 5 por mês.
+- Somando tudo, o teste fica perto dos US$ 300. Se o crédito acabar antes de 18/03/2027, os
+  serviços param (sem upgrade, nada é cobrado). Uma vez por semana, confira em
+  console.cloud.google.com → Faturamento → Visão geral o crédito que resta. Se faltar, o
+  primeiro corte é tirar a instância sempre ligada do `simples-nacional` e do
+  `br-validators` (`--min-instances 0`): economiza uns US$ 16 por mês e esses dois sites só
+  demoram 1 ou 2 s no primeiro acesso.
+- Cada publicação guarda duas imagens novas no Artifact Registry (0,5 GB grátis; depois,
+  US$ 0,10 por GB por mês). É pouco perto das instâncias, mas uma regra de limpeza no
+  repositório `projetos` ("manter as 10 versões mais recentes") evita o acúmulo.
+
 ## Conta (uma vez)
 
 1. Em console.cloud.google.com, criar a conta e ativar o teste grátis. Nunca clicar em

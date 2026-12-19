@@ -23,6 +23,7 @@ const shopPack = (id: number, name: string, extra: Partial<ShopPack> = {}): Shop
   card_count: 10,
   missing: 0,
   ultra_left: null,
+  chances: { common: 75 },
   ...extra,
 });
 const PACKS = [

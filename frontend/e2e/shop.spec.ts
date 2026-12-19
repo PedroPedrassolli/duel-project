@@ -25,6 +25,7 @@ const shop = {
       card_count: 3,
       missing: 1,
       ultra_left: 7,
+      chances: { common: 75, rare: 18, ultra_rare: 2 },
     },
     {
       id: 11,
@@ -38,6 +39,7 @@ const shop = {
       card_count: 3,
       missing: 3,
       ultra_left: null,
+      chances: { common: 75 },
     },
   ],
 };
@@ -223,6 +225,28 @@ test("dois toques seguidos em Comprar mandam a mesma chave: uma compra só", asy
   await expect(page.getByRole("dialog", { name: "Beginner Monsters" })).toBeVisible();
   const keys = (sent as { key: string }[]).map((body) => body.key);
   expect(new Set(keys).size).toBe(1);
+});
+
+test("cada pacote mostra a chance de cada raridade e a da última carta", async ({ page }) => {
+  await mockShop(page);
+  await page.goto("/loja");
+
+  const beginner = page.getByRole("listitem").filter({ hasText: "Beginner Monsters" });
+  const odds = beginner.getByText("Chances de cada carta");
+  await expect(beginner.getByText("Cada carta:")).toBeHidden();
+  await odds.click();
+  await expect(beginner.getByText("Cada carta:")).toHaveText(
+    "Cada carta: Comum 78,9% · Rara 18,9% · Ultra rara 2,1%",
+  );
+  await expect(beginner.getByText("Última carta")).toHaveText(
+    "Última carta, sempre Rara ou melhor: Rara 90% · Ultra rara 10%",
+  );
+
+  const team = page.getByRole("listitem").filter({ hasText: "Making the Team 1" });
+  await team.getByText("Chances de cada carta").click();
+  await expect(team.getByText("Cada carta:")).toHaveText("Cada carta: Comum 100%");
+  await expect(team.getByText("Última carta")).toHaveCount(0);
+  await expectAccessible(page);
 });
 
 test("sem conexão, a loja diz o que houve e tenta de novo", async ({ page }) => {

@@ -3111,6 +3111,22 @@ html:has(.deck-bar) {
   font-size: 0.875rem;
 }
 
+.pack-chances {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+
+  summary {
+    min-height: 2.75rem;
+    align-content: center;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
 .pack-match {
   color: var(--color-accent);
   font-size: 0.875rem;

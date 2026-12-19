@@ -16,11 +16,12 @@ class Api::ShopController < Api::BaseController
     seen = current_user.seen_pack_ids.to_set
     progress = Collections::Progress.new(current_user).packs.index_by { |item| item[:id] }
     ultra = ultra_left
+    chances = pack_chances
     packs = shelf.map do |pack, state|
       counts = progress.fetch(pack.id)
       pack.slice(:id, :name, :price, :cards_per_pack)
           .merge(state, new: state[:available] && !seen.include?(pack.id), card_count: counts[:cards], missing: counts[:cards] - counts[:owned],
-                        ultra_left: ultra[pack.id])
+                        ultra_left: ultra[pack.id], chances: chances.fetch(pack.id, {}))
     end
     render json: { data: { balance: Economy::Ledger.balance(current_user), level: current_user.level, packs: } }
   end
@@ -75,6 +76,14 @@ class Api::ShopController < Api::BaseController
     with_ultra = PackCard.where(rarity: Shop::Pity::ULTRA).distinct.pluck(:pack_id)
     streaks = Shop::Pity.streaks(current_user, with_ultra)
     with_ultra.to_h { |pack_id| [ pack_id, Shop::Pity.left(streaks.fetch(pack_id, 0)) ] }
+  end
+
+  def pack_chances
+    weights = GameSettings.rarity_weights
+    PackCard.distinct.pluck(:pack_id, :rarity).group_by(&:first).transform_values do |rows|
+      rarities = rows.map(&:last)
+      weights.select { |rarity, _weight| rarities.include?(rarity) }
+    end
   end
 
   def shelf

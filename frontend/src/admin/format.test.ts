@@ -4,7 +4,6 @@ import type { AdminAction, BugReportDetail } from "./api.ts";
 import { day } from "../dates.ts";
 import {
   banText,
-  chances,
   change,
   issueMarkdown,
   lcpParts,
@@ -50,19 +49,6 @@ test("o duelo encerrado diz a partida; desbanir e mudar o papel não têm detalh
   assert.equal(change(action("end_match", { match_id: 77 })), "Partida 77");
   assert.equal(change(action("unban")), null);
   assert.equal(change(action("promote")), null);
-});
-
-test("os pesos viram a chance de cada carta e a da última carta do pacote", () => {
-  const result = chances({ common: 75, rare: 18, super_rare: 5, ultra_rare: 2 });
-
-  assert.equal(result.total, 100);
-  assert.deepEqual(result.card, ["Comum 75%", "Rara 18%", "Super rara 5%", "Ultra rara 2%"]);
-  assert.deepEqual(result.last, ["Rara 72%", "Super rara 20%", "Ultra rara 8%"]);
-  assert.deepEqual(chances({ common: 100, rare: 0, super_rare: 0, ultra_rare: 0 }).last, [
-    "Rara 0%",
-    "Super rara 0%",
-    "Ultra rara 0%",
-  ]);
 });
 
 test("a mudança de um valor do jogo diz qual foi", () => {

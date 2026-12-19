@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import "./duel.css";
 import { ApiError } from "../api.ts";
 import { Link, useParams } from "react-router";
 import { useSession } from "../account/api.ts";

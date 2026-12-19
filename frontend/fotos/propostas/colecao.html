@@ -6,16 +6,16 @@
 .prog b { font: 700 22px Sora; } .prog small { color: var(--muted); }
 .bar { height: 6px; margin-top: 6px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
 .bar i { display: block; height: 100%; width: 12%; background: linear-gradient(90deg, var(--primary), var(--mana)); }
-.filters { position: sticky; top: 60px; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px -24px 0; padding: 12px 24px; background: rgb(6 7 26 / .85); backdrop-filter: blur(10px); }
-.search { flex: 1 1 260px; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid rgb(176 166 255 / .28); background: #0b0d28; color: var(--muted); display: flex; align-items: center; }
+.filters { position: sticky; top: 60px; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px -24px 0; padding: 12px 24px; background: rgb(5 6 15 / .85); backdrop-filter: blur(10px); }
+.search { flex: 1 1 260px; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid rgb(176 166 255 / .28); background: #080a1c; color: var(--muted); display: flex; align-items: center; }
 .seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--panel); }
 .seg a { padding: 7px 12px; border-radius: 7px; font: 600 13px Sora; color: var(--muted); }
-.seg a.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px rgb(139 123 255 / .5); }
+.seg a.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px rgb(116 100 230 / .5); }
 .t { min-width: 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; margin-top: 14px; }
 .t { position: relative; }
 .t img { display: block; width: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgb(0 0 0 / .45); }
-.t .q { position: absolute; right: -4px; top: -6px; font: 700 12px Sora; padding: 1px 7px; border-radius: 99px; background: #0b0d28; box-shadow: 0 0 0 1px rgb(176 166 255 / .45); }
+.t .q { position: absolute; right: -4px; top: -6px; font: 700 12px Sora; padding: 1px 7px; border-radius: 99px; background: #080a1c; box-shadow: 0 0 0 1px rgb(176 166 255 / .45); }
 .t .nw { position: absolute; left: 6px; bottom: 6px; } .t .nw.chip { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 8px; }
 .t.miss img { filter: grayscale(1) brightness(.35); }
 .t.miss::after { content: "Falta"; position: absolute; inset: 40% 0 auto; text-align: center; font: 600 12px Sora; color: #c4c7e6; }

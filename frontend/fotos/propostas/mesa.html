@@ -5,8 +5,8 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(120% 90% at 
 .top, .tabs { display: none !important; }
 .duel { display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; gap: 14px; height: 100vh; padding: 14px; }
 .panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-.box { padding: 12px 14px; border-radius: 12px; background: rgb(16 23 38 / .88); box-shadow: inset 0 0 0 1px var(--line); }
-.cardbig { padding: 5px; border-radius: 11px; background: linear-gradient(160deg, #2c2470, #0e0c2a); box-shadow: 0 0 0 1px rgb(124 108 255 / .45), 0 18px 40px rgb(0 0 0 / .55); }
+.box { padding: 12px 14px; border-radius: 12px; background: rgb(11 13 34 / .9); box-shadow: inset 0 0 0 1px var(--line); }
+.cardbig { padding: 5px; border-radius: 11px; background: linear-gradient(160deg, #2c2470, #0e0c2a); box-shadow: 0 0 0 1px rgb(116 100 230 / .45), 0 18px 40px rgb(0 0 0 / .55); }
 .cardbig img { display: block; width: 100%; border-radius: 7px; }
 .cname { margin: 2px 0 0; font: 400 17px/1.25 "Marcellus SC"; color: var(--title); }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: #c9d1e3; }
@@ -37,11 +37,11 @@ body { height: 100vh; overflow: hidden; background: radial-gradient(120% 90% at 
 .def img, .def .back { inset: auto; left: 50%; top: 50%; width: 76%; height: auto; aspect-ratio: 421/614; transform: translate(-50%, -50%) rotate(90deg); }
 .cnt { position: absolute; right: 4px; bottom: 4px; z-index: 1; font: 700 13px Sora; padding: 0 6px; border-radius: 6px; background: rgb(6 10 18 / .9); }
 .atk { position: absolute; left: 50%; bottom: -10px; z-index: 1; transform: translateX(-50%); font: 700 13px Sora; padding: 1px 8px; border-radius: 6px; background: rgb(6 10 18 / .92); box-shadow: 0 0 0 1px rgb(143 227 255 / .55); }
-.sel { box-shadow: 0 0 0 2px var(--primary), 0 0 24px rgb(124 108 255 / .6); }
-.tgt { box-shadow: 0 0 0 2px #ff6070, 0 0 22px rgb(255 96 112 / .6); }
+.sel { box-shadow: 0 0 0 2px var(--primary), 0 0 13px rgb(116 100 230 / 0.33); }
+.tgt { box-shadow: 0 0 0 2px #ff6070, 0 0 12px rgb(255 96 112 / 0.33); }
 .phases { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; font: 600 12px Sora; }
 .phases span { padding: 5px 11px; border-radius: 99px; color: #7f8aa3; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
-.phases .now { background: var(--primary); color: var(--on-primary); box-shadow: 0 0 16px rgb(124 108 255 / .55); }
+.phases .now { background: var(--primary); color: var(--on-primary); box-shadow: 0 0 9px rgb(116 100 230 / 0.3); }
 .phases .can { color: #dfe6f5; box-shadow: inset 0 0 0 1px rgb(143 227 255 / .45); }
 .hand { display: flex; justify-content: center; align-items: flex-end; height: 120px; margin-bottom: -30px; }
 .hand img { width: 84px; border-radius: 6px; margin: 0 -14px; box-shadow: 0 10px 24px rgb(0 0 0 / .55); }

@@ -4,12 +4,12 @@
 html, body { overflow-x: clip; }
 main { overflow: clip; }
 .stage { position: relative; display: grid; justify-items: center; gap: 22px; padding: 20px 0 10px; isolation: isolate; }
-.stage::before { content: ""; position: absolute; left: 50%; top: 45%; z-index: -1; width: 1600px; height: 1600px; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgb(139 123 255 / .14) 0 6deg, transparent 6deg 18deg); mask: radial-gradient(circle, #000 0, transparent 60%); }
+.stage::before { content: ""; position: absolute; left: 50%; top: 45%; z-index: -1; width: 1600px; height: 1600px; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgb(116 100 230 / .14) 0 6deg, transparent 6deg 18deg); mask: radial-gradient(circle, #000 0, transparent 60%); }
 .stage h1 { text-align: center; }
 .row { display: grid; grid-template-columns: repeat(5, 180px); gap: 18px; }
 .cd { position: relative; border-radius: 9px; box-shadow: 0 16px 40px rgb(0 0 0 / .6); }
 .cd img { display: block; width: 100%; border-radius: 9px; }
-.cd.rare { box-shadow: 0 0 0 2px var(--mana), 0 0 40px rgb(127 232 255 / .55), 0 16px 40px rgb(0 0 0 / .6); }
+.cd.rare { box-shadow: 0 0 0 2px var(--mana), 0 0 22px rgb(95 207 230 / 0.3), 0 16px 40px rgb(0 0 0 / .6); }
 .cd .chip { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); white-space: nowrap; }
 .chip.n { background: var(--primary); color: #fff; }
 .chip.r { background: var(--mana); color: #062030; }

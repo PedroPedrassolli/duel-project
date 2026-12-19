@@ -6,16 +6,26 @@
 .wallet .panel { padding: 12px 18px; }
 .wallet b { display: block; font: 700 24px Sora; color: var(--mana); }
 .wallet small { color: var(--muted); }
-.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 22px; }
+.packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
 .pack { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
-.pack.new { box-shadow: 0 0 0 2px var(--primary), 0 0 30px -6px rgb(124 108 255 / .7); }
-.cover { position: relative; height: 200px; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 0%, var(--tint), #0b0c2a 70%); overflow: hidden; }
-.cover::before { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, transparent 0 20deg, rgb(255 255 255 / .06) 20deg 30deg, transparent 30deg 60deg, rgb(255 255 255 / .06) 60deg 70deg, transparent 70deg 110deg, rgb(255 255 255 / .06) 110deg 120deg, transparent 120deg); }
-.foil { position: relative; width: 120px; aspect-ratio: 3 / 4.3; border-radius: 10px; overflow: hidden; transform: rotate(-4deg); box-shadow: 0 0 0 2px rgb(255 255 255 / .35), 0 18px 40px rgb(0 0 0 / .6); background: linear-gradient(160deg, #cfd6ff, #7d6bff 40%, #1b1b55); }
-.foil .art { position: absolute; inset: 22% 10% 26%; border-radius: 4px; }
-.foil .art img { margin-top: -30%; }
-.foil b { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 400 12px "Marcellus SC"; color: #fff; text-shadow: 0 1px 3px #000; }
-.foil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .35) 45%, transparent 60%); }
+.pack.new { box-shadow: inset 0 0 0 1px var(--primary); }
+.pack { border-top: 3px solid var(--a); }
+.info h3 { color: color-mix(in oklab, var(--a) 35%, var(--title)) !important; }
+.cover { position: relative; height: 230px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(90% 80% at 50% 10%, color-mix(in oklab, var(--a) 28%, transparent), transparent 70%), #07081a; }
+.cover::before { content: ""; position: absolute; inset: 0; opacity: .5; background: var(--pattern); }
+.booster { position: relative; width: 134px; height: 196px; transform: rotate(-3deg); filter: drop-shadow(0 16px 24px rgb(0 0 0 / .65)); }
+.pack.new { grid-column: span 2; }
+.pack.new .cover { height: 260px; }
+.peek { position: absolute; top: 50%; width: 104px; border-radius: 6px; box-shadow: 0 12px 30px rgb(0 0 0 / .6); }
+.peek.l { left: calc(50% - 150px); transform: translateY(-50%) rotate(-14deg); }
+.peek.r { left: calc(50% + 46px); transform: translateY(-50%) rotate(12deg); }
+.pack.new .booster { z-index: 1; }
+.wrap { position: absolute; inset: 0; background: linear-gradient(170deg, var(--a), var(--b)); }
+.wrap .art { position: absolute; left: 10px; right: 10px; top: 30px; height: 112px; border-radius: 4px; box-shadow: 0 0 0 2px color-mix(in oklab, var(--a) 60%, white); }
+.wrap .art img { width: 140%; margin: -40% 0 0 -20%; }
+.wrap .top { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font: 700 9px Sora; letter-spacing: .25em; color: rgb(255 255 255 / .8); }
+.wrap .nm { position: absolute; left: 6px; right: 6px; bottom: 16px; padding: 4px 2px; text-align: center; font: 400 13px/1.05 "Marcellus SC"; color: #fff; background: rgb(0 0 0 / .35); border-top: 1px solid rgb(255 255 255 / .25); border-bottom: 1px solid rgb(255 255 255 / .25); }
+.wrap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / .22) 47%, transparent 58%); }
 .badge { position: absolute; top: 12px; left: 12px; z-index: 1; white-space: nowrap; }
 .badge.n { background: var(--primary); color: #fff; }
 .info { display: grid; gap: 8px; padding: 14px; flex: 1; }
@@ -32,8 +42,9 @@
 @media (max-width: 700px) {
   .wallet { width: 100%; } .wallet .panel { flex: 1; padding: 10px 14px; } .wallet b { font-size: 20px; }
   .packs { grid-template-columns: 1fr; gap: 12px; }
+  .pack.new { grid-column: auto; } .peek { display: none; } .pack.new .cover { height: auto; }
   .pack { display: grid; grid-template-columns: 120px 1fr; }
-  .cover { height: auto; min-height: 170px; } .foil { width: 82px; }
+  .cover { height: auto; min-height: 170px; } .booster { width: 92px; height: 135px; } .wrap .art { top: 22px; height: 74px; left: 7px; right: 7px; } .wrap .nm { font-size: 10px; bottom: 11px; } .wrap .top { top: 9px; font-size: 7px; }
   .info { padding: 12px; } .info p { display: none; }
   .buy { grid-template-columns: 1fr; }
   .conv .btn { display: none; }
@@ -43,11 +54,20 @@
   <div class="head"><div><h1>Loja</h1><p class="sub">Gaste o DP dos duelos em pacotes. Cada pacote tem 5 cartas.</p></div>
   <div class="wallet"><div class="panel"><b>1.234 DP</b><small>para gastar</small></div><div class="panel"><b style="color:var(--text)">54</b><small>cartas na coleção</small></div></div></div>
   <div class="packs">
-    <article class="pack new"><div class="cover" style="--tint:#4b3bb0"><span class="chip badge n">Novo</span><div class="foil"><div class="art"><img data-card="89943723"></div><b>Elemental Heroes</b></div></div><div class="info"><h3>Elemental Heroes</h3><p>Os heróis do Jaden, fusões e Neos.</p><span class="price">50 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 500 DP</a></div></div></article>
-    <article class="pack"><div class="cover" style="--tint:#2c5aa8"><div class="foil"><div class="art"><img data-card="70095154"></div><b>Cyber Style</b></div></div><div class="info"><h3>Cyber Style</h3><p>Máquinas de luz do Zane.</p><span class="price">60 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 600 DP</a></div></div></article>
-    <article class="pack"><div class="cover" style="--tint:#6d2f8f"><div class="foil"><div class="art"><img data-card="46986414"></div><b>Lendas</b></div></div><div class="info"><h3>Lendas de Duel Monsters</h3><p>Mago Negro, Dragão Branco e companhia.</p><span class="price">80 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 800 DP</a></div></div></article>
-    <article class="pack locked"><div class="cover" style="--tint:#2f4a6d"><span class="chip badge">🔒 Nível 4</span><div class="foil"><div class="art"><img data-card="83104731"></div><b>Ancient Gear</b></div></div><div class="info"><h3>Ancient Gear</h3><p>As engrenagens do Crowler.</p><span class="price" style="color:var(--muted)">Libera no nível 4</span><div class="buy"><a class="btn" style="opacity:.5">Trancado</a></div></div></article>
+    <article class="pack new" style="--a:#e0662f;--b:#5a1408;--pattern:repeating-linear-gradient(115deg, rgb(255 120 60 / .12) 0 2px, transparent 2px 14px)"><div class="cover"><span class="chip badge n">Novo</span><img class="peek l" data-card="21844576"><img class="peek r" data-card="58932615"><div class="booster"><div class="wrap"><span class="top">5 CARTAS</span><div class="art"><img data-card="35809262"></div><span class="nm">Elemental Heroes</span></div></div></div><div class="info"><h3>Elemental Heroes</h3><p>Os heróis do Jaden, fusões e Neos.</p><span class="price">50 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 500 DP</a></div></div></article>
+    <article class="pack " style="--a:#3fa7c9;--b:#0b2a44;--pattern:linear-gradient(rgb(95 207 230 / .12) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, rgb(95 207 230 / .12) 1px, transparent 1px) 0 0 / 18px 18px"><div class="cover"><div class="booster"><div class="wrap"><span class="top">5 CARTAS</span><div class="art"><img data-card="70095154"></div><span class="nm">Cyber Style</span></div></div></div><div class="info"><h3>Cyber Style</h3><p>As máquinas de luz do Zane.</p><span class="price">60 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 600 DP</a></div></div></article>
+    <article class="pack " style="--a:#4d63d6;--b:#0d1240;--pattern:radial-gradient(circle at 20% 30%, rgb(255 255 255 / .18) 0 1px, transparent 2px) 0 0 / 26px 26px"><div class="cover"><div class="booster"><div class="wrap"><span class="top">5 CARTAS</span><div class="art"><img data-card="89631139"></div><span class="nm">Lendas</span></div></div></div><div class="info"><h3>Lendas de Duel Monsters</h3><p>Mago Negro, Dragão Branco e companhia.</p><span class="price">80 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 800 DP</a></div></div></article>
+    <article class="pack " style="--a:#4fae6a;--b:#0e2c17;--pattern:radial-gradient(circle, rgb(111 224 176 / .14) 0 3px, transparent 4px) 0 0 / 22px 22px"><div class="cover"><div class="booster"><div class="wrap"><span class="top">5 CARTAS</span><div class="art"><img data-card="40640057"></div><span class="nm">Monstros de Apoio</span></div></div></div><div class="info"><h3>Monstros de Apoio</h3><p>Kuriboh e os pequenos que salvam o duelo.</p><span class="price">40 DP por pacote</span><div class="buy"><a class="btn main">Comprar 1</a><a class="btn">Comprar 10 · 400 DP</a></div></div></article>
+    <article class="pack locked" style="--a:#b07a3c;--b:#2a1607;--pattern:repeating-radial-gradient(circle at 50% 120%, rgb(255 190 120 / .1) 0 3px, transparent 3px 16px)"><div class="cover"><span class="chip badge">🔒 Nível 4</span><div class="booster"><div class="wrap"><span class="top">5 CARTAS</span><div class="art"><img data-card="83104731"></div><span class="nm">Ancient Gear</span></div></div></div><div class="info"><h3>Ancient Gear</h3><p>As engrenagens do Crowler.</p><span class="price" style="color:var(--muted)">Libera no nível 4</span><div class="buy"><a class="btn" style="opacity:.5">Trancado</a></div></div></article>
   </div>
   <a class="panel conv"><span class="art"><img data-card="24094653"></span><span><b>Conversor de cartas</b><span>Troque cartas repetidas por DP ou por uma carta que falta.</span></span><span class="btn">Abrir o conversor</span></a>
 </main>
-<script>shell("Loja")</script></body></html>
+<script>
+for (const el of document.querySelectorAll(".booster")) {
+  const t = 14, pts = [];
+  for (let i = 0; i <= t; i++) pts.push(`${(i / t) * 100}% ${i % 2 ? 0 : 6}px`);
+  for (let i = t; i >= 0; i--) pts.push(`${(i / t) * 100}% calc(100% - ${i % 2 ? 0 : 6}px)`);
+  el.style.clipPath = `polygon(${pts.join(",")})`;
+}
+shell("Loja");
+</script></body></html>

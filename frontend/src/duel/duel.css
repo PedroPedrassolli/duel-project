@@ -356,9 +356,9 @@ button.pile {
 [data-actionable] > .card,
 .pile[data-actionable],
 .pile-banished[data-actionable] {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-primary);
   outline-offset: 1px;
-  box-shadow: 0 0 0.85rem rgb(242 196 90 / 0.6);
+  box-shadow: 0 0 0.85rem rgb(114 98 226 / 0.6);
 }
 
 [data-target] > .card,
@@ -827,10 +827,10 @@ button.pile {
 }
 
 .phase-list li[aria-current="step"] {
-  border-color: var(--color-gold);
-  background: var(--color-gold);
-  box-shadow: 0 0 0.75rem rgb(242 196 90 / 0.5);
-  color: var(--color-gold-ink);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  box-shadow: 0 0 0.75rem rgb(114 98 226 / 0.5);
+  color: var(--color-on-primary);
 }
 
 .phase-list li:has(~ li[aria-current="step"]) {
@@ -1149,7 +1149,7 @@ button.pile {
 }
 
 .result-title.win {
-  color: var(--color-gold);
+  color: var(--color-primary);
   text-shadow: 0 0 24px rgb(255 210 122 / 0.45);
 }
 
@@ -1205,7 +1205,7 @@ button.pile {
 
 .duel-side > .phase-track {
   padding: 0.75rem;
-  border: 1px solid rgb(242 196 90 / 0.4);
+  border: 1px solid rgb(114 98 226 / 0.4);
   border-radius: var(--radius);
   background: var(--color-surface);
 
@@ -1506,19 +1506,19 @@ button.pile-card {
   }
 
   .arrow-glow {
-    stroke: rgb(242 196 90 / 0.35);
+    stroke: rgb(114 98 226 / 0.35);
     stroke-width: 12;
   }
 
   .arrow-line {
-    stroke: var(--color-gold);
+    stroke: var(--color-primary);
     stroke-dasharray: 9 7;
     stroke-width: 4;
     animation: arrow-march var(--arrow-time, 900ms) linear both;
   }
 
   .arrow-head {
-    fill: var(--color-gold);
+    fill: var(--color-primary);
   }
 }
 

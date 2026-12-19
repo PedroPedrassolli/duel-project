@@ -1,16 +1,18 @@
 :root {
   --font-text: "Hanken Grotesk Variable", "Segoe UI", system-ui, sans-serif;
-  --font-title: "Oxanium Variable", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Cinzel Variable", Georgia, serif;
-  --color-bg: #0a0d16;
-  --color-surface: #141a29;
-  --color-surface-2: #1c2337;
-  --color-border: rgb(255 255 255 / 0.1);
-  --color-field-border: #66718f;
-  --color-text: #eef1f8;
-  --color-muted: #97a0ba;
-  --color-accent: #9ee6ff;
-  --holo: linear-gradient(100deg, #6be7ff, #a98bff 35%, #ff8ad6 65%, #ffd27a);
+  --font-title: "Sora Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Marcellus SC", Georgia, serif;
+  --color-bg: #05060f;
+  --color-surface: #0b0d22;
+  --color-surface-2: #121534;
+  --color-border: rgb(150 140 230 / 0.12);
+  --color-field-border: #5d6390;
+  --color-text: #e4e6f5;
+  --color-muted: #9095bb;
+  --color-title: #dcd6f4;
+  --color-accent: #5fcfe6;
+  --color-arcane: #a892e6;
+  --holo: linear-gradient(100deg, #5fcfe6, #7262e2 45%, #a892e6);
   --dorm-red: #ff5b6b;
   --dorm-yellow: #ffd16a;
   --dorm-blue: #7ab0ff;
@@ -22,23 +24,17 @@
   --frame-spell: #35b892;
   --frame-trap: #d85a97;
   --frame-token: #a9b0c0;
-  --color-gold: #f2c45a;
-  --color-gold-ink: #1b1406;
+  --color-primary: #7262e2;
+  --color-primary-2: #4561cc;
+  --color-on-primary: #fff;
+  --color-rare: #f2c45a;
   --color-parchment: #efe5cb;
   --color-ink: #2b2318;
   --color-rival: #ff7a86;
-  --card-back:
-    radial-gradient(
-      circle at 50% 50%,
-      #e4dbff 0 3%,
-      rgb(169 139 255 / 0.9) 7%,
-      rgb(108 231 255 / 0.32) 15%,
-      transparent 31%
-    ),
-    radial-gradient(ellipse 34% 24% at 50% 50%, transparent 84%, #e0b267 88% 92%, transparent 96%),
-    radial-gradient(130% 100% at 50% 35%, #2a2456, #0d0b1d 72%);
-  --card-back-frame: inset 0 0 0 3px #8b5a2b, inset 0 0 0 4px #e8bd6f, inset 0 0 0 6px #3b2412;
-  --card-back-frame-small: inset 0 0 0 2px #8b5a2b, inset 0 0 0 3px #e8bd6f;
+  --card-back-image: url("https://gx-project-imagens.pages.dev/verso/m.webp");
+  --card-back: var(--card-back-image) center / 100% 100% no-repeat, #3a2412;
+  --card-back-frame: inset 0 0 0 1px rgb(0 0 0 / 0.45);
+  --card-back-frame-small: inset 0 0 0 1px rgb(0 0 0 / 0.45);
   --radius: 14px;
   --gutter: clamp(1rem, 4vw, 2rem);
   --tabbar-h: 0px;
@@ -47,6 +43,7 @@
   accent-color: var(--color-accent);
   font-family: var(--font-text);
   font-size-adjust: from-font;
+  font-synthesis: none;
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-bg);
@@ -153,7 +150,7 @@ h2 {
   align-items: start;
   padding: 1.25rem;
   overflow: hidden;
-  border: 1px solid rgb(242 196 90 / 0.3);
+  border: 1px solid rgb(114 98 226 / 0.3);
   border-radius: 20px;
   background: var(--color-surface);
 
@@ -187,7 +184,7 @@ h2 {
 }
 
 .hero-kicker {
-  color: var(--color-gold);
+  color: var(--color-primary);
   font-family: var(--font-title);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -257,8 +254,8 @@ h2 {
   border-radius: 9px;
   background: linear-gradient(160deg, #3d2c14, #17110a);
   box-shadow:
-    0 0 0 1px rgb(242 196 90 / 0.45),
-    0 0 40px rgb(242 196 90 / 0.25),
+    0 0 0 1px rgb(114 98 226 / 0.45),
+    0 0 40px rgb(114 98 226 / 0.25),
     0 18px 40px rgb(0 0 0 / 0.6);
 
   img,
@@ -322,7 +319,7 @@ h2 {
 }
 
 .hero-prize {
-  color: var(--color-gold);
+  color: var(--color-primary);
   font-size: 0.9375rem;
   font-weight: 600;
 }
@@ -421,7 +418,7 @@ h2 {
     width: 1.75rem;
     height: 1.75rem;
     fill: none;
-    stroke: var(--color-gold);
+    stroke: var(--color-primary);
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -647,12 +644,12 @@ progress::-webkit-progress-bar {
 
 progress::-webkit-progress-value {
   border-radius: 999px;
-  background: var(--color-gold);
+  background: var(--color-primary);
 }
 
 progress::-moz-progress-bar {
   border-radius: 999px;
-  background: var(--color-gold);
+  background: var(--color-primary);
 }
 
 .cta {
@@ -662,11 +659,11 @@ progress::-moz-progress-bar {
   gap: 0.5rem;
   min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
-  border: 1px solid #f7d98f;
+  border: 1px solid rgb(170 160 245 / 0.45);
   border-radius: 10px;
-  background: var(--color-gold);
-  box-shadow: 0 0 22px -6px rgb(242 196 90 / 0.55);
-  color: var(--color-gold-ink);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-2));
+  box-shadow: 0 0 22px -6px rgb(114 98 226 / 0.55);
+  color: var(--color-on-primary);
   font-family: var(--font-text);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -674,7 +671,7 @@ progress::-moz-progress-bar {
 }
 
 .cta:hover {
-  background: #f7d27a;
+  background: linear-gradient(135deg, #8373ea, #5470d8);
 }
 
 .cta.secondary {
@@ -797,7 +794,7 @@ progress::-moz-progress-bar {
   width: min(40rem, 100% - 2rem);
   max-height: min(42rem, 100dvh - 2rem);
   padding: 1.25rem;
-  border: 1px solid rgb(242 196 90 / 0.45);
+  border: 1px solid rgb(114 98 226 / 0.45);
   border-radius: 18px;
   background: var(--color-surface);
   color: var(--color-text);
@@ -1435,7 +1432,7 @@ button[aria-busy="true"] {
     left: 0.8rem;
     height: 3px;
     border-radius: 3px 3px 0 0;
-    background: var(--color-gold);
+    background: var(--color-primary);
     content: "";
   }
 }
@@ -1572,7 +1569,7 @@ button[aria-busy="true"] {
   }
 
   .mainnav a[aria-current="page"] svg {
-    color: var(--color-gold);
+    color: var(--color-primary);
   }
 
   .mainnav a[aria-current="page"]::before {
@@ -1583,7 +1580,7 @@ button[aria-busy="true"] {
     left: 30%;
     height: 3px;
     border-radius: 0 0 3px 3px;
-    background: var(--color-gold);
+    background: var(--color-primary);
     content: "";
   }
 }
@@ -3223,7 +3220,7 @@ html:has(.deck-bar) {
   aspect-ratio: 16 / 9;
   background: radial-gradient(
     ellipse at center,
-    rgb(242 196 90 / 0.28),
+    rgb(114 98 226 / 0.28),
     rgb(169 139 255 / 0.12) 45%,
     transparent 70%
   );
@@ -3439,7 +3436,7 @@ html:has(.deck-bar) {
   overflow: hidden;
   border-radius: 8px;
   box-shadow:
-    0 0 0 2px var(--color-gold),
+    0 0 0 2px var(--color-rare),
     0 0 46px rgb(242 196 90 / 0.55),
     0 24px 60px -16px rgb(0 0 0 / 0.8);
 }
@@ -3589,7 +3586,7 @@ button.danger {
   width: min(34rem, 100%);
   max-width: 100%;
   padding: 1rem;
-  border: 1px solid rgb(242 196 90 / 0.55);
+  border: 1px solid rgb(114 98 226 / 0.55);
   border-radius: var(--radius);
   background: var(--color-surface);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
@@ -3661,7 +3658,7 @@ button.danger {
 .pile-dialog {
   width: min(28rem, 92vw);
   padding: 1rem 1.25rem;
-  border: 1px solid rgb(242 196 90 / 0.55);
+  border: 1px solid rgb(114 98 226 / 0.55);
   border-radius: var(--radius);
   background: var(--color-surface);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
@@ -3743,8 +3740,8 @@ button.danger {
   }
 
   button[aria-pressed="true"] {
-    background: var(--color-gold);
-    color: var(--color-gold-ink);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
   }
 }
 
@@ -3760,8 +3757,8 @@ button.danger {
   height: 0.5rem;
   margin-right: 0.35rem;
   border-radius: 50%;
-  background: var(--color-gold);
-  box-shadow: 0 0 0 2px var(--color-gold-ink);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-on-primary);
   content: "";
   vertical-align: 0.1em;
 }
@@ -3787,8 +3784,8 @@ button.danger {
 
 .character.next {
   box-shadow:
-    0 0 0 2px var(--color-gold),
-    0 0 34px rgb(242 196 90 / 0.45),
+    0 0 0 2px var(--color-primary),
+    0 0 34px rgb(114 98 226 / 0.45),
     0 14px 30px -10px rgb(0 0 0 / 0.6);
 }
 

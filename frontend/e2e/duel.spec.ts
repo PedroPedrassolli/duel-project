@@ -201,6 +201,68 @@ test("com o Deck virado (Convulsion of Nature), o monte mostra a carta do topo p
   await expectAccessible(page);
 });
 
+test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", async ({ page }) => {
+  const match = await mockMatch(page);
+  const changed = structuredClone(STATE);
+  changed.view.sides[0]!.monsters[0] = {
+    ...changed.view.sides[0]!.monsters[0]!,
+    atk: 3500,
+    base_atk: 3000,
+    counters: 2,
+    owner: 1,
+  } as never;
+  changed.view.sides[1]!.monsters[2] = {
+    code: 46986414,
+    face_down: false,
+    defense: false,
+    atk: 2000,
+    def: 2100,
+    base_atk: 2500,
+    disabled: true,
+  } as never;
+  changed.view.sides[0]!.spells[1] = {
+    code: 83764718,
+    face_down: false,
+    defense: false,
+    links: [{ team: 1, zone: "monsters", sequence: 2 }],
+  } as never;
+  match.set(changed);
+  await page.goto("/duelo/5");
+
+  const line = page.locator(".link-lines line");
+  await expect(line).toHaveCount(1);
+  const ends = await line.evaluate((element) => {
+    const board = element.closest("svg")!.getBoundingClientRect();
+    const inside = (place: string, x: string, y: string) => {
+      const zone = document.querySelector(`[data-place="${place}"]`)!.getBoundingClientRect();
+      const px = board.x + Number(element.getAttribute(x));
+      const py = board.y + Number(element.getAttribute(y));
+      return px > zone.left && px < zone.right && py > zone.top && py < zone.bottom;
+    };
+    return [inside("0-8-1", "x1", "y1"), inside("1-4-2", "x2", "y2")];
+  });
+  expect(ends).toEqual([true, true]);
+
+  const mine = page.getByRole("region", { name: "Lado de JadenYuki" });
+  const dragon = mine.getByRole("button", {
+    name: "Blue-Eyes White Dragon, ATK 3500, DEF 2500, ATK original 3000, 2 marcadores, carta de Syrus",
+  });
+  await expect(dragon).toHaveClass(/borrowed/);
+  await expect(mine.locator(".card-stats.up")).toHaveText("3500");
+  await expect(mine.locator(".card-counters")).toHaveText("2");
+
+  const theirs = page.getByRole("region", { name: "Lado de Syrus" });
+  await expect(
+    theirs.getByRole("button", {
+      name: "Mago Negro, ATK 2000, DEF 2100, ATK original 2500, efeito negado",
+    }),
+  ).toBeVisible();
+  await expect(theirs.locator(".card-stats.down")).toHaveText("2000");
+  await expect(theirs.locator(".card-negated")).toHaveText("Negada");
+  await expect(page.locator(".card-negated, .card-counters, .card-stats.up")).toHaveCount(3);
+  await expectAccessible(page);
+});
+
 test("clicar numa carta mostra o detalhe dela", async ({ page }) => {
   await mockMatch(page);
   await page.goto("/duelo/5");

@@ -12,12 +12,20 @@ export type CardHint = {
   value: number;
 };
 
+export type CardLink = { team: number; zone: "monsters" | "spells"; sequence: number };
+
 export type FieldCard = {
   code?: number;
   face_down: boolean;
   defense: boolean;
   atk?: number;
   def?: number;
+  base_atk?: number;
+  base_def?: number;
+  counters?: number;
+  owner?: number;
+  disabled?: boolean;
+  links?: CardLink[];
   hint?: CardHint;
 };
 

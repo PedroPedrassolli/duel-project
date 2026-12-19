@@ -72,6 +72,36 @@ class Duel::ViewTest < ActiveSupport::TestCase
     assert_equal [ nil, { kind: "turn", value: 1 } ], theirs[:monsters].first(2).map { |card| card[:hint] }
   end
 
+  it "mostra ATK original quando mudou, marcadores, dono, carta negada e a ligação do equipamento" do
+    cards = {
+      [ 0, Duel::Query::MONSTERS ] => [ nil, { code: 35_809_262, position: 0x1, atk: 3100, def: 1200, base_atk: 2100, base_def: 1200, owner: 0 },
+                                        { code: 44_729_197, position: 0x1, atk: 1800, def: 1800, base_atk: 1800, base_def: 1800, owner: 1 },
+                                        { code: 71_413_901, position: 0x1, atk: 1900, def: 1000, base_atk: 1600, base_def: 1000, owner: 0, counters: 1 } ],
+      [ 0, Duel::Query::SPELLS ] => [ nil, nil, { code: 40_619_825, position: 0x1, owner: 0, equip: { controller: 0, location: Duel::Query::MONSTERS, sequence: 1 } },
+                                      { code: 97_077_563, position: 0x1, owner: 0, targets: [ { controller: 1, location: Duel::Query::MONSTERS, sequence: 0 } ] } ],
+      [ 1, Duel::Query::MONSTERS ] => [ { code: 6, position: 0x1, atk: 800, def: 600, base_atk: 800, base_def: 600, owner: 1, disabled: true },
+                                        { code: 7, position: 0x8, atk: 900, def: 900, base_atk: 1000, owner: 1, counters: 2, disabled: true } ]
+    }
+    fake = Object.new
+    fake.define_singleton_method(:deck_reversed) { false }
+    fake.define_singleton_method(:query_field) { [ { lp: 8000, deck: 30, extra: 0 }, { lp: 8000, deck: 30, extra: 0 } ] }
+    fake.define_singleton_method(:query_location) { |team, location| cards.fetch([ team, location ], []) }
+
+    mine, theirs = Duel::View.new(fake, 0).sides
+
+    wing, steam, breaker = mine[:monsters].values_at(1, 2, 3)
+    assert_equal [ 3100, 2100 ], wing.values_at(:atk, :base_atk)
+    assert_not wing.key?(:base_def)
+    assert_equal 1, steam[:owner]
+    assert_not wing.key?(:owner)
+    assert_equal [ 1, 1600 ], breaker.values_at(:counters, :base_atk)
+    assert_equal [ { team: 0, zone: "monsters", sequence: 1 } ], mine[:spells][2][:links]
+    assert_equal [ { team: 1, zone: "monsters", sequence: 0 } ], mine[:spells][3][:links]
+    assert_not mine[:spells][2].key?(:base_atk)
+    assert theirs[:monsters][0][:disabled]
+    assert_equal({ face_down: true, defense: true }, theirs[:monsters][1])
+  end
+
   it "a pergunta traz o texto de cada descrição (efeitos e opções da carta e o Destiny Draw)" do
     painful = 74191942 << 20
     view = ->(prompt) { Duel::View.new(engine, 0).to_h(**state, prompt:)[:prompt] }

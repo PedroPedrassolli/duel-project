@@ -23,7 +23,7 @@
 .body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 12px 14px 14px; }
 .body p { margin: 0; color: #c9d1e3; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .body small { color: var(--muted); }
-.body .btn { margin-top: auto; min-height: 40px; } .body .btn[aria-disabled] { border-style: dashed; background: none; }
+.body .btn { margin-top: auto; min-height: 40px; } .receita { justify-content: center; font: 600 13px Sora; color: var(--mana); } .body .btn[aria-disabled] { border-style: dashed; background: none; }
 .c.next { box-shadow: 0 0 0 2px var(--primary), 0 0 20px -6px rgb(116 100 230 / 0.33); }
 .c.locked .art img { filter: grayscale(.8) brightness(.45); }
 .c.locked .body p, .c.locked h3 { color: #b6b9d8; } .c.locked .btn { color: #b6b9d8; }
@@ -57,7 +57,7 @@ document.getElementById("list").innerHTML = P.map(([n, lv, card, st, d, s]) => `
   <article class="c ${st === "next" ? "next" : st === "lock" ? "locked" : ""}">
     <div class="art"><img data-card="${card}" data-size="g"></div>
     <span class="chip tag ${st}">${tag[st]}</span>
-    <div class="body"><div><h3 style="margin:0;font:400 19px 'Marcellus SC';color:var(--title)">${n}</h3><div class="stars">${"★".repeat(lv)}</div></div><p>${d}</p><small>${s}</small>${st === "lock" ? '<a class="btn" aria-disabled="true">🔒 Trancado</a>' : `<a class="btn ${st === "next" ? "gold" : ""}">${st === "next" ? "Duelar" : "Revanche"}</a>`}</div>
+    <div class="body"><div><h3 style="margin:0;font:400 19px 'Marcellus SC';color:var(--title)">${n}</h3><div class="stars">${"★".repeat(lv)}</div></div><p>${d}</p><small>${s}</small>${st === "lock" ? '<a class="btn" aria-disabled="true">🔒 Trancado</a>' : `<a class="btn ${st === "next" ? "main" : ""}">${st === "next" ? "Duelar" : "Duelar de novo"}</a>${st === "won" ? '<a class="lnk receita">Usar como receita</a>' : ""}`}</div>
   </article>`).join("");
 </script>
 <script>shell("Jogar")</script>

@@ -138,6 +138,11 @@ test("com conta, o início tem um atalho em forma de carta para cada seção, 2 
   await expect(shortcuts.first()).toHaveClass(/frame-effect/);
   await expect(shortcuts.nth(1)).toHaveClass(/frame-spell/);
   await expect(page.locator(".home-hero .hero-name")).toHaveText("Syrus");
+  const hero = page.locator(".home-hero");
+  await expect(hero.locator(".hero-backdrop")).toHaveCSS("position", "absolute");
+  const heroBox = await hero.boundingBox();
+  const cardBox = await hero.locator(".hero-card").boundingBox();
+  expect(heroBox?.height ?? 0).toBeLessThan((cardBox?.height ?? 0) + 120);
 
   const rows = async () =>
     new Set(

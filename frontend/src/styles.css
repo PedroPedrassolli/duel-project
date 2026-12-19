@@ -256,7 +256,7 @@ h2 {
   }
 }
 
-.hero-backdrop {
+.home-hero .hero-backdrop {
   position: absolute;
   top: -40%;
   right: -10%;

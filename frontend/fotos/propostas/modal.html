@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.bgshot { filter: blur(2px) brightness(.45); pointer-events: none; }
+.bgshot .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 22px; }
+.bgshot .row div { height: 320px; border-radius: 14px; background: var(--panel); }
+.scrim { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgb(4 4 18 / .55); }
+.dlg { width: min(560px, 100%); overflow: hidden; border-radius: 20px; background: var(--panel); box-shadow: 0 0 0 1px rgb(176 166 255 / .25), 0 40px 100px rgb(0 0 0 / .8), 0 0 60px -20px rgb(139 123 255 / .6); }
+.dh { position: relative; display: flex; align-items: end; gap: 14px; height: 140px; padding: 18px 22px; isolation: isolate; }
+.dh .art { position: absolute; inset: 0; z-index: -2; } .dh .art img { position: absolute; top: 50%; left: -15.6%; width: 131.2%; margin: 0; transform: translateY(-43.7%); }
+.dh::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, var(--panel) 5%, rgb(15 18 51 / .35)); }
+.dh small { font: 600 12px Sora; letter-spacing: .12em; text-transform: uppercase; color: var(--arcane); }
+.dh h2 { margin: 2px 0 0; font: 400 28px "Marcellus SC"; color: var(--title); }
+.x { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(6 7 26 / .7); font: 600 18px Sora; }
+.db { display: grid; gap: 12px; padding: 6px 22px 22px; }
+.db p { margin: 0; color: var(--muted); font-size: 14px; }
+.opt { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: #0b0d28; }
+.opt i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #6f73a8; }
+.opt.on { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), 0 0 20px -6px rgb(139 123 255 / .8); }
+.opt.on i { border-color: var(--primary); background: radial-gradient(circle, var(--primary) 0 45%, transparent 50%); }
+.opt b { font: 600 15px Sora; } .opt span { display: block; color: var(--muted); font-size: 13px; }
+.opt .ok { color: var(--green); font: 600 12.5px Sora; }
+.acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+@media (max-width: 700px) { .scrim { place-items: end stretch; padding: 0; } .dlg { width: 100%; border-radius: 22px 22px 0 0; } .acts { flex-direction: column-reverse; } .acts .btn { width: 100%; } .bgshot .row { grid-template-columns: 1fr 1fr; } }
+</style></head><body>
+<main class="bgshot"><h1>Personagens</h1><div class="row"><div></div><div></div><div></div><div></div></div></main>
+<div class="scrim"><div class="dlg" role="dialog">
+  <div class="dh"><span class="art"><img data-card="83104731" data-size="g"></span><div><small>Duelar contra</small><h2>Dr. Vellian Crowler</h2></div><span class="x">×</span></div>
+  <div class="db"><p>Deck dele: Engrenagens Antigas · nível 9. Escolha o seu:</p>
+    <div class="opt on"><i></i><div><b>Heróis do Jaden</b><span>40 no Main · 6 no Extra</span></div><span class="ok">✓ Válido</span></div>
+    <div class="opt"><i></i><div><b>Lendas</b><span>42 no Main</span></div><span class="ok">✓ Válido</span></div>
+    <div class="opt" style="opacity:.55"><i></i><div><b>Ciber</b><span>Faltam 3 cartas para o mínimo</span></div></div>
+    <div class="acts"><a class="btn">Cancelar</a><a class="btn main">Duelar</a></div>
+  </div>
+</div></div>
+<script>shell("Jogar")</script></body></html>

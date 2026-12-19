@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+html, body { overflow-x: clip; }
+main { overflow: clip; }
+.stage { position: relative; display: grid; justify-items: center; gap: 22px; padding: 20px 0 10px; isolation: isolate; }
+.stage::before { content: ""; position: absolute; left: 50%; top: 45%; z-index: -1; width: 1600px; height: 1600px; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgb(139 123 255 / .14) 0 6deg, transparent 6deg 18deg); mask: radial-gradient(circle, #000 0, transparent 60%); }
+.stage h1 { text-align: center; }
+.row { display: grid; grid-template-columns: repeat(5, 180px); gap: 18px; }
+.cd { position: relative; border-radius: 9px; box-shadow: 0 16px 40px rgb(0 0 0 / .6); }
+.cd img { display: block; width: 100%; border-radius: 9px; }
+.cd.rare { box-shadow: 0 0 0 2px var(--mana), 0 0 40px rgb(127 232 255 / .55), 0 16px 40px rgb(0 0 0 / .6); }
+.cd .chip { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); white-space: nowrap; }
+.chip.n { background: var(--primary); color: #fff; }
+.chip.r { background: var(--mana); color: #062030; }
+.sum { color: var(--muted); }
+.acts { display: flex; gap: 10px; }
+@media (max-width: 700px) {
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 10px; width: 100%; }
+  .row .cd { width: calc((100% - 20px) / 3); }
+  .acts { flex-direction: column; width: 100%; }
+}
+</style></head><body>
+<main>
+  <section class="stage">
+    <div><h1>Elemental Heroes</h1><p class="sub" style="text-align:center">Pacote 1 de 1 · 3 cartas novas na coleção</p></div>
+    <div class="row">
+      <div class="cd"><img data-card="21844576"><span class="chip n">Nova</span></div>
+      <div class="cd"><img data-card="58932615"></div>
+      <div class="cd rare"><img data-card="35809262"><span class="chip r">Rara · Nova</span></div>
+      <div class="cd"><img data-card="84327329"><span class="chip n">Nova</span></div>
+      <div class="cd"><img data-card="24094653"></div>
+    </div>
+    <p class="sum">Avian, Burstinatrix, Flame Wingman, Clayman e Polimerização</p>
+    <div class="acts"><a class="btn main">Abrir outro (50 DP)</a><a class="btn">Ver na coleção</a><a class="btn">Voltar à loja</a></div>
+  </section>
+</main>
+<script>shell("Loja")</script></body></html>

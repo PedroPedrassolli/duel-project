@@ -2,14 +2,20 @@ import { readFileSync } from "node:fs";
 import { test, type Page } from "@playwright/test";
 
 const FONTS: Record<string, string> = {
-  "cinzel.woff2": "node_modules/@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2",
-  "oxanium.woff2": "node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2",
+  "marcellus.woff2": "fotos/propostas/fontes/marcellus.woff2",
+  "sora.woff2": "fotos/propostas/fontes/sora.woff2",
   "hanken.woff2":
     "node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2",
 };
 const TYPES: Record<string, string> = { html: "text/html", css: "text/css", js: "text/javascript" };
 
 async function serve(page: Page) {
+  if (process.env.CARTA_FALSA) {
+    const fake = readFileSync(process.env.CARTA_FALSA);
+    await page.route("https://gx-project-imagens.pages.dev/**", (route) =>
+      route.fulfill({ body: fake, contentType: "image/png" }),
+    );
+  }
   await page.route("https://propostas.gx/**", (route) => {
     const path = new URL(route.request().url()).pathname.slice(1);
     if (path.startsWith("fontes/")) {
@@ -26,7 +32,26 @@ const SIZES: [string, number, number][] = [
   ["computador", 1440, 900],
 ];
 
-for (const name of ["inicio", "personagens", "mesa", "deck"]) {
+const NAMES = [
+  "inicio",
+  "personagens",
+  "modal",
+  "jogar",
+  "salas",
+  "mesa",
+  "decks",
+  "deck",
+  "colecao",
+  "cartas",
+  "loja",
+  "pacote",
+  "desafios",
+  "perfil",
+  "entrar",
+];
+const FULL_SCREEN = ["mesa", "modal"];
+
+for (const name of NAMES) {
   test(`proposta ${name}`, async ({ page }) => {
     await serve(page);
     for (const [device, width, height] of SIZES) {
@@ -37,7 +62,7 @@ for (const name of ["inicio", "personagens", "mesa", "deck"]) {
       await page.waitForTimeout(400);
       await page.screenshot({
         path: `fotos/out/proposta-${name}-${device}.png`,
-        fullPage: name !== "mesa",
+        fullPage: !FULL_SCREEN.includes(name),
       });
     }
   });

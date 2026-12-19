@@ -37,7 +37,7 @@ jobs:
       - name: Fotos
         run: |
           mkdir -p fotos/out
-          npx playwright test -c fotos/playwright.config.ts || true
+          npx playwright test -c fotos/playwright.config.ts propostas || true
 
       - name: Guardar na branch fotos-telas-resultado
         env:

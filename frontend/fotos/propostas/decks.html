@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 20px; }
+.d { position: relative; display: grid; grid-template-rows: 150px auto; border-radius: 16px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.d.main { box-shadow: 0 0 0 1px rgb(139 123 255 / .7), 0 0 30px -10px rgb(139 123 255 / .9); }
+.fan { position: relative; overflow: hidden; background: radial-gradient(100% 120% at 50% 0%, #2a2470, #0b0c2a); }
+.fan img { position: absolute; bottom: -40px; width: 92px; border-radius: 6px; box-shadow: 0 10px 24px rgb(0 0 0 / .6); }
+.fan img:nth-child(1) { left: calc(50% - 46px - 70px); transform: rotate(-12deg); }
+.fan img:nth-child(2) { left: calc(50% - 46px); bottom: -24px; z-index: 1; }
+.fan img:nth-child(3) { left: calc(50% - 46px + 70px); transform: rotate(12deg); }
+.d .chip.m { position: absolute; top: 12px; left: 12px; z-index: 2; background: var(--primary); color: #fff; }
+.body { display: grid; gap: 6px; padding: 14px 16px 16px; }
+.body h3 { margin: 0; font: 400 20px "Marcellus SC"; color: var(--title); }
+.body .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 13px; }
+.ok { color: var(--green); font: 600 13px Sora; } .bad { color: #ffb36b; font: 600 13px Sora; }
+.body .acts { display: flex; gap: 8px; margin-top: 6px; } .body .acts .btn { flex: 1; min-height: 40px; }
+.new { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 260px; border-radius: 16px; border: 2px dashed rgb(176 166 255 / .3); color: var(--muted); font: 600 15px Sora; }
+.new b { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(139 123 255 / .15); color: var(--primary); font-size: 28px; }
+@media (max-width: 700px) { .list { grid-template-columns: 1fr; gap: 12px; } .d { grid-template-rows: 110px auto; } .new { min-height: 110px; } }
+</style></head><body>
+<main>
+  <div class="head"><div><h1>Decks</h1><p class="sub">Você escolhe qual deck usar a cada duelo.</p></div><div style="display:flex;gap:8px"><a class="btn">Importar deck</a><a class="btn main">Novo deck</a></div></div>
+  <div class="list">
+    <article class="d main"><div class="fan"><img data-card="21844576"><img data-card="89943723"><img data-card="58932615"></div><span class="chip m">Último usado</span><div class="body"><h3>Heróis do Jaden</h3><div class="row"><span class="ok">✓ Válido</span>· 40 no Main · 6 no Extra</div><div class="acts"><a class="btn">Editar</a><a class="btn">Exportar</a></div></div></article>
+    <article class="d"><div class="fan"><img data-card="70095154"><img data-card="1546123"><img data-card="24094653"></div><div class="body"><h3>Ciber</h3><div class="row"><span class="bad">Faltam 3 cartas</span>· 37 no Main</div><div class="acts"><a class="btn">Editar</a><a class="btn">Exportar</a></div></div></article>
+    <article class="d"><div class="fan"><img data-card="46986414"><img data-card="89631139"><img data-card="74677422"></div><div class="body"><h3>Lendas</h3><div class="row"><span class="ok">✓ Válido</span>· 42 no Main</div><div class="acts"><a class="btn">Editar</a><a class="btn">Exportar</a></div></div></article>
+    <a class="new"><b>+</b>Novo deck</a>
+  </div>
+</main>
+<script>shell("Decks")</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.card { display: grid; grid-template-columns: 120px 1fr auto; gap: 22px; align-items: center; padding: 22px; margin-top: 18px; background: linear-gradient(120deg, rgb(139 123 255 / .18), transparent 60%), var(--panel); }
+.big { width: 120px; height: 120px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px var(--primary), 0 0 30px rgb(139 123 255 / .6); }
+.big img { width: 160%; margin: -18% 0 0 -30%; }
+.card h2 { margin: 0; font: 400 30px "Marcellus SC"; color: var(--title); }
+.card p { margin: 4px 0 0; color: var(--muted); }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.nums .panel { padding: 14px 16px; } .nums b { display: block; font: 700 22px Sora; } .nums small { color: var(--muted); }
+.cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-top: 18px; }
+.box { padding: 18px; } .box h3 { margin: 0 0 12px; font: 600 16px Sora; }
+.duel { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.duel:first-of-type { border-top: 0; }
+.w { font: 700 12px Sora; padding: 3px 8px; border-radius: 6px; background: rgb(111 224 176 / .15); color: var(--green); } .l { font: 700 12px Sora; padding: 3px 8px; border-radius: 6px; background: rgb(255 122 138 / .14); color: var(--red); }
+.duel div span { display: block; color: var(--muted); font-size: 13px; }
+.set { display: grid; gap: 14px; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #0b0d28; }
+.seg a { flex: 1; padding: 8px; border-radius: 7px; text-align: center; font: 600 13px Sora; color: var(--muted); }
+.seg a.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px rgb(139 123 255 / .5); }
+@media (max-width: 700px) {
+  .card { grid-template-columns: 76px 1fr; gap: 14px; padding: 16px; } .big { width: 76px; height: 76px; } .card h2 { font-size: 24px; } .card .btn { grid-column: 1 / -1; }
+  .nums { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; }
+}
+</style></head><body>
+<main>
+  <h1>Meu perfil</h1>
+  <section class="panel card"><span class="big"><img data-card="57116033"></span><div><h2>JadenYuki</h2><p>Nível 2 · jogando desde dezembro</p></div><a class="btn">Trocar o avatar</a></section>
+  <div class="nums"><div class="panel"><b>38</b><small>vitórias</small></div><div class="panel"><b>14</b><small>derrotas</small></div><div class="panel"><b style="color:var(--mana)">1.234</b><small>DP</small></div><div class="panel"><b>54</b><small>cartas</small></div></div>
+  <div class="cols">
+    <section class="panel box"><h3>Duelos</h3>
+      <div class="duel"><span class="w">Vitória</span><div>contra Syrus<span>hoje, 14:20 · 6 turnos</span></div><a class="btn" style="min-height:36px">Replay</a></div>
+      <div class="duel"><span class="l">Derrota</span><div>contra KaibaFan<span>ontem, 21:05 · 11 turnos</span></div><a class="btn" style="min-height:36px">Replay</a></div>
+      <div class="duel"><span class="w">Vitória</span><div>contra Chumley<span>ontem, 20:40 · 5 turnos</span></div><a class="btn" style="min-height:36px">Replay</a></div>
+    </section>
+    <section class="panel box set"><h3 style="margin:0">Conta e preferências</h3>
+      <div class="field">Animações do duelo<div class="seg"><a class="on">Normais</a><a>Rápidas</a><a>Desligadas</a></div></div>
+      <div class="field">Idioma das cartas<div class="seg"><a class="on">Português</a><a>Inglês</a></div></div>
+      <a class="btn danger">Sair da conta</a>
+    </section>
+  </div>
+</main>
+<script>shell("")</script></body></html>

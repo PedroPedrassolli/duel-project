@@ -1,0 +1,39 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.prog { min-width: 260px; }
+.prog b { font: 700 22px Sora; } .prog small { color: var(--muted); }
+.bar { height: 6px; margin-top: 6px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 12%; background: linear-gradient(90deg, var(--primary), var(--mana)); }
+.filters { position: sticky; top: 60px; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px -24px 0; padding: 12px 24px; background: rgb(6 7 26 / .85); backdrop-filter: blur(10px); }
+.search { flex: 1 1 260px; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid rgb(176 166 255 / .28); background: #0b0d28; color: var(--muted); display: flex; align-items: center; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--panel); }
+.seg a { padding: 7px 12px; border-radius: 7px; font: 600 13px Sora; color: var(--muted); }
+.seg a.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px rgb(139 123 255 / .5); }
+.t { min-width: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; margin-top: 14px; }
+.t { position: relative; }
+.t img { display: block; width: 100%; border-radius: 6px; box-shadow: 0 8px 18px rgb(0 0 0 / .45); }
+.t .q { position: absolute; right: -4px; top: -6px; font: 700 12px Sora; padding: 1px 7px; border-radius: 99px; background: #0b0d28; box-shadow: 0 0 0 1px rgb(176 166 255 / .45); }
+.t .nw { position: absolute; left: 6px; bottom: 6px; } .t .nw.chip { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 8px; }
+.t.miss img { filter: grayscale(1) brightness(.35); }
+.t.miss::after { content: "Falta"; position: absolute; inset: 40% 0 auto; text-align: center; font: 600 12px Sora; color: #c4c7e6; }
+.t p { margin: 6px 0 0; font-size: 12.5px; color: #c9cdee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 700px) {
+  .prog { min-width: 0; width: 100%; }
+  .filters { top: 54px; margin: 14px -16px 0; padding: 10px 16px; }
+  .seg { overflow-x: auto; max-width: 100%; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+}
+</style></head><body>
+<main>
+  <div class="head"><h1>Coleção</h1><div class="prog"><b>54</b> <small>de 3.484 cartas · 1,5%</small><div class="bar"><i></i></div></div></div>
+  <div class="filters"><span class="search">Buscar pelo nome ou texto</span><div class="seg"><a class="on">Todas</a><a>Monstros</a><a>Magias</a><a>Armadilhas</a><a>Extra</a></div><div class="seg"><a class="on">Tenho</a><a>Faltam</a></div></div>
+  <div class="grid" id="g"></div>
+</main>
+<script>
+const cards=[[89943723,"Elemental HERO Neos",2],[35809262,"Flame Wingman",1,1],[21844576,"Avian",3],[58932615,"Burstinatrix",2],[84327329,"Clayman",1],[20721928,"Sparkman",1],[24094653,"Polimerização",3],[57116033,"Winged Kuriboh",1,1],[46986414,"Mago Negro",0],[89631139,"Dragão Branco de Olhos Azuis",0],[74677422,"Dragão Negro de Olhos Vermelhos",1],[44095762,"Força Espelho",1],[53129443,"Buraco Negro",2],[83764718,"Monstro Renascido",1],[5318639,"Tufão Místico",2],[40640057,"Kuriboh",1],[70095154,"Ciber Dragão",0],[1546123,"Ciber Dragão Final",0]];
+document.getElementById("g").innerHTML=cards.map(([c,n,q,nw])=>'<div class="t'+(q?'':' miss')+'"><img data-card="'+c+'">'+(q>1?'<span class="q">×'+q+'</span>':'')+(nw?'<span class="chip nw">Nova</span>':'')+'<p>'+n+'</p></div>').join("");
+shell("Coleção")
+</script></body></html>

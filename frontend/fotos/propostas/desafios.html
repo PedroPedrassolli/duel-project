@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="base.css"><script src="shell.js"></script>
+<style>
+.head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.prog b { font: 700 22px Sora; } .prog small { color: var(--muted); }
+.bar { height: 6px; margin-top: 6px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--mana)); }
+.list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+.c { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 14px 16px; }
+.c .art { width: 56px; height: 56px; border-radius: 10px; }
+.c b { font: 600 15px Sora; } .c span { display: block; color: var(--muted); font-size: 13px; }
+.rw { font: 700 14px Sora; color: var(--mana); white-space: nowrap; }
+.c.done { opacity: .65; } .c.done .rw { color: var(--green); }
+.c .bar { margin-top: 8px; }
+@media (max-width: 700px) { .list { grid-template-columns: 1fr; } .c { grid-template-columns: 44px 1fr auto; } .c .art { width: 44px; height: 44px; } }
+</style></head><body>
+<main>
+  <div class="head"><h1>Missões e desafios</h1><div class="prog" style="min-width:240px"><b>12</b> <small>de 102 concluídos</small><div class="bar"><i style="width:12%"></i></div></div></div>
+  <h2 style="font:600 18px Sora;margin:22px 0 0">Missões de hoje</h2><div class="list">
+    <div class="panel c"><span class="art"><img data-card="35809262"></span><div><b>Vença com uma fusão em campo</b><span>2 de 5 duelos</span><div class="bar"><i style="width:40%"></i></div></div><span class="rw">+100 DP</span></div>
+    <div class="panel c"><span class="art"><img data-card="83104731"></span><div><b>Vença o Crowler</b><span>Libera o pacote Ancient Gear</span></div><span class="rw">+200 DP</span></div>
+    <div class="panel c"><span class="art"><img data-card="44095762"></span><div><b>Destrua 3 monstros com uma armadilha</b><span>1 de 3</span><div class="bar"><i style="width:33%"></i></div></div><span class="rw">+80 DP</span></div>
+    <div class="panel c done"><span class="art"><img data-card="57116033"></span><div><b>Vença seu primeiro duelo</b><span>Concluído em 12/12</span></div><span class="rw">✓ +50 DP</span></div>
+    <div class="panel c"><span class="art"><img data-card="24094653"></span><div><b>Faça 10 invocações por fusão</b><span>6 de 10</span><div class="bar"><i style="width:60%"></i></div></div><span class="rw">+120 DP</span></div>
+    <div class="panel c done"><span class="art"><img data-card="40640057"></span><div><b>Monte um deck válido</b><span>Concluído em 10/12</span></div><span class="rw">✓ +30 DP</span></div>
+  </div>
+</main>
+<script>shell("Início")</script></body></html>

@@ -1,11 +1,13 @@
 import { type ReactNode } from "react";
 import type { CardSummary } from "../catalog/api.ts";
 import type { Language } from "../catalog/cards.ts";
+import type { Sleeve } from "../sleeve.ts";
 import type { ChainLink, DuelEvent, HandCard, View } from "./api.ts";
 
 export type Props = {
   view: View;
   names: string[];
+  sleeves?: (Sleeve | undefined)[];
   cards: Map<number, CardSummary>;
   language: Language;
   onCard: (code: number) => void;

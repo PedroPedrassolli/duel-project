@@ -79,7 +79,7 @@ class Api::DecksController < Api::BaseController
   end
 
   def save(deck, status)
-    if Decks::Editor.new(deck).save(name: params[:name], cards: card_params)
+    if Decks::Editor.new(deck).save(name: params[:name], cards: card_params, sleeve: params[:sleeve]&.to_s)
       render json: { data: detail(deck) }, status:
     else
       render_error(:unprocessable_content, "Confira o deck.", deck.errors.to_hash)
@@ -88,12 +88,13 @@ class Api::DecksController < Api::BaseController
 
   def summary(deck)
     counts = DeckCard::SECTIONS.index_with { |section| deck.deck_cards.select { |row| row.section == section }.sum(&:quantity) }
-    { id: deck.id, name: deck.name, updated_at: deck.updated_at, counts: }
+    { id: deck.id, name: deck.name, updated_at: deck.updated_at, counts: }.merge(Decks::Sleeve.json(deck.sleeve))
   end
 
   def detail(deck)
     validator = Decks::Validator.for(deck)
     cards = deck.deck_cards.order(:id).map { |row| row.slice(:card_id, :section, :quantity, :destiny) }
     { id: deck.id, name: deck.name, updated_at: deck.updated_at, cards:, valid: validator.valid?, errors: validator.errors }
+      .merge(Decks::Sleeve.json(deck.sleeve))
   end
 end

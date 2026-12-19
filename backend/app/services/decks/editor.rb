@@ -17,8 +17,9 @@ module Decks
       @deck = deck
     end
 
-    def save(name: nil, cards: nil)
+    def save(name: nil, cards: nil, sleeve: nil)
       deck.name = name unless name.nil?
+      deck.sleeve = sleeve unless sleeve.nil?
       rows = cards && self.class.merge(cards)
       deck.validate
       card_errors(rows).each { |message| deck.errors.add(:cards, message) } if rows

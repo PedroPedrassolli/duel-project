@@ -297,6 +297,25 @@ test("sem carta escolhida, o painel mostra o último lance do oponente e abre a 
   await expect(panel).toHaveCount(0);
 });
 
+test("cada lado mostra o verso escolhido no deck do dono (GXP-284)", async ({ page }) => {
+  const match = await mockMatch(page);
+  const sleeved = structuredClone(STATE);
+  sleeved.players = [
+    { team: 0, nickname: "JadenYuki", sleeve: "personagem:chumley", sleeve_image: 46986414 },
+    { team: 1, nickname: "Syrus", sleeve: "vermelho" },
+  ] as never;
+  match.set(sleeved);
+  await page.goto("/duelo/5");
+
+  const theirs = page.getByRole("region", { name: "Lado de Syrus" });
+  await expect(theirs).toHaveClass(/sleeve-vermelho/);
+  const back = theirs.getByRole("list", { name: "Mão de Syrus" }).locator(".card.back").first();
+  await expect(back).toHaveCSS("filter", /hue-rotate/);
+  const mine = page.getByRole("region", { name: "Lado de JadenYuki" });
+  await expect(mine).toHaveClass(/sleeve-art/);
+  await expect(mine).toHaveAttribute("style", /cards\/m\/46986414/);
+});
+
 test("clicar numa carta mostra o detalhe dela", async ({ page }) => {
   await mockMatch(page);
   await page.goto("/duelo/5");

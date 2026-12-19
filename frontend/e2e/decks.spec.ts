@@ -61,7 +61,9 @@ async function mockDeckApi(page: Page) {
     if (route.request().method() === "GET") return route.fulfill({ json: { data: deck } });
     if (route.request().method() === "DELETE") return route.fulfill({ status: 204 });
     const body = route.request().postDataJSON();
-    return route.fulfill({ json: { data: { ...deck, name: body.name, cards: body.cards } } });
+    return route.fulfill({
+      json: { data: { ...deck, name: body.name, cards: body.cards, sleeve: body.sleeve } },
+    });
   });
   await page.route("**/api/decks", (route) => {
     if (route.request().method() === "GET") {
@@ -158,6 +160,62 @@ test("marca Destiny, tira uma cópia e salva", async ({ page }) => {
     { card_id: 2, section: "main", quantity: 1, destiny: false },
     { card_id: 3, section: "extra", quantity: 1, destiny: false },
   ]);
+});
+
+test("escolhe o verso do deck: cores livres, personagem só depois de vencido (GXP-284)", async ({
+  page,
+}) => {
+  const character = (id: string, name: string, status: string, image: number) => ({
+    id,
+    name,
+    position: 1,
+    description: "",
+    group: { id: "alunos", name: "Alunos da Academia", short: "Alunos" },
+    deck: "Deck",
+    bonus: 40,
+    wins: status === "beaten" ? 1 : 0,
+    status,
+    signature: { id: 1, name, image },
+  });
+  await page.route("**/api/characters", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          characters: [
+            character("chumley", "Chumley", "beaten", 11111111),
+            character("syrus", "Syrus", "unlocked", 22222222),
+          ],
+        },
+      },
+    }),
+  );
+  let saved: { sleeve?: string } | undefined;
+  page.on("request", (request) => {
+    if (request.method() === "PATCH") saved = request.postDataJSON();
+  });
+  await page.goto("/decks/7");
+  await page.getByRole("button", { name: "Verso" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Verso do deck" });
+  await expect(dialog.getByRole("radio", { name: "Original" })).toBeChecked();
+  await expect(dialog.getByRole("radio", { name: /Syrus/ })).toBeDisabled();
+  await expect(dialog.getByText("Vença para liberar")).toHaveCount(1);
+  await expect(dialog.locator(".sleeve-art").first()).toHaveAttribute("style", /11111111/);
+  await expectAccessible(page);
+
+  await dialog.getByText("Vermelho").click();
+  await expect(dialog.getByRole("radio", { name: "Vermelho" })).toBeChecked();
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await expect(page.locator(".sleeve-button .sleeve-preview")).toHaveClass(/sleeve-vermelho/);
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("button", { name: "Salvo" })).toBeDisabled();
+  expect(saved?.sleeve).toBe("vermelho");
+
+  await page.getByRole("button", { name: "Verso" }).click();
+  await dialog.getByText("Chumley").click();
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect.poll(() => saved?.sleeve).toBe("personagem:chumley");
 });
 
 test("tirar uma cópia sem querer: Desfazer volta o deck como estava", async ({ page }) => {

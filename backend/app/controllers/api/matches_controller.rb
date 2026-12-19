@@ -148,7 +148,8 @@ class Api::MatchesController < Api::BaseController
   def players
     @match.players.map do |player|
       nickname = player.character ? Characters::Roster.find(player.character)&.name : nicknames[player.user_id]
-      { team: player.team, nickname: nickname || "Duelista" }.merge(emote_json(player))
+      sleeve = player.character ? Decks::Sleeve.for_character(player.character) : player.deck["sleeve"]
+      { team: player.team, nickname: nickname || "Duelista" }.merge(Decks::Sleeve.json(sleeve), emote_json(player))
     end
   end
 

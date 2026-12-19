@@ -94,6 +94,8 @@ class Api::MatchesControllerTest < ActionDispatch::IntegrationTest
     session = session_for(jaden)
     session.get api_match_path(duel)
 
+    sleeves = session.response.parsed_body.dig("data", "players").to_h { |player| [ player["team"], player["sleeve"] ] }
+    assert_equal({ 0 => "personagem:chumley", 1 => "original" }, sleeves)
     frames = session.response.parsed_body.dig("data", "frames")
     assert_equal [ 1 ], frames.map { |frame| frame.dig("view", "you") }.uniq
     session.post responses_api_match_path(duel), params: { seq: duel.reload.responses.count, response: { command: "end" } }, as: :json

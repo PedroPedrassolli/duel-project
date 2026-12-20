@@ -5,16 +5,13 @@ import { dragRow } from "./drag.ts";
 import {
   type Section,
   type DeckRow,
-  type DeckEdit,
+  type DeckGroup,
   SECTIONS,
   deckOrder,
-  sectionCount,
-  typeCounts,
+  groupCount,
   sectionFull,
-  groupStarts,
-  addBlocked,
+  typeGroups,
 } from "./deck.ts";
-import { Destiny } from "./Destiny.tsx";
 
 type SectionProps = {
   section: Section;
@@ -23,7 +20,6 @@ type SectionProps = {
   language: Language;
   selected: number;
   onSelect: (cardId: number) => void;
-  onEdit: (edit: DeckEdit) => void;
 };
 
 export function DeckSection(props: SectionProps) {
@@ -34,67 +30,66 @@ export function DeckSection(props: SectionProps) {
     cards,
     props.language,
   );
-  const starts = groupStarts(list, cards);
+  const groups: DeckGroup[] =
+    section === "main"
+      ? typeGroups(list, cards)
+      : [{ type: "Extra", title: "Extra", frame: "fusion", rows: list }];
   return (
-    <section aria-labelledby={`${section}-title`} className="deck-section">
-      <div className="section-head">
-        <h3 id={`${section}-title`}>
-          {title} <span className="count">{sectionCount(rows, section)}</span>
-        </h3>
-        {section === "main" && <TypeCounts counts={typeCounts(rows, cards, section)} />}
-      </div>
+    <div className="deck-section">
       {sectionFull(rows, section) && (
         <p className="hint">{title} cheio: tire uma carta para pôr outra.</p>
       )}
-      {list.length === 0 ? (
-        <p className="muted">
-          {section === "main"
-            ? "Nenhuma carta ainda: ponha as do baú."
-            : "Nenhuma carta de Fusão ou Sincro."}
-        </p>
+      {section === "main" && list.length === 0 && (
+        <p className="muted">Nenhuma carta no Main Deck ainda: ponha as do baú.</p>
+      )}
+      {groups.map((group) => (
+        <Group key={group.type} group={group} {...props} />
+      ))}
+    </div>
+  );
+}
+
+function Group({ group, ...props }: SectionProps & { group: DeckGroup }) {
+  const id = `deck-group-${group.type.toLowerCase()}`;
+  return (
+    <div className={`deck-group frame-${group.frame}`}>
+      <h3 id={id} className="deck-group-title">
+        {group.title} <span className="count">{groupCount(group)}</span>
+      </h3>
+      {group.rows.length === 0 ? (
+        <p className="muted">Nenhuma carta de Fusão ou Sincro.</p>
       ) : (
-        <ul className="card-grid deck-grid" aria-label={title}>
-          {list.map((row) => (
-            <DeckCard key={row.card_id} row={row} groupStart={starts.has(row.card_id)} {...props} />
+        <ul className="deck-grid" aria-labelledby={id}>
+          {group.rows.map((row) => (
+            <DeckCard key={row.card_id} row={row} {...props} />
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }
 
-const TYPES = [
-  { type: "Monster", one: "monstro", many: "monstros", frame: "effect" },
-  { type: "Spell", one: "magia", many: "magias", frame: "spell" },
-  { type: "Trap", one: "armadilha", many: "armadilhas", frame: "trap" },
-] as const;
-
-function TypeCounts({ counts }: { counts: ReturnType<typeof typeCounts> }) {
-  return (
-    <ul className="type-counts" aria-label="Monstros, magias e armadilhas">
-      {TYPES.map(({ type, one, many, frame }) => (
-        <li key={type} className={`frame-${frame}`}>
-          {counts[type]} {counts[type] === 1 ? one : many}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function DeckCard({
-  row,
-  groupStart,
-  ...props
-}: SectionProps & { row: DeckRow; groupStart: boolean }) {
+function DeckCard({ row, ...props }: SectionProps & { row: DeckRow }) {
   const card = props.cards.get(row.card_id);
   const name = card ? displayName(card, props.language) : `Carta ${row.card_id}`;
-  const blocked = addBlocked(props.rows, row.card_id, row.section);
-  const reasonId = `deck-reason-${row.section}-${row.card_id}`;
-  const change = (type: "add" | "remove") =>
-    props.onEdit({ type, cardId: row.card_id, section: row.section });
+  const marks = (
+    <>
+      <span className="badge qty" aria-hidden="true">
+        {row.quantity}
+      </span>
+      {row.destiny && (
+        <span className="badge destiny-mark" aria-hidden="true">
+          D
+        </span>
+      )}
+      <span className="visually-hidden">
+        {`(${row.quantity} ${row.quantity === 1 ? "cópia" : "cópias"}${row.destiny ? ", Destiny" : ""})`}
+      </span>
+    </>
+  );
   return (
     <li
-      className={groupStart ? "deck-card group-start" : "deck-card"}
+      className="deck-card"
       draggable
       onDragStart={(event) => dragRow(event, row.card_id, row.section)}
     >
@@ -105,42 +100,20 @@ function DeckCard({
           selected={props.selected === row.card_id}
           onSelect={() => props.onSelect(row.card_id)}
         >
-          <span className="badge copies">
-            <span aria-hidden="true">×{row.quantity}</span>
-            <span className="visually-hidden">{` ${row.quantity} ${row.quantity === 1 ? "cópia" : "cópias"}`}</span>
-          </span>
+          {marks}
         </CardTile>
       ) : (
-        <span className="tile-name">{name}</span>
-      )}
-      <span className="stepper">
         <button
           type="button"
-          aria-label={`Tirar uma cópia de ${name}`}
-          onClick={() => change("remove")}
+          className="card-tile unknown-card"
+          aria-current={props.selected === row.card_id || undefined}
+          onClick={() => props.onSelect(row.card_id)}
         >
-          −
+          <span className="tile-art">
+            <span className="tile-name">{name}</span>
+            <span className="tile-marks">{marks}</span>
+          </span>
         </button>
-        <button
-          type="button"
-          aria-label={`Pôr mais uma cópia de ${name}`}
-          disabled={Boolean(blocked)}
-          aria-describedby={blocked ? reasonId : undefined}
-          onClick={() => change("add")}
-        >
-          +
-        </button>
-      </span>
-      {blocked && (
-        <span id={reasonId} className="visually-hidden">
-          {blocked}
-        </span>
-      )}
-      {row.section === "main" && (
-        <Destiny
-          checked={row.destiny}
-          onChange={() => props.onEdit({ type: "destiny", cardId: row.card_id })}
-        />
       )}
     </li>
   );

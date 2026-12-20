@@ -1,7 +1,6 @@
 import { startTransition, useDeferredValue, useMemo, useState } from "react";
 import {
   EMPTY_FILTERS,
-  displayName,
   filtersChanged,
   visibleCards,
   type Filters,
@@ -11,7 +10,7 @@ import { type CardSummary, type Pack, usePackRarities } from "../catalog/api.ts"
 import { useCollection, useMarkSeen } from "../collection/api.ts";
 import { CatalogFilters } from "../catalog/Filters.tsx";
 import { CardTile } from "../catalog/CardTile.tsx";
-import { addBlocked, copies, goesToExtra, type DeckRow, type Section } from "./deck.ts";
+import { copies, type DeckRow, type Section } from "./deck.ts";
 import { allowDrop, dragCard, droppedRow } from "./drag.ts";
 
 const PAGE = 60;
@@ -24,7 +23,6 @@ type Props = {
   language: Language;
   selected: number;
   onSelect: (id: number) => void;
-  onAdd: (cardId: number, section: Section) => void;
   onRemove: (cardId: number, section: Section) => void;
 };
 
@@ -90,6 +88,7 @@ export function Chest(props: Props) {
       <h2 id="chest-title" className="panel-title">
         Baú
       </h2>
+      <p className="hint chest-hint">Toque numa carta para ver e pôr no deck, ou arraste.</p>
       <CatalogFilters
         title="Filtros do baú"
         filters={filters}
@@ -171,10 +170,6 @@ export function Chest(props: Props) {
       <p role="status">{`${results.length} ${results.length === 1 ? "carta" : "cartas"}`}</p>
       <ul className="card-grid chest-grid">
         {results.slice(0, shown).map((card) => {
-          const name = displayName(card, language);
-          const deckSection = goesToExtra(card) ? "extra" : "main";
-          const reason = addBlocked(rows, card.id, deckSection);
-          const reasonId = `chest-reason-${card.id}`;
           const have = owned.get(card.id) ?? 0;
           const inDeck = copies(rows, card.id);
           return (
@@ -195,24 +190,18 @@ export function Chest(props: Props) {
                 }}
               >
                 {fresh.has(card.id) && <strong className="badge new-card">Nova</strong>}
-                <span className="badge">Tenho {have}</span>
-                {inDeck > 0 && <span className="badge in-deck">No deck {inDeck}</span>}
-              </CardTile>
-              <button
-                type="button"
-                className="chest-add"
-                aria-label={`Pôr ${name} no ${deckSection === "extra" ? "Extra" : "Main"} Deck`}
-                disabled={Boolean(reason)}
-                aria-describedby={reason ? reasonId : undefined}
-                onClick={() => props.onAdd(card.id, deckSection)}
-              >
-                + {deckSection === "extra" ? "Extra" : "Main"}
-              </button>
-              {reason && (
-                <span id={reasonId} className="chest-reason">
-                  {reason}
+                <span className="badge qty" aria-hidden="true">
+                  {have}
                 </span>
-              )}
+                {inDeck > 0 && (
+                  <span className="badge in-deck" aria-hidden="true">
+                    {inDeck} no deck
+                  </span>
+                )}
+                <span className="visually-hidden">
+                  {`(você tem ${have}${inDeck > 0 ? `, ${inDeck} no deck` : ""})`}
+                </span>
+              </CardTile>
             </li>
           );
         })}

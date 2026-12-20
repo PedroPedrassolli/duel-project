@@ -6,10 +6,13 @@ import {
   deckErrors,
   deckOrder,
   deckSizeProblem,
+  drawHand,
   editDeck,
-  groupStarts,
+  cardFacts,
+  groupCount,
   sectionCount,
   typeCounts,
+  typeGroups,
   type DeckRow,
 } from "./deck.ts";
 
@@ -166,14 +169,89 @@ test("a grade do deck põe monstros, magias e armadilhas, cada grupo pelo nome",
   );
 });
 
-test("na grade do deck, a primeira carta de cada tipo começa uma linha nova", () => {
+test("a grade do deck junta as cartas por tipo, com a soma de cópias, e as sem tipo por último", () => {
   const list = deckOrder(
-    [row(2, "main", 1), row(4, "main", 1), row(1, "main", 1), row(3, "main", 1)],
+    [
+      row(2, "main", 1),
+      row(4, "main", 2),
+      row(1, "main", 3),
+      row(3, "main", 1),
+      row(99, "main", 1),
+    ],
     typed,
     "en",
   );
+  const groups = typeGroups(list, typed);
 
-  assert.deepEqual([...groupStarts(list, typed)], [4, 2]);
-  assert.deepEqual([...groupStarts([row(1, "main", 1), row(3, "main", 1)], typed)], []);
-  assert.deepEqual([...groupStarts([], typed)], []);
+  assert.deepEqual(
+    groups.map((group) => [group.title, group.rows.map((item) => item.card_id), groupCount(group)]),
+    [
+      ["Monstros", [3, 1], 4],
+      ["Magias", [4], 2],
+      ["Armadilhas", [2], 1],
+      ["Outras", [99], 1],
+    ],
+  );
+  assert.deepEqual(
+    typeGroups([row(4, "main", 1)], typed).map((group) => group.title),
+    ["Magias"],
+  );
+  assert.deepEqual(typeGroups([], typed), []);
+});
+
+test("testar a mão sorteia 5 cartas só do Main Deck, sem passar das cópias de cada uma", () => {
+  const rows = [row(1, "main", 3), row(4, "main", 2), row(2, "main", 1), row(5, "extra", 3)];
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
+  for (let round = 0; round < 50; round += 1) {
+    const hand = drawHand(rows, random);
+    assert.equal(hand.length, 5);
+    assert.ok(hand.every((id) => [1, 4, 2].includes(id)));
+    assert.ok(hand.filter((id) => id === 1).length <= 3);
+    assert.ok(hand.filter((id) => id === 4).length <= 2);
+    assert.ok(hand.filter((id) => id === 2).length <= 1);
+  }
+  assert.deepEqual(
+    drawHand(rows, () => 0.999),
+    [1, 1, 1, 4, 4],
+  );
+  assert.deepEqual(
+    drawHand([row(1, "main", 2), row(5, "extra", 1)], () => 0.999),
+    [1, 1],
+  );
+  assert.deepEqual(
+    drawHand([], () => 0.5),
+    [],
+  );
+});
+
+test("o resumo da carta no painel do deck diz atributo, nível e ATK/DEF, ou o tipo da magia", () => {
+  assert.equal(
+    cardFacts({
+      id: 1,
+      name: "Sparkman",
+      card_type: "Monster",
+      attribute: "LIGHT",
+      level: 4,
+      atk: 1600,
+      def: 1400,
+    }),
+    "Luz · Nível 4 · ATK 1600 / DEF 1400",
+  );
+  assert.equal(
+    cardFacts({ id: 2, name: "Água", card_type: "Monster", attribute: "WATER", level: 1 }),
+    "Água · Nível 1 · ATK ? / DEF ?",
+  );
+  assert.equal(
+    cardFacts({ id: 3, name: "Tufão", card_type: "Spell", property: "Quick-Play" }),
+    "Magia Rápida",
+  );
+  assert.equal(
+    cardFacts({ id: 4, name: "Força", card_type: "Trap", property: "Normal" }),
+    "Armadilha Normal",
+  );
 });

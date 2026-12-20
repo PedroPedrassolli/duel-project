@@ -1,5 +1,6 @@
-import { displayName, type Language } from "../catalog/cards.ts";
+import { displayName, typeLine, type Language } from "../catalog/cards.ts";
 import type { CardSummary } from "../catalog/api.ts";
+import { ATTRIBUTES, label } from "../catalog/labels.ts";
 
 export type Section = "main" | "extra";
 export type DeckRow = { card_id: number; section: Section; quantity: number; destiny: boolean };
@@ -44,13 +45,63 @@ export function deckOrder(rows: DeckRow[], cards: Map<number, CardSummary>, lang
   return [...rows].sort((a, b) => type(a) - type(b) || name(a).localeCompare(name(b), "pt-BR"));
 }
 
-export function groupStarts(list: DeckRow[], cards: Map<number, CardSummary>) {
-  const type = (row: DeckRow | undefined) => row && cards.get(row.card_id)?.card_type;
-  return new Set(
-    list
-      .filter((row, index) => index > 0 && type(row) !== type(list[index - 1]))
-      .map((row) => row.card_id),
-  );
+const MAIN_GROUPS = [
+  { type: "Monster", title: "Monstros", frame: "effect" },
+  { type: "Spell", title: "Magias", frame: "spell" },
+  { type: "Trap", title: "Armadilhas", frame: "trap" },
+] as const;
+
+export type DeckGroup = { type: string; title: string; frame: string; rows: DeckRow[] };
+
+export function typeGroups(list: DeckRow[], cards: Map<number, CardSummary>): DeckGroup[] {
+  const type = (row: DeckRow) => cards.get(row.card_id)?.card_type;
+  const known: string[] = MAIN_GROUPS.map((group) => group.type);
+  const groups: DeckGroup[] = MAIN_GROUPS.map((group) => ({
+    ...group,
+    rows: list.filter((row) => type(row) === group.type),
+  }));
+  groups.push({
+    type: "Other",
+    title: "Outras",
+    frame: "token",
+    rows: list.filter((row) => !known.includes(type(row) ?? "")),
+  });
+  return groups.filter((group) => group.rows.length > 0);
+}
+
+export function groupCount(group: DeckGroup) {
+  return group.rows.reduce((sum, row) => sum + row.quantity, 0);
+}
+
+export const HAND_SIZE = 5;
+
+export function drawHand(rows: DeckRow[], random: () => number = Math.random): number[] {
+  const pile = rows
+    .filter((row) => row.section === "main")
+    .flatMap((row) => Array.from({ length: row.quantity }, () => row.card_id));
+  for (let index = pile.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    const current = pile[index] as number;
+    pile[index] = pile[other] as number;
+    pile[other] = current;
+  }
+  return pile.slice(0, HAND_SIZE);
+}
+
+function capitalized(text: string) {
+  return text.charAt(0) + text.slice(1).toLocaleLowerCase("pt-BR");
+}
+
+export function cardFacts(card: CardSummary): string {
+  if (card.card_type !== "Monster") return typeLine(card);
+  const stat = (value: number | undefined) => (value === undefined ? "?" : String(value));
+  return [
+    card.attribute && capitalized(label(ATTRIBUTES, card.attribute)),
+    card.level !== undefined && `Nível ${card.level}`,
+    `ATK ${stat(card.atk)} / DEF ${stat(card.def)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function sectionFull(rows: DeckRow[], section: Section) {

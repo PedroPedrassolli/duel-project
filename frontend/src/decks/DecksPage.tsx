@@ -8,6 +8,7 @@ import { RecipeDialog } from "../characters/RecipeDialog.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import "./decks.css";
 
 export function DecksPage() {
   const session = useSession();

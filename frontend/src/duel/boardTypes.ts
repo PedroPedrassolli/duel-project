@@ -14,6 +14,7 @@ export type Props = {
   finished?: boolean;
   playNote?: string;
   freshPlace?: string;
+  offline?: boolean;
   lpChanges?: Map<number, DuelEvent>;
   actionable?: Set<string>;
   emotes?: Map<number, string>;

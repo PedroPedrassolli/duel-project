@@ -19,17 +19,21 @@ import { useDeck, type Deck, saveDeck, deleteDeck } from "./api.ts";
 import { Chest } from "./Chest.tsx";
 import { SleevePicker } from "./SleevePicker.tsx";
 import { sleeveLook, type Sleeve } from "../sleeve.ts";
-import { CardActions } from "./CardActions.tsx";
+import { DeckCardPanel } from "./DeckCardPanel.tsx";
 import { DeckSection } from "./DeckSection.tsx";
+import { TestHand } from "./TestHand.tsx";
 import { allowDrop, droppedCard } from "./drag.ts";
 import {
+  HAND_SIZE,
   deckErrors,
   editDeck,
   goesToExtra,
   sectionCount,
+  typeCounts,
   type DeckEdit,
   type DeckRow,
 } from "./deck.ts";
+import "./decks.css";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -96,6 +100,10 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
     sleeve_image: deck.sleeve_image,
   });
   const [picking, setPicking] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [reading, setReading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const warnings: string[] =
     (useLocation().state as { warnings?: string[] } | null)?.warnings ?? [];
@@ -143,56 +151,133 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
     if (card) edit({ type: "add", cardId, section: goesToExtra(card) ? "extra" : "main" });
   };
   const selectedCard = cards.get(selected);
+  const mainCount = sectionCount(rows, "main");
+  const extraCount = sectionCount(rows, "extra");
+  const finishRename = () => {
+    if (name.trim() === "") setName(deck.name);
+    setRenaming(false);
+  };
 
   return (
     <main className="page deck-page">
-      <h1>{deck.name}</h1>
-      <div className="deck-bar">
-        <div className="segmented deck-tabs" role="group" aria-label="Deck ou baú">
-          <button type="button" aria-pressed={tab === "deck"} onClick={() => setTab("deck")}>
-            Deck <span className="count">{sectionCount(rows, "main")}</span>
-          </button>
-          <button type="button" aria-pressed={tab === "chest"} onClick={() => setTab("chest")}>
-            Baú
-          </button>
+      <header className="deck-head">
+        <div className="deck-title">
+          {renaming ? (
+            <form
+              className="deck-rename"
+              onSubmit={(event) => {
+                event.preventDefault();
+                finishRename();
+              }}
+            >
+              <label htmlFor="deck-name" className="visually-hidden">
+                Nome do deck
+              </label>
+              <input
+                id="deck-name"
+                type="text"
+                maxLength={40}
+                value={name}
+                autoFocus
+                onChange={(event) => setName(event.target.value)}
+                onBlur={finishRename}
+              />
+            </form>
+          ) : (
+            <>
+              <h1>{name}</h1>
+              <button
+                type="button"
+                className="deck-rename-button"
+                aria-label="Renomear o deck"
+                onClick={() => setRenaming(true)}
+              >
+                <span aria-hidden="true">✎</span>
+              </button>
+            </>
+          )}
+          <p className={errors.length === 0 ? "deck-status ok" : "deck-status bad"}>
+            {errors.length === 0
+              ? `Válido · ${mainCount} no Main`
+              : `${errors.length} ${errors.length === 1 ? "problema" : "problemas"}`}
+          </p>
         </div>
-        <button type="button" className="secondary sleeve-button" onClick={() => setPicking(true)}>
-          <span
-            className={`sleeve-preview ${sleeveLook(sleeve).className}`}
-            style={sleeveLook(sleeve).style}
-          />
-          Verso
-        </button>
-        <BusyButton
-          type="button"
-          className="cta"
-          busy={save.isPending}
-          disabled={!unsaved}
-          onClick={() => save.mutate()}
-        >
-          {save.isPending ? "Salvando…" : unsaved ? "Salvar" : "Salvo"}
-        </BusyButton>
-        {undo && (
+        <div className="deck-tools">
           <button
             type="button"
             className="secondary"
-            aria-label={`Desfazer: voltar ${undoneName} para o deck`}
-            onClick={() => {
-              setRows(undo.rows);
-              setUndo(null);
-            }}
+            disabled={mainCount < HAND_SIZE}
+            aria-describedby={mainCount < HAND_SIZE ? "test-hand-reason" : undefined}
+            onClick={() => setTesting(true)}
           >
-            Desfazer
+            Testar mão
           </button>
+          <button
+            type="button"
+            className="secondary sleeve-button"
+            onClick={() => setPicking(true)}
+          >
+            <span
+              className={`sleeve-preview ${sleeveLook(sleeve).className}`}
+              style={sleeveLook(sleeve).style}
+            />
+            Verso
+          </button>
+          <button type="button" className="secondary" onClick={() => setExporting(true)}>
+            Exportar
+          </button>
+          <BusyButton
+            type="button"
+            className="danger"
+            busy={remove.isPending}
+            onClick={() => (confirmDelete ? remove.mutate() : setConfirmDelete(true))}
+          >
+            {confirmDelete ? "Confirmar: apagar o deck" : "Apagar deck"}
+          </BusyButton>
+          <BusyButton
+            type="button"
+            className="cta"
+            busy={save.isPending}
+            disabled={!unsaved}
+            onClick={() => save.mutate()}
+          >
+            {save.isPending ? "Salvando…" : unsaved ? "Salvar" : "Salvo"}
+          </BusyButton>
+          {undo && (
+            <button
+              type="button"
+              className="secondary"
+              aria-label={`Desfazer: voltar ${undoneName} para o deck`}
+              onClick={() => {
+                setRows(undo.rows);
+                setUndo(null);
+              }}
+            >
+              Desfazer
+            </button>
+          )}
+          <span role="status" className="visually-hidden">
+            {undo
+              ? `Saiu uma cópia de ${undoneName}.`
+              : save.isSuccess && !unsaved
+                ? "Deck salvo."
+                : ""}
+          </span>
+        </div>
+        <TypeCounts counts={typeCounts(rows, cards, "main")} extra={extraCount} />
+        {mainCount < HAND_SIZE && (
+          <span id="test-hand-reason" className="visually-hidden">
+            Para testar a mão, ponha pelo menos {HAND_SIZE} cartas no Main Deck.
+          </span>
         )}
-        <span role="status" className="visually-hidden">
-          {undo
-            ? `Saiu uma cópia de ${undoneName}.`
-            : save.isSuccess && !unsaved
-              ? "Deck salvo."
-              : ""}
-        </span>
-      </div>
+      </header>
+      {errors.length > 0 && (
+        <ul className="deck-errors" aria-label="Problemas do deck" aria-live="polite">
+          {errors.map((error) => (
+            <li key={error}>{error}</li>
+          ))}
+        </ul>
+      )}
       {save.error && (
         <p role="alert" className="form-error deck-error">
           {save.error instanceof ApiError ? save.error.message : "Sem conexão. Tente de novo."}
@@ -208,6 +293,35 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
           </ul>
         </section>
       )}
+
+      <PlainDialog
+        id="test-hand-title"
+        title="Testar mão"
+        open={testing}
+        onClose={() => setTesting(false)}
+      >
+        <TestHand rows={rows} cards={cards} language={language} />
+      </PlainDialog>
+
+      <PlainDialog
+        id="export-title"
+        title="Exportar o deck"
+        open={exporting}
+        onClose={() => setExporting(false)}
+      >
+        {unsaved ? (
+          <p>Salve o deck antes de exportar: o arquivo sai do deck salvo.</p>
+        ) : (
+          <p className="actions">
+            <a className="cta secondary" href={`/api/decks/${deck.id}/export.ydk`} download>
+              Exportar .ydk
+            </a>
+            <a className="cta secondary" href={`/api/decks/${deck.id}/export.txt`} download>
+              Exportar texto
+            </a>
+          </p>
+        )}
+      </PlainDialog>
 
       <PlainDialog
         id="sleeve-title"
@@ -235,9 +349,18 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
         </p>
       </PlainDialog>
 
+      <div className="segmented deck-tabs" role="group" aria-label="Deck ou baú">
+        <button type="button" aria-pressed={tab === "deck"} onClick={() => setTab("deck")}>
+          Deck <span className="count">{mainCount}</span>
+        </button>
+        <button type="button" aria-pressed={tab === "chest"} onClick={() => setTab("chest")}>
+          Baú
+        </button>
+      </div>
+
       <div className="deck-layout" data-tab={tab}>
         <section
-          aria-labelledby="deck-title"
+          aria-label="Deck"
           className="deck-panel"
           onDragOver={(event) => allowDrop(event, "deck")}
           onDrop={(event) => {
@@ -246,31 +369,9 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
           }}
         >
           <h2 id="deck-title" className="panel-title">
-            Deck
+            Main Deck <span className="count">{mainCount}</span> · Extra Deck{" "}
+            <span className="count">{extraCount}</span>
           </h2>
-          <div className="form-field">
-            <label htmlFor="deck-name">Nome do deck</label>
-            <input
-              id="deck-name"
-              type="text"
-              maxLength={40}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </div>
-
-          <div aria-live="polite">
-            {errors.length === 0 ? (
-              <p className="ok">Deck válido.</p>
-            ) : (
-              <ul className="deck-errors" aria-label="Problemas do deck">
-                {errors.map((error) => (
-                  <li key={error}>{error}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-
           {(["main", "extra"] as const).map((section) => (
             <DeckSection
               key={section}
@@ -280,66 +381,66 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
               language={language}
               selected={selected}
               onSelect={setSelected}
-              onEdit={edit}
             />
           ))}
-
-          <p className="deck-actions">
-            {unsaved ? (
-              <span className="muted">Salve para exportar.</span>
-            ) : (
-              <>
-                <a href={`/api/decks/${deck.id}/export.ydk`} download>
-                  Exportar .ydk
-                </a>
-                <a href={`/api/decks/${deck.id}/export.txt`} download>
-                  Exportar texto
-                </a>
-              </>
-            )}
-            <BusyButton
-              type="button"
-              className="danger"
-              busy={remove.isPending}
-              onClick={() => (confirmDelete ? remove.mutate() : setConfirmDelete(true))}
-            >
-              {confirmDelete ? "Confirmar: apagar o deck" : "Apagar deck"}
-            </BusyButton>
-          </p>
         </section>
 
-        <Chest
-          cards={cardList}
-          packs={packs}
-          owned={owned}
-          rows={rows}
-          language={language}
-          selected={selected}
-          onSelect={setSelected}
-          onAdd={(cardId, to) => edit({ type: "add", cardId, section: to })}
-          onRemove={(cardId, from) => edit({ type: "remove", cardId, section: from })}
-        />
+        <div className="deck-side">
+          <Chest
+            cards={cardList}
+            packs={packs}
+            owned={owned}
+            rows={rows}
+            language={language}
+            selected={selected}
+            onSelect={setSelected}
+            onRemove={(cardId, from) => edit({ type: "remove", cardId, section: from })}
+          />
+          {selected > 0 && (
+            <DeckCardPanel
+              key={selected}
+              cardId={selected}
+              card={selectedCard}
+              name={selectedCard ? displayName(selectedCard, language) : `Carta ${selected}`}
+              rows={rows}
+              owned={owned.get(selected) ?? 0}
+              onEdit={edit}
+              onRead={() => setReading(true)}
+              onClose={() => setSelected(0)}
+            />
+          )}
+        </div>
       </div>
 
-      {selected > 0 && (
+      {reading && selected > 0 && (
         <CardPanel
           cardId={selected}
           language={language}
           onLanguage={onLanguage}
           packs={packNames}
           wide={false}
-          onClose={() => setSelected(0)}
-        >
-          {selectedCard && (
-            <CardActions
-              card={selectedCard}
-              rows={rows}
-              owned={owned.get(selected) ?? 0}
-              onEdit={edit}
-            />
-          )}
-        </CardPanel>
+          onClose={() => setReading(false)}
+        />
       )}
     </main>
+  );
+}
+
+const TYPES = [
+  { type: "Monster", one: "monstro", many: "monstros", frame: "effect" },
+  { type: "Spell", one: "magia", many: "magias", frame: "spell" },
+  { type: "Trap", one: "armadilha", many: "armadilhas", frame: "trap" },
+] as const;
+
+function TypeCounts({ counts, extra }: { counts: ReturnType<typeof typeCounts>; extra: number }) {
+  return (
+    <ul className="type-counts" aria-label="Monstros, magias e armadilhas">
+      {TYPES.map(({ type, one, many, frame }) => (
+        <li key={type} className={`frame-${frame}`}>
+          {counts[type]} {counts[type] === 1 ? one : many}
+        </li>
+      ))}
+      <li className="frame-fusion">{extra} no Extra</li>
+    </ul>
   );
 }

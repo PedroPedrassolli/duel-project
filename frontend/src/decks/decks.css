@@ -1,0 +1,612 @@
+.decks-page {
+  max-width: 64rem;
+
+  .form {
+    max-width: 28rem;
+  }
+}
+
+.deck-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.deck-list a {
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.deck-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.deck-counts span {
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.deck-error {
+  margin: 0 0 1rem;
+}
+
+.choice.destiny {
+  --chip: var(--holo);
+
+  justify-content: center;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.choice.destiny:has(input:checked) {
+  border-color: transparent;
+}
+
+.deck-errors {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem 1.75rem;
+  border: 1px solid #ff9d9d;
+  border-radius: 6px;
+  color: #ff9d9d;
+}
+
+.deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin: 0;
+}
+
+.warnings {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #f0c674;
+  border-radius: var(--radius);
+}
+
+.warnings h2 {
+  margin-top: 0;
+}
+
+.chest-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.deck-page {
+  max-width: 80rem;
+}
+
+.deck-head {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+
+  @media (width >= 60rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.deck-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  min-width: 0;
+
+  h1 {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.deck-rename-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-text);
+  font-size: 1.125rem;
+}
+
+.deck-rename-button:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--color-text);
+}
+
+.deck-rename input {
+  width: min(100%, 24rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+}
+
+.deck-status {
+  width: fit-content;
+  margin: 0;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-family: var(--font-title);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.deck-status.bad {
+  background: rgb(255 157 120 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 157 120 / 0.45);
+  color: #ffb48a;
+}
+
+.deck-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+
+  > button {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  @media (width >= 60rem) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+
+    > button {
+      padding-inline: 1rem;
+    }
+  }
+}
+
+.type-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  li::before {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 3px;
+    background: var(--frame);
+  }
+
+  @media (width >= 60rem) {
+    grid-column: 1 / -1;
+  }
+}
+
+.segmented.deck-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-width: none;
+  margin: 0 0 1rem;
+  box-shadow: 0 10px 18px -12px rgb(0 0 0 / 0.9);
+
+  button {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    white-space: nowrap;
+  }
+
+  button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-2));
+    box-shadow: none;
+    color: var(--color-on-primary);
+  }
+
+  .count {
+    margin-left: 0.25rem;
+    background: rgb(255 255 255 / 0.16);
+    color: inherit;
+  }
+
+  @media (width >= 60rem) {
+    display: none;
+  }
+}
+
+.deck-layout {
+  display: grid;
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (width >= 60rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 25rem);
+  }
+}
+
+.deck-panel,
+.chest {
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+
+  @media (width >= 60rem) {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+}
+
+.deck-panel {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.chest h2,
+.deck-panel h2 {
+  margin: 0;
+  color: var(--color-title);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+@media (width < 60rem) {
+  .deck-layout[data-tab="deck"] .chest,
+  .deck-layout[data-tab="chest"] > .deck-panel {
+    display: none;
+  }
+
+  .panel-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chest .filters {
+    margin-top: 0;
+  }
+}
+
+@media (width >= 60rem) {
+  .deck-side {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .chest {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.chest-hint {
+  margin: 0.25rem 0 0;
+}
+
+.deck-section {
+  display: grid;
+  gap: 1rem;
+
+  .muted,
+  .hint {
+    margin: 0;
+  }
+}
+
+.deck-group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.deck-group-title {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.9375rem;
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 3px;
+    background: var(--frame);
+  }
+}
+
+.deck-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (width >= 30rem) {
+    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+  }
+
+  @media (width >= 60rem) {
+    grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+.card-grid.chest-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+
+  @media (width >= 30rem) {
+    grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
+  }
+}
+
+.deck-card[draggable="true"],
+.chest-item[draggable="true"] {
+  cursor: grab;
+}
+
+:is(.deck-grid, .chest-grid) .card-tile {
+  gap: 0;
+}
+
+:is(.deck-grid, .chest-grid) .tile-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:is(.deck-grid, .chest-grid) .tile-art {
+  border-radius: 4px;
+}
+
+:is(.deck-grid, .chest-grid) .tile-marks {
+  inset: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+:is(.deck-grid, .chest-grid) .tile-marks .badge {
+  padding: 0 0.15rem;
+  border-radius: 0;
+  background: rgb(196 42 66 / 0.94);
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+:is(.deck-grid, .chest-grid) .tile-marks .badge.in-deck {
+  background: var(--color-primary);
+}
+
+:is(.deck-grid, .chest-grid) .tile-marks :is(.qty, .new-card, .destiny-mark) {
+  position: absolute;
+  top: 0.15rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  line-height: 1;
+}
+
+:is(.deck-grid, .chest-grid) .tile-marks .qty {
+  right: 0.15rem;
+  background: rgb(5 6 15 / 0.92);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+:is(.deck-grid, .chest-grid) .tile-marks :is(.new-card, .destiny-mark) {
+  left: 0.15rem;
+  background: var(--holo);
+  color: var(--color-bg);
+}
+
+.unknown-card .tile-art {
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  background: var(--color-surface-2);
+
+  .tile-name {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+}
+
+.deck-card-panel {
+  position: fixed;
+  right: 0;
+  bottom: var(--tabbar-h);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-areas:
+    "art title close"
+    "art facts facts"
+    "buttons buttons buttons"
+    "reason reason reason"
+    "destiny destiny destiny";
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+  padding: 0.85rem var(--gutter) 1rem;
+  border-radius: 18px 18px 0 0;
+  background: var(--color-surface-2);
+  box-shadow:
+    0 -18px 40px -12px rgb(0 0 0 / 0.85),
+    inset 0 1px 0 rgb(150 140 230 / 0.3);
+
+  > img,
+  > .card-placeholder {
+    grid-area: art;
+    width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+
+  @media (width >= 60rem) {
+    right: max(var(--gutter), calc((100vw - 80rem) / 2 + var(--gutter)));
+    bottom: var(--gutter);
+    left: auto;
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    width: 25rem;
+    padding: 1rem;
+    border-radius: 16px;
+    box-shadow:
+      0 24px 48px -16px rgb(0 0 0 / 0.9),
+      inset 0 0 0 1px rgb(150 140 230 / 0.35);
+  }
+}
+
+@media (width < 60rem) {
+  .deck-page:has(.deck-card-panel) {
+    padding-bottom: 16rem;
+  }
+}
+
+@media (width >= 60rem) {
+  .deck-side:has(.deck-card-panel) .chest {
+    padding-bottom: 15rem;
+  }
+}
+
+.deck-card-body {
+  display: contents;
+
+  h2 {
+    grid-area: title;
+    align-self: center;
+    margin: 0;
+    color: var(--color-title);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .hint {
+    grid-area: reason;
+  }
+
+  .choice.destiny {
+    grid-area: destiny;
+    justify-self: start;
+  }
+}
+
+.deck-card-facts {
+  grid-area: facts;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.deck-card-buttons {
+  display: grid;
+  grid-area: buttons;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+
+  button {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+.deck-card-close {
+  grid-area: close;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.test-hand {
+  .hint {
+    margin: 0;
+  }
+}
+
+.test-hand-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+
+  .tile-name {
+    font-size: 0.75rem;
+  }
+}

@@ -13,7 +13,7 @@ export type CardHint = {
   value: number;
 };
 
-export type CardLink = { team: number; zone: "monsters" | "spells"; sequence: number };
+type CardLink = { team: number; zone: "monsters" | "spells"; sequence: number };
 
 export type FieldCard = {
   code?: number;

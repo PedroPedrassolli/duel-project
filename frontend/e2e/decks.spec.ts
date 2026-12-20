@@ -100,59 +100,80 @@ async function mockDeckApi(page: Page) {
 
 test.beforeEach(async ({ page }) => mockDeckApi(page));
 
-test("mostra o deck em grade, com o resumo por tipo, e valida ao vivo", async ({ page }) => {
+async function rename(page: Page, name: string) {
+  await page.getByRole("button", { name: "Renomear o deck" }).click();
+  await page.getByLabel("Nome do deck").fill(name);
+  await page.getByLabel("Nome do deck").press("Enter");
+}
+
+const cardPanel = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+
+test("mostra o deck em cartas pequenas por tipo, com o resumo, e valida ao vivo", async ({
+  page,
+}) => {
   await page.goto("/decks/7");
 
   await expect(page.getByRole("heading", { level: 1, name: "Heróis" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Main Deck 3", exact: true })).toBeVisible();
-  const main = page.getByRole("list", { name: "Main Deck" });
-  await expect(main.getByRole("listitem")).toHaveCount(2);
-  await expect(main.getByRole("listitem").first()).toContainText("Mago Negro");
-  await expect(main.getByRole("listitem").first()).toContainText("×2");
+  await expect(page.getByRole("heading", { name: "Main Deck 3 · Extra Deck 1" })).toBeVisible();
+  const monsters = page.getByRole("list", { name: "Monstros 2" });
+  const spells = page.getByRole("list", { name: "Magias 1" });
+  await expect(monsters.getByRole("listitem")).toHaveCount(1);
+  await expect(monsters.getByRole("button", { name: "Mago Negro (2 cópias)" })).toBeVisible();
+  await expect(spells).toContainText("Pote da Ganância");
   const summary = page.getByRole("list", { name: "Monstros, magias e armadilhas" });
-  await expect(summary.getByRole("listitem")).toHaveText(["2 monstros", "1 magia", "0 armadilhas"]);
-  const [monster, spell] = await main.getByRole("listitem").evaluateAll((items) =>
-    items.map((item) => ({
-      group: item.classList.contains("group-start"),
-      top: item.getBoundingClientRect().top,
-    })),
-  );
-  expect(monster?.group).toBe(false);
-  expect(spell?.group).toBe(true);
-  expect(spell?.top ?? 0).toBeGreaterThan(monster?.top ?? 0);
+  await expect(summary.getByRole("listitem")).toHaveText([
+    "2 monstros",
+    "1 magia",
+    "0 armadilhas",
+    "1 no Extra",
+  ]);
+  const top = (list: typeof spells) => list.evaluate((item) => item.getBoundingClientRect().top);
+  expect(await top(spells)).toBeGreaterThan(await top(monsters));
+  await expect(page.getByText("2 problemas", { exact: true })).toBeVisible();
   const problems = page.getByRole("list", { name: "Problemas do deck" });
   await expect(problems).toContainText("O Main Deck precisa ter de 40 a 60 cartas (tem 3).");
   await expect(problems).toContainText("Pote da Ganância está proibida.");
 
-  await page.getByRole("button", { name: "Pôr mais uma cópia de Mago Negro" }).click();
-  await expect(page.getByRole("heading", { name: "Main Deck 4", exact: true })).toBeVisible();
+  await monsters.getByRole("button", { name: /^Mago Negro/ }).click();
+  const panel = cardPanel(page, "Mago Negro");
+  await expect(panel).toContainText("Nível 7 · ATK 2500 / DEF 2100.");
+  await expect(panel).toContainText("Você tem 3. No deck: 2.");
+  await panel.getByRole("button", { name: "Pôr mais uma" }).click();
+  await expect(page.getByRole("heading", { name: "Main Deck 4 · Extra Deck 1" })).toBeVisible();
   await expect(summary.getByRole("listitem").first()).toHaveText("3 monstros");
   await expect(problems).toContainText("(tem 4)");
+  await expect(panel.getByRole("button", { name: "Pôr mais uma" })).toBeDisabled();
+  await expect(panel).toContainText("Já tem 3 no deck.");
 
-  await expect(page.getByRole("heading", { name: "Extra Deck 1", exact: true })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Extra Deck" })).toContainText(
+  await expect(page.getByRole("list", { name: "Extra 1" })).toContainText(
     "Elemental HERO Flame Wingman",
   );
-
   await expectAccessible(page);
 });
 
-test("marca Destiny, tira uma cópia e salva", async ({ page }) => {
+test("renomeia, marca Destiny, tira uma cópia e salva; o Salvo não parece clicável", async ({
+  page,
+}) => {
   let saved: { name: string; cards: unknown[] } | undefined;
   page.on("request", (request) => {
     if (request.method() === "PATCH") saved = request.postDataJSON();
   });
   await page.goto("/decks/7");
-  await page.getByLabel("Nome do deck").fill("Heróis do Jaden");
-  await page.getByRole("listitem").filter({ hasText: "Mago Negro" }).getByLabel("Destiny").check();
+  await rename(page, "Heróis do Jaden");
+  await expect(page.getByRole("heading", { level: 1, name: "Heróis do Jaden" })).toBeVisible();
   await page
-    .getByRole("listitem")
-    .filter({ hasText: "Mago Negro" })
-    .getByRole("button", { name: "Tirar uma cópia de Mago Negro" })
+    .getByRole("region", { name: "Deck", exact: true })
+    .getByRole("button", { name: /^Mago Negro/ })
     .click();
+  const panel = cardPanel(page, "Mago Negro");
+  await panel.getByLabel("Destiny").check();
+  await expect(page.getByRole("button", { name: "Mago Negro (2 cópias, Destiny)" })).toBeVisible();
+  await panel.getByRole("button", { name: "Tirar uma" }).click();
   await page.getByRole("button", { name: "Salvar" }).click();
 
-  await expect(page.getByRole("button", { name: "Salvo" })).toBeDisabled();
+  const done = page.getByRole("button", { name: "Salvo" });
+  await expect(done).toBeDisabled();
+  expect(await done.evaluate((button) => getComputedStyle(button).backgroundImage)).toBe("none");
   await expect(page.getByRole("status").filter({ hasText: "Deck salvo." })).toBeAttached();
   expect(saved?.name).toBe("Heróis do Jaden");
   expect(saved?.cards).toEqual([
@@ -220,18 +241,21 @@ test("escolhe o verso do deck: cores livres, personagem só depois de vencido (G
 
 test("tirar uma cópia sem querer: Desfazer volta o deck como estava", async ({ page }) => {
   await page.goto("/decks/7");
-  const main = page.getByRole("list", { name: "Main Deck" });
-  const magician = main.getByRole("listitem").filter({ hasText: "Mago Negro" });
-  await magician.getByLabel("Destiny").check();
-  await magician.getByRole("button", { name: "Tirar uma cópia de Mago Negro" }).click();
-  await magician.getByRole("button", { name: "Tirar uma cópia de Mago Negro" }).click();
-  await expect(magician).toHaveCount(0);
+  const monsters = page.getByRole("list", { name: /^Monstros \d/ });
+  await monsters.getByRole("button", { name: /^Mago Negro/ }).click();
+  const panel = cardPanel(page, "Mago Negro");
+  await panel.getByLabel("Destiny").check();
+  await panel.getByRole("button", { name: "Tirar uma" }).click();
+  await panel.getByRole("button", { name: "Tirar uma" }).click();
+  await expect(monsters).toHaveCount(0);
+  await expect(panel).toContainText("No deck: 0.");
   await expect(
     page.getByRole("status").filter({ hasText: "Saiu uma cópia de Mago Negro." }),
   ).toBeAttached();
 
   await page.getByRole("button", { name: "Desfazer: voltar Mago Negro para o deck" }).click();
-  await expect(magician.getByLabel("Destiny")).toBeChecked();
+  await expect(page.getByRole("button", { name: "Mago Negro (1 cópia, Destiny)" })).toBeVisible();
+  await expect(panel.getByLabel("Destiny")).toBeChecked();
   await expect(page.getByRole("button", { name: /^Desfazer/ })).toHaveCount(0);
   await expectAccessible(page);
 });
@@ -240,7 +264,7 @@ test("sair do deck com mudança sem salvar pergunta antes, e salvo não pergunta
   page,
 }) => {
   await page.goto("/decks/7");
-  await page.getByLabel("Nome do deck").fill("Heróis do Jaden");
+  await rename(page, "Heróis do Jaden");
   const topbar = page.getByRole("navigation", { name: "Principal" });
   await topbar.getByRole("link", { name: "Coleção" }).click();
 
@@ -249,18 +273,26 @@ test("sair do deck com mudança sem salvar pergunta antes, e salvo não pergunta
   await expectAccessible(page);
   await ask.getByRole("button", { name: "Continuar editando" }).click();
   await expect(page).toHaveURL("/decks/7");
-  await expect(page.getByLabel("Nome do deck")).toHaveValue("Heróis do Jaden");
+  await expect(page.getByRole("heading", { level: 1, name: "Heróis do Jaden" })).toBeVisible();
 
   await topbar.getByRole("link", { name: "Coleção" }).click();
   await ask.getByRole("button", { name: "Sair sem salvar" }).click();
   await expect(page).toHaveURL("/colecao");
 
   await page.goto("/decks/7");
-  await page.getByLabel("Nome do deck").fill("Heróis do Jaden");
+  await rename(page, "Heróis do Jaden");
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect(page.getByRole("button", { name: "Salvo" })).toBeDisabled();
   await topbar.getByRole("link", { name: "Coleção" }).click();
   await expect(page).toHaveURL("/colecao");
+});
+
+test("renomear com o nome vazio volta para o nome salvo", async ({ page }) => {
+  await page.goto("/decks/7");
+  await rename(page, "   ");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Heróis" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salvo" })).toBeDisabled();
 });
 
 test("avisa do deck que não existe", async ({ page }) => {
@@ -368,59 +400,114 @@ test("importa uma lista e mostra o que ficou de fora", async ({ page }) => {
   );
 });
 
-test("exporta o deck salvo e apaga depois de confirmar", async ({ page }) => {
+test("exporta o deck salvo, pede para salvar antes se mudou, e apaga depois de confirmar", async ({
+  page,
+}) => {
   await page.goto("/decks/7");
-  await expect(page.getByRole("link", { name: "Exportar .ydk" })).toHaveAttribute(
+  await page.getByRole("button", { name: "Exportar" }).click();
+  const dialog = page.getByRole("dialog", { name: "Exportar o deck" });
+  await expect(dialog.getByRole("link", { name: "Exportar .ydk" })).toHaveAttribute(
     "href",
     "/api/decks/7/export.ydk",
   );
-  await expect(page.getByRole("link", { name: "Exportar texto" })).toHaveAttribute(
+  await expect(dialog.getByRole("link", { name: "Exportar texto" })).toHaveAttribute(
     "href",
     "/api/decks/7/export.txt",
   );
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+
+  await rename(page, "Heróis 2");
+  await page.getByRole("button", { name: "Exportar" }).click();
+  await expect(dialog).toContainText("Salve o deck antes de exportar");
+  await expect(dialog.getByRole("link")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByRole("button", { name: "Salvo" })).toBeDisabled();
 
   await page.getByRole("button", { name: "Apagar deck" }).click();
   await page.getByRole("button", { name: "Confirmar: apagar o deck" }).click();
   await expect(page).toHaveURL("/decks");
 });
 
-test("põe cartas do baú no deck, até 3 cópias, e mostra o detalhe", async ({ page }) => {
+test("Testar mão sorteia 5 cartas do Main Deck, de novo quando pedir; com menos de 5, diz por quê", async ({
+  page,
+}) => {
+  await page.goto("/decks/7");
+  const test = page.getByRole("button", { name: "Testar mão" });
+  await expect(test).toBeDisabled();
+  await expect(test).toHaveAccessibleDescription(
+    "Para testar a mão, ponha pelo menos 5 cartas no Main Deck.",
+  );
+
+  await page.route("**/api/decks/7", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          ...deck,
+          cards: [
+            { card_id: 1, section: "main", quantity: 3, destiny: false },
+            { card_id: 2, section: "main", quantity: 1, destiny: false },
+            { card_id: 4, section: "main", quantity: 2, destiny: false },
+            { card_id: 3, section: "extra", quantity: 1, destiny: false },
+          ],
+        },
+      },
+    }),
+  );
+  await page.reload();
+  await test.click();
+  const dialog = page.getByRole("dialog", { name: "Testar mão" });
+  const names = ["Mago Negro", "Pote da Ganância", "Força Espelho"];
+  const first = dialog.getByRole("list", { name: "Mão 1" }).getByRole("listitem");
+  await expect(first).toHaveCount(5);
+  for (const text of await first.allTextContents()) {
+    expect(names.some((name) => text.startsWith(name))).toBe(true);
+  }
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Sortear de novo" }).click();
+  const second = dialog.getByRole("list", { name: "Mão 2" }).getByRole("listitem");
+  await expect(second).toHaveCount(5);
+  for (const text of await second.allTextContents()) {
+    expect(names.some((name) => text.startsWith(name))).toBe(true);
+  }
+});
+
+test("toca nas cartas do baú para pôr no deck, até 3 cópias, e lê a carta inteira", async ({
+  page,
+}) => {
   await page.goto("/decks/7");
   const chest = page.getByRole("region", { name: "Baú" });
   await expect(chest.getByRole("status")).toHaveText("3 cartas");
 
-  await chest.getByRole("button", { name: "Pôr Mago Negro no Main Deck" }).click();
-  await expect(page.getByRole("heading", { name: "Main Deck 4", exact: true })).toBeVisible();
-  const magician = chest.getByRole("listitem").filter({ hasText: "Mago Negro" });
-  await expect(magician).toContainText("Tenho 3");
-  await expect(magician).toContainText("No deck 3");
-  await expect(chest.getByRole("button", { name: "Pôr Mago Negro no Main Deck" })).toBeDisabled();
-  await expect(magician).toContainText("Já tem 3 no deck.");
+  await chest.getByRole("button", { name: /^Mago Negro/ }).click();
+  const magician = cardPanel(page, "Mago Negro");
+  await magician.getByRole("button", { name: "Pôr mais uma" }).click();
+  await expect(page.getByRole("heading", { name: "Main Deck 4 · Extra Deck 1" })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Pôr mais uma cópia de Mago Negro" }),
-  ).toBeDisabled();
+    chest.getByRole("button", { name: "Mago Negro (você tem 3, 3 no deck)" }),
+  ).toBeVisible();
+  await expect(magician.getByRole("button", { name: "Pôr mais uma" })).toBeDisabled();
+  await expect(magician).toContainText("Já tem 3 no deck.");
 
-  await chest
-    .getByRole("button", { name: "Pôr Elemental HERO Flame Wingman no Extra Deck" })
-    .click();
-  await expect(page.getByRole("heading", { name: "Extra Deck 2", exact: true })).toBeVisible();
+  await chest.getByRole("button", { name: /^Elemental HERO Flame Wingman/ }).click();
+  const wingman = cardPanel(page, "Elemental HERO Flame Wingman");
+  await wingman.getByRole("button", { name: "Pôr mais uma" }).click();
+  await expect(page.getByRole("heading", { name: "Main Deck 4 · Extra Deck 2" })).toBeVisible();
 
   await chest.getByRole("button", { name: /^Mago Negro/ }).click();
+  await magician.getByRole("button", { name: "Ler a carta" }).click();
   const detail = page.getByRole("dialog", { name: "Mago Negro" });
   await expect(detail.getByRole("heading", { level: 2, name: "Mago Negro" })).toBeVisible();
-  await expect(detail).toContainText("Você tem 3. No deck: 3.");
-  await expect(detail.getByRole("button", { name: "Pôr no Main Deck" })).toBeDisabled();
-  await detail.getByRole("button", { name: "Tirar uma cópia" }).click();
-  await expect(detail).toContainText("Você tem 3. No deck: 2.");
-  await expect(detail.getByRole("button", { name: "Pôr no Main Deck" })).toBeEnabled();
-  await detail.getByLabel("Destiny").check();
-  await expect(
-    page
-      .getByRole("list", { name: "Main Deck" })
-      .getByRole("listitem")
-      .first()
-      .getByLabel("Destiny"),
-  ).toBeChecked();
+  await expect(detail).toContainText("The ultimate wizard.");
+  await detail.getByRole("button", { name: "Fechar" }).click();
+
+  await magician.getByRole("button", { name: "Tirar uma" }).click();
+  await expect(magician).toContainText("Você tem 3. No deck: 2.");
+  await expect(magician.getByRole("button", { name: "Pôr mais uma" })).toBeEnabled();
+  await magician.getByLabel("Destiny").check();
+  await expect(page.getByRole("button", { name: "Mago Negro (2 cópias, Destiny)" })).toBeVisible();
 
   await expectAccessible(page);
 });
@@ -442,7 +529,9 @@ test("a carta nova aparece marcada, dá para ver só as novas, e ela deixa de se
   const wingman = chest.getByRole("listitem").filter({ hasText: "Elemental HERO Flame Wingman" });
   await expect(wingman).toContainText("Nova");
   await chest.getByRole("button", { name: /^Elemental HERO Flame Wingman/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).click();
+  await cardPanel(page, "Elemental HERO Flame Wingman")
+    .getByRole("button", { name: "Fechar" })
+    .click();
   await expect(wingman).not.toContainText("Nova");
   await expect(chest.getByRole("status")).toHaveText("1 carta");
   expect(seen).toEqual([{ card_ids: [3] }]);
@@ -469,35 +558,38 @@ test("o baú mostra também as cartas que o jogador não tem, se pedir", async (
 
   await expect(chest.getByRole("status")).toHaveText("4 cartas");
   const mirror = chest.getByRole("listitem").filter({ hasText: "Força Espelho" });
-  await expect(mirror).toContainText("Tenho 0");
-  await expect(mirror).not.toContainText("No deck");
+  await expect(mirror).toContainText("você tem 0");
+  await expect(mirror).not.toContainText("no deck");
 });
 
 test("arrasta carta do baú para o Main e uma linha do deck de volta para o baú", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
   await page.goto("/decks/7");
   const chest = page.getByRole("region", { name: "Baú" });
 
   const deckPanel = page.getByRole("region", { name: "Deck", exact: true });
 
   await chest.getByRole("listitem").filter({ hasText: "Mago Negro" }).dragTo(deckPanel);
-  await expect(page.getByRole("heading", { name: "Main Deck 4", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Main Deck 4 · Extra Deck 1" })).toBeVisible();
   await chest
     .getByRole("listitem")
     .filter({ hasText: "Elemental HERO Flame Wingman" })
     .dragTo(deckPanel);
-  await expect(page.getByRole("heading", { name: "Extra Deck 2", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Main Deck 4 · Extra Deck 2" })).toBeVisible();
 
   await page
-    .getByRole("list", { name: "Main Deck" })
+    .getByRole("list", { name: /^Magias \d/ })
     .getByRole("listitem")
     .filter({ hasText: "Pote da Ganância" })
     .dragTo(chest);
-  await expect(page.getByRole("heading", { name: "Main Deck 3", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Main Deck 3 · Extra Deck 2" })).toBeVisible();
 });
 
-test("no celular, Deck e Baú ficam em abas e a do deck conta o Main", async ({ page }) => {
+test("no celular, Deck e Baú ficam em abas, a do deck conta o Main e a carta abre por baixo", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/decks/7");
   const deckPanel = page.getByRole("region", { name: "Deck", exact: true });
@@ -510,14 +602,23 @@ test("no celular, Deck e Baú ficam em abas e a do deck conta o Main", async ({ 
   await expect(chest).toBeVisible();
   await expect(deckPanel).toBeHidden();
 
-  await chest.getByRole("button", { name: "Pôr Mago Negro no Main Deck" }).click();
+  await chest.getByRole("button", { name: /^Mago Negro/ }).click();
+  const panel = cardPanel(page, "Mago Negro");
+  await expect(panel).toBeInViewport();
+  const sheet = await panel.boundingBox();
+  const tabbar = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
+  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThanOrEqual((tabbar?.y ?? 0) + 1);
+  await panel.getByRole("button", { name: "Pôr mais uma" }).click();
   await expect(tabs.getByRole("button", { name: "Deck 4" })).toHaveAttribute(
     "aria-pressed",
     "false",
   );
   await tabs.getByRole("button", { name: "Deck 4" }).click();
-  await expect(page.getByRole("heading", { name: "Main Deck 4", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Salvar" })).toBeInViewport();
+  await expect(deckPanel.getByRole("button", { name: "Mago Negro (3 cópias)" })).toBeVisible();
+  const columns = await deckPanel
+    .getByRole("list", { name: /^Monstros/ })
+    .evaluate((list) => getComputedStyle(list).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(5);
 
   await expectAccessible(page);
 });

@@ -10,6 +10,7 @@ export function DuelSettings(props: {
   onSelfChain: (value: boolean) => void;
   chooseOrder: boolean;
   onChooseOrder: (value: boolean) => void;
+  shortcuts?: { on: boolean; onChange: (value: boolean) => void };
 }) {
   return (
     <div className="duel-settings">
@@ -55,6 +56,23 @@ export function DuelSettings(props: {
         <option value="auto">Automática</option>
         <option value="choose">Eu escolho</option>
       </select>
+      {props.shortcuts && (
+        <>
+          <label htmlFor="duel-shortcuts">Atalhos do teclado</label>
+          <select
+            id="duel-shortcuts"
+            value={props.shortcuts.on ? "on" : "off"}
+            aria-describedby="duel-shortcuts-hint"
+            onChange={(event) => props.shortcuts?.onChange(event.target.value === "on")}
+          >
+            <option value="on">Ligados</option>
+            <option value="off">Desligados</option>
+          </select>
+          <p id="duel-shortcuts-hint" className="hint">
+            Espaço faz a ação principal da vez, e Esc fecha a carta aberta.
+          </p>
+        </>
+      )}
     </div>
   );
 }

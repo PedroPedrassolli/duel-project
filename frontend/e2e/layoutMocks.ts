@@ -527,6 +527,19 @@ const LONG_CHAIN = {
   },
 };
 
+const PLACE_PROMPT = {
+  ...MATCH,
+  view: {
+    ...MATCH.view,
+    prompt: {
+      type: "select_place",
+      player: 0,
+      count: 1,
+      flag: 0xffffffff & ~(1 << 0) & ~(1 << 1) & ~(1 << 4),
+    },
+  },
+};
+
 export const STATES: OpenState[] = [
   {
     name: "Fim do duelo com o resultado aberto",
@@ -549,6 +562,15 @@ export const STATES: OpenState[] = [
     overrides: { "/api/matches/5": LONG_CHAIN },
     open: (page) =>
       expect(page.getByRole("list", { name: /^Corrente com 9 elos/ }).first()).toBeVisible(),
+  },
+  {
+    name: "Duelo escolhendo a zona na mesa",
+    path: "/duelo/5",
+    overrides: { "/api/matches/5": PLACE_PROMPT },
+    open: async (page) => {
+      await page.getByRole("button", { name: "Ver a mesa" }).click();
+      await expect(page.getByRole("button", { name: /\(sugerida\)$/ })).toBeVisible();
+    },
   },
   {
     name: "Deck com o baú aberto",

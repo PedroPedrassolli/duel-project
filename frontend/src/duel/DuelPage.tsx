@@ -45,6 +45,7 @@ import { TurnActions } from "./TurnActions.tsx";
 import { TurnBar } from "./TurnBar.tsx";
 import { DuelMenu } from "./DuelMenu.tsx";
 import { turnBar } from "./turnBar.ts";
+import { zonePick } from "./zonePick.ts";
 import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
 
 const SIDE_COLUMN_LAYOUT = "(width >= 72rem), (orientation: landscape) and (height < 30rem)";
@@ -216,6 +217,7 @@ export function DuelPage() {
         short={short}
       />
     );
+  const zones = zonePick(prompt);
   const boardProps = {
     view: state.view,
     names,
@@ -226,6 +228,12 @@ export function DuelPage() {
     onCardAt: (place: string, code: number) => {
       if (byPlace.has(place)) setActing({ place, code, seq: state.seq });
       else setSelected(code);
+    },
+    zones,
+    onZone: (place: string) => {
+      const zone = zones?.free.get(place);
+      if (zone && !answer.isPending)
+        common.onAnswer({ places: [zone.player, zone.location, zone.sequence] });
     },
     finished: !live,
     playNote: move

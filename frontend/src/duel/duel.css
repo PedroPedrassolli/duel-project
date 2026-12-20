@@ -417,6 +417,34 @@ button.pile {
   box-shadow: 0 0 0.85rem rgb(114 98 226 / 0.6);
 }
 
+.zone[data-free] {
+  border: 2px solid var(--color-primary);
+  box-shadow: inset 0 0 0.75rem rgb(114 98 226 / 0.45);
+}
+
+.zone[data-suggested] {
+  border-style: double;
+  border-width: 4px;
+  background: rgb(114 98 226 / 0.28);
+}
+
+.zone-pick {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zone-pick:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 [data-target] > .card,
 .pile[data-target],
 .pile-banished[data-target] {

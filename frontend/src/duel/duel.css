@@ -73,6 +73,11 @@
   background: radial-gradient(120% 90% at 50% 55%, #1a1a45 0%, #0b0d22 60%, #05060f 100%);
 }
 
+.board.offline {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
 .board-terrain {
   position: absolute;
   inset: 0;

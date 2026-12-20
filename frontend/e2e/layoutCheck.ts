@@ -155,8 +155,9 @@ export function boxProblems(page: Page) {
       if (lines.length === 0 && !isControl) continue;
       const box = lines.length > 0 ? union(lines) : element.getBoundingClientRect();
       const sideways = upTo(element, null).slice(1).some(scrollsSideways);
-      if (!sideways && (box.left < -1 || box.right > width + 1))
-        found.add(`fora da tela: ${name(element)}`);
+      const onScreen = visiblePart(element, box);
+      const offScreen = onScreen.width > 0 && (onScreen.left < -1 || onScreen.right > width + 1);
+      if (!sideways && offScreen) found.add(`fora da tela: ${name(element)}`);
 
       const decorative = element.closest("[aria-hidden='true']") !== null;
       if (lines.length > 0) {

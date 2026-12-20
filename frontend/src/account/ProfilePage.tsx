@@ -27,6 +27,12 @@ import { InstallApp } from "../install/InstallApp.tsx";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { Choices } from "../catalog/Choices.tsx";
+import { useCardLanguage } from "../catalog/language.ts";
+import type { Language } from "../catalog/cards.ts";
+import { MOTIONS, useMotion, type Motion } from "../duel/motionSetting.ts";
+import { useMatchList, type MatchSummary } from "../duel/api.ts";
+import { RESULTS } from "../duel/replays.ts";
 
 const AGE_GROUPS = { "13-17": "13 a 17 anos", "18+": "18 anos ou mais" };
 
@@ -48,6 +54,7 @@ export function ProfilePage() {
   });
   const profile = useProfile(Boolean(user));
   const history = useDpHistory(Boolean(user));
+  const matches = useMatchList("", Boolean(user));
   const form = useFirstErrorFocus(destroy.error);
 
   if (destroy.isSuccess) {
@@ -72,7 +79,7 @@ export function ProfilePage() {
   }
   const fields = destroy.error instanceof ApiError ? destroy.error.fields : {};
 
-  if (profile.isPending || history.isPending) {
+  if (profile.isPending || history.isPending || matches.isPending) {
     return (
       <main className="page profile-page">
         <h1>Meu perfil</h1>
@@ -87,9 +94,16 @@ export function ProfilePage() {
       <h1>Meu perfil</h1>
       <ProfileHead user={user} profile={profile.data} />
       <LoadError what="o perfil" query={profile} />
+      {profile.data && <ProfileNumbers user={user} profile={profile.data} />}
+      {profile.data && (
+        <DuelRecord
+          profile={profile.data}
+          recent={matches.data?.pages[0]?.data.slice(0, 3) ?? []}
+        />
+      )}
+      <Preferences />
       {profile.data && (
         <>
-          <DuelRecord profile={profile.data} />
           <Progress profile={profile.data} />
           <DpHistory history={history} />
         </>
@@ -108,8 +122,6 @@ export function ProfilePage() {
             <dt>Faixa de idade</dt>
             <dd>{AGE_GROUPS[user.age_group]}</dd>
           </dl>
-          <LogOutButton />
-          <InstallApp />
         </div>
         <div>
           <h3>Seus dados</h3>
@@ -178,6 +190,59 @@ function LogOutButton() {
   );
 }
 
+function Preferences() {
+  const [motion, setMotion] = useMotion();
+  const [language, setLanguage] = useCardLanguage();
+  return (
+    <section
+      aria-labelledby="perfil-preferencias"
+      className="profile-section profile-half profile-preferences"
+    >
+      <h2 id="perfil-preferencias">Preferências</h2>
+      <Choices
+        name="profile-motion"
+        title="Animações do duelo"
+        value={motion}
+        options={Object.fromEntries(MOTIONS)}
+        onChange={(value) => setMotion(value as Motion)}
+      />
+      <Choices
+        name="profile-language"
+        title="Idioma das cartas"
+        value={language}
+        options={{ pt: "Português", en: "Inglês" }}
+        onChange={(value) => setLanguage(value as Language)}
+      />
+      <LogOutButton />
+      <InstallApp />
+    </section>
+  );
+}
+
+function ProfileNumbers({ user, profile }: { user: User; profile: Profile }) {
+  const { record, collection } = profile;
+  return (
+    <dl className="profile-numbers">
+      <div>
+        <dt>Vitórias</dt>
+        <dd>{formatNumber(record.player.wins + record.character.wins)}</dd>
+      </div>
+      <div>
+        <dt>Derrotas</dt>
+        <dd>{formatNumber(record.player.losses + record.character.losses)}</dd>
+      </div>
+      <div className="profile-numbers-dp">
+        <dt>DP</dt>
+        <dd>{formatNumber(user.dp)}</dd>
+      </div>
+      <div>
+        <dt>Cartas</dt>
+        <dd>{formatNumber(collection.owned)}</dd>
+      </div>
+    </dl>
+  );
+}
+
 function ProfileHead(props: { user: User; profile: Profile | undefined }) {
   const { user, profile } = props;
   const [choosing, setChoosing] = useState(false);
@@ -188,7 +253,6 @@ function ProfileHead(props: { user: User; profile: Profile | undefined }) {
       <p className="profile-name">{user.nickname}</p>
       <p className="profile-chips">
         <span className="level-chip">Nível {user.level}</span>
-        <span className="wallet-chip">{formatNumber(user.dp)} DP</span>
       </p>
       {profile && (
         <div className="profile-more">
@@ -267,11 +331,11 @@ function AvatarDialog(props: { open: boolean; user: User; profile: Profile; onCl
   );
 }
 
-function DuelRecord({ profile }: { profile: Profile }) {
+function DuelRecord({ profile, recent }: { profile: Profile; recent: MatchSummary[] }) {
   const { record } = profile;
   const totals = duelTotals(record);
   return (
-    <section aria-labelledby="perfil-duelos" className="profile-section">
+    <section aria-labelledby="perfil-duelos" className="profile-section profile-half">
       <h2 id="perfil-duelos">Duelos</h2>
       {totals.duels === 0 ? (
         <p>
@@ -285,7 +349,7 @@ function DuelRecord({ profile }: { profile: Profile }) {
               <dd>{formatNumber(totals.duels)}</dd>
             </div>
             <div>
-              <dt>Vitórias</dt>
+              <dt>Taxa de vitórias</dt>
               <dd>{totals.rate}%</dd>
             </div>
             <div>
@@ -305,6 +369,28 @@ function DuelRecord({ profile }: { profile: Profile }) {
             <li>Contra jogadores: {results(record.player)}</li>
             <li>Contra personagens: {results(record.character)}</li>
           </ul>
+          {recent.length > 0 && (
+            <ul className="profile-recent" aria-label="Últimos duelos">
+              {recent.map((match) => (
+                <li key={match.id}>
+                  <span className={`result-tag result-${match.result}`}>
+                    {RESULTS[match.result]}
+                  </span>
+                  <span className="profile-recent-text">
+                    contra {match.opponent.nickname}
+                    <span className="hint">{moment(match.finished_at)}</span>
+                  </span>
+                  <Link
+                    className="cta secondary"
+                    to={`/duelo/${match.id}/replay`}
+                    aria-label={`Replay do duelo contra ${match.opponent.nickname}`}
+                  >
+                    Replay
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
           <p>
             <Link to="/replays">Ver os replays dos últimos 7 dias</Link>
           </p>
@@ -363,11 +449,11 @@ function DpHistory({ history }: { history: ReturnType<typeof useDpHistory> }) {
         {rows.map((row) => (
           <li key={row.id}>
             <span>
-              <strong>
+              <strong className={row.amount > 0 ? "dp-up" : "dp-down"}>
                 {row.amount > 0 ? "+" : ""}
                 {formatNumber(row.amount)} DP
               </strong>
-              : {LEDGER[row.reason] ?? row.reason}
+              <span className="visually-hidden">:</span> {LEDGER[row.reason] ?? row.reason}
               {row.note && ` (${row.note})`}
             </span>
             <span className="hint">

@@ -44,6 +44,26 @@ const EMPTY = {
   characters: { beaten: 0, total: 14, cards: [] },
 };
 
+const duel = (id: number, result: string, nickname: string) => ({
+  id,
+  result,
+  finish_reason: "duel",
+  win_reason: null,
+  seconds: 600,
+  deck: "Heróis",
+  dp: 100,
+  team: 0,
+  finished_at: "2026-11-28T14:20:00Z",
+  opponent: { nickname },
+});
+
+const MATCHES = [
+  duel(31, "win", "Syrus"),
+  duel(30, "loss", "KaibaFan"),
+  duel(29, "draw", "Chumley"),
+  duel(28, "win", "Bastion"),
+];
+
 const movement = (id: number, amount: number, reason: string, note: string | null = null) => ({
   id,
   amount,
@@ -56,6 +76,9 @@ const movement = (id: number, amount: number, reason: string, note: string | nul
 async function mockProfile(page: Page, profile: unknown, empty = false) {
   const avatars: unknown[] = [];
   await page.route("**/api/me/profile", (route) => route.fulfill({ json: { data: profile } }));
+  await page.route("**/api/matches**", (route) =>
+    route.fulfill({ json: { data: empty ? [] : MATCHES, meta: { next: null, keep_days: 7 } } }),
+  );
   await page.route("**/api/me/dp**", (route) => {
     const before = new URL(route.request().url()).searchParams.get("before");
     if (empty) return route.fulfill({ json: { data: [], meta: { next: null } } });
@@ -92,8 +115,22 @@ test("o perfil mostra o nível, os duelos, o progresso, o extrato e a conta", as
   await expect(page.getByText("Membro desde 08/11/2026")).toBeVisible();
   await expect(page.getByText("150 DP de duelos para o nível 3")).toBeVisible();
 
+  await expect(page.locator(".profile-numbers > div")).toHaveText([
+    "Vitórias5",
+    "Derrotas3",
+    "DP1.234",
+    "Cartas120",
+  ]);
+
   const duels = page.getByRole("region", { name: "Duelos" });
   await expect(duels.getByText("56%")).toBeVisible();
+  const recent = duels.getByRole("list", { name: "Últimos duelos" }).getByRole("listitem");
+  await expect(recent).toHaveCount(3);
+  await expect(recent.nth(1)).toContainText("Derrotacontra KaibaFan");
+  await expect(duels.getByRole("link", { name: "Replay do duelo contra Syrus" })).toHaveAttribute(
+    "href",
+    "/duelo/31/replay",
+  );
   await expect(duels.getByText("Contra jogadores: 3 vitórias, 1 derrota e 1 empate")).toBeVisible();
   await expect(
     duels.getByText("Contra personagens: 2 vitórias, 2 derrotas e 0 empates"),
@@ -217,4 +254,35 @@ test("troca o avatar entre os liberados, e o topo muda na hora", async ({ page }
   });
   expect(fit).toEqual({ round: "50%", wider: true, centered: true });
   expect(chosen).toEqual(["blue", "character:chumley"]);
+});
+
+test("as preferências de animação e de idioma ficam no perfil e continuam depois de recarregar", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockProfile(page, PROFILE);
+  await page.goto("/perfil");
+
+  const preferences = page.getByRole("region", { name: "Preferências" });
+  await expect(preferences.getByRole("radio", { name: "Normais" })).toBeChecked();
+  await preferences.getByRole("radio", { name: "Rápidas" }).check();
+  await preferences.getByRole("radio", { name: "Inglês" }).check();
+  await page.reload();
+  await expect(preferences.getByRole("radio", { name: "Rápidas" })).toBeChecked();
+  await expect(preferences.getByRole("radio", { name: "Inglês" })).toBeChecked();
+  await expect(preferences.getByRole("button", { name: "Sair da conta" })).toBeVisible();
+
+  const duels = await page.getByRole("region", { name: "Duelos" }).boundingBox();
+  const side = await preferences.boundingBox();
+  expect(Math.round(side?.y ?? 0)).toBe(Math.round(duels?.y ?? 0));
+  const tops = () =>
+    page
+      .locator(".profile-numbers > div")
+      .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(await tops()).size).toBe(1);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(new Set(await tops()).size).toBe(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expectAccessible(page);
 });

@@ -3836,7 +3836,9 @@ button.danger {
 }
 
 .result-tag {
+  min-width: 4.75rem;
   padding: 0.15rem 0.55rem;
+  text-align: center;
   border-radius: 6px;
   background: rgb(255 255 255 / 0.08);
   font-family: var(--font-title);

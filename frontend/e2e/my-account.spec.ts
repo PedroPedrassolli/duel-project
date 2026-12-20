@@ -11,7 +11,7 @@ test("mostra os dados da conta, o link para baixar e passa no axe", async ({ pag
   await expect(page.getByText("13 a 17 anos")).toBeVisible();
   const main = page.getByRole("main");
   await expect(main.getByText("Nível 2", { exact: true })).toBeVisible();
-  await expect(main.getByText("1.234 DP", { exact: true })).toBeVisible();
+  await expect(page.getByRole("banner").getByText("1.234 DP", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Baixar meus dados" })).toHaveAttribute(
     "href",
     "/api/me/export",

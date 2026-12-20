@@ -1738,6 +1738,54 @@ test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ 
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { places: [0, 4, 2] } }]);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, as zonas livres acendem na mesa, a sugerida vem marcada e tocar nela manda a zona`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const sent = await mockPrompt(page, {
+      type: "select_place",
+      player: 0,
+      count: 1,
+      flag: 0xffffffff & ~(1 << 1) & ~(1 << 3) & ~(1 << 4),
+    });
+    await page.goto("/duelo/5");
+    const dialog = page.getByRole("dialog", { name: "Escolha a zona" });
+    await expect(dialog.getByRole("button", { name: /3ª da esquerda/ })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /2ª da esquerda/ })).toContainText("sugerida");
+    await dialog.getByRole("button", { name: "Ver a mesa" }).click();
+
+    const monsters = page.getByRole("list", { name: "Monstros de JadenYuki" });
+    await expect(monsters.locator("[data-free]")).toHaveCount(3);
+    await expect(monsters.locator("[data-suggested]")).toHaveAttribute("data-place", "0-4-1");
+    await expect(page.locator(".opponent [data-free]")).toHaveCount(0);
+    const suggested = page.getByRole("button", {
+      name: "Sua zona de monstro, 2ª da esquerda (sugerida)",
+    });
+    const zone = await suggested.boundingBox();
+    expect(zone?.width).toBeGreaterThan(30);
+    expect(zone?.height).toBeGreaterThan(30);
+    await page.getByRole("button", { name: "Sua zona de monstro, 5ª da esquerda" }).click();
+    await expect.poll(() => sent).toEqual([{ seq: 3, response: { places: [0, 4, 4] } }]);
+  });
+}
+
+test("escolher duas zonas continua na lista da janela, sem botões na mesa", async ({ page }) => {
+  await mockPrompt(page, {
+    type: "select_place",
+    player: 0,
+    count: 2,
+    flag: 0xffffffff & ~(1 << 1) & ~(1 << 3),
+  });
+  await page.goto("/duelo/5");
+  await page.getByRole("button", { name: "Ver a mesa" }).click();
+  await expect(page.locator(".zone-pick")).toHaveCount(0);
+  await expect(page.locator("[data-free]")).toHaveCount(0);
+});
+
 test("a ordem dos efeitos na corrente (sort_chain) manda a ordem tocada", async ({ page }) => {
   const sent = await mockPrompt(page, {
     type: "sort_chain",

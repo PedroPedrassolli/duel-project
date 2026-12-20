@@ -15,7 +15,12 @@ export function Board(props: Props) {
   const track = props.track ?? true;
   const terrain = terrainImage([mine, theirs], props.cards);
   return (
-    <div className={track ? "board" : "board no-track"}>
+    <div
+      className={["board", track ? "" : "no-track", props.offline ? "offline" : ""]
+        .filter(Boolean)
+        .join(" ")}
+      inert={props.offline}
+    >
       {terrain !== undefined && (
         <div className="board-terrain" aria-hidden="true">
           <img

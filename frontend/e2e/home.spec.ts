@@ -350,12 +350,11 @@ test("no celular, o menu é a barra de abas embaixo, com a aba atual marcada", a
   await expect(page.getByRole("heading", { level: 1, name: "Jogar" })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Jogar" })).toHaveAttribute("aria-current", "page");
   await expect(
-    page.getByRole("main").getByRole("link", { name: /Contra os personagens/ }),
+    page.getByRole("main").getByRole("link", { name: "Ver os personagens" }),
   ).toHaveAttribute("href", "/personagens");
-  await expect(page.getByRole("main").getByRole("link", { name: /Com os amigos/ })).toHaveAttribute(
-    "href",
-    "/salas",
-  );
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Criar ou entrar" }),
+  ).toHaveAttribute("href", "/salas");
   await expectAccessible(page);
 });
 

@@ -313,12 +313,23 @@ test("lista as salas abertas e vai para uma pelo código", async ({ page }) => {
     }),
   );
   await page.goto("/salas");
-  await expect(page.getByRole("link", { name: "Sala de Syrus" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Sala de Syrus", exact: true })).toHaveAttribute(
     "href",
     "/salas/ABC234",
   );
   await expect(page.getByText("Resposta sem limite")).toBeVisible();
   await expect(page.getByText("Duelo de 40 min")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar na sala de Syrus" })).toHaveAttribute(
+    "href",
+    "/salas/ABC234",
+  );
+  const [create, code] = await Promise.all(
+    ["Criar sala", "Entrar com o código"].map((name) =>
+      page.getByRole("region", { name }).boundingBox(),
+    ),
+  );
+  expect(Math.abs((create?.y ?? 0) - (code?.y ?? 0))).toBeLessThan(2);
+  expect(code?.x ?? 0).toBeGreaterThan((create?.x ?? 0) + (create?.width ?? 0) - 1);
   await expectAccessible(page);
 
   await page.getByLabel("Código da sala").fill("abc234");
@@ -408,6 +419,47 @@ async function mockList(page: Page, mine: Room | null, created: unknown[] = []) 
   });
 }
 
+test("o dono fecha a sala pela lista, e quem só entrou sai dela", async ({ page }) => {
+  await mockSession(page, {
+    loggedIn: true,
+    room: { code: "ABC234", owner: true, status: "waiting" },
+  });
+  let mine: Room | null = ROOM;
+  const left: string[] = [];
+  await page.route("**/api/rooms", (route) => route.fulfill({ json: { data: [OPEN], mine } }));
+  await page.route("**/api/rooms/*/leave", (route) => {
+    left.push(new URL(route.request().url()).pathname);
+    mine = null;
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/salas");
+
+  const region = page.getByRole("region", { name: "Sua sala" });
+  await expect(region.getByRole("button", { name: "Sair da sala" })).toHaveCount(0);
+  await region.getByRole("button", { name: "Fechar a sala" }).click();
+  await expect(region).toHaveCount(0);
+  expect(left).toEqual(["/api/rooms/ABC234/leave"]);
+
+  mine = { ...SYRUS_ROOM, players: [...SYRUS_ROOM.players, { ...ME, seat: 1 }] };
+  await page.reload();
+  await region.getByRole("button", { name: "Sair da sala" }).click();
+  await expect(region).toHaveCount(0);
+  expect(left).toHaveLength(2);
+});
+
+test("a sala em duelo não tem o botão de fechar na lista", async ({ page }) => {
+  await mockSession(page, {
+    loggedIn: true,
+    room: { code: "ABC234", owner: true, status: "dueling" },
+  });
+  await mockList(page, { ...ROOM, status: "dueling" });
+  await page.goto("/salas");
+
+  const region = page.getByRole("region", { name: "Sua sala" });
+  await expect(region.getByText("Sua sala está em duelo.")).toBeVisible();
+  await expect(region.getByRole("button", { name: /^(Fechar|Sair)/ })).toHaveCount(0);
+});
+
 test("a sua sala fica no topo da lista, mesmo privada, com o código para copiar", async ({
   page,
   context,
@@ -433,9 +485,10 @@ test("a sua sala fica no topo da lista, mesmo privada, com o código para copiar
     "href",
     "/salas/ABC234",
   );
-  await expect(page.getByRole("region", { name: "Salas abertas" }).getByRole("link")).toHaveText([
-    "Sala de Syrus",
-  ]);
+  await expect(
+    page.getByRole("region", { name: "Salas abertas" }).getByRole("link", { name: /^Sala de/ }),
+  ).toHaveText(["Sala de Syrus"]);
+  await expect(mine.getByText("Sua sala está aberta. Mande o código:")).toBeVisible();
   await expect(page.getByText("Você está na sala ABC234.")).toHaveCount(0);
   await expectAccessible(page);
 

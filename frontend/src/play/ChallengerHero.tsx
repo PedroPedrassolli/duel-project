@@ -6,9 +6,11 @@ import { nextCharacter, rematchCharacter, type Character } from "../characters/a
 export function ChallengerHero({
   characters,
   friends = true,
+  card: showCard = true,
 }: {
   characters: Character[] | undefined;
   friends?: boolean;
+  card?: boolean;
 }) {
   if (!characters) return <div className="home-hero loading" aria-hidden="true" />;
   const next = nextCharacter(characters);
@@ -30,7 +32,7 @@ export function ChallengerHero({
           />
         </span>
       )}
-      {card && (
+      {card && showCard && (
         <span className="hero-card">
           <CardImage
             card={card}

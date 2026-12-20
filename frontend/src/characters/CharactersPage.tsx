@@ -116,7 +116,7 @@ export function CharactersPage() {
           onClose={closeDuel}
         />
       )}
-      {chosen && !asking && (
+      {chosen && !asking && !decks.isLoading && (
         <DeckDialog character={chosen} decks={decks.data} replace={replace} onClose={closeDuel} />
       )}
       {recipeFor && <RecipeDialog character={recipeFor} onClose={() => setRecipeFor(null)} />}

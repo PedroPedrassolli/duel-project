@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
 import { type DeckSummary } from "../decks/api.ts";
-import { deckSizeProblem } from "../decks/deck.ts";
+import { deckSizeProblem, deckStatus } from "../decks/deck.ts";
+import { CardImage } from "../catalog/CardImage.tsx";
 import { startDuel, type Character } from "./api.ts";
 import { PERSONAL } from "../browserData.ts";
 import { readPreference, savePreference } from "../preferences.ts";
@@ -53,9 +54,35 @@ export function DeckDialog(props: {
       aria-labelledby="deck-dialog-title"
       onClose={props.onClose}
     >
-      <h2 id="deck-dialog-title">Duelar contra {props.character.name}</h2>
+      <header className="deck-dialog-head">
+        {props.character.signature && (
+          <span className="deck-dialog-art card-art" aria-hidden="true">
+            <CardImage
+              card={props.character.signature}
+              size="m"
+              width={268}
+              height={391}
+              sizes="34rem"
+              ifMissing="nothing"
+            />
+          </span>
+        )}
+        <h2 id="deck-dialog-title">
+          <span className="hero-kicker">Duelar contra</span>{" "}
+          <span className="deck-dialog-name">{props.character.name}</span>
+        </h2>
+        <button
+          type="button"
+          className="secondary deck-dialog-close"
+          aria-label="Fechar"
+          onClick={() => dialog.current?.close()}
+        >
+          ×
+        </button>
+      </header>
       <p className="hint">
         Deck dele: {props.character.deck}. Sem relógio e sem banlist, dos dois lados.
+        {decks.length > 0 && " Escolha o seu:"}
       </p>
       {props.decks && decks.length === 0 ? (
         <p>
@@ -70,20 +97,30 @@ export function DeckDialog(props: {
             start.mutate();
           }}
         >
-          <div className="form-field">
-            <label htmlFor="character-deck">Seu deck</label>
-            <select
-              id="character-deck"
-              value={chosen}
-              onChange={(event) => setDeckId(event.target.value)}
-            >
-              {decks.map((deck) => (
-                <option key={deck.id} value={deck.id}>
-                  {deck.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <fieldset className="deck-options">
+            <legend className="visually-hidden">Seu deck</legend>
+            {decks.map((deck) => {
+              const status = deckStatus(deck);
+              return (
+                <label key={deck.id} className={status.ok ? "deck-option" : "deck-option short"}>
+                  <input
+                    type="radio"
+                    name="character-deck"
+                    value={deck.id}
+                    checked={chosen === String(deck.id)}
+                    onChange={() => setDeckId(String(deck.id))}
+                  />
+                  <span className="deck-option-text">
+                    <strong>{deck.name}</strong>
+                    <span>{status.sizes}</span>
+                  </span>
+                  <span className="deck-option-status">
+                    {status.ok ? `✓ ${status.label}` : status.label}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
           {duel ? (
             <p id="deck-reason" className="hint">
               Termine o duelo em andamento antes de começar outro.{" "}

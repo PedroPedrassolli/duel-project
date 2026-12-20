@@ -19,6 +19,13 @@ export function RoomCard({ room }: { room: RoomSummary }) {
         <li>{decisionChip(room.decision_seconds)}</li>
         <li>{duelChip(room.duel_minutes)}</li>
       </ul>
+      <Link
+        className="cta room-enter"
+        to={`/salas/${room.code}`}
+        aria-label={`Entrar na sala de ${room.owner}`}
+      >
+        Entrar
+      </Link>
     </li>
   );
 }

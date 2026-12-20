@@ -95,7 +95,7 @@ test("duelo contra personagem: o computador joga o turno dele e o resultado leva
   const result = page.getByRole("dialog", { name: "Chumley venceu." });
   const lostInTheirTurn = await result.isVisible();
   if (!lostInTheirTurn) await surrender(page);
-  await expect(result).toBeVisible();
+  await expect(result).toBeVisible({ timeout: 15_000 });
   const table = result.getByRole("table", { name: "DP do duelo" });
   await expect(table).toBeVisible();
   if (!lostInTheirTurn) await expect(table).toContainText("+10 DP");

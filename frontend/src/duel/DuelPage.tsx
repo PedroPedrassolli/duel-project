@@ -27,16 +27,18 @@ import { withEngineCards } from "./engineCards.ts";
 import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
-import { lastPlay } from "./lastPlay.ts";
+import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { effectReason } from "./effectReason.ts";
 import { cardLabel, type PromptCard } from "./promptParts.ts";
+import { opponentShownCodes } from "./announce.ts";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
 import { useEmoteBubbles } from "./useEmoteBubbles.ts";
 import { lastCoin, lpChanges, useFreshEvents } from "./motion.ts";
-import { useMotion } from "./motionSetting.ts";
+import { useMotion, useShortcuts } from "./motionSetting.ts";
+import { DuelShortcuts } from "./DuelShortcuts.tsx";
 import { promptTitle } from "./PromptPanel.tsx";
 import { DuelSettings } from "./DuelSettings.tsx";
 import { TurnActions } from "./TurnActions.tsx";
@@ -54,6 +56,7 @@ export function DuelPage() {
   const { match, addEmote } = useDuelMatch(id, user?.id);
   const characters = useCharacters(Boolean(match.data?.character));
   const [motion, setMotion] = useMotion();
+  const [shortcuts, setShortcuts] = useShortcuts();
   const playback = usePlayback(match.data, motion);
   const shown = match.data && playback.frame ? shownState(match.data, playback.frame) : match.data;
   const fresh = useFreshEvents(shown?.view.events);
@@ -113,6 +116,8 @@ export function DuelPage() {
   );
   const prompt = live ? state.view.prompt : undefined;
   const play = lastPlay(state.view.events ?? [], state.you);
+  const theirTurn = live && state.view.turn_team !== state.you;
+  const move = theirTurn ? opponentMoveThisTurn(state.view.events ?? [], state.you) : null;
   const byPlace = commandsByPlace(prompt);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
@@ -123,6 +128,7 @@ export function DuelPage() {
   const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,
+    shown: opponentShownCodes(state.view.sides, state.you, state.view.events),
     cards,
     language,
     reason:
@@ -169,6 +175,7 @@ export function DuelPage() {
       onSelfChain={chainSettings.setSelfChain}
       chooseOrder={chainSettings.chooseOrder}
       onChooseOrder={chainSettings.setChooseOrder}
+      shortcuts={sideColumn ? { on: shortcuts, onChange: setShortcuts } : undefined}
     />
   );
   const history = (
@@ -189,6 +196,15 @@ export function DuelPage() {
     offline: Boolean(match.error),
     playback: Boolean(playback.frame),
   });
+  const runMain = () => {
+    const main = bar.main;
+    if (main.kind === "result") setResultClosed(false);
+    else if (main.kind === "skip") playback.skip();
+    else if (main.kind === "all") setAllCommandsSeq(state.seq);
+    else if (main.kind === "respond") setMinimizedSeq(null);
+    else if (main.kind === "phase" && !answer.isPending)
+      common.onAnswer({ command: main.command.command });
+  };
   const chainButton = (short: boolean) =>
     live && (
       <ChainModeButton
@@ -211,6 +227,11 @@ export function DuelPage() {
       else setSelected(code);
     },
     finished: !live,
+    playNote: move
+      ? (describe(move.event, { you: state.you, names, cards, language }) ?? undefined)
+      : undefined,
+    freshPlace: move?.place,
+    offline: Boolean(match.error),
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),
     emotes,
@@ -234,6 +255,9 @@ export function DuelPage() {
   return (
     <main className="page duel-page" ref={page}>
       <h1 className="visually-hidden">Duelo de {names.join(" contra ")}</h1>
+      {sideColumn && shortcuts && (
+        <DuelShortcuts onMain={runMain} onClose={() => setSelected(null)} />
+      )}
       {sideColumn && (
         <DuelBar
           state={state}

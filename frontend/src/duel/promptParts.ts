@@ -26,6 +26,7 @@ export type PromptProps = {
   reason?: string | null;
   chained?: boolean;
   combat?: (card: PromptCard) => string | null;
+  shown?: ReadonlySet<number>;
 };
 
 export function cardLabel(

@@ -3,9 +3,13 @@ import { displayName } from "../catalog/cards.ts";
 import type { FieldCard, HandCard } from "./api.ts";
 import type { Props } from "./boardTypes.ts";
 import { cardHintLabel, cardHintValue } from "./cardHints.ts";
+import { useLongPress } from "./useLongPress.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
+  const press = useLongPress(() => {
+    if (card.code) props.onCard(card.code);
+  });
   const defense = "defense" in card && card.defense;
   if (!card.code) {
     return (
@@ -22,6 +26,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const name = data ? displayName(data, props.language) : `Carta ${code}`;
   const faceDown = "face_down" in card && card.face_down;
   const revealed = "public" in card && card.public;
+  const token = data?.monster_types?.includes("Token") ?? false;
   const hint = "hint" in card ? card.hint : undefined;
   const monster =
     "atk" in card && card.atk !== undefined && data?.card_type === "Monster" ? card : null;
@@ -32,6 +37,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const owner = field.owner === undefined ? undefined : props.names[field.owner];
   const label = [
     name,
+    token && "ficha",
     faceDown && "virada para baixo",
     defense && "em defesa",
     revealed && "revelada",
@@ -54,19 +60,29 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           faceDown && "face-down",
           revealed && "revealed",
           owner && "borrowed",
+          token && "token",
         ]
           .filter(Boolean)
           .join(" ")}
         aria-label={label.filter(Boolean).join(", ")}
-        onClick={() => (props.onCardAt ? props.onCardAt(props.place, code) : props.onCard(code))}
+        {...(props.onCardAt ? press.handlers : {})}
+        onClick={() => {
+          if (press.wasLongPress()) return;
+          if (props.onCardAt) props.onCardAt(props.place, code);
+          else props.onCard(code);
+        }}
       >
-        <CardImage
-          card={data}
-          size="p"
-          width={56}
-          height={82}
-          nameIfMissing={data ? name : undefined}
-        />
+        {token ? (
+          <TokenFace name={name} />
+        ) : (
+          <CardImage
+            card={data}
+            size="p"
+            width={56}
+            height={82}
+            nameIfMissing={data ? name : undefined}
+          />
+        )}
       </button>
       {hint && (
         <span className="card-hint" aria-hidden="true">
@@ -89,5 +105,14 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
         </span>
       )}
     </>
+  );
+}
+
+function TokenFace({ name }: { name: string }) {
+  return (
+    <span className="token-face" aria-hidden="true">
+      <span className="token-kind">Ficha</span>
+      <span className="token-name">{name}</span>
+    </span>
   );
 }

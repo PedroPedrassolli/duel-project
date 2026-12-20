@@ -5,6 +5,7 @@ import { CardNameChoice } from "./CardNameChoice.tsx";
 import { CounterChoice } from "./CounterChoice.tsx";
 import { HandChoice } from "./HandChoice.tsx";
 import { NumberChoice } from "./NumberChoice.tsx";
+import { PositionChoice } from "./PositionChoice.tsx";
 import { ZoneChoice } from "./ZoneChoice.tsx";
 import { CardChoice } from "./CardChoice.tsx";
 import { SortChoice } from "./SortChoice.tsx";
@@ -19,13 +20,6 @@ import { placeLabel } from "./zones.ts";
 type Props = PromptProps;
 
 const COIN_CALL = 552;
-
-const POSITIONS: [number, string][] = [
-  [0x1, "Ataque, com a face para cima"],
-  [0x2, "Ataque, com a face para baixo"],
-  [0x4, "Defesa, com a face para cima"],
-  [0x8, "Defesa, com a face para baixo"],
-];
 
 export function PromptBody(props: Props) {
   return (
@@ -144,15 +138,7 @@ function body(props: Props): ReactNode {
       );
     }
     case "select_position":
-      return (
-        <p className="actions">
-          {POSITIONS.filter(([bit]) => (Number(prompt.positions) & bit) !== 0).map(
-            ([position, label]) => (
-              <Choice key={position} label={label} onClick={() => onAnswer({ position })} />
-            ),
-          )}
-        </p>
-      );
+      return <PositionChoice {...props} />;
     case "select_card":
     case "select_tribute":
     case "select_sum":

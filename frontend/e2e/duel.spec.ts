@@ -2333,8 +2333,36 @@ test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) 
   });
   await page.goto("/duelo/5");
   await expect(page.getByRole("button", { name: "Ataque, com a face para baixo" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Defesa, com a face para baixo" }).click();
+  const attack = page.getByRole("button", { name: "Ataque, com a face para cima" });
+  await expect(attack.locator(".position-card:not(.defense) img")).toBeVisible();
+  const defense = page.getByRole("button", { name: "Defesa, com a face para baixo" });
+  await expect(defense.locator(".position-card.defense .position-back")).toBeVisible();
+  await defense.click();
   await expect.poll(() => position).toEqual([{ seq: 3, response: { position: 8 } }]);
+});
+
+test("no celular, as posições vêm em dois cartões grandes lado a lado, dentro da janela", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockPrompt(page, {
+    type: "select_position",
+    player: 0,
+    code: 46986414,
+    positions: 0x1 | 0x4,
+  });
+  await page.goto("/duelo/5");
+  const dialog = page.getByRole("dialog", { name: "Em que posição?" });
+  const choices = dialog.locator(".position-choice");
+  await expect(choices).toHaveCount(2);
+  const [left, right] = await Promise.all([
+    choices.nth(0).boundingBox(),
+    choices.nth(1).boundingBox(),
+  ]);
+  expect(left && right && Math.abs(left.y - right.y) < 2).toBe(true);
+  expect(left && left.height >= 44 && left.x >= 0).toBe(true);
+  expect(right && right.x + right.width <= 360).toBe(true);
+  await expect(choices.nth(1).locator(".position-card.defense img")).toBeVisible();
 });
 
 test("escolher cartas: tocar mostra a carta e só o Confirmar responde", async ({ page }) => {

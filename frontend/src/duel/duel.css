@@ -1846,6 +1846,54 @@ button.pile {
   }
 }
 
+.position-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.position-choice {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.position-card {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  aspect-ratio: 1;
+
+  > * {
+    width: 3.75rem;
+    aspect-ratio: 59 / 86;
+    border-radius: 4px;
+  }
+
+  img {
+    height: auto;
+    object-fit: cover;
+  }
+}
+
+.position-card.defense > * {
+  rotate: 90deg;
+}
+
+.position-back {
+  background: var(--card-back);
+  box-shadow: var(--card-back-frame-small);
+}
+
 .pick-count {
   margin: 0 0 0.5rem;
   color: var(--color-muted);

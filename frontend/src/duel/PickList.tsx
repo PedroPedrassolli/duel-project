@@ -7,6 +7,7 @@ export function PickList(
     chosen: number[];
     type: "radio" | "checkbox";
     offset?: number;
+    detail?: (card: PromptCard) => string | undefined;
     onPick: (index: number) => void;
   },
 ) {
@@ -26,6 +27,7 @@ export function PickList(
               />
               <CardThumb card={card} cards={props.cards} />
               {cardLabel(card, props)}
+              {props.detail?.(card) && <span className="pick-detail">{props.detail(card)}</span>}
             </label>
           </li>
         );

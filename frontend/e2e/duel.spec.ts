@@ -1220,7 +1220,7 @@ for (const [label, width] of [
     await page.goto("/duelo/5");
 
     await page.getByRole("button", { name: "Seu cemitério, 1 carta" }).first().click();
-    const dialog = page.locator("dialog.pile-dialog");
+    const dialog = page.locator("dialog.pile-dialog[open]");
     await expect(dialog.getByRole("heading")).toHaveText("Seu cemitério (1)");
     await expect(dialog.getByRole("button", { name: /^Mago Negro/ })).toContainText(
       "destruída em batalha no turno 3",

@@ -626,6 +626,21 @@
   border-radius: 12px;
 }
 
+@media (width < 30rem) {
+  .shop-filters .filter-bar {
+    flex-wrap: wrap;
+  }
+
+  .shop-filters .search-field {
+    flex-basis: 100%;
+  }
+
+  .shop-sort {
+    flex: 1;
+    max-width: none;
+  }
+}
+
 .shop-filters > .hint {
   margin: 0;
 }

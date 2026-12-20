@@ -9,6 +9,9 @@ import { useCardLanguage } from "./language.ts";
 import { CardTile } from "./CardTile.tsx";
 import { currentQuery, filtersFromQuery, filtersQuery, replaceQuery } from "./query.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { useSession } from "../account/api.ts";
+import { useCollection } from "../collection/api.ts";
+import { OwnedCopies } from "./OwnedCopies.tsx";
 
 const PAGE = 60;
 
@@ -21,6 +24,12 @@ export function Catalog() {
   const [selected, setSelected] = useState(() => Number(currentQuery().get("carta")) || 0);
   const rarities = usePackRarities(pack).data ?? null;
   const wide = useMediaQuery(WIDE);
+  const user = useSession().data?.user;
+  const collection = useCollection(Boolean(user));
+  const owned = useMemo(
+    () => new Map(collection.data?.data.map((row) => [row.card_id, row.quantity])),
+    [collection.data],
+  );
 
   const deferred = useDeferredValue(filters);
   const results = useMemo(
@@ -58,6 +67,7 @@ export function Catalog() {
     <main className="page catalog-page">
       <header className="catalog-header">
         <h1>Cartas</h1>
+        <p className="lead">Todas as cartas do jogo, com o texto em português.</p>
       </header>
 
       <CatalogFilters
@@ -88,7 +98,11 @@ export function Catalog() {
             packs={packNames}
             wide={wide}
             onClose={() => select(0)}
-          />
+          >
+            {user && (
+              <OwnedCopies copies={collection.data ? (owned.get(selected) ?? 0) : undefined} />
+            )}
+          </CardPanel>
         )}
         <section className="results" aria-label="Cartas">
           <p role="status">

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { CHAIN_MODES, type ChainMode } from "./chainSetting.ts";
+import { CHAIN_MODES, CHAIN_SHORT, type ChainMode } from "./chainSetting.ts";
 
 const HOLD_MS = 400;
 
@@ -8,6 +8,7 @@ type Props = {
   holding: boolean;
   onMode: (mode: ChainMode) => void;
   onHold: (holding: boolean) => void;
+  short?: boolean;
 };
 
 export function ChainModeButton(props: Props) {
@@ -15,7 +16,13 @@ export function ChainModeButton(props: Props) {
   const held = useRef(false);
   const index = CHAIN_MODES.findIndex(([mode]) => mode === props.mode);
   const next = CHAIN_MODES[(index + 1) % CHAIN_MODES.length]![0];
-  const label = props.holding ? "Sempre (segurando)" : CHAIN_MODES[index]![1];
+  const label = props.short
+    ? props.holding
+      ? "segurando"
+      : CHAIN_SHORT[props.mode]
+    : props.holding
+      ? "Sempre (segurando)"
+      : CHAIN_MODES[index]![1];
 
   function press() {
     held.current = false;

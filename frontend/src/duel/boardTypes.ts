@@ -20,6 +20,7 @@ export type Props = {
   center?: ReactNode;
   chain?: ChainLink[];
   track?: boolean;
+  phases?: boolean;
 };
 
 export type Pile = { title: string; cards: { card: HandCard; place: string }[] };

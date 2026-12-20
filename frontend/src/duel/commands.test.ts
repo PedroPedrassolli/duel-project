@@ -63,7 +63,7 @@ test("os botões de fase seguem o que a pergunta deixa", () => {
   );
   assert.deepEqual(
     phaseCommands({ type: "select_battlecmd", player: 0, to_m2: true, to_ep: false }),
-    [{ label: "Ir para a Principal 2", command: "main2" }],
+    [{ label: "Ir para a Principal 2", short: "Principal 2", command: "main2" }],
   );
   assert.deepEqual(phaseCommands({ type: "select_yesno", player: 0 }), []);
 });

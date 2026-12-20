@@ -59,18 +59,22 @@ export function commandsByPlace(prompt?: Prompt): Map<string, Command[]> {
   return byPlace;
 }
 
-export function phaseCommands(prompt?: Prompt): { label: string; command: string }[] {
+export type PhaseCommand = { label: string; short: string; command: string };
+
+const TO_BATTLE = { label: "Ir para a Batalha", short: "Batalha", command: "battle" };
+const TO_MAIN2 = { label: "Ir para a Principal 2", short: "Principal 2", command: "main2" };
+const END_TURN = { label: "Encerrar o turno", short: "Encerrar", command: "end" };
+
+export function phaseCommands(prompt?: Prompt): PhaseCommand[] {
   if (prompt?.type === "select_idlecmd") {
-    return [
-      prompt.to_bp ? { label: "Ir para a Batalha", command: "battle" } : null,
-      prompt.to_ep ? { label: "Encerrar o turno", command: "end" } : null,
-    ].filter((item) => item !== null);
+    return [prompt.to_bp ? TO_BATTLE : null, prompt.to_ep ? END_TURN : null].filter(
+      (item) => item !== null,
+    );
   }
   if (prompt?.type === "select_battlecmd") {
-    return [
-      prompt.to_m2 ? { label: "Ir para a Principal 2", command: "main2" } : null,
-      prompt.to_ep ? { label: "Encerrar o turno", command: "end" } : null,
-    ].filter((item) => item !== null);
+    return [prompt.to_m2 ? TO_MAIN2 : null, prompt.to_ep ? END_TURN : null].filter(
+      (item) => item !== null,
+    );
   }
   return [];
 }

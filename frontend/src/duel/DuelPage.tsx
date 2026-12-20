@@ -38,6 +38,9 @@ import { useMotion } from "./motionSetting.ts";
 import { promptTitle } from "./PromptPanel.tsx";
 import { DuelSettings } from "./DuelSettings.tsx";
 import { TurnActions } from "./TurnActions.tsx";
+import { TurnBar } from "./TurnBar.tsx";
+import { DuelMenu } from "./DuelMenu.tsx";
+import { turnBar } from "./turnBar.ts";
 import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
 
 const SIDE_COLUMN_LAYOUT = "(width >= 72rem), (orientation: landscape) and (height < 30rem)";
@@ -115,6 +118,7 @@ export function DuelPage() {
     (character) => character.id === state.character,
   )?.signature?.image;
   const portraits = signature === undefined ? undefined : new Map([[1 - state.you, signature]]);
+  const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,
     cards,
@@ -160,7 +164,7 @@ export function DuelPage() {
       onChooseOrder={chainSettings.setChooseOrder}
     />
   );
-  const side = (
+  const history = (
     <>
       <ChainStack chain={chain} you={state.you} names={names} cards={cards} language={language} />
       <DuelLog
@@ -170,20 +174,24 @@ export function DuelPage() {
         cards={cards}
         language={language}
       />
-      {sideColumn ? (
-        <button
-          type="button"
-          className="secondary duel-settings-open"
-          onClick={() => setSettingsOpen(true)}
-        >
-          Ajustes
-        </button>
-      ) : (
-        settings
-      )}
-      <ReportLink label="Reportar problema" />
     </>
   );
+  const question = prompt && !commandPrompt ? promptTitle(prompt, common) : undefined;
+  const bar = turnBar(state, names, {
+    title: question,
+    offline: Boolean(match.error),
+    playback: Boolean(playback.frame),
+  });
+  const chainButton = (short: boolean) =>
+    live && (
+      <ChainModeButton
+        mode={chainSettings.chainMode}
+        holding={chainSettings.holding}
+        onMode={chainSettings.setChainMode}
+        onHold={chainSettings.setHolding}
+        short={short}
+      />
+    );
   const boardProps = {
     view: state.view,
     names,
@@ -206,51 +214,57 @@ export function DuelPage() {
         state={state}
         names={names}
         pending={answer.isPending}
-        error={prompt && isCommandPrompt(prompt) ? answer.error?.message : undefined}
+        error={commandPrompt ? answer.error?.message : undefined}
         onAnswer={common.onAnswer}
         onAllCommands={() => setAllCommandsSeq(state.seq)}
         onRespond={() => setMinimizedSeq(null)}
         onResult={() => setResultClosed(false)}
         onSkip={playback.frame ? playback.skip : undefined}
-        title={prompt && !isCommandPrompt(prompt) ? promptTitle(prompt, common) : undefined}
+        title={question}
       />
     ),
   };
   return (
     <main className="page duel-page" ref={page}>
       <h1 className="visually-hidden">Duelo de {names.join(" contra ")}</h1>
-      <DuelBar
-        state={state}
-        names={names}
-        surrendering={giveUp.isPending}
-        onSurrender={() => giveUp.mutate()}
-        onTimeUp={() => match.refetch()}
-        offline={Boolean(match.error)}
-        chain={
-          live && (
-            <ChainModeButton
-              mode={chainSettings.chainMode}
-              holding={chainSettings.holding}
-              onMode={chainSettings.setChainMode}
-              onHold={chainSettings.setHolding}
+      {sideColumn && (
+        <DuelBar
+          state={state}
+          names={names}
+          surrendering={giveUp.isPending}
+          onSurrender={() => giveUp.mutate()}
+          onTimeUp={() => match.refetch()}
+          offline={Boolean(match.error)}
+          chain={chainButton(false)}
+        >
+          {!state.character && (
+            <EmotePicker
+              pending={say.isPending}
+              error={say.error?.message}
+              onSend={(emote) => say.mutate(emote)}
             />
-          )
-        }
-      >
-        {!state.character && (
-          <EmotePicker
-            pending={say.isPending}
-            error={say.error?.message}
-            onSend={(emote) => say.mutate(emote)}
-          />
-        )}
-        {!sideColumn && (
-          <button type="button" className="secondary" onClick={() => setMore(true)}>
-            Mais
-          </button>
-        )}
-      </DuelBar>
-      <Board {...boardProps} track={!sideColumn} />
+          )}
+        </DuelBar>
+      )}
+      <Board {...boardProps} track={false} phases={sideColumn} />
+      {!sideColumn && (
+        <TurnBar
+          state={state}
+          names={names}
+          bar={bar}
+          title={question}
+          pending={answer.isPending}
+          error={(commandPrompt ? answer.error?.message : undefined) ?? say.error?.message}
+          chain={chainButton(true)}
+          onAnswer={common.onAnswer}
+          onAllCommands={() => setAllCommandsSeq(state.seq)}
+          onRespond={() => setMinimizedSeq(null)}
+          onResult={() => setResultClosed(false)}
+          onSkip={playback.frame ? playback.skip : undefined}
+          onMore={() => setMore(true)}
+          onTimeUp={() => match.refetch()}
+        />
+      )}
       <CoinToss event={motion === "off" ? undefined : lastCoin(fresh)} names={names} />
       <DuelDetail
         code={selected}
@@ -270,7 +284,15 @@ export function DuelPage() {
       {sideColumn && (
         <div className="duel-side">
           <PhaseTrack {...boardProps} slot={false} />
-          {side}
+          {history}
+          <button
+            type="button"
+            className="secondary duel-settings-open"
+            onClick={() => setSettingsOpen(true)}
+          >
+            Ajustes
+          </button>
+          <ReportLink label="Reportar problema" />
         </div>
       )}
       {sideColumn && (
@@ -284,9 +306,29 @@ export function DuelPage() {
         </PlainDialog>
       )}
       {!sideColumn && (
-        <PlainDialog id="more-title" title="Duelo" open={more} onClose={() => setMore(false)}>
-          <div className="duel-more">{side}</div>
-        </PlainDialog>
+        <DuelMenu
+          open={more}
+          onClose={() => setMore(false)}
+          state={state}
+          more={bar.more}
+          commands={commandPrompt}
+          pending={answer.isPending}
+          onAnswer={common.onAnswer}
+          onAllCommands={() => setAllCommandsSeq(state.seq)}
+          emotes={
+            state.character
+              ? undefined
+              : { pending: say.isPending, onSend: (emote) => say.mutate(emote) }
+          }
+          surrender={
+            live
+              ? { surrendering: giveUp.isPending, onSurrender: () => giveUp.mutate() }
+              : undefined
+          }
+        >
+          {history}
+          {settings}
+        </DuelMenu>
       )}
       {prompt && !isCommandPrompt(prompt) && (
         <PromptDialog

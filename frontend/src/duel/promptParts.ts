@@ -28,6 +28,7 @@ export type PromptProps = {
   combat?: (card: PromptCard) => string | null;
   names?: string[];
   portraits?: Map<number, number>;
+  shown?: ReadonlySet<number>;
 };
 
 export function cardLabel(

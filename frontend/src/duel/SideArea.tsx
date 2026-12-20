@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
-import { targetPlaces } from "./actionable.ts";
+import { chainLinksByPlace, targetPlaces } from "./actionable.ts";
 import type { Pile, Props } from "./boardTypes.ts";
 import { CardView } from "./CardView.tsx";
 import { Portrait } from "./Portrait.tsx";
@@ -20,6 +20,8 @@ export function SideArea(
   const lit = (place: string) => props.actionable?.has(`${team}-${place}`) || undefined;
   const targets = targetPlaces(props.chain);
   const aimed = (place: string) => targets.has(`${team}-${place}`) || undefined;
+  const links = chainLinksByPlace(props.chain);
+  const linkBadge = (place: string) => <ChainBadge links={links.get(`${team}-${place}`)} />;
   const open = (title: string, cards: HandCard[], location: number) => () =>
     props.onPile({
       title,
@@ -37,6 +39,7 @@ export function SideArea(
         data-target={aimed("8-5")}
       >
         {side.field_spell && <CardView {...props} card={side.field_spell} place={`${team}-8-5`} />}
+        {linkBadge("8-5")}
       </div>
       <ol className="zones monster-row" aria-label={`Monstros de ${name}`}>
         {side.monsters.map((card, index) => (
@@ -44,10 +47,12 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-4-${index}`}
+            data-fresh={props.freshPlace === `${team}-4-${index}` || undefined}
             data-actionable={lit(`4-${index}`)}
             data-target={aimed(`4-${index}`)}
           >
             {card && <CardView {...props} card={card} place={`${team}-4-${index}`} />}
+            {linkBadge(`4-${index}`)}
           </li>
         ))}
       </ol>
@@ -57,10 +62,12 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-8-${index}`}
+            data-fresh={props.freshPlace === `${team}-8-${index}` || undefined}
             data-actionable={lit(`8-${index}`)}
             data-target={aimed(`8-${index}`)}
           >
             {card && <CardView {...props} card={card} place={`${team}-8-${index}`} />}
+            {linkBadge(`8-${index}`)}
           </li>
         ))}
       </ol>
@@ -292,6 +299,16 @@ function LpChange({ event }: { event?: DuelEvent }) {
     <span key={event.id} className={`lp-change ${kind}`} aria-hidden="true">
       {LP_SIGNS[kind] ?? ""}
       {Number(event.amount).toLocaleString("pt-BR")}
+    </span>
+  );
+}
+
+function ChainBadge({ links }: { links?: number[] }) {
+  if (!links) return null;
+  return (
+    <span className="chain-badge">
+      <span className="visually-hidden">{links.length === 1 ? "Elo " : "Elos "}</span>
+      {links.join(" e ")}
     </span>
   );
 }

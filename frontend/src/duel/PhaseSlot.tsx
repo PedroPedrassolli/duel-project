@@ -6,8 +6,10 @@ import { PHASES } from "./phases.ts";
 
 export function PhaseSlot(props: Props) {
   const { view } = props;
+  const note = props.phases === false && !props.chain?.length ? props.playNote : undefined;
   return (
     <div className="phase-slot">
+      {note && <p className="play-note">{note}</p>}
       {props.chain && props.chain.length > 0 ? (
         <ChainStrip {...props} chain={props.chain} />
       ) : props.finished || props.phases === false ? null : (

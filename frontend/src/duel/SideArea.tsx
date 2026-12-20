@@ -46,6 +46,7 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-4-${index}`}
+            data-fresh={props.freshPlace === `${team}-4-${index}` || undefined}
             data-actionable={lit(`4-${index}`)}
             data-target={aimed(`4-${index}`)}
           >
@@ -60,6 +61,7 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-8-${index}`}
+            data-fresh={props.freshPlace === `${team}-8-${index}` || undefined}
             data-actionable={lit(`8-${index}`)}
             data-target={aimed(`8-${index}`)}
           >

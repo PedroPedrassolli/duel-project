@@ -631,6 +631,47 @@ test("no celular, tocar num elo da corrente na mesa abre a carta dele (GXP-287)"
   await expect(page.getByText("O mago supremo.")).toBeVisible();
 });
 
+test("na vez do oponente, o lance dele aparece no meio da mesa do celular e a carta nova brilha", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const theirs = STATE.view.sides[1];
+  const summoned = { code: 46986414, face_down: false, defense: false, atk: 2500, def: 2100 };
+  const view = {
+    ...STATE.view,
+    sides: [STATE.view.sides[0], { ...theirs, monsters: [null, null, summoned, null, null] }],
+    events: [
+      { id: 1, type: "turn", team: 1 },
+      {
+        id: 2,
+        type: "summon",
+        kind: "normal",
+        controller: 1,
+        code: 46986414,
+        location: 4,
+        sequence: 2,
+      },
+    ],
+  };
+  match.set({ ...STATE, view });
+  await page.goto("/duelo/5");
+
+  await expect(page.locator(".board .play-note")).toHaveText("Syrus invocou Mago Negro.");
+  await expect(page.locator('[data-place="1-4-2"]')).toHaveAttribute("data-fresh", "true");
+  await expect(page.locator("[data-fresh]")).toHaveCount(1);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('[data-place="1-4-2"]')).toHaveAttribute("data-fresh", "true");
+  await expect(page.locator(".board .play-note")).toHaveCount(0);
+
+  match.set({ ...STATE, view: { ...view, turn_team: 0, waiting_for: 0 } });
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+  await expect(page.locator("[data-fresh]")).toHaveCount(0);
+  await expect(page.locator(".board .play-note")).toHaveCount(0);
+});
+
 for (const [label, width, height] of [
   ["no celular", 390, 844],
   ["no computador", 1280, 800],

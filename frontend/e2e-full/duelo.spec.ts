@@ -19,7 +19,7 @@ test("duelo 1x1: sala com código, os dois prontos, jogadas, desistência, resul
   const syrus = await player(browser, "syrus@example.com");
 
   await jaden.getByRole("link", { name: "Jogar" }).first().click();
-  await jaden.getByRole("link", { name: /Com os amigos/ }).click();
+  await jaden.getByRole("link", { name: "Criar ou entrar" }).click();
   await jaden.getByRole("button", { name: "Criar sala" }).click();
   const title = jaden.getByRole("heading", { level: 1 });
   await expect(title).toHaveText(/^Sala [A-Z2-9]{6}$/);

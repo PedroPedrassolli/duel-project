@@ -131,7 +131,7 @@ export const DECK = {
   updated_at: "2026-11-14T12:00:00Z",
   cards: [
     { card_id: 1, section: "main", quantity: 3, destiny: true },
-    { card_id: 2, section: "main", quantity: 1, destiny: false },
+    { card_id: 2, section: "main", quantity: 2, destiny: false },
     { card_id: 3, section: "extra", quantity: 1, destiny: false },
   ],
   errors: [],

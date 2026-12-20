@@ -354,6 +354,38 @@ button.pile {
   font-size: 0.625rem;
 }
 
+.token-face {
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.15rem;
+  border: 2px dashed rgb(217 178 95 / 0.85);
+  border-radius: 3px;
+  background: radial-gradient(circle at 50% 35%, #463a7a 0%, #1b1533 65%, #0e0b1d 100%);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.token-kind {
+  color: #e6c37a;
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.token-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 .card img,
 .card .card-placeholder {
   width: 100%;

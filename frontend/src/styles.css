@@ -12,6 +12,7 @@
   --color-title: #dcd6f4;
   --color-accent: #5fcfe6;
   --color-arcane: #a892e6;
+  --color-win: #6fe0b0;
   --holo: linear-gradient(100deg, #5fcfe6, #7262e2 45%, #a892e6);
   --dorm-red: #ff5b6b;
   --dorm-yellow: #ffd16a;
@@ -1929,7 +1930,7 @@ input[type="file"]::file-selector-button {
   margin: 0;
   padding: 0.2rem 0.75rem;
   border-radius: 999px;
-  background: #6fe0b0;
+  background: var(--color-win);
   color: #0c2016;
   font-family: var(--font-title);
   font-size: 0.875rem;
@@ -2371,51 +2372,154 @@ input[type="file"]::file-selector-button {
   min-height: 3rem;
 }
 
-.missions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.75rem;
-  padding: 0;
-  list-style: none;
+.challenges-page {
+  max-width: 72rem;
+
+  > p,
+  .hint {
+    max-width: 44rem;
+  }
+
+  section {
+    margin-top: 2rem;
+  }
+
+  section h2 {
+    margin: 0 0 0.75rem;
+  }
 }
 
-.missions li {
+.challenges-top {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 0.35rem;
-  padding: 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  gap: 0.75rem 2rem;
+  align-items: end;
+
+  h1 {
+    margin: 0;
+  }
+
+  @media (width >= 48rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
+  }
+}
+
+.challenges-total {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+
+  strong {
+    color: var(--color-text);
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  progress {
+    height: 0.4rem;
+  }
+}
+
+.challenges-total progress::-webkit-progress-value,
+.mission-progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.challenges-total progress::-moz-progress-bar,
+.mission-progress progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.missions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (width >= 56rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.missions + .hint {
+  margin: 0.75rem 0 0;
+}
+
+.mission-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
   background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
 
   h3,
   p {
     margin: 0;
   }
 
-  p {
-    color: var(--color-muted);
-    font-size: 0.9375rem;
+  h3 {
+    font-size: 1rem;
+    line-height: 1.3;
   }
 }
 
-.missions li.done {
-  border-color: var(--color-accent);
+.mission-art {
+  border-radius: 10px;
 }
 
-.missions + .hint {
-  margin-bottom: 2rem;
+.mission-main {
+  display: grid;
+  gap: 0.25rem;
 }
 
-.daily-missions {
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+.mission-detail {
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }
 
-.missions .daily-head {
+.mission-progress {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
   align-items: center;
-  justify-content: space-between;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+
+  progress {
+    flex: 1 1 6rem;
+    height: 0.35rem;
+  }
+}
+
+.mission-prize {
+  color: var(--color-title);
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mission-row.done {
+  background: transparent;
+
+  h3 {
+    color: var(--color-muted);
+  }
+
+  .mission-art img {
+    filter: grayscale(0.6) brightness(0.75);
+  }
+
+  .mission-prize {
+    color: var(--color-win);
+  }
 }
 
 .difficulty {
@@ -2447,50 +2551,14 @@ input[type="file"]::file-selector-button {
   --difficulty: var(--dorm-red);
 }
 
-.daily-dp {
-  color: var(--color-accent);
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.mission-progress {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.5rem;
-  align-items: center;
-
-  progress {
-    width: 100%;
-  }
-}
-
-.challenges-page {
-  max-width: 64rem;
-
-  > p,
-  .hint {
-    max-width: 44rem;
-  }
-}
-
 .challenges-panel {
   padding: 1.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 16px;
   background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border);
 
   h2 {
     margin: 0;
-    font-family: var(--font-text);
-    font-size: 1.125rem;
-    letter-spacing: 0;
-  }
-
-  progress {
-    width: 100%;
-    height: 0.75rem;
-    margin-top: 0.75rem;
   }
 
   .choice {
@@ -2518,7 +2586,7 @@ input[type="file"]::file-selector-button {
 
 .challenges li {
   break-inside: avoid;
-  padding: 0.35rem 0;
+  padding: 0.45rem 0;
   border-bottom: 1px solid var(--color-border);
   color: var(--color-muted);
 }
@@ -2528,7 +2596,7 @@ input[type="file"]::file-selector-button {
 }
 
 .challenges li.done::marker {
-  color: var(--color-accent);
+  color: var(--color-win);
 }
 
 .challenge-row {
@@ -2540,8 +2608,13 @@ input[type="file"]::file-selector-button {
 
 .challenge-state {
   flex: none;
-  color: var(--color-accent);
+  color: var(--color-muted);
   font-size: 0.875rem;
+
+  .done & {
+    color: var(--color-win);
+    font-weight: 600;
+  }
 }
 
 .new-challenges {
@@ -3149,7 +3222,7 @@ button.danger {
 }
 
 .deck-option-status {
-  color: #6fe0b0;
+  color: var(--color-win);
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;

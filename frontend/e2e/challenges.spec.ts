@@ -88,15 +88,13 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
 
   const today = page.getByRole("region", { name: "Missões de hoje" }).getByRole("listitem");
   await expect(today).toHaveText([
-    "Fácil+100 DPJogar 2 duelos1 de 2",
-    "Média+250 DPCausar 8.000 de dano de batalhaConcluída",
-    "Difícil+500 DPCausar 20.000 de dano12.500 de 20.000",
+    "Jogar 2 duelosFácil1 de 2+100 DP",
+    "Causar 8.000 de dano de batalhaMédiaConcluída✓ +250 DP",
+    "Causar 20.000 de danoDifícil12.500 de 20.000+500 DP",
   ]);
   await expect(page.getByText(DAILY_HINT)).toBeVisible();
 
-  await expect(
-    page.getByRole("heading", { name: "Você concluiu 1 de 104 desafios" }),
-  ).toBeVisible();
+  await expect(page.getByText("1 de 104 desafios concluídos")).toBeVisible();
   const cards = page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem");
   await expect(cards.nth(0)).toContainText("Torneio Slifer Red");
   await expect(cards.nth(0)).toContainText("Vença 10 duelos. Libera os pacotes");
@@ -105,7 +103,7 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
   await expect(page.getByText(HINT)).toBeVisible();
   const items = page.locator("ol.challenges").getByRole("listitem");
   await expect(items).toHaveText([
-    "Causar 10.000 ou mais de dano de batalha num dueloConcluído",
+    "Causar 10.000 ou mais de dano de batalha num duelo✓ Concluído",
     "Vencer uma partida melhor de trêsEm breve",
     "Empatar um duelo",
   ]);
@@ -227,7 +225,39 @@ test("sem conexão, missões e desafios dizem o que houve e tentam de novo", asy
   await retry.click();
   await expect(alerts).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Missões de hoje" })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Você concluiu 1 de 104 desafios" }),
-  ).toBeVisible();
+  await expect(page.getByText("1 de 104 desafios concluídos")).toBeVisible();
+});
+
+test("cada missão é uma linha com a arte; duas colunas no computador e uma no celular", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await page.route("**/api/missions", (route) =>
+    route.fulfill({ json: { data: missions, meta: { hint: HINT } } }),
+  );
+  await page.route("**/api/daily_missions", (route) =>
+    route.fulfill({ json: { data: daily, meta: { hint: DAILY_HINT } } }),
+  );
+  await page.route("**/api/challenges", (route) =>
+    route.fulfill({ json: { data: { done: 1, total: 104, challenges } } }),
+  );
+  const rows = page.getByRole("region", { name: "Missões de hoje" }).getByRole("listitem");
+  const tops = () =>
+    rows.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+
+  await page.goto("/desafios");
+  await expect(rows.first().locator(".mission-art img")).toHaveAttribute("src", /40640057/);
+  const wide = await tops();
+  expect(wide[0]).toBe(wide[1]);
+  expect(wide[2]).toBeGreaterThan(wide[0] ?? 0);
+  await expect(rows.nth(1).locator(".mission-prize")).toHaveCSS("color", "rgb(111, 224, 176)");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const narrow = await tops();
+  expect(narrow[1]).toBeGreaterThan(narrow[0] ?? 0);
+  const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+  const total = await page.getByText("1 de 104 desafios concluídos").boundingBox();
+  expect(total?.y ?? 0).toBeGreaterThan((title?.y ?? 0) + (title?.height ?? 0) - 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expectAccessible(page);
 });

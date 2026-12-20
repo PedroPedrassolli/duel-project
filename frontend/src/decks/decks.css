@@ -167,6 +167,25 @@
   }
 }
 
+.level-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  list-style: none;
+
+  strong {
+    color: var(--color-text);
+  }
+
+  @media (width >= 60rem) {
+    grid-column: 1 / -1;
+  }
+}
+
 .segmented.deck-tabs {
   position: sticky;
   top: 0;

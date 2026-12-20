@@ -139,6 +139,8 @@ test("mostra o deck em cartas pequenas por tipo, com o resumo, e valida ao vivo"
     "0 armadilhas",
     "1 no Extra",
   ]);
+  const levels = page.getByRole("list", { name: "Monstros do Main por nível" });
+  await expect(levels.getByRole("listitem")).toHaveText(["Nível 7 ou mais: 2"]);
   const top = (list: typeof spells) => list.evaluate((item) => item.getBoundingClientRect().top);
   expect(await top(spells)).toBeGreaterThan(await top(monsters));
   await expect(page.getByText("2 problemas", { exact: true })).toBeVisible();
@@ -153,6 +155,7 @@ test("mostra o deck em cartas pequenas por tipo, com o resumo, e valida ao vivo"
   await panel.getByRole("button", { name: "Pôr mais uma" }).click();
   await expect(page.getByRole("heading", { name: "Main Deck 4 · Extra Deck 1" })).toBeVisible();
   await expect(summary.getByRole("listitem").first()).toHaveText("3 monstros");
+  await expect(levels.getByRole("listitem")).toHaveText(["Nível 7 ou mais: 3"]);
   await expect(problems).toContainText("(tem 4)");
   await expect(panel.getByRole("button", { name: "Pôr mais uma" })).toBeDisabled();
   await expect(panel).toContainText("Já tem 3 no deck.");

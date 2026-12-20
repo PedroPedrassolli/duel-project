@@ -1388,6 +1388,42 @@ test("na fase principal, a carta que brilha abre as ações dela, e a escolha va
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "summon", index: 0 } }]);
 });
 
+test("na fase principal, a mesa diz se a Invocação normal está livre ou já foi usada", async ({
+  page,
+}) => {
+  const turn = { id: 1, type: "turn", team: 0 };
+  const summon = {
+    id: 2,
+    type: "summon",
+    kind: "normal",
+    controller: 0,
+    code: 46986414,
+    location: 4,
+  };
+  await mockPrompt(page, IDLE, { status: 200 }, { events: [turn] });
+  await page.goto("/duelo/5");
+  await expect(page.locator(".turn-actions")).toContainText("Invocação normal: livre.");
+
+  await mockPrompt(page, IDLE, { status: 200 }, { events: [turn, summon] });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const bar = page.locator(".turn-bar");
+  await expect(bar).toContainText("Toque numa carta que brilha para jogar.");
+  await expect(bar).toContainText("Invocação normal: já usada.");
+
+  await mockPrompt(
+    page,
+    { ...IDLE, type: "select_battlecmd", attackable: [] },
+    { status: 200 },
+    {
+      events: [turn],
+    },
+  );
+  await page.reload();
+  await expect(bar.getByRole("status")).toBeVisible();
+  await expect(bar).not.toContainText("Invocação normal");
+});
+
 test("a mesa cheia cabe na tela, sem rolar, do celular pequeno ao monitor, em pé ou deitado", async ({
   page,
 }) => {

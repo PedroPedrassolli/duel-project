@@ -1302,6 +1302,57 @@ test("as pilhas abrem a lista: cemitério, banidas e o seu Extra", async ({ page
   await expect(page.getByText("O mago supremo.")).toBeVisible();
 });
 
+for (const [label, width] of [
+  ["no celular", 390],
+  ["no computador", 1280],
+] as const) {
+  test(`${label}, a janela das pilhas tem abas dos dois jogadores e diz como cada carta chegou`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const match = await mockMatch(page);
+    const [mine, theirs] = STATE.view.sides;
+    const sides = [
+      { ...mine, extra: 1, extra_cards: [{ code: 89631139 }] },
+      { ...theirs, banished: [{ code: 83764718 }, { hidden: true }] },
+    ];
+    const destroyed = {
+      id: 9,
+      type: "move",
+      code: 46986414,
+      reason: 0x1 | 0x20,
+      from: { controller: 0, location: 4, sequence: 0 },
+      to: { controller: 0, location: 0x10, sequence: 0 },
+    };
+    const events = [{ id: 8, type: "turn", team: 1 }, destroyed];
+    match.set({ ...STATE, view: { ...STATE.view, sides, events } });
+    await page.goto("/duelo/5");
+
+    await page.getByRole("button", { name: "Seu cemitério, 1 carta" }).first().click();
+    const dialog = page.locator("dialog.pile-dialog[open]");
+    await expect(dialog.getByRole("heading")).toHaveText("Seu cemitério (1)");
+    await expect(dialog.getByRole("button", { name: /^Mago Negro/ })).toContainText(
+      "destruída em batalha no turno 3",
+    );
+    const mineTabs = dialog.getByRole("group", { name: "Suas pilhas" });
+    await expect(mineTabs.getByRole("button", { name: "Cemitério 1" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await mineTabs.getByRole("button", { name: "Extra 1" }).click();
+    await expect(dialog.getByRole("heading")).toHaveText("Seu Extra (1)");
+
+    await dialog
+      .getByRole("group", { name: "Pilhas de Syrus" })
+      .getByRole("button", { name: "Banidas 2" })
+      .click();
+    await expect(dialog.getByRole("heading")).toHaveText("Cartas banidas de Syrus (2)");
+    await expect(dialog.getByText("Carta virada para baixo")).toBeVisible();
+    const box = await dialog.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+  });
+}
+
 test("o histórico conta as jogadas e a corrente mostra os elos abertos", async ({ page }) => {
   const match = await mockMatch(page);
   const spell = { code: 83764718, controller: 0, location: 8, sequence: 0, position: 1 };

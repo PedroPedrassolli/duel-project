@@ -1405,9 +1405,11 @@ test("no celular, segurar a carta que brilha abre a leitura dela sem abrir as a√
   await page.waitForTimeout(700);
   await card.dispatchEvent("pointerup");
   await card.dispatchEvent("click");
-  await expect(page.locator(".duel-detail")).toContainText("O mago supremo.");
+  const reading = page.locator("dialog.card-dialog");
+  await expect(reading).toContainText("O mago supremo.");
   await expect(actions).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await reading.getByRole("button", { name: "Fechar" }).click();
+  await expect(reading).toHaveCount(0);
 
   await card.dispatchEvent("pointerdown");
   await card.dispatchEvent("pointerup");

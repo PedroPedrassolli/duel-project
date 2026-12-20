@@ -2210,6 +2210,8 @@ test("tributo e soma mandam a escolha certa", async ({ page }) => {
     .getByRole("checkbox", { name: "Blue-Eyes White Dragon (sua zona de monstro, 1ª da esquerda)" })
     .check();
   await expect(page.getByText("Tributos: 1 de 2")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirmar" })).toContainText("falta 1 tributo");
+  await expect(page.locator(".sum-bar")).toHaveAttribute("value", "1");
   await page
     .getByRole("checkbox", { name: "Mago Negro (sua zona de monstro, 2ª da esquerda)" })
     .check();
@@ -2232,6 +2234,9 @@ test("tributo e soma mandam a escolha certa", async ({ page }) => {
     .check();
   await expect(page.getByText("Total: 4 de pelo menos 8")).toBeVisible();
   await expect(page.getByRole("button", { name: "Confirmar" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Confirmar" })).toContainText("faltam 4 níveis");
+  await expect(page.locator(".picks .pick-detail")).toHaveText(["Nível 4", "Nível 4"]);
+  await expect(page.locator(".sum-bar")).toHaveAttribute("max", "8");
   await page
     .getByRole("checkbox", { name: "Mago Negro (sua zona de monstro, 2ª da esquerda)" })
     .check();

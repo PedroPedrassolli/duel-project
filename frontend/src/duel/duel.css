@@ -1820,6 +1820,41 @@ button.pile {
   border-radius: 2px;
 }
 
+.picks.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 40%), 1fr));
+  gap: 0.5rem;
+
+  label {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.4rem;
+    height: 100%;
+    padding: 0.6rem 0.4rem 0.5rem;
+    border-width: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  input {
+    position: absolute;
+    top: 0.35rem;
+    left: 0.35rem;
+  }
+
+  .pick-thumb {
+    width: 4.25rem;
+  }
+
+  .pick-detail {
+    margin: 0;
+    white-space: normal;
+  }
+}
+
 .pick-thumb.back {
   background: var(--card-back);
   box-shadow: var(--card-back-frame-small);

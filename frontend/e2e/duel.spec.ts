@@ -2341,6 +2341,47 @@ test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) 
   await expect.poll(() => position).toEqual([{ seq: 3, response: { position: 8 } }]);
 });
 
+for (const [label, width] of [
+  ["no celular de 320 px", 320],
+  ["no computador", 1280],
+] as const) {
+  test(`${label}, as cartas da escolha vêm numa grade com a imagem grande e o nome embaixo`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const sent = await mockPrompt(page, {
+      type: "select_card",
+      player: 0,
+      hint: 502,
+      min: 1,
+      max: 2,
+      cards: [OWN(46986414, 2), OWN(89631139, 4), OWN(83764718, 8), OWN(46986414, 16)],
+    });
+    await page.goto("/duelo/5");
+    const items = page.locator(".picks.card-grid li");
+    await expect(items).toHaveCount(4);
+    const [first, second] = await Promise.all([
+      items.nth(0).boundingBox(),
+      items.nth(1).boundingBox(),
+    ]);
+    expect(first && second && Math.abs(first.y - second.y) < 2).toBe(true);
+    expect(second && second.x + second.width <= width).toBe(true);
+    const image = await items.nth(0).locator(".pick-thumb").boundingBox();
+    expect(image && image.width >= 60).toBe(true);
+    const name = await items
+      .nth(0)
+      .getByText(/^Mago Negro/)
+      .boundingBox();
+    expect(image && name && name.y > image.y + image.height - 1).toBe(true);
+
+    const card = page.getByRole("checkbox", { name: /^Blue-Eyes White Dragon/ });
+    await card.check();
+    await expect(card.locator("xpath=..")).toHaveCSS("border-top-width", "2px");
+    await page.getByRole("button", { name: "Confirmar" }).click();
+    await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [1] } }]);
+  });
+}
+
 test("no celular, as posições vêm em dois cartões grandes lado a lado, dentro da janela", async ({
   page,
 }) => {

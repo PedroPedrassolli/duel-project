@@ -300,6 +300,39 @@ test("no celular, o detalhe abre por cima da lista e fecha no mesmo lugar", asyn
   await expect(page.getByRole("button", { name: /Mago Negro/ })).toBeInViewport();
 });
 
+test("no celular, o detalhe sobe de baixo e deixa a lista à vista; com conta, conta as cópias", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await page.route("**/api/collection", (route) =>
+    route.fulfill({
+      json: {
+        data: [{ card_id: 1, quantity: 2, obtained_at: "2026-11-08T12:00:00Z", new: false }],
+        meta: { total: { owned: 1, cards: 3, percent: 33.3 }, packs: [] },
+      },
+    }),
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cartas");
+  await page.getByRole("button", { name: /Mago Negro/ }).click();
+
+  const sheet = page.getByRole("dialog", { name: "Mago Negro" });
+  await expect(sheet).toContainText("Você tem 2 cópias.");
+  const box = await sheet.boundingBox();
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844);
+  expect(box?.y ?? 0).toBeGreaterThan(844 * 0.2);
+  await expect(sheet.getByRole("list", { name: "Sobre a carta" }).getByRole("listitem")).toHaveText(
+    ["TREVAS", "★ Nível 7", "Mago / Normal"],
+  );
+  await sheet.getByRole("button", { name: "Fechar" }).click();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.getByRole("button", { name: /Pote da Ganância/ }).click();
+  await expect(page.getByRole("region", { name: "Pote da Ganância" })).toContainText(
+    "Você ainda não tem esta carta.",
+  );
+});
+
 test("na volta ao site, a lista e o texto vêm da cópia guardada, sem esperar o servidor", async ({
   page,
 }) => {

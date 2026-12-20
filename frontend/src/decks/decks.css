@@ -430,7 +430,7 @@
   right: 0;
   bottom: var(--tabbar-h);
   left: 0;
-  z-index: 5;
+  z-index: 20;
   display: grid;
   grid-template-areas:
     "art title close"

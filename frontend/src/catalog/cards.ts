@@ -182,5 +182,5 @@ export function typeLine(card: CardSummary): string {
     return `${label(CARD_TYPES, card.card_type)} ${label(PROPERTIES, card.property)}`.trim();
   }
   const types = (card.monster_types ?? []).map((type) => label(MONSTER_TYPES, type));
-  return [label(RACES, card.race), ...types].join(" / ");
+  return [label(RACES, card.race), ...types].filter(Boolean).join(" / ");
 }

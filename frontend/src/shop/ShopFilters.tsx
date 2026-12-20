@@ -30,7 +30,7 @@ export function ShopFilters({ filters, onChange, onReset, status }: Props) {
           <input
             id="pack-search"
             type="search"
-            placeholder="Buscar pacote ou carta"
+            placeholder="Pacote ou carta"
             enterKeyHint="search"
             autoCorrect="off"
             autoCapitalize="off"

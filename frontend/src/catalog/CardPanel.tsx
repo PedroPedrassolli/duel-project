@@ -41,6 +41,7 @@ export function CardPanel(props: Props) {
     />
   );
   if (!props.wide) {
+    if (pending === "loading") return null;
     return (
       <CardDialog onClose={props.onClose} footer={props.children}>
         {body}

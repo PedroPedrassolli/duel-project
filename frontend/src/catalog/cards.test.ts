@@ -115,6 +115,17 @@ test("monta a linha de tipo em português", () => {
   );
 });
 
+test("a linha de tipo pula a raça que falta, sem barra sobrando", () => {
+  const card = {
+    id: 6,
+    name: "Sem raça",
+    card_type: "Monster" as const,
+    monster_types: ["Normal"],
+  };
+  assert.equal(typeLine(card), "Normal");
+  assert.equal(typeLine({ id: 7, name: "Nada", card_type: "Monster" as const }), "");
+});
+
 test("a ficha tem moldura e tipo próprios", () => {
   const token = {
     id: -73915052,

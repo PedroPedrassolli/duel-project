@@ -659,6 +659,15 @@ test("no celular, Deck e Baú ficam em abas, a do deck conta o Main e a carta ab
   const sheet = await panel.boundingBox();
   const tabbar = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
   expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThanOrEqual((tabbar?.y ?? 0) + 1);
+  const report = await page.getByRole("button", { name: "Reportar problema" }).boundingBox();
+  const covered = await page.evaluate(
+    ({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest(".deck-card-panel")),
+    {
+      x: (report?.x ?? 0) + (report?.width ?? 0) / 2,
+      y: (report?.y ?? 0) + (report?.height ?? 0) / 2,
+    },
+  );
+  expect(covered).toBe(true);
   await panel.getByRole("button", { name: "Pôr mais uma" }).click();
   await expect(tabs.getByRole("button", { name: "Deck 4" })).toHaveAttribute(
     "aria-pressed",

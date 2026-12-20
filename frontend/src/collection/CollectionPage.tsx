@@ -14,6 +14,7 @@ import { CatalogFilters } from "../catalog/Filters.tsx";
 import { currentQuery, filtersFromQuery, filtersQuery, replaceQuery } from "../catalog/query.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { CardTile } from "../catalog/CardTile.tsx";
+import { OwnedCopies } from "../catalog/OwnedCopies.tsx";
 import { useCollection, useMarkSeen, type Progress } from "./api.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
 
@@ -179,7 +180,9 @@ export function CollectionPage() {
               setSelected(0);
               replaceQuery({ carta: "" });
             }}
-          />
+          >
+            <OwnedCopies copies={collection.data ? (owned.get(selected) ?? 0) : undefined} />
+          </CardPanel>
         )}
         <section className="results" aria-label="Cartas da coleção">
           <p role="status">

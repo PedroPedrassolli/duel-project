@@ -1,9 +1,8 @@
 import { CardImage } from "./CardImage.tsx";
 import type { CardDetail } from "./api.ts";
 import { type Language, cardText, frame, displayName, IMAGE_WIDTHS, typeLine } from "./cards.ts";
-import { label, BANLIST, RARITIES } from "./labels.ts";
+import { label, ATTRIBUTES, BANLIST, RARITIES } from "./labels.ts";
 import { ExternalLink } from "../ExternalLink.tsx";
-import { Stats } from "./Stats.tsx";
 import { Choices } from "./Choices.tsx";
 
 export function Detail({
@@ -19,14 +18,29 @@ export function Detail({
   packs: Map<number, string>;
   onLanguage?: (language: Language) => void;
 }) {
+  const name = displayName(card, language);
   const other = language === "pt" ? card.name : card.name_pt;
+  const monster = card.card_type === "Monster";
+  const type = typeLine(card);
+  const tags = [
+    monster && card.attribute && (
+      <li key="attribute" className={`attribute attribute-${card.attribute.toLowerCase()}`}>
+        {label(ATTRIBUTES, card.attribute)}
+      </li>
+    ),
+    monster && card.level !== undefined && <li key="level">★ Nível {card.level}</li>,
+    type && <li key="type">{type}</li>,
+    card.banlist && (
+      <li key="banlist" className="detail-banlist">
+        {label(BANLIST, card.banlist)}
+      </li>
+    ),
+  ].filter(Boolean);
   const { text, note } = pending
     ? { text: pending === "failed" ? "Não deu para carregar o texto." : "Carregando o texto…" }
     : cardText(card, language);
   return (
     <article className={`detail frame-${frame(card)}`}>
-      <h2 id="detail-title">{displayName(card, language)}</h2>
-      {other && other !== displayName(card, language) && <p className="other-name">{other}</p>}
       <div key={card.id} className="detail-image-box">
         <CardImage
           card={card}
@@ -34,7 +48,7 @@ export function Detail({
           width={IMAGE_WIDTHS.m}
           height={391}
           className="detail-image-thumb"
-          alt={card.image === undefined ? `Carta ${displayName(card, language)}, sem imagem` : ""}
+          alt={card.image === undefined ? `Carta ${name}, sem imagem` : ""}
         />
         <CardImage
           card={card}
@@ -42,16 +56,34 @@ export function Detail({
           width={IMAGE_WIDTHS.m}
           height={391}
           className="detail-image"
-          alt={`Imagem da carta ${displayName(card, language)}`}
+          alt={`Imagem da carta ${name}`}
           zoom
           ifMissing="nothing"
         />
       </div>
-      <p className="type-line">{typeLine(card)}</p>
-      <Stats card={card} />
-      {card.banlist && <p className="badge">{label(BANLIST, card.banlist)}</p>}
+      <div className="detail-head">
+        <h2 id="detail-title">{name}</h2>
+        {other && other !== name && <p className="other-name">{other}</p>}
+        {tags.length > 0 && (
+          <ul className="detail-tags" aria-label="Sobre a carta">
+            {tags}
+          </ul>
+        )}
+      </div>
       <p className="text">{text}</p>
       {note && <p className="muted">{note}</p>}
+      {monster && (
+        <dl className="detail-stats">
+          <div>
+            <dt>ATK</dt>
+            <dd>{card.atk ?? "?"}</dd>
+          </div>
+          <div>
+            <dt>DEF</dt>
+            <dd>{card.def ?? "?"}</dd>
+          </div>
+        </dl>
+      )}
       {onLanguage && (
         <Choices
           name="language"

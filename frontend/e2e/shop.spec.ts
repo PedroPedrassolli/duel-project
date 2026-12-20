@@ -391,6 +391,25 @@ test("no celular, o pacote fica ao lado das informações e a abertura põe 3 ca
   await expectAccessible(page);
 });
 
+test("no celular, a busca da loja mostra a dica inteira, de 320 a 390 px", async ({ page }) => {
+  await mockShop(page);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/loja");
+    const search = page.getByRole("searchbox", { name: "Buscar pacote ou carta" });
+    const room = await search.evaluate((input: HTMLInputElement) => {
+      const style = getComputedStyle(input);
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) return -1;
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const free =
+        input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return free - context.measureText(input.placeholder).width;
+    });
+    expect(room, `${width}px`).toBeGreaterThanOrEqual(0);
+  }
+});
+
 test("a abertura tem raios de luz e a 5ª carta em dourado, e segue a velocidade das animações do duelo", async ({
   page,
 }) => {

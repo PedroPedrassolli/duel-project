@@ -27,7 +27,7 @@ import { withEngineCards } from "./engineCards.ts";
 import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
-import { lastPlay } from "./lastPlay.ts";
+import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { ResultDialog } from "./ResultDialog.tsx";
@@ -111,6 +111,8 @@ export function DuelPage() {
   );
   const prompt = live ? state.view.prompt : undefined;
   const play = lastPlay(state.view.events ?? [], state.you);
+  const theirTurn = live && state.view.turn_team !== state.you;
+  const move = theirTurn ? opponentMoveThisTurn(state.view.events ?? [], state.you) : null;
   const byPlace = commandsByPlace(prompt);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
@@ -204,6 +206,10 @@ export function DuelPage() {
       else setSelected(code);
     },
     finished: !live,
+    playNote: move
+      ? (describe(move.event, { you: state.you, names, cards, language }) ?? undefined)
+      : undefined,
+    freshPlace: move?.place,
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),
     emotes,

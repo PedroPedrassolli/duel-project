@@ -790,6 +790,50 @@ test("do resultado, volta para a sala reaberta sem cair de novo na mesa", async 
   await expect(page).toHaveURL(/\/salas\/ABC234$/);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, Deixar a mesa sai da sala e volta ao início, mesmo com a sala fechada`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    match.set({ ...STATE, status: "finished", winner_team: 1, room_code: "ABC234" });
+    const left: string[] = [];
+    let closed = false;
+    await page.route("**/api/rooms/ABC234/leave", (route) => {
+      left.push(route.request().method());
+      return closed
+        ? route.fulfill(apiError(404, "Não encontrado."))
+        : route.fulfill({ status: 204, body: "" });
+    });
+    await page.goto("/duelo/5");
+    const result = page.getByRole("dialog", { name: "Syrus venceu." });
+    const leave = result.getByRole("button", { name: "Deixar a mesa" });
+    await expect(leave).toBeVisible();
+    const box = await leave.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+    await leave.click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(left).toEqual(["POST"]);
+
+    closed = true;
+    await page.goto("/duelo/5");
+    await page.getByRole("button", { name: "Deixar a mesa" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(left).toEqual(["POST", "POST"]);
+  });
+}
+
+test("contra personagem, Deixar a mesa volta ao início", async ({ page }) => {
+  const match = await mockMatch(page);
+  match.set({ ...STATE, status: "finished", winner_team: 0, character: "chumley" });
+  await page.goto("/duelo/5");
+  await page.getByRole("link", { name: "Deixar a mesa" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test("revanche: um clique deixa pronto com o mesmo deck e volta para a sala", async ({ page }) => {
   const match = await mockMatch(page);
   match.set({ ...STATE, status: "finished", winner_team: 0, room_code: "ABC234" });

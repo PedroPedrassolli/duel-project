@@ -12,6 +12,7 @@ import {
   lastUsedDeck,
   cardFacts,
   groupCount,
+  levelCounts,
   sectionCount,
   typeCounts,
   typeGroups,
@@ -292,4 +293,27 @@ test("o último deck usado é o do duelo mais recente; sem duelo, nenhum", () =>
   assert.equal(lastUsedDeck(decks), 3);
   assert.equal(lastUsedDeck(decks.slice(0, 2)), 1);
   assert.equal(lastUsedDeck([decks[1], decks[3]].filter((deck) => deck !== undefined)), undefined);
+});
+
+test("o resumo conta os monstros do Main por faixa de nível, só as que têm algum", () => {
+  const leveled = new Map<number, CardSummary>(
+    [
+      { id: 1, name: "Pequeno", card_type: "Monster" as const, level: 4 },
+      { id: 2, name: "Médio", card_type: "Monster" as const, level: 5 },
+      { id: 3, name: "Grande", card_type: "Monster" as const, level: 8 },
+      { id: 4, name: "Fusão", card_type: "Monster" as const, level: 6 },
+      { id: 5, name: "Magia", card_type: "Spell" as const },
+    ].map((card) => [card.id, card]),
+  );
+  const rows = [row(1, "main", 3), row(3, "main", 2), row(4, "extra", 2), row(5, "main", 3)];
+
+  assert.deepEqual(levelCounts(rows, leveled), [
+    { label: "Nível 1 a 4", count: 3 },
+    { label: "Nível 7 ou mais", count: 2 },
+  ]);
+  assert.deepEqual(levelCounts([...rows, row(2, "main", 1)], leveled)[1], {
+    label: "Nível 5 e 6",
+    count: 1,
+  });
+  assert.deepEqual(levelCounts([row(5, "main", 3)], leveled), []);
 });

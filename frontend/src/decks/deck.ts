@@ -34,6 +34,23 @@ export function typeCounts(rows: DeckRow[], cards: Map<number, CardSummary>, sec
   return counts;
 }
 
+const LEVEL_TIERS = [
+  { label: "Nível 1 a 4", min: 1, max: 4 },
+  { label: "Nível 5 e 6", min: 5, max: 6 },
+  { label: "Nível 7 ou mais", min: 7, max: Infinity },
+];
+
+export function levelCounts(rows: DeckRow[], cards: Map<number, CardSummary>) {
+  const counts = LEVEL_TIERS.map((tier) => ({ label: tier.label, count: 0 }));
+  for (const row of rows) {
+    const level = cards.get(row.card_id)?.level;
+    if (row.section !== "main" || level === undefined) continue;
+    const index = LEVEL_TIERS.findIndex((tier) => level >= tier.min && level <= tier.max);
+    if (index >= 0) counts[index]!.count += row.quantity;
+  }
+  return counts.filter((tier) => tier.count > 0);
+}
+
 const TYPE_ORDER = ["Monster", "Spell", "Trap"];
 
 export function deckOrder(rows: DeckRow[], cards: Map<number, CardSummary>, language: Language) {

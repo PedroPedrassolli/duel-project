@@ -6,23 +6,20 @@ import { PHASES } from "./phases.ts";
 
 export function PhaseSlot(props: Props) {
   const { view } = props;
+  const note = props.phases === false && !props.chain?.length ? props.playNote : undefined;
   return (
     <div className="phase-slot">
+      {note && <p className="play-note">{note}</p>}
       {props.chain && props.chain.length > 0 ? (
         <ChainStrip {...props} chain={props.chain} />
-      ) : (
-        props.phases !== false && (
-          <ol className="phase-list" aria-label="Fases do turno">
-            {PHASES.map(([key, label]) => (
-              <li
-                key={key}
-                aria-current={!props.finished && view.phase === key ? "step" : undefined}
-              >
-                {label}
-              </li>
-            ))}
-          </ol>
-        )
+      ) : props.finished || props.phases === false ? null : (
+        <ol className="phase-list" aria-label="Fases do turno">
+          {PHASES.map(([key, label]) => (
+            <li key={key} aria-current={view.phase === key ? "step" : undefined}>
+              {label}
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );

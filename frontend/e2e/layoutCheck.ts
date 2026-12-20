@@ -79,6 +79,11 @@ export function boxProblems(page: Page) {
     const shown = (element: Element) =>
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
     const tiny = (box: DOMRect) => box.width < 2 || box.height < 2;
+    const hiddenOnPurpose = (element: Element) =>
+      upTo(element, null).some((node) => {
+        const style = getComputedStyle(node);
+        return style.clipPath === "inset(50%)" || style.clip === "rect(0px, 0px, 0px, 0px)";
+      });
     const scrollsSideways = (element: Element) =>
       ["auto", "scroll"].includes(getComputedStyle(element).overflowX) &&
       element.scrollWidth > element.clientWidth;
@@ -144,6 +149,7 @@ export function boxProblems(page: Page) {
     const items: { element: Element; boxes: DOMRect[] }[] = [];
     for (const element of scope.querySelectorAll("*")) {
       if (!shown(element) || tiny(element.getBoundingClientRect())) continue;
+      if (hiddenOnPurpose(element)) continue;
       const lines = textLines(element);
       const isControl = element.matches(controls);
       if (lines.length === 0 && !isControl) continue;
@@ -154,7 +160,8 @@ export function boxProblems(page: Page) {
 
       const decorative = element.closest("[aria-hidden='true']") !== null;
       if (lines.length > 0) {
-        const ellipsis = getComputedStyle(element).textOverflow === "ellipsis";
+        const style = getComputedStyle(element);
+        const ellipsis = style.textOverflow === "ellipsis" || style.webkitLineClamp !== "none";
         const cut = element.scrollWidth > element.clientWidth + 1 && clipsContent(element);
         if (cut && !ellipsis) found.add(`texto cortado: ${name(element)}`);
         const visible = visiblePart(element.parentElement, box);

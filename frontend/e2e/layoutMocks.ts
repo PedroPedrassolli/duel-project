@@ -81,8 +81,8 @@ export const MATCH = {
   seq: 3,
   you: 0,
   players: [
-    { team: 0, nickname: "JadenYuki" },
-    { team: 1, nickname: "SyrusTruesdale" },
+    { team: 0, nickname: "JadenYukiDoDormitori" },
+    { team: 1, nickname: "WWWWWWWWWWWWWWWWWWWW" },
   ],
   view: {
     you: 0,
@@ -121,7 +121,7 @@ export const ROOM = {
   status: "waiting",
   owner_id: 1,
   seats: 2,
-  players: [{ seat: 0, user_id: 1, nickname: "JadenYuki", ready: false, deck_chosen: false }],
+  players: [{ seat: 0, user_id: 1, nickname: "WWWWWWWWWWWWWWWWWWWW", ready: false, deck_chosen: false }],
 };
 export const DECK = {
   id: 7,
@@ -344,7 +344,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
       "/api/decks/7": DECK,
       "/api/shop": SHOP,
       "/api/shop/converter": { min: 10, max: 99, cards: [{ card_id: 1, quantity: 12 }] },
-      "/api/rooms": [{ ...ROOM, owner: "JadenYuki", players: 1 }],
+      "/api/rooms": [{ ...ROOM, owner: "WWWWWWWWWWWWWWWWWWWW", players: 1 }],
       "/api/rooms/ABC234": ROOM,
       "/api/matches/5": MATCH,
       "/api/characters": { characters: CHARACTERS },

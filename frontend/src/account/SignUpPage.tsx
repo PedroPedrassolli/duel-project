@@ -9,6 +9,8 @@ import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { sentence } from "../format.ts";
 import { SPAM_HINT } from "./spamHint.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { AuthCall } from "./AuthCall.tsx";
+import "./auth.css";
 
 const EMPTY = { email: "", password: "", nickname: "", birth_date: "" };
 
@@ -46,58 +48,61 @@ export function SignUpPage() {
   }
 
   return (
-    <main className="page narrow">
-      <h1>Criar conta</h1>
-      <form ref={formRef} className="form" onSubmit={submit} noValidate>
-        <TextField
-          label="E-mail"
-          type="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={change("email")}
-          errors={fields.email}
-        />
-        <TextField
-          label="Senha"
-          type="password"
-          autoComplete="new-password"
-          hint="8 caracteres ou mais."
-          value={form.password}
-          onChange={change("password")}
-          errors={fields.password}
-        />
-        <TextField
-          label="Apelido"
-          autoComplete="nickname"
-          hint="De 3 a 20 caracteres: letras sem acento, números, _ e -. É o nome que os outros veem."
-          value={form.nickname}
-          onChange={change("nickname")}
-          errors={fields.nickname}
-        />
-        <TextField
-          label="Data de nascimento"
-          type="date"
-          autoComplete="bday"
-          hint="Para saber se você tem 13 anos ou mais. Guardamos só a faixa de idade, não a data."
-          value={form.birth_date}
-          onChange={change("birth_date")}
-          errors={fields.birth_date}
-        />
-        <TermsCheckbox checked={accepted} onChange={setAccepted} errors={fields.terms} />
-        {signUp.error && (
-          <p role="alert" className="form-error">
-            {signUp.error instanceof ApiError
-              ? signUp.error.message
-              : "Sem conexão. Tente de novo."}
-          </p>
-        )}
-        <BusyButton type="submit" className="cta" busy={signUp.isPending}>
-          {signUp.isPending ? "Criando…" : "Criar conta"}
-        </BusyButton>
-      </form>
-      <p>
-        Já tem conta? <Link to="/entrar">Entrar</Link>
-      </p>
+    <main className="page sign-in-page">
+      <AuthCall />
+      <section className="sign-in-panel" aria-labelledby="sign-up-title">
+        <h1 id="sign-up-title">Criar conta</h1>
+        <form ref={formRef} className="form" onSubmit={submit} noValidate>
+          <TextField
+            label="E-mail"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={change("email")}
+            errors={fields.email}
+          />
+          <TextField
+            label="Senha"
+            type="password"
+            autoComplete="new-password"
+            hint="8 caracteres ou mais."
+            value={form.password}
+            onChange={change("password")}
+            errors={fields.password}
+          />
+          <TextField
+            label="Apelido"
+            autoComplete="nickname"
+            hint="De 3 a 20 caracteres: letras sem acento, números, _ e -. É o nome que os outros veem."
+            value={form.nickname}
+            onChange={change("nickname")}
+            errors={fields.nickname}
+          />
+          <TextField
+            label="Data de nascimento"
+            type="date"
+            autoComplete="bday"
+            hint="Para saber se você tem 13 anos ou mais. Guardamos só a faixa de idade, não a data."
+            value={form.birth_date}
+            onChange={change("birth_date")}
+            errors={fields.birth_date}
+          />
+          <TermsCheckbox checked={accepted} onChange={setAccepted} errors={fields.terms} />
+          {signUp.error && (
+            <p role="alert" className="form-error">
+              {signUp.error instanceof ApiError
+                ? signUp.error.message
+                : "Sem conexão. Tente de novo."}
+            </p>
+          )}
+          <BusyButton type="submit" className="cta" busy={signUp.isPending}>
+            {signUp.isPending ? "Criando…" : "Criar conta"}
+          </BusyButton>
+        </form>
+        <p className="sign-in-new">
+          Já tem conta? <Link to="/entrar">Entrar</Link>
+        </p>
+      </section>
     </main>
   );
 }

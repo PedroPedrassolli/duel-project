@@ -34,6 +34,27 @@ test("no login, o e-mail usa o teclado de e-mail e a senha pode aparecer", async
   await expectAccessible(page);
 });
 
+test("no computador, a chamada com três cartas fica ao lado do formulário; no celular, cabe sem rolar", async ({
+  page,
+}) => {
+  await mockSession(page);
+  await page.goto("/entrar");
+  const main = page.getByRole("main");
+  const fan = main.locator(".sign-in-fan");
+  await expect(fan.locator("img")).toHaveCount(3);
+  await expect(fan).toBeVisible();
+  const call = await main.getByText("Duele com as cartas da era GX").boundingBox();
+  const panel = await main.getByRole("region", { name: "Entrar" }).boundingBox();
+  expect(panel?.x ?? 0).toBeGreaterThan((call?.x ?? 0) + (call?.width ?? 0) - 1);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(fan).toBeHidden();
+  await expect(main.getByRole("link", { name: "Criar conta" })).toBeInViewport();
+  await expect(main.getByRole("button", { name: "Entrar" })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expectAccessible(page);
+});
+
 test("mostra o erro do login e fica na página", async ({ page }) => {
   await mockSession(page);
   await page.goto("/entrar");

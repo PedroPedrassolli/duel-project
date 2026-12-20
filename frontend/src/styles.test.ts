@@ -21,7 +21,13 @@ function topSelectors(css: string) {
   return selectors.filter((selector) => !selector.startsWith("@"));
 }
 
-const SHEETS = ["./styles.css", "./duel/duel.css", "./decks/decks.css", "./shop/shop.css"];
+const SHEETS = [
+  "./styles.css",
+  "./duel/duel.css",
+  "./decks/decks.css",
+  "./shop/shop.css",
+  "./account/auth.css",
+];
 
 test("as folhas de estilo não repetem o mesmo seletor em duas regras, nem de uma para a outra", () => {
   const selectors = SHEETS.flatMap((sheet) =>
@@ -70,4 +76,16 @@ test("a folha da loja só é importada pela loja e pelo conversor", () => {
 test("a leitura dos seletores ignora comentários, @media e o que vem dentro das regras", () => {
   const css = `/* .a {} */ .a { color: red; .b { color: blue; } } @media (width > 1px) { .a { x: y; } } .c,\n.d { x: y; }`;
   assert.deepEqual(topSelectors(css), [".a", ".c, .d"]);
+});
+
+test("a folha de entrar só é importada pelo Entrar e pelo Criar conta", () => {
+  const importers = [
+    "./account/LogInPage.tsx",
+    "./account/SignUpPage.tsx",
+    "./main.tsx",
+    "./App.tsx",
+  ].filter((file) =>
+    readFileSync(new URL(file, import.meta.url), "utf8").includes('import "./auth.css";'),
+  );
+  assert.deepEqual(importers, ["./account/LogInPage.tsx", "./account/SignUpPage.tsx"]);
 });

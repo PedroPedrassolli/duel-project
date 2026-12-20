@@ -52,6 +52,7 @@ export function TurnBar(props: Props) {
           role={bar.alert ? "alert" : undefined}
         >
           {bar.line}
+          {bar.note && <span className="turn-bar-note"> {bar.note}</span>}
         </p>
       </div>
       <div className="turn-bar-main">

@@ -1734,7 +1734,10 @@ test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ 
   });
   await page.goto("/duelo/5");
   await expect(page.getByRole("dialog", { name: "Escolha a zona" })).toBeVisible();
-  await page.getByRole("button", { name: "Sua zona de monstro, 3ª da esquerda" }).click();
+  await page
+    .getByRole("dialog", { name: "Escolha a zona" })
+    .getByRole("button", { name: "Sua zona de monstro, 3ª da esquerda" })
+    .click();
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { places: [0, 4, 2] } }]);
 });
 
@@ -1754,7 +1757,7 @@ for (const { width, height } of [
     });
     await page.goto("/duelo/5");
     const dialog = page.getByRole("dialog", { name: "Escolha a zona" });
-    await expect(dialog.getByRole("button", { name: /3ª da esquerda/ })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: /4ª da esquerda/ })).toBeVisible();
     await expect(dialog.getByRole("button", { name: /2ª da esquerda/ })).toContainText("sugerida");
     await dialog.getByRole("button", { name: "Ver a mesa" }).click();
 
@@ -2412,10 +2415,11 @@ test("zona, marcadores, número e pedra, papel e tesoura mandam a escolha certa"
     flag: 0xffffffff & ~(1 << 2) & ~(1 << 29),
   });
   await page.goto("/duelo/5");
+  const zones = page.getByRole("dialog", { name: "Escolha a zona" });
   await expect(
-    page.getByRole("button", { name: "Sua zona de monstro, 3ª da esquerda" }),
+    zones.getByRole("button", { name: "Sua zona de monstro, 3ª da esquerda" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Zona de campo do oponente" }).click();
+  await zones.getByRole("button", { name: "Zona de campo do oponente" }).click();
   await expect.poll(() => zone).toEqual([{ seq: 3, response: { places: [1, 8, 5] } }]);
 
   const counters = await mockPrompt(page, {

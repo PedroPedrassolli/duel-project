@@ -1460,6 +1460,8 @@ test("na fase principal, a mesa diz se a Invocação normal está livre ou já f
   await page.reload();
   await expect(bar.getByRole("status")).toBeVisible();
   await expect(bar).not.toContainText("Invocação normal");
+});
+
 test("no celular, segurar a carta que brilha abre a leitura dela sem abrir as ações", async ({
   page,
 }) => {

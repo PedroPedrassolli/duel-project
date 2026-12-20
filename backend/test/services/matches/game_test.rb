@@ -283,6 +283,17 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_empty kept.call
   end
 
+  it "a contagem zero fica na carta que tem total de turnos, para mostrar 0 de 3 (GXP-321)" do
+    match = empty_match
+    game = Matches::Game.new(match)
+    engine = Struct.new(:cards) { def query_location(*) = cards }.new([ { code: 72_302_403, position: 0x5 } ])
+    game.instance_variable_get(:@session).define_singleton_method(:with_engine) { |&block| block.call(engine) }
+
+    game.send(:log, [ { type: "hint", controller: 0, location: 8, sequence: 0, position: 0x5, kind: "turn", value: 0 } ])
+    match.save!
+    assert_equal [ [ 0, 8, 0, "turn", 0 ] ], match.reload.hints.map { |hint| hint.values_at("controller", "location", "sequence", "kind", "value") }
+  end
+
   it "o prazo da pergunta é o da decisão ou o que sobra do banco do turno de quem joga" do
     travel_to(Time.zone.local(2026, 11, 15, 12)) do
       match = chamberlain_match

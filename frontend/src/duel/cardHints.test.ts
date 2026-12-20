@@ -11,6 +11,9 @@ test("o selo da carta mostra só o valor; o rótulo diz o que ele é", () => {
   const cases = [
     [{ kind: "number", value: 3000 }, "3000", "Valor declarado: 3000"],
     [{ kind: "turn", value: 2 }, "Turno 2", "Contagem de turnos: 2"],
+    [{ kind: "turn", value: 1, limit: 3 }, "1 de 3", "Contagem de turnos: 1 de 3, faltam 2 turnos"],
+    [{ kind: "turn", value: 0, limit: 3 }, "0 de 3", "Contagem de turnos: 0 de 3, faltam 3 turnos"],
+    [{ kind: "turn", value: 1, limit: 2 }, "1 de 2", "Contagem de turnos: 1 de 2, falta 1 turno"],
     [{ kind: "card", value: 43711255 }, "Proibição", "Carta declarada: Proibição"],
     [{ kind: "card", value: 99 }, "Carta 99", "Carta declarada: Carta 99"],
     [{ kind: "race", value: 0x2000 }, "Dragão", "Tipo declarado: Dragão"],

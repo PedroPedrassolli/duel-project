@@ -203,7 +203,7 @@ module Matches
       end
       @match.assign_attributes(events: (events + numbered).last(MAX_EVENTS), events_count: first + new_events.size,
                                chain: new_events.reduce(chain) { |links, event| follow_chain(links, event) },
-                               hints: new_events.reduce(hints) { |list, event| follow_hints(list, event) })
+                               hints: numbered.reduce(hints) { |list, event| follow_hints(list, event) })
     end
 
     def with_codes(event, later = [])
@@ -252,7 +252,11 @@ module Matches
 
     def without(list, place) = list.reject { |hint| hint.values_at(*SPOT) == place.values_at(*SPOT) }
 
-    def lasting?(hint) = Duel::Events::FIELD.include?(hint[:location]) && hint[:value].positive?
+    def lasting?(hint)
+      return false unless Duel::Events::FIELD.include?(hint[:location])
+
+      hint[:value].positive? || (hint[:kind] == "turn" && Duel::TurnLimits.for(hint[:code]).present?)
+    end
 
     def aim(links, cards)
       return links if links.empty?

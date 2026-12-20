@@ -1430,6 +1430,12 @@ button.pile {
   width: auto;
 }
 
+.duel-settings .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
 @media (width >= 72rem) {
   .duel-settings {
     grid-template-columns: auto;

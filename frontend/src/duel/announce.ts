@@ -1,7 +1,7 @@
 import { displayName, plain, type Language } from "../catalog/cards.ts";
 import type { CardSummary } from "../catalog/api.ts";
 import { ATTRIBUTES, RACES } from "../catalog/labels.ts";
-import type { Prompt } from "./api.ts";
+import type { DuelEvent, Prompt, Side } from "./api.ts";
 import { zoneName } from "./zones.ts";
 
 export type Zone = { player: number; location: number; sequence: number; label: string };
@@ -104,10 +104,12 @@ export function searchCards(
   cards: Iterable<CardSummary>,
   query: string,
   language: Language,
+  shown: ReadonlySet<number> = new Set(),
   limit = 8,
 ) {
   const wanted = plain(query.trim());
   if (wanted.length < 2) return [];
+  const seen = (card: CardSummary) => (card.code !== undefined && shown.has(card.code) ? 0 : 1);
   const found = [...cards].filter(
     (card) =>
       card.code !== undefined &&
@@ -118,8 +120,49 @@ export function searchCards(
   return found
     .sort(
       (a, b) =>
+        seen(a) - seen(b) ||
         starts(a) - starts(b) ||
         displayName(a, language).localeCompare(displayName(b, language), "pt"),
     )
     .slice(0, limit);
+}
+
+export function matchParts(label: string, query: string): [string, string, string] | null {
+  const wanted = plain(query.trim());
+  if (!wanted) return null;
+  const chars = [...label];
+  const flat = chars.map((char) => plain(char));
+  if (flat.some((char) => char.length !== 1)) return null;
+  const start = flat.join("").indexOf(wanted);
+  if (start < 0) return null;
+  const end = start + [...wanted].length;
+  return [
+    chars.slice(0, start).join(""),
+    chars.slice(start, end).join(""),
+    chars.slice(end).join(""),
+  ];
+}
+
+const SHOWING_PLAYS = ["summon", "chain"];
+
+export function opponentShownCodes(sides: Side[], you: number, events: DuelEvent[] = []) {
+  const codes = new Set<number>();
+  const add = (code: unknown) => {
+    if (typeof code === "number" && code > 0) codes.add(code);
+  };
+  for (const side of sides) {
+    if (side.team === you) continue;
+    for (const card of [...side.monsters, ...side.spells, side.field_spell]) {
+      if (card && !card.face_down) add(card.code);
+    }
+    for (const card of [...side.grave, ...side.banished]) add(card.code);
+  }
+  for (const event of events) {
+    if (SHOWING_PLAYS.includes(event.type) && Number(event.controller) !== you) add(event.code);
+    if (event.type !== "reveal") continue;
+    for (const card of event.cards as { code?: number; controller?: number }[]) {
+      if (Number(card.controller) !== you) add(card.code);
+    }
+  }
+  return codes;
 }

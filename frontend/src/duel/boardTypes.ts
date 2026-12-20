@@ -13,6 +13,8 @@ export type Props = {
   language: Language;
   onCard: (code: number) => void;
   finished?: boolean;
+  playNote?: string;
+  freshPlace?: string;
   offline?: boolean;
   lpChanges?: Map<number, DuelEvent>;
   actionable?: Set<string>;

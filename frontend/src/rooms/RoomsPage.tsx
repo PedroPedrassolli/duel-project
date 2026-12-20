@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
-import { createRoom, useOpenRooms, type RoomFlags, type RoomOptions } from "./api.ts";
+import { createRoom, roomAction, useOpenRooms, type RoomFlags, type RoomOptions } from "./api.ts";
 import { useMaintenance } from "../useMaintenance.ts";
 import { CopyCode } from "./CopyCode.tsx";
 import { LeaveRoomDialog } from "./LeaveRoomDialog.tsx";
@@ -51,6 +51,14 @@ export function RoomsPage() {
     },
   });
 
+  const leave = useMutation({
+    mutationFn: (room: string) => roomAction(room, "leave"),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.session });
+      void client.invalidateQueries({ queryKey: queryKeys.rooms });
+    },
+  });
+
   const createError = isConflict(create.error) ? null : create.error;
 
   function startCreate() {
@@ -92,6 +100,11 @@ export function RoomsPage() {
         <section aria-labelledby="mine-title" className="my-room">
           <div>
             <h2 id="mine-title">Sua sala</h2>
+            <p className="my-room-lead">
+              {mine.status === "dueling"
+                ? "Sua sala está em duelo."
+                : "Sua sala está aberta. Mande o código:"}
+            </p>
             <p className="my-room-code">{mine.code}</p>
             <ul className="room-chips" aria-label="Sala">
               <li>{mine.public ? "Pública" : "Privada"}</li>
@@ -107,43 +120,29 @@ export function RoomsPage() {
             <Link className="cta" to={`/salas/${mine.code}`}>
               Voltar para a sala
             </Link>
-            <CopyCode code={mine.code} />
+            <div className="my-room-tools">
+              <CopyCode code={mine.code} />
+              {mine.status !== "dueling" && (
+                <BusyButton
+                  type="button"
+                  className="secondary"
+                  busy={leave.isPending}
+                  onClick={() => leave.mutate(mine.code)}
+                >
+                  {mine.owner_id === user?.id ? "Fechar a sala" : "Sair da sala"}
+                </BusyButton>
+              )}
+            </div>
           </div>
+          {leave.error && (
+            <p role="alert" className="form-error">
+              {leave.error.message}
+            </p>
+          )}
         </section>
       )}
 
       <div className="rooms-layout">
-        <section aria-labelledby="code-title" className="rooms-code">
-          <h2 id="code-title">Entrar com o código</h2>
-          <form className="code-form" onSubmit={enter}>
-            <label htmlFor="room-code">Código da sala</label>
-            <input
-              id="room-code"
-              type="text"
-              required
-              minLength={6}
-              maxLength={6}
-              autoCapitalize="characters"
-              autoComplete="off"
-              spellCheck={false}
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-            />
-            <button type="submit">Ir para a sala</button>
-          </form>
-        </section>
-
-        <section aria-labelledby="open-title" className="rooms-open">
-          <h2 id="open-title">Salas abertas</h2>
-          {rooms.data && rooms.data.open.length === 0 && (
-            <p>Nenhuma sala aberta agora. Crie uma e mande o código para um amigo.</p>
-          )}
-          <ul className="room-cards">
-            {rooms.data?.open.map((room) => (
-              <RoomCard key={room.code} room={room} />
-            ))}
-          </ul>
-        </section>
         <section aria-labelledby="create-title" className="rooms-create">
           <h2 id="create-title">Criar sala</h2>
           {roomsOff ? (
@@ -222,7 +221,39 @@ export function RoomsPage() {
             </>
           )}
         </section>
+        <section aria-labelledby="code-title" className="rooms-code">
+          <h2 id="code-title">Entrar com o código</h2>
+          <form className="code-form" onSubmit={enter}>
+            <label htmlFor="room-code">Código da sala</label>
+            <input
+              id="room-code"
+              type="text"
+              required
+              minLength={6}
+              maxLength={6}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+            <button type="submit">Ir para a sala</button>
+          </form>
+        </section>
       </div>
+
+      <section aria-labelledby="open-title" className="rooms-open">
+        <h2 id="open-title">Salas abertas</h2>
+        {rooms.data && rooms.data.open.length === 0 && (
+          <p>Nenhuma sala aberta agora. Crie uma e mande o código para um amigo.</p>
+        )}
+        <ul className="room-cards">
+          {rooms.data?.open.map((room) => (
+            <RoomCard key={room.code} room={room} />
+          ))}
+        </ul>
+      </section>
+
       {asking && (
         <LeaveRoomDialog
           then="criar outra"

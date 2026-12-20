@@ -51,7 +51,7 @@ test("Jogar mostra o próximo personagem e as salas abertas para entrar direto",
   );
   const open = main.getByRole("region", { name: "Salas abertas" });
   await expect(open.getByRole("listitem").filter({ hasText: "Sala de" })).toHaveCount(3);
-  await expect(open.getByRole("link", { name: "Sala de Syrus" })).toHaveAttribute(
+  await expect(open.getByRole("link", { name: "Sala de Syrus", exact: true })).toHaveAttribute(
     "href",
     "/salas/ABC234",
   );
@@ -61,6 +61,40 @@ test("Jogar mostra o próximo personagem e as salas abertas para entrar direto",
     "href",
     "/salas",
   );
+  await expect(open.getByRole("link", { name: "Entrar na sala de Syrus" })).toHaveAttribute(
+    "href",
+    "/salas/ABC234",
+  );
+  await expect(main.getByRole("link", { name: "Criar ou entrar" })).toHaveAttribute(
+    "href",
+    "/salas",
+  );
+  await expect(main.getByRole("link", { name: "Ver replays" })).toHaveAttribute("href", "/replays");
+  const doors = await main
+    .locator(".play-doors > li")
+    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(doors).size).toBe(1);
+  await expectAccessible(page);
+});
+
+test("no celular, as portas do Jogar ficam uma embaixo da outra, sem rolar para o lado", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockSession(page, { loggedIn: true });
+  await page.route("**/api/characters", (route) =>
+    route.fulfill({ json: { data: { characters: CHARACTERS } } }),
+  );
+  await page.route("**/api/rooms", (route) => route.fulfill({ json: { data: [] } }));
+  await page.goto("/jogar");
+  await expect(page.locator(".play-doors > li")).toHaveCount(3);
+
+  const doors = await page
+    .locator(".play-doors > li")
+    .evaluateAll((items) => items.map((item) => item.getBoundingClientRect()));
+  expect(doors).toHaveLength(3);
+  expect(doors[1]?.top ?? 0).toBeGreaterThanOrEqual(doors[0]?.bottom ?? 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await expectAccessible(page);
 });
 

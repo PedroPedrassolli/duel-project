@@ -225,7 +225,11 @@ test("duelar abre o modal do deck e começa o duelo com o deck escolhido", async
   await expect(dialog).toContainText("Deck dele: Deck de Syrus.");
   await expect(page).toHaveURL(/duelar=syrus/);
   await expectAccessible(page);
-  await dialog.getByLabel("Seu deck").selectOption("Heróis");
+  await expect(dialog.locator(".deck-dialog-art")).toHaveCount(0);
+  await expect(dialog.getByRole("group", { name: "Seu deck" }).getByRole("radio")).toHaveCount(2);
+  await expect(dialog.getByRole("radio", { name: /^Heróis/ })).toBeVisible();
+  await expect(dialog.getByText("✓ Válido")).toHaveCount(2);
+  await dialog.getByRole("radio", { name: /^Heróis/ }).check();
   await dialog.getByRole("button", { name: "Começar o duelo" }).click();
 
   await expect(page).toHaveURL(/\/duelo\/77$/);
@@ -250,6 +254,10 @@ test("o motivo da recusa aparece no modal, e Cancelar fecha", async ({ page }) =
   await page.goto("/personagens?duelar=chumley");
 
   const dialog = page.getByRole("dialog", { name: "Duelar contra Chumley" });
+  await expect(dialog.locator(".deck-dialog-art img")).toHaveAttribute(
+    "src",
+    /\/cards\/m\/27134689\.webp$/,
+  );
   await dialog.getByRole("button", { name: "Começar o duelo" }).click();
   await expect(dialog.getByRole("alert")).toHaveText(
     "Termine o duelo que está em andamento antes de começar outro.",

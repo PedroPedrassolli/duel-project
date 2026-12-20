@@ -47,7 +47,7 @@ test("a lista mostra os duelos dos últimos 7 dias, com o que importa de cada um
   await mockSession(page, { loggedIn: true });
   await mockMatches(page);
   await page.goto("/jogar");
-  await page.getByRole("link", { name: /^Replays/ }).click();
+  await page.getByRole("link", { name: "Ver replays" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Replays" })).toBeVisible();
   await expect(page.getByText("Os replays ficam 7 dias e depois somem.")).toBeVisible();

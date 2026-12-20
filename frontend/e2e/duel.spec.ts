@@ -2227,6 +2227,58 @@ test("nas escolhas de várias cartas, cada toque na mesa soma à escolha", async
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [0, 1] } }]);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, a escolha do Extra mostra os materiais e apaga o que não dá (GXP-323)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const [mine] = STATE.view.sides;
+    const sent = await mockPrompt(
+      page,
+      {
+        type: "select_card",
+        player: 0,
+        min: 1,
+        max: 1,
+        cards: [
+          {
+            code: 89631139,
+            controller: 0,
+            location: 0x40,
+            sequence: 0,
+            materials: '"Mago Negro" + "Renascer do Monstro"',
+          },
+        ],
+      },
+      { status: 200 },
+      {
+        sides: [
+          { ...mine, extra: 2, extra_cards: [{ code: 89631139 }, { code: 46986414 }] },
+          STATE.view.sides[1],
+        ],
+      },
+    );
+    await page.goto("/duelo/5");
+    const dialog = page.locator("dialog.prompt-dialog");
+    const grid = dialog.locator(".picks.card-grid");
+    await expect(grid.locator("li")).toHaveCount(2);
+    await expect(grid.locator("li").first()).toContainText('"Mago Negro" + "Renascer do Monstro"');
+    const blocked = grid.locator("li.unavailable");
+    await expect(blocked).toContainText("Mago Negro");
+    await expect(blocked).toContainText("não dá agora");
+    await expect(blocked.getByRole("radio")).toBeDisabled();
+    const box = await grid.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+
+    await dialog.getByRole("radio").first().check();
+    await dialog.getByRole("button", { name: "Confirmar" }).click();
+    await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [0] } }]);
+  });
+}
+
 test("a ordem dos efeitos na corrente (sort_chain) manda a ordem tocada", async ({ page }) => {
   const sent = await mockPrompt(page, {
     type: "sort_chain",

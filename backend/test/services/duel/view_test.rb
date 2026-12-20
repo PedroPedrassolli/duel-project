@@ -173,4 +173,19 @@ class Duel::ViewTest < ActiveSupport::TestCase
     _(Duel::View.new(fake, 1).to_h(**state, prompt: nil, events: [])).wont_include :cards
     Catalog::Snapshot.reset!
   end
+  it "as cartas do Extra na escolha levam os materiais, em português quando houver (GXP-323)" do
+    Card.create!(engine_code: 6_205_579, name: "Master of Oz", source_revision: 1,
+                 text: "\"Big Koala\" + \"Des Kangaroo\"\nNo effect.", text_pt: "\"Grande Coala\" + \"Canguru Des\"")
+    Card.create!(engine_code: 25_655_502, name: "Bickuribox", source_revision: 1, text: "\"Crass Clown\" + \"Dream Clown\"")
+    Card.create!(engine_code: 46_986_414, name: "Dark Magician", source_revision: 1, text: "The ultimate wizard.")
+    prompt = { type: :select_card, player: 0, min: 1, max: 1,
+               cards: [ { code: 6_205_579, controller: 0, location: Duel::Query::EXTRA, sequence: 0 },
+                        { code: 25_655_502, controller: 0, location: Duel::Query::EXTRA, sequence: 1 },
+                        { code: 46_986_414, controller: 0, location: Duel::Query::EXTRA, sequence: 2 },
+                        { code: 99, controller: 0, location: Duel::Query::EXTRA, sequence: 3 },
+                        { code: 46_986_414, controller: 0, location: Duel::Query::HAND, sequence: 0 } ] }
+
+    cards = Duel::View.new(engine, 0).to_h(**state, prompt:)[:prompt][:cards]
+    assert_equal [ "\"Grande Coala\" + \"Canguru Des\"", "\"Crass Clown\" + \"Dream Clown\"", nil, nil, nil ], cards.map { |card| card[:materials] }
+  end
 end

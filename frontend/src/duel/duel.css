@@ -1899,6 +1899,12 @@ button.pile {
     margin: 0;
     white-space: normal;
   }
+
+  .unavailable label {
+    cursor: not-allowed;
+    opacity: 0.45;
+    filter: grayscale(0.8);
+  }
 }
 
 .pick-thumb.back {

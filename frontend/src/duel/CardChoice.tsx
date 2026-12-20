@@ -5,6 +5,7 @@ import { Choice } from "./Choice.tsx";
 import { showCard } from "./showCard.ts";
 import { PickList } from "./PickList.tsx";
 import { pickIndexAt, withPick } from "./fieldPick.ts";
+import { isExtraChoice, unavailableExtra } from "./extraChoice.ts";
 
 const ATTACK_TARGET = 549;
 
@@ -29,6 +30,7 @@ export function CardChoice(props: PromptProps) {
     );
     if (marking) showCard(props, cards[index]);
   };
+  const fromExtra = isExtraChoice(cards);
   const must = list(prompt, "must");
   const meter = sumMeter(prompt, chosen);
   const previews =
@@ -48,7 +50,10 @@ export function CardChoice(props: PromptProps) {
         items={cards}
         chosen={chosen}
         type={single ? "radio" : "checkbox"}
-        detail={prompt.type === "select_sum" ? sumLabel : undefined}
+        detail={
+          prompt.type === "select_sum" ? sumLabel : fromExtra ? (card) => card.materials : undefined
+        }
+        unavailable={fromExtra ? unavailableExtra(props.extra ?? [], cards) : undefined}
         onPick={pick}
       />
       {previews.length > 0 && (

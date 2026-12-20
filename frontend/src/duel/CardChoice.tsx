@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { progress, canConfirm } from "./choices.ts";
+import { canConfirm, missingText, progress, sumLabel, sumMeter } from "./choices.ts";
 import { type PromptProps, list, cardLabel } from "./promptParts.ts";
 import { Choice } from "./Choice.tsx";
 import { showCard } from "./showCard.ts";
@@ -30,6 +30,7 @@ export function CardChoice(props: PromptProps) {
     if (marking) showCard(props, cards[index]);
   };
   const must = list(prompt, "must");
+  const meter = sumMeter(prompt, chosen);
   const previews =
     Number(prompt.hint) === ATTACK_TARGET && props.combat
       ? cards.flatMap((card) => {
@@ -47,6 +48,7 @@ export function CardChoice(props: PromptProps) {
         items={cards}
         chosen={chosen}
         type={single ? "radio" : "checkbox"}
+        detail={prompt.type === "select_sum" ? sumLabel : undefined}
         onPick={pick}
       />
       {previews.length > 0 && (
@@ -63,9 +65,19 @@ export function CardChoice(props: PromptProps) {
           {progress(prompt, chosen)}
         </p>
       )}
+      {meter && (
+        <progress
+          className="sum-bar"
+          aria-hidden="true"
+          value={Math.min(meter.value, meter.target)}
+          max={meter.target}
+          data-over={meter.value > meter.target || undefined}
+        />
+      )}
       <p className="actions">
         <Choice
           label="Confirmar"
+          detail={missingText(prompt, chosen)}
           disabled={!canConfirm(prompt, chosen)}
           onClick={() => onAnswer({ indexes: chosen })}
         />

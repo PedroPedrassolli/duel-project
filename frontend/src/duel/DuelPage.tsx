@@ -27,9 +27,13 @@ import { withEngineCards } from "./engineCards.ts";
 import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
-import { lastPlay } from "./lastPlay.ts";
+import { lastCombat } from "./combatSummary.ts";
+import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
+import { effectReason } from "./effectReason.ts";
+import { cardLabel, type PromptCard } from "./promptParts.ts";
+import { opponentShownCodes } from "./announce.ts";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
 import { useEmoteBubbles } from "./useEmoteBubbles.ts";
@@ -43,6 +47,7 @@ import { TurnBar } from "./TurnBar.tsx";
 import { DuelMenu } from "./DuelMenu.tsx";
 import { turnBar } from "./turnBar.ts";
 import { pickIndexAt } from "./fieldPick.ts";
+import { zonePick } from "./zonePick.ts";
 import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
 
 const SIDE_COLUMN_LAYOUT = "(width >= 72rem), (orientation: landscape) and (height < 30rem)";
@@ -115,6 +120,8 @@ export function DuelPage() {
   );
   const prompt = live ? state.view.prompt : undefined;
   const play = lastPlay(state.view.events ?? [], state.you);
+  const theirTurn = live && state.view.turn_team !== state.you;
+  const move = theirTurn ? opponentMoveThisTurn(state.view.events ?? [], state.you) : null;
   const byPlace = commandsByPlace(prompt);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
@@ -125,6 +132,8 @@ export function DuelPage() {
   const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,
+    portraits,
+    shown: opponentShownCodes(state.view.sides, state.you, state.view.events),
     cards,
     language,
     reason:
@@ -135,7 +144,12 @@ export function DuelPage() {
             cards,
             language,
           })
-        : undefined,
+        : prompt?.type === "select_effectyn"
+          ? effectReason(
+              cardLabel(prompt as unknown as PromptCard, { you: state.you, cards, language }),
+              state.view.phase,
+            )
+          : undefined,
     chained: chain.length > 0,
     pending: answer.isPending,
     error: answer.error?.message,
@@ -206,6 +220,7 @@ export function DuelPage() {
         short={short}
       />
     );
+  const zones = zonePick(prompt);
   const boardProps = {
     view: state.view,
     names,
@@ -220,7 +235,18 @@ export function DuelPage() {
         setMinimizedSeq(null);
       } else if (code) setSelected(code);
     },
+    zones,
+    onZone: (place: string) => {
+      const zone = zones?.free.get(place);
+      if (zone && !answer.isPending)
+        common.onAnswer({ places: [zone.player, zone.location, zone.sequence] });
+    },
     finished: !live,
+    combat: live ? lastCombat(state.view.events) : undefined,
+    playNote: move
+      ? (describe(move.event, { you: state.you, names, cards, language }) ?? undefined)
+      : undefined,
+    freshPlace: move?.place,
     offline: Boolean(match.error),
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),

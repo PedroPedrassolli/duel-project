@@ -107,6 +107,15 @@ function body(props: Props): ReactNode {
       );
     }
     case "select_effectyn":
+      return (
+        <>
+          {props.reason && <p className="prompt-reason">{props.reason}</p>}
+          <p className="actions">
+            <Choice label="Sim, usar" onClick={() => onAnswer({ yes: true })} />
+            <Choice label="Não usar" onClick={() => onAnswer({ yes: false })} />
+          </p>
+        </>
+      );
     case "select_yesno":
       return (
         <p className="actions">

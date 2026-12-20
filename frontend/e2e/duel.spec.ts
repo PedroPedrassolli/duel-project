@@ -1756,6 +1756,13 @@ test("a pergunta abre num modal que dá para minimizar e abrir de novo", async (
   await page.goto("/duelo/5");
   const dialog = page.getByRole("dialog", { name: "Ativar o efeito do Mago Negro?" });
   await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByText(
+      "Na fase de Batalha, Mago Negro (sua zona de monstro, 1ª da esquerda) pode usar o efeito.",
+    ),
+  ).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Sim, usar" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Não usar" })).toBeVisible();
 
   await dialog.getByRole("button", { name: "Ver a mesa" }).click();
   await expect(dialog).toBeHidden();

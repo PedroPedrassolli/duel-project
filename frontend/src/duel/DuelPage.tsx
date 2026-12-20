@@ -30,6 +30,8 @@ import { chainReason, describe } from "./log.ts";
 import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
+import { effectReason } from "./effectReason.ts";
+import { cardLabel, type PromptCard } from "./promptParts.ts";
 import { opponentShownCodes } from "./announce.ts";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
@@ -137,7 +139,12 @@ export function DuelPage() {
             cards,
             language,
           })
-        : undefined,
+        : prompt?.type === "select_effectyn"
+          ? effectReason(
+              cardLabel(prompt as unknown as PromptCard, { you: state.you, cards, language }),
+              state.view.phase,
+            )
+          : undefined,
     chained: chain.length > 0,
     pending: answer.isPending,
     error: answer.error?.message,

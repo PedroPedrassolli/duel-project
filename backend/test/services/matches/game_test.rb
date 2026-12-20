@@ -93,6 +93,13 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal Matches::Game::FIRST, chain_game(choose_order: true).send(:automatic, prompt)
   end
 
+  it "dois gatilhos obrigatórios ao mesmo tempo ficam na ordem da engine, a menos que o jogador escolha" do
+    prompt = chain_prompt(1, spe_count: Matches::Game::OPTIONAL_TRIGGERS, forced: true, chains: [ { code: 1 }, { code: 1 } ])
+
+    assert_equal Matches::Game::FIRST, chain_game.send(:automatic, prompt)
+    assert_nil chain_game(choose_order: true).send(:automatic, prompt)
+  end
+
   it "na End Phase, a volta do controle de dois Mind Control fica na ordem da engine, a menos que o jogador escolha (report 5)" do
     puzzle = DuelPuzzle.new([ [ 0, MIND_CONTROL, HAND, 0, UP ], [ 0, MIND_CONTROL, HAND, 1, UP ],
                               [ 1, BLUE_EYES, MZONE, 0, UP ], [ 1, DARK_MAGICIAN, MZONE, 1, UP ] ]).start

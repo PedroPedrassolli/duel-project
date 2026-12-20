@@ -19,6 +19,16 @@
 
   .duel-page > .duel-bar {
     grid-area: bar;
+    grid-template-areas:
+      "status status"
+      "timers timers"
+      "actions chain";
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.4rem;
+  }
+
+  .duel-page > .duel-bar .duel-status {
+    white-space: normal;
   }
 
   .duel-page > .board {
@@ -1254,7 +1264,7 @@ button.pile {
   color: var(--color-muted);
 
   @media (width >= 72rem) {
-    display: block;
+    display: flow-root;
   }
 }
 
@@ -1289,10 +1299,11 @@ button.pile {
 
 .duel-detail-empty::before {
   display: block;
-  width: min(100%, 12rem);
+  float: left;
+  width: 3.25rem;
   aspect-ratio: 421 / 614;
-  margin: 0.25rem auto 0.75rem;
-  border-radius: 8px;
+  margin: 0 0.9rem 0 0;
+  border-radius: 5px;
   background: var(--card-back);
   box-shadow: var(--card-back-frame);
   content: "";

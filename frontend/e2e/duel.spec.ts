@@ -368,11 +368,52 @@ test("a ficha que o catálogo não tem aparece com o nome e abre o detalhe", asy
     },
   });
   await page.goto("/duelo/5");
-  await page.getByRole("button", { name: /Doomsday Token/ }).click();
+  const tokenCard = page.getByRole("button", { name: /^Doomsday Token, ficha/ });
+  await expect(tokenCard).toHaveClass(/token/);
+  await expect(tokenCard.locator(".token-face")).toContainText("Ficha");
+  await expect(tokenCard.locator("img")).toHaveCount(0);
+  await tokenCard.click();
 
   await expect(page.getByRole("heading", { name: "Doomsday Token" })).toBeVisible();
   await expect(page.getByText("Demônio / Ficha")).toBeVisible();
   await expect(page.getByText(/Special Summoned with the effect/)).toBeVisible();
+});
+
+test("no celular, a ficha em defesa fica deitada com o desenho de ficha", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const match = await mockMatch(page);
+  const sheep = {
+    code: 73915052,
+    name: "Sheep Token",
+    card_type: "Monster",
+    monster_types: ["Token"],
+    level: 1,
+    atk: 0,
+    def: 0,
+    text: "Special Summoned with the effect of Scapegoat.",
+    image: 73915052,
+  };
+  const mine = STATE.view.sides[0];
+  const token = { ...sheep, face_down: false, defense: true };
+  match.set({
+    ...STATE,
+    view: {
+      ...STATE.view,
+      sides: [
+        { ...mine, monsters: [mine?.monsters[0] ?? null, token, token, null, null] },
+        STATE.view.sides[1],
+      ],
+      cards: { [sheep.code]: sheep },
+    },
+  });
+  await page.goto("/duelo/5");
+
+  const tokens = page.getByRole("button", { name: /^Sheep Token, ficha, em defesa/ });
+  await expect(tokens).toHaveCount(2);
+  await expect(tokens.first()).toHaveClass(/defense/);
+  await expect(tokens.first().locator(".token-face")).toBeVisible();
+  const card = await tokens.first().boundingBox();
+  expect(card && card.width > card.height).toBe(true);
 });
 
 test("o texto de todas as cartas vem num pedido só, sem esperar o toque", async ({ page }) => {

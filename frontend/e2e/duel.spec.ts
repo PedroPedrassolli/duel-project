@@ -2588,8 +2588,32 @@ test("tipo, atributo e nome de carta mandam a escolha certa", async ({ page }) =
   await panel.getByLabel("Nome da carta").fill("zzz");
   await expect(panel.getByText("Nenhuma carta com esse nome.")).toBeVisible();
   await panel.getByLabel("Nome da carta").fill("mago");
-  await panel.getByRole("button", { name: "Mago Negro" }).click();
+  const choice = panel.getByRole("button", { name: "Mago Negro" });
+  await expect(choice.locator("mark")).toHaveText("Mago");
+  await expect(choice).not.toContainText("já mostrada");
+  await choice.click();
   await expect.poll(() => name).toEqual([{ seq: 3, response: { code: 46986414 } }]);
+});
+
+test("ao declarar uma carta, a que o oponente já mostrou vem primeiro, marcada", async ({
+  page,
+}) => {
+  const theirs = STATE.view.sides[1];
+  const sent = await mockPrompt(
+    page,
+    { type: "announce_card", player: 0, opcodes: [], hint: 564 },
+    { status: 200 },
+    { sides: [STATE.view.sides[0], { ...theirs, grave: [{ code: 89631139 }] }] },
+  );
+  await page.goto("/duelo/5");
+  const panel = page.getByRole("dialog", { name: "Declare o nome de uma carta" });
+  await panel.getByLabel("Nome da carta").fill("dragon");
+  const first = panel.locator(".card-name-results button").first();
+  await expect(first).toContainText("Blue-Eyes White Dragon");
+  await expect(first).toContainText("já mostrada");
+  await expect(first.locator("mark")).toHaveText("Dragon");
+  await first.click();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { code: 89631139 } }]);
 });
 
 test("no celular, a vez fica na barra de baixo, fora da mesa, e o replay não se sobrepõe aos botões", async ({

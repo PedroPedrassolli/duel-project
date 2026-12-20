@@ -30,6 +30,7 @@ import { chainReason, describe } from "./log.ts";
 import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
+import { opponentShownCodes } from "./announce.ts";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
 import { useEmoteBubbles } from "./useEmoteBubbles.ts";
@@ -125,6 +126,7 @@ export function DuelPage() {
   const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,
+    shown: opponentShownCodes(state.view.sides, state.you, state.view.events),
     cards,
     language,
     reason:

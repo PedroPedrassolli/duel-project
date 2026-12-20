@@ -1765,6 +1765,12 @@ button.pile {
   }
 }
 
+.card-name-results mark {
+  border-radius: 2px;
+  background: rgb(143 227 255 / 0.28);
+  color: inherit;
+}
+
 .choice-detail {
   display: block;
   color: var(--color-muted);

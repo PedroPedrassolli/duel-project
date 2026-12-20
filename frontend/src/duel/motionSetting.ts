@@ -20,3 +20,10 @@ export function savedMotion(): Motion {
 export function useMotion(): [Motion, (value: Motion) => void] {
   return usePreference(PERSONAL.motion, motionFrom);
 }
+
+export function useShortcuts(): [boolean, (on: boolean) => void] {
+  const [stored, store] = usePreference(PERSONAL.shortcuts, (value) =>
+    value === "off" ? "off" : "on",
+  );
+  return [stored === "on", (on) => store(on ? "on" : "off")];
+}

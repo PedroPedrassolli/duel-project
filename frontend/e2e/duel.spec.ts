@@ -368,11 +368,52 @@ test("a ficha que o catálogo não tem aparece com o nome e abre o detalhe", asy
     },
   });
   await page.goto("/duelo/5");
-  await page.getByRole("button", { name: /Doomsday Token/ }).click();
+  const tokenCard = page.getByRole("button", { name: /^Doomsday Token, ficha/ });
+  await expect(tokenCard).toHaveClass(/token/);
+  await expect(tokenCard.locator(".token-face")).toContainText("Ficha");
+  await expect(tokenCard.locator("img")).toHaveCount(0);
+  await tokenCard.click();
 
   await expect(page.getByRole("heading", { name: "Doomsday Token" })).toBeVisible();
   await expect(page.getByText("Demônio / Ficha")).toBeVisible();
   await expect(page.getByText(/Special Summoned with the effect/)).toBeVisible();
+});
+
+test("no celular, a ficha em defesa fica deitada com o desenho de ficha", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const match = await mockMatch(page);
+  const sheep = {
+    code: 73915052,
+    name: "Sheep Token",
+    card_type: "Monster",
+    monster_types: ["Token"],
+    level: 1,
+    atk: 0,
+    def: 0,
+    text: "Special Summoned with the effect of Scapegoat.",
+    image: 73915052,
+  };
+  const mine = STATE.view.sides[0];
+  const token = { ...sheep, face_down: false, defense: true };
+  match.set({
+    ...STATE,
+    view: {
+      ...STATE.view,
+      sides: [
+        { ...mine, monsters: [mine?.monsters[0] ?? null, token, token, null, null] },
+        STATE.view.sides[1],
+      ],
+      cards: { [sheep.code]: sheep },
+    },
+  });
+  await page.goto("/duelo/5");
+
+  const tokens = page.getByRole("button", { name: /^Sheep Token, ficha, em defesa/ });
+  await expect(tokens).toHaveCount(2);
+  await expect(tokens.first()).toHaveClass(/defense/);
+  await expect(tokens.first().locator(".token-face")).toBeVisible();
+  const card = await tokens.first().boundingBox();
+  expect(card && card.width > card.height).toBe(true);
 });
 
 test("o texto de todas as cartas vem num pedido só, sem esperar o toque", async ({ page }) => {
@@ -426,9 +467,7 @@ test("sem tempo real, o fim do duelo aparece na próxima consulta", async ({ pag
     timeout: 5000,
   });
   await expect(page.getByText("Turno 3, duelo encerrado")).toBeVisible();
-  await expect(
-    page.getByRole("list", { name: "Fases do turno" }).locator("[aria-current]"),
-  ).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Fases do turno" })).toHaveCount(0);
 });
 
 test("a carta ainda sem imagem mostra o nome na mesa, e não parece virada para baixo", async ({
@@ -592,6 +631,74 @@ test("no celular, tocar num elo da corrente na mesa abre a carta dele (GXP-287)"
   await expect(page.getByText("O mago supremo.")).toBeVisible();
 });
 
+test("na vez do oponente, o lance dele aparece no meio da mesa do celular e a carta nova brilha", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const theirs = STATE.view.sides[1];
+  const summoned = { code: 46986414, face_down: false, defense: false, atk: 2500, def: 2100 };
+  const view = {
+    ...STATE.view,
+    sides: [STATE.view.sides[0], { ...theirs, monsters: [null, null, summoned, null, null] }],
+    events: [
+      { id: 1, type: "turn", team: 1 },
+      {
+        id: 2,
+        type: "summon",
+        kind: "normal",
+        controller: 1,
+        code: 46986414,
+        location: 4,
+        sequence: 2,
+      },
+    ],
+  };
+  match.set({ ...STATE, view });
+  await page.goto("/duelo/5");
+
+  await expect(page.locator(".board .play-note")).toHaveText("Syrus invocou Mago Negro.");
+  await expect(page.locator('[data-place="1-4-2"]')).toHaveAttribute("data-fresh", "true");
+  await expect(page.locator("[data-fresh]")).toHaveCount(1);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('[data-place="1-4-2"]')).toHaveAttribute("data-fresh", "true");
+  await expect(page.locator(".board .play-note")).toHaveCount(0);
+
+  match.set({ ...STATE, view: { ...view, turn_team: 0, waiting_for: 0 } });
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+  await expect(page.locator("[data-fresh]")).toHaveCount(0);
+  await expect(page.locator(".board .play-note")).toHaveCount(0);
+});
+
+for (const [label, width, height] of [
+  ["no celular", 390, 844],
+  ["no computador", 1280, 800],
+] as const) {
+  test(`${label}, a carta do campo que ativou um elo mostra o número dele`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const card = { controller: 0, sequence: 0, position: 1 };
+    const chain = [
+      { ...card, code: 89631139, location: 4, link: 1 },
+      { ...card, code: 83764718, location: 8, link: 2 },
+      { ...card, code: 89631139, location: 4, link: 3 },
+    ];
+    match.set({ ...STATE, view: { ...STATE.view, chain } } as never);
+    await page.goto("/duelo/5");
+
+    await expect(page.locator('[data-place="0-4-0"] .chain-badge')).toHaveText("Elos 1 e 3");
+    await expect(page.locator('[data-place="0-8-0"] .chain-badge')).toHaveText("Elo 2");
+    await expect(page.locator(".chain-badge")).toHaveCount(2);
+
+    match.set(STATE);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+    await expect(page.locator(".chain-badge")).toHaveCount(0);
+  });
+}
+
 test("a mesa não pula quando o duelo acaba, no celular (GXP-266)", async ({ page }) => {
   await page.setViewportSize({ width: 384, height: 755 });
   const match = await mockMatch(page);
@@ -739,6 +846,46 @@ async function openSettings(page: Page) {
   await page.getByRole("button", { name: "Ajustes", exact: true }).click();
   return page.getByRole("dialog", { name: "Ajustes da mesa" });
 }
+
+test("no computador, Espaço faz a ação principal da vez; nos Ajustes dá para desligar", async ({
+  page,
+}) => {
+  const sent = await mockPrompt(page, IDLE);
+  await page.goto("/duelo/5");
+  await expect(page.getByRole("button", { name: "Ir para a Batalha" }).first()).toBeVisible();
+
+  const settings = await openSettings(page);
+  await expect(settings.getByLabel("Atalhos do teclado")).toHaveValue("on");
+  await settings.getByLabel("Atalhos do teclado").selectOption("off");
+  await settings.getByRole("button", { name: "Fechar" }).click();
+  await expect(settings).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  expect(sent).toEqual([]);
+
+  await page.reload();
+  const again = await openSettings(page);
+  await expect(again.getByLabel("Atalhos do teclado")).toHaveValue("off");
+  await again.getByLabel("Atalhos do teclado").selectOption("on");
+  await again.getByRole("button", { name: "Fechar" }).click();
+  await expect(again).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Space");
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "battle" } }]);
+});
+
+test("no computador, Esc fecha a carta aberta no painel", async ({ page }) => {
+  await mockMatch(page);
+  await page.goto("/duelo/5");
+  await page
+    .getByRole("list", { name: "Sua mão" })
+    .getByRole("button", { name: "Mago Negro" })
+    .click();
+  await expect(page.getByText("O mago supremo.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("O mago supremo.")).toBeHidden();
+});
 
 test("o modo da corrente fica no navegador e vai para cada duelo", async ({ page }) => {
   const match = await mockMatch(page);
@@ -1388,6 +1535,72 @@ test("na fase principal, a carta que brilha abre as ações dela, e a escolha va
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "summon", index: 0 } }]);
 });
 
+test("na fase principal, a mesa diz se a Invocação normal está livre ou já foi usada", async ({
+  page,
+}) => {
+  const turn = { id: 1, type: "turn", team: 0 };
+  const summon = {
+    id: 2,
+    type: "summon",
+    kind: "normal",
+    controller: 0,
+    code: 46986414,
+    location: 4,
+  };
+  await mockPrompt(page, IDLE, { status: 200 }, { events: [turn] });
+  await page.goto("/duelo/5");
+  await expect(page.locator(".turn-actions")).toContainText("Invocação normal: livre.");
+
+  await mockPrompt(page, IDLE, { status: 200 }, { events: [turn, summon] });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const bar = page.locator(".turn-bar");
+  await expect(bar).toContainText("Toque numa carta que brilha para jogar.");
+  await expect(bar).toContainText("Invocação normal: já usada.");
+
+  await mockPrompt(
+    page,
+    { ...IDLE, type: "select_battlecmd", attackable: [] },
+    { status: 200 },
+    {
+      events: [turn],
+    },
+  );
+  await page.reload();
+  await expect(bar.getByRole("status")).toBeVisible();
+  await expect(bar).not.toContainText("Invocação normal");
+});
+
+test("no celular, segurar a carta que brilha abre a leitura dela sem abrir as ações", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockPrompt(page, IDLE);
+  await page.goto("/duelo/5");
+  const card = page
+    .getByRole("list", { name: "Sua mão" })
+    .getByRole("button", { name: "Mago Negro" });
+  const actions = page.getByRole("dialog", { name: "Mago Negro" }).filter({
+    has: page.getByRole("button", { name: "Invocar" }),
+  });
+
+  await card.dispatchEvent("pointerdown");
+  await page.waitForTimeout(700);
+  await card.dispatchEvent("pointerup");
+  await card.dispatchEvent("click");
+  const reading = page.locator("dialog.card-dialog");
+  await expect(reading).toContainText("O mago supremo.");
+  await expect(actions).toHaveCount(0);
+  await reading.getByRole("button", { name: "Fechar" }).click();
+  await expect(reading).toHaveCount(0);
+
+  await card.dispatchEvent("pointerdown");
+  await card.dispatchEvent("pointerup");
+  await card.dispatchEvent("click");
+  await expect(actions.getByRole("button", { name: "Invocar" })).toBeVisible();
+  expect(await card.evaluate((element) => getComputedStyle(element).userSelect)).toBe("none");
+});
+
 test("a mesa cheia cabe na tela, sem rolar, do celular pequeno ao monitor, em pé ou deitado", async ({
   page,
 }) => {
@@ -1871,6 +2084,9 @@ test("com a rede caindo, a mesa continua, avisa e volta sozinha; a resposta vai 
   });
   await expect(notice).toBeVisible({ timeout: 6000 });
   await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeAttached();
+  const board = page.locator(".board");
+  await expect(board).toHaveClass(/offline/);
+  await expect(board).toHaveAttribute("inert");
   await dialog.getByRole("button", { name: "Sim" }).click();
   await expect(dialog.getByRole("alert")).toHaveText(
     "Sem conexão com o servidor. Confira a internet e tente de novo.",
@@ -1879,6 +2095,8 @@ test("com a rede caindo, a mesa continua, avisa e volta sozinha; a resposta vai 
   await page.unroute("**/api/matches/5", offline);
   await page.unroute("**/api/matches/5/responses", offline);
   await expect(notice).toBeHidden({ timeout: 6000 });
+  await expect(board).not.toHaveClass(/offline/);
+  await expect(board).not.toHaveAttribute("inert");
   await dialog.getByRole("button", { name: "Sim" }).click();
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { yes: true } }]);
 });
@@ -2115,7 +2333,11 @@ test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) 
   });
   await page.goto("/duelo/5");
   await expect(page.getByRole("button", { name: "Ataque, com a face para baixo" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Defesa, com a face para baixo" }).click();
+  const attack = page.getByRole("button", { name: "Ataque, com a face para cima" });
+  await expect(attack.locator(".position-card:not(.defense) img")).toBeVisible();
+  const defense = page.getByRole("button", { name: "Defesa, com a face para baixo" });
+  await expect(defense.locator(".position-card.defense .position-back")).toBeVisible();
+  await defense.click();
   await expect.poll(() => position).toEqual([{ seq: 3, response: { position: 8 } }]);
 });
 
@@ -2159,6 +2381,30 @@ for (const [label, width] of [
     await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [1] } }]);
   });
 }
+
+test("no celular, as posições vêm em dois cartões grandes lado a lado, dentro da janela", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockPrompt(page, {
+    type: "select_position",
+    player: 0,
+    code: 46986414,
+    positions: 0x1 | 0x4,
+  });
+  await page.goto("/duelo/5");
+  const dialog = page.getByRole("dialog", { name: "Em que posição?" });
+  const choices = dialog.locator(".position-choice");
+  await expect(choices).toHaveCount(2);
+  const [left, right] = await Promise.all([
+    choices.nth(0).boundingBox(),
+    choices.nth(1).boundingBox(),
+  ]);
+  expect(left && right && Math.abs(left.y - right.y) < 2).toBe(true);
+  expect(left && left.height >= 44 && left.x >= 0).toBe(true);
+  expect(right && right.x + right.width <= 360).toBe(true);
+  await expect(choices.nth(1).locator(".position-card.defense img")).toBeVisible();
+});
 
 test("escolher cartas: tocar mostra a carta e só o Confirmar responde", async ({ page }) => {
   const search = await mockPrompt(page, {
@@ -2251,6 +2497,8 @@ test("tributo e soma mandam a escolha certa", async ({ page }) => {
     .getByRole("checkbox", { name: "Blue-Eyes White Dragon (sua zona de monstro, 1ª da esquerda)" })
     .check();
   await expect(page.getByText("Tributos: 1 de 2")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirmar" })).toContainText("falta 1 tributo");
+  await expect(page.locator(".sum-bar")).toHaveAttribute("value", "1");
   await page
     .getByRole("checkbox", { name: "Mago Negro (sua zona de monstro, 2ª da esquerda)" })
     .check();
@@ -2273,6 +2521,9 @@ test("tributo e soma mandam a escolha certa", async ({ page }) => {
     .check();
   await expect(page.getByText("Total: 4 de pelo menos 8")).toBeVisible();
   await expect(page.getByRole("button", { name: "Confirmar" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Confirmar" })).toContainText("faltam 4 níveis");
+  await expect(page.locator(".picks .pick-detail")).toHaveText(["Nível 4", "Nível 4"]);
+  await expect(page.locator(".sum-bar")).toHaveAttribute("max", "8");
   await page
     .getByRole("checkbox", { name: "Mago Negro (sua zona de monstro, 2ª da esquerda)" })
     .check();
@@ -2411,8 +2662,32 @@ test("tipo, atributo e nome de carta mandam a escolha certa", async ({ page }) =
   await panel.getByLabel("Nome da carta").fill("zzz");
   await expect(panel.getByText("Nenhuma carta com esse nome.")).toBeVisible();
   await panel.getByLabel("Nome da carta").fill("mago");
-  await panel.getByRole("button", { name: "Mago Negro" }).click();
+  const choice = panel.getByRole("button", { name: "Mago Negro" });
+  await expect(choice.locator("mark")).toHaveText("Mago");
+  await expect(choice).not.toContainText("já mostrada");
+  await choice.click();
   await expect.poll(() => name).toEqual([{ seq: 3, response: { code: 46986414 } }]);
+});
+
+test("ao declarar uma carta, a que o oponente já mostrou vem primeiro, marcada", async ({
+  page,
+}) => {
+  const theirs = STATE.view.sides[1];
+  const sent = await mockPrompt(
+    page,
+    { type: "announce_card", player: 0, opcodes: [], hint: 564 },
+    { status: 200 },
+    { sides: [STATE.view.sides[0], { ...theirs, grave: [{ code: 89631139 }] }] },
+  );
+  await page.goto("/duelo/5");
+  const panel = page.getByRole("dialog", { name: "Declare o nome de uma carta" });
+  await panel.getByLabel("Nome da carta").fill("dragon");
+  const first = panel.locator(".card-name-results button").first();
+  await expect(first).toContainText("Blue-Eyes White Dragon");
+  await expect(first).toContainText("já mostrada");
+  await expect(first.locator("mark")).toHaveText("Dragon");
+  await first.click();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { code: 89631139 } }]);
 });
 
 test("no celular, a vez fica na barra de baixo, fora da mesa, e o replay não se sobrepõe aos botões", async ({
@@ -2976,17 +3251,29 @@ test("no celular, a barra avisa sem conexão e o relógio dela, ao acabar, mostr
   await expect(page.getByText("Você deixou o tempo acabar.")).toBeVisible();
 });
 
-test("no celular, sem conexão a barra avisa e a mesa continua", async ({ page }) => {
+test("no celular, sem conexão a barra avisa e a mesa fica apagada até voltar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockMatch(page);
   await page.goto("/duelo/5");
   const bar = page.locator(".turn-bar");
+  const board = page.locator(".board");
   await expect(bar.getByRole("status")).toHaveText("Vez de Syrus");
+  await expect(board).not.toHaveAttribute("inert");
 
-  await page.route("**/api/matches/5", (route) => route.abort("internetdisconnected"));
+  const offline = (route: Route) => route.abort("internetdisconnected");
+  await page.route("**/api/matches/5", offline);
   await expect(bar.getByRole("alert")).toHaveText("A mesa volta sozinha quando a conexão voltar.", {
     timeout: 8000,
   });
   await expect(bar.getByRole("status")).toHaveText("Sem conexão");
   await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+  await expect(board).toHaveAttribute("inert");
+  expect(await board.evaluate((element) => Number(getComputedStyle(element).opacity))).toBeLessThan(
+    0.6,
+  );
+  await expect(bar.getByRole("button", { name: "Mais" })).toBeEnabled();
+
+  await page.unroute("**/api/matches/5", offline);
+  await expect(bar.getByRole("status")).toHaveText("Vez de Syrus", { timeout: 8000 });
+  await expect(board).not.toHaveAttribute("inert");
 });

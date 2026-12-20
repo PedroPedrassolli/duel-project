@@ -85,5 +85,34 @@ export function progress(prompt: Prompt, chosen: number[]) {
   }
 }
 
+export type SumMeter = { value: number; target: number; unit: [string, string] };
+
+export function sumMeter(prompt: Prompt, chosen: number[]): SumMeter | null {
+  const picked = pickedCards(prompt, chosen);
+  if (prompt.type === "select_tribute") {
+    return { value: tributes(picked), target: Number(prompt.min), unit: ["tributo", "tributos"] };
+  }
+  if (prompt.type !== "select_sum") return null;
+  const value = sumsOf(prompt, picked).reduce((sum, item) => sum + sumValues(item)[0], 0);
+  return { value, target: Number(prompt.acc), unit: ["nível", "níveis"] };
+}
+
+export function missingText(prompt: Prompt, chosen: number[]) {
+  const meter = sumMeter(prompt, chosen);
+  if (!meter || canConfirm(prompt, chosen)) return undefined;
+  const missing = meter.target - meter.value;
+  if (missing > 0) {
+    const [one, many] = meter.unit;
+    return missing === 1 ? `falta 1 ${one}` : `faltam ${missing} ${many}`;
+  }
+  return prompt.select_max ? `passou de ${meter.target}` : undefined;
+}
+
+export function sumLabel(card: ChoiceCard) {
+  if (card.sum === undefined) return undefined;
+  const [normal, other] = sumValues(card.sum);
+  return other > 0 && other !== normal ? `Nível ${normal} ou ${other}` : `Nível ${normal}`;
+}
+
 export const sortOrder = (taps: number[], count: number) =>
   Array.from({ length: count }, (_, card) => taps.indexOf(card));

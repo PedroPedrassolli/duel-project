@@ -15,6 +15,16 @@ class DeckTest < ActiveSupport::TestCase
     _(user.decks.build(name: "\u200B\u202E").tap(&:validate).errors[:name]).must_include "não pode ficar em branco"
   end
 
+  it "marca a hora do último duelo sem mudar o updated_at" do
+    deck = user.decks.create!(name: "Heróis")
+    updated = deck.updated_at
+    travel(1.hour) { deck.mark_used! }
+    deck.reload
+
+    _(deck.last_used_at).must_be :>, updated + 59.minutes
+    _(deck.updated_at).must_equal updated
+  end
+
   it "aceita só as seções main e extra, e de 1 a 3 cópias" do
     row = DeckCard.new(section: "baú", quantity: 4).tap(&:validate)
 

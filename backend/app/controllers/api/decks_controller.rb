@@ -9,8 +9,9 @@ class Api::DecksController < Api::BaseController
   end
 
   def index
-    decks = current_user.decks.order(:name).includes(:deck_cards)
-    render json: { data: decks.map { |deck| summary(deck) } }
+    decks = current_user.decks.order(:name).includes(deck_cards: :card).to_a
+    validators = Decks::Validator.for_decks(current_user, decks)
+    render json: { data: decks.map { |deck| summary(deck, validators.fetch(deck.id)) } }
   end
 
   def show
@@ -86,9 +87,10 @@ class Api::DecksController < Api::BaseController
     end
   end
 
-  def summary(deck)
+  def summary(deck, validator)
     counts = DeckCard::SECTIONS.index_with { |section| deck.deck_cards.select { |row| row.section == section }.sum(&:quantity) }
-    { id: deck.id, name: deck.name, updated_at: deck.updated_at, counts: }.merge(Decks::Sleeve.json(deck.sleeve))
+    { id: deck.id, name: deck.name, updated_at: deck.updated_at, last_used_at: deck.last_used_at, counts:, valid: validator.valid?,
+      cover: Decks::Cover.of(deck) }.merge(Decks::Sleeve.json(deck.sleeve))
   end
 
   def detail(deck)

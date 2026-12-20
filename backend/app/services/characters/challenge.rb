@@ -25,6 +25,7 @@ module Characters
                             seed: Array.new(4) { SecureRandom.random_number(2**63) }, started_at: Time.current)
       player, bot = [ 0, 1 ].shuffle(random: SecureRandom)
       match.players.create!(user: @user, team: player, seat: player, deck: Decks::Snapshot.of(@deck))
+      @deck.mark_used!
       match.players.create!(character: @character.id, team: bot, seat: bot, deck: bot_deck)
       Matches::Game.new(match).start!
       match

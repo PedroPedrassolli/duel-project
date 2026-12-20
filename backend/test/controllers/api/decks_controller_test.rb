@@ -23,18 +23,24 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  it "lista os decks do jogador, com quantas cartas há em cada seção" do
+  it "lista os decks do jogador, com as cartas de cada seção, se é válido, a capa e o último duelo" do
     other = User.create!(email: "syrus@example.com", password: "duelista123", nickname: "Syrus", age_group: "13-17")
     other.decks.create!(name: "Roid")
     first = starter
     second = user.decks.create!(name: "Rascunho")
+    Card.update_all("image_code = id + 1000")
+    first.mark_used!
     get api_decks_path
 
     assert_response :success
+    first.reload
     _(data).must_equal [ { "id" => first.id, "name" => "Deck inicial", "updated_at" => first.updated_at.as_json,
-                           "counts" => { "main" => 40, "extra" => 0 }, "sleeve" => "original" },
+                           "last_used_at" => first.last_used_at.as_json, "counts" => { "main" => 40, "extra" => 0 },
+                           "valid" => true, "cover" => Decks::Cover.of(first), "sleeve" => "original" },
                          { "id" => second.id, "name" => "Rascunho", "updated_at" => second.updated_at.as_json,
-                           "counts" => { "main" => 0, "extra" => 0 }, "sleeve" => "original" } ]
+                           "last_used_at" => nil, "counts" => { "main" => 0, "extra" => 0 }, "valid" => false,
+                           "cover" => [], "sleeve" => "original" } ]
+    _(data.first["cover"].size).must_equal 3
   end
 
   it "mostra o deck com as cartas, se é válido e os erros" do

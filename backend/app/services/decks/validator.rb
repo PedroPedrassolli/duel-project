@@ -14,13 +14,19 @@ module Decks
 
     def self.for(deck, banlist: true) = build(deck.user, deck.deck_cards.to_a, banlist:)
 
-    def self.build(user, entries, banlist: true)
-      card_ids = entries.map(&:card_id)
-      statuses = banlist ? BanlistEntry.joins(:banlist).where(banlists: { name: Catalog::Importer::DEFAULT_BANLIST }, card_id: card_ids) : BanlistEntry.none
-      collection = user.collection_cards.where(card_id: card_ids)
-      new(entries:, cards: Card.where(id: card_ids).index_by(&:id),
-          banlist: statuses.pluck(:card_id, :status).to_h, collection: collection.pluck(:card_id, :quantity).to_h)
+    def self.build(user, entries, banlist: true) = new(entries:, **context(user, entries.map(&:card_id), banlist:))
+
+    def self.for_decks(user, decks)
+      shared = context(user, decks.flat_map { |deck| deck.deck_cards.map(&:card_id) }.uniq, banlist: true)
+      decks.to_h { |deck| [ deck.id, new(entries: deck.deck_cards.to_a, **shared) ] }
     end
+
+    def self.context(user, card_ids, banlist:)
+      statuses = banlist ? BanlistEntry.joins(:banlist).where(banlists: { name: Catalog::Importer::DEFAULT_BANLIST }, card_id: card_ids) : BanlistEntry.none
+      { cards: Card.where(id: card_ids).index_by(&:id), banlist: statuses.pluck(:card_id, :status).to_h,
+        collection: user.collection_cards.where(card_id: card_ids).pluck(:card_id, :quantity).to_h }
+    end
+    private_class_method :context
 
     def valid? = errors.empty?
 

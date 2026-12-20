@@ -6,8 +6,10 @@ import {
   deckErrors,
   deckOrder,
   deckSizeProblem,
+  deckStatus,
   drawHand,
   editDeck,
+  lastUsedDeck,
   cardFacts,
   groupCount,
   sectionCount,
@@ -254,4 +256,40 @@ test("o resumo da carta no painel do deck diz atributo, nível e ATK/DEF, ou o t
     cardFacts({ id: 4, name: "Força", card_type: "Trap", property: "Normal" }),
     "Armadilha Normal",
   );
+});
+
+test("o selo de cada deck da lista diz se vale, quantas cartas faltam ou sobram e o tamanho", () => {
+  const deck = (main: number, extra: number, valid?: boolean) => ({
+    id: 1,
+    counts: { main, extra },
+    valid,
+  });
+
+  assert.deepEqual(deckStatus(deck(40, 6, true)), {
+    ok: true,
+    label: "Válido",
+    sizes: "40 no Main · 6 no Extra",
+  });
+  assert.deepEqual(deckStatus(deck(37, 0, false)), {
+    ok: false,
+    label: "Faltam 3 cartas",
+    sizes: "37 no Main",
+  });
+  assert.equal(deckStatus(deck(39, 0)).label, "Faltam 1 carta");
+  assert.equal(deckStatus(deck(62, 0, false)).label, "2 cartas a mais");
+  assert.equal(deckStatus(deck(45, 1, false)).label, "Precisa de ajuste");
+  assert.equal(deckStatus(deck(45, 1)).label, "Válido");
+});
+
+test("o último deck usado é o do duelo mais recente; sem duelo, nenhum", () => {
+  const decks = [
+    { id: 1, counts: { main: 40, extra: 0 }, last_used_at: "2026-12-18T21:00:00Z" },
+    { id: 2, counts: { main: 40, extra: 0 }, last_used_at: null },
+    { id: 3, counts: { main: 40, extra: 0 }, last_used_at: "2026-12-19T09:30:00Z" },
+    { id: 4, counts: { main: 40, extra: 0 } },
+  ];
+
+  assert.equal(lastUsedDeck(decks), 3);
+  assert.equal(lastUsedDeck(decks.slice(0, 2)), 1);
+  assert.equal(lastUsedDeck([decks[1], decks[3]].filter((deck) => deck !== undefined)), undefined);
 });

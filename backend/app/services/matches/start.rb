@@ -39,7 +39,9 @@ module Matches
                             turn_time_left: Clock.turn_bank(@room.decision_seconds),
                             seed: Array.new(4) { SecureRandom.random_number(2**63) }, started_at: Time.current)
       in_turn_order(players).each_with_index do |player, team|
-        match.players.create!(user_id: player.user_id, seat: player.seat, team:, deck: Decks::Snapshot.of(decks.fetch(player.deck_id)))
+        deck = decks.fetch(player.deck_id)
+        match.players.create!(user_id: player.user_id, seat: player.seat, team:, deck: Decks::Snapshot.of(deck))
+        deck.mark_used!
       end
       @room.update!(status: "dueling", hands: {}, last_hands: nil, chooser_seat: nil)
       Game.new(match).start!

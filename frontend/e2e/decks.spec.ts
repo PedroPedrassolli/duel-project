@@ -74,7 +74,19 @@ async function mockDeckApi(page: Page) {
               id: 7,
               name: "Heróis",
               updated_at: deck.updated_at,
+              last_used_at: "2026-12-19T12:00:00.000-03:00",
               counts: { main: 3, extra: 1 },
+              valid: false,
+              cover: [46986414, 89631139, 55144522],
+            },
+            {
+              id: 8,
+              name: "Lendas",
+              updated_at: deck.updated_at,
+              last_used_at: "2026-12-18T20:00:00.000-03:00",
+              counts: { main: 40, extra: 2 },
+              valid: true,
+              cover: [],
             },
           ],
         },
@@ -308,10 +320,45 @@ test("lista os decks pela barra do topo e cria um novo", async ({ page }) => {
     .getByRole("link", { name: "Decks" })
     .click();
 
-  await expect(page.getByRole("listitem").filter({ hasText: "Heróis" })).toContainText(
-    "Main 3 Extra 1",
+  const decks = page.getByRole("list", { name: "Seus decks" });
+  const heroes = decks.getByRole("listitem").filter({ hasText: "Heróis" });
+  const legends = decks.getByRole("listitem").filter({ hasText: "Lendas" });
+  await expect(heroes).toContainText("Faltam 37 cartas · 3 no Main · 1 no Extra");
+  await expect(heroes).toContainText("Último usado");
+  await expect(legends).toContainText("✓ Válido · 40 no Main · 2 no Extra");
+  await expect(legends).not.toContainText("Último usado");
+  await expect(heroes.locator("img")).toHaveCount(3);
+  await expect(heroes.locator("img").first()).toHaveAttribute("src", /\/cards\/m\/46986414\.webp$/);
+  await expect(legends.locator("img")).toHaveCount(0);
+  await expect(heroes.getByRole("link", { name: "Editar Heróis" })).toHaveAttribute(
+    "href",
+    "/decks/7",
   );
+  await expect(heroes.getByRole("link", { name: "Exportar Heróis (.ydk)" })).toHaveAttribute(
+    "href",
+    "/api/decks/7/export.ydk",
+  );
+  await expect(decks.getByRole("button", { name: "Novo deck" })).toBeVisible();
+  await expectAccessible(page);
+
   await page.getByRole("button", { name: "Criar deck novo" }).click();
+  await expect(page).toHaveURL("/decks/7");
+});
+
+test("no celular, os decks ficam um embaixo do outro e o Novo deck tracejado cria um", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/decks");
+  const tiles = page.getByRole("list", { name: "Seus decks" }).getByRole("listitem");
+  await expect(tiles).toHaveCount(3);
+  const [first, second] = await tiles.evaluateAll((items) =>
+    items.slice(0, 2).map((item) => item.getBoundingClientRect()),
+  );
+  expect(second?.top ?? 0).toBeGreaterThan(first?.bottom ?? 0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.getByRole("button", { name: "Novo deck" }).click();
   await expect(page).toHaveURL("/decks/7");
 });
 
@@ -391,9 +438,13 @@ test("sem personagem vencido, o diálogo diz como liberar a cópia", async ({ pa
 
 test("importa uma lista e mostra o que ficou de fora", async ({ page }) => {
   await page.goto("/decks");
-  await page.getByLabel("Formato").selectOption("ydk");
-  await page.getByLabel("Lista do deck").fill("#main\n46986414\n12345\n");
-  await page.getByRole("button", { name: "Importar" }).click();
+  await page.getByRole("button", { name: "Importar deck" }).click();
+  const dialog = page.getByRole("dialog", { name: "Importar deck" });
+  await expect(dialog.getByRole("button", { name: "Importar", exact: true })).toBeDisabled();
+  await expectAccessible(page);
+  await dialog.getByLabel("Formato").selectOption("ydk");
+  await dialog.getByLabel("Lista do deck").fill("#main\n46986414\n12345\n");
+  await dialog.getByRole("button", { name: "Importar", exact: true }).click();
 
   await expect(page.getByRole("region", { name: "Ficou de fora da importação" })).toContainText(
     "O código 12345 não está no pool.",
@@ -638,7 +689,10 @@ test("no limite de 50 decks, criar e importar desativam e a página diz por quê
 
   await expect(page.getByRole("button", { name: "Criar deck novo" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Copiar deck de personagem" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Importar deck" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Importar deck" })).toHaveAccessibleDescription(
+    /limite de 50 decks/,
+  );
   await expect(page.getByText("Você chegou ao limite de 50 decks")).toBeVisible();
-  await page.getByLabel("Lista do deck").fill("3 Dark Magician");
-  await expect(page.getByRole("button", { name: "Importar" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Novo deck" })).toHaveCount(0);
 });

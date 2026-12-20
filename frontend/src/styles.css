@@ -2202,6 +2202,7 @@ input[type="file"]::file-selector-button {
     grid-area: title;
     margin: 0;
     font-size: 1rem;
+    overflow-wrap: anywhere;
 
     a {
       color: var(--color-text);
@@ -3835,6 +3836,7 @@ button.danger {
 
 .profile-recent-text {
   display: grid;
+  overflow-wrap: anywhere;
 
   .hint {
     font-size: 0.8125rem;

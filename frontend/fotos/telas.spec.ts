@@ -5,6 +5,7 @@ import { expectLoaded, layoutProblems } from "../e2e/layoutCheck.ts";
 import { PAGES, STATES, mockApi } from "../e2e/layoutMocks.ts";
 
 const SIZES = [
+  [320, 640],
   [360, 800],
   [412, 915],
   [1280, 800],

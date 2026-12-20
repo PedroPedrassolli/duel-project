@@ -46,6 +46,7 @@ import { TurnActions } from "./TurnActions.tsx";
 import { TurnBar } from "./TurnBar.tsx";
 import { DuelMenu } from "./DuelMenu.tsx";
 import { turnBar } from "./turnBar.ts";
+import { pickIndexAt } from "./fieldPick.ts";
 import { zonePick } from "./zonePick.ts";
 import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
 
@@ -70,6 +71,7 @@ export function DuelPage() {
   const [acting, setActing] = useState<{ place: string; code: number; seq: number } | null>(null);
   const [allCommandsSeq, setAllCommandsSeq] = useState<number | null>(null);
   const [minimizedSeq, setMinimizedSeq] = useState<number | null>(null);
+  const [picked, setPicked] = useState<{ place: string; seq: number } | null>(null);
   const [more, setMore] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resultClosed, setResultClosed] = useState(false);
@@ -228,7 +230,10 @@ export function DuelPage() {
     onCard: setSelected,
     onCardAt: (place: string, code: number) => {
       if (byPlace.has(place)) setActing({ place, code, seq: state.seq });
-      else setSelected(code);
+      else if (pickIndexAt(prompt, place) >= 0) {
+        setPicked({ place, seq: state.seq });
+        setMinimizedSeq(null);
+      } else if (code) setSelected(code);
     },
     zones,
     onZone: (place: string) => {
@@ -381,6 +386,7 @@ export function DuelPage() {
           names={names}
           minimized={minimizedSeq === state.seq}
           onMinimize={() => setMinimizedSeq(state.seq)}
+          picked={picked?.seq === state.seq ? picked : undefined}
         />
       )}
       {prompt && isCommandPrompt(prompt) && (

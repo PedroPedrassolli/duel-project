@@ -26,6 +26,7 @@ export type PromptProps = {
   reason?: string | null;
   chained?: boolean;
   combat?: (card: PromptCard) => string | null;
+  picked?: { place: string };
   names?: string[];
   portraits?: Map<number, number>;
   shown?: ReadonlySet<number>;

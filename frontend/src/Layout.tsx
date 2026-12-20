@@ -131,11 +131,22 @@ const PLAYER_MENU: MenuItem[] = [
   {
     to: "/jogar",
     label: "Jogar",
-    match: /^\/(jogar|personagens|salas|duelo)/,
+    match: /^\/(jogar|salas|duelo)/,
     icon: (
       <Icon>
         <rect x="2.5" y="5" width="9" height="13" rx="1.5" transform="rotate(-12 7 11.5)" />
         <rect x="12.5" y="5" width="9" height="13" rx="1.5" transform="rotate(12 17 11.5)" />
+      </Icon>
+    ),
+  },
+  {
+    to: "/personagens",
+    label: "Bots",
+    match: /^\/personagens/,
+    icon: (
+      <Icon>
+        <rect x="5" y="8" width="14" height="11" rx="2.5" />
+        <path d="M12 4v4M9.5 13h.01M14.5 13h.01M9.5 16.5h5" />
       </Icon>
     ),
   },

@@ -356,6 +356,15 @@ test("no celular, o menu é a barra de abas embaixo, com a aba atual marcada", a
     page.getByRole("main").getByRole("link", { name: "Criar ou entrar" }),
   ).toHaveAttribute("href", "/salas");
   await expectAccessible(page);
+
+  await menu.getByRole("link", { name: "Bots" }).click();
+  await expect(page).toHaveURL(/\/personagens$/);
+  await expect(menu.getByRole("link", { name: "Bots" })).toHaveAttribute("aria-current", "page");
+  await expect(menu.getByRole("link", { name: "Jogar" })).not.toHaveAttribute("aria-current");
+  for (const link of await menu.getByRole("link").all()) {
+    const item = await link.boundingBox();
+    expect(item && item.x >= 0 && item.x + item.width <= 390).toBe(true);
+  }
 });
 
 test("o menu marca a página atual", async ({ page }) => {

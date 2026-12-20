@@ -20,15 +20,20 @@
   .duel-page > .duel-bar {
     grid-area: bar;
     grid-template-areas:
-      "status status"
-      "timers timers"
-      "actions chain";
-    grid-template-columns: auto minmax(0, 1fr);
+      "status"
+      "timers"
+      "chain"
+      "actions";
+    grid-template-columns: minmax(0, 1fr);
     row-gap: 0.4rem;
   }
 
   .duel-page > .duel-bar .duel-status {
     white-space: normal;
+  }
+
+  .duel-page > .duel-bar .duel-bar-chain {
+    justify-self: start;
   }
 
   .duel-page > .board {

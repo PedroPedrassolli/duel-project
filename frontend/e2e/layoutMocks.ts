@@ -336,6 +336,9 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
       },
       "/api/cards": CARDS,
       "/api/cards/1": DETAIL,
+      "/api/cards/details": Object.fromEntries(
+        CARDS.map((card) => [card.id, { text: DETAIL.text, packs: [], source: "" }]),
+      ),
       "/api/packs": PACKS,
       "/api/decks": [{ ...DECK, counts: { main: 40, extra: 0 } }],
       "/api/decks/7": DECK,
@@ -392,6 +395,11 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
     if (path === "/api/admin/actions") {
       return route.fulfill({ json: { data: [ACTION], meta: { next: null } } });
     }
+    if (path === "/api/realtime/token") {
+      return route.fulfill(apiError(503, "O tempo real está desligado."));
+    }
+    if (path === "/api/shop/seen") return route.fulfill({ status: 204 });
+    if (path === "/api/email_verification") return route.fulfill({ status: 204 });
     if (path === "/api/me/dp") {
       return route.fulfill({ json: { data: [DP_MOVEMENT], meta: { next: null } } });
     }

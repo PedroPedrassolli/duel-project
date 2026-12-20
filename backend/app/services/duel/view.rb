@@ -83,7 +83,7 @@ module Duel
 
       shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def], **details(card, spot.first, monster))
       hint = hint_at(spot)
-      shown = shown.merge(hint:) if hint
+      shown = shown.merge(hint: with_limit(hint, card[:code])) if hint
       control = control_at(spot) if card[:owner] && card[:owner] != spot.first
       control ? shown.merge(control:) : shown
     end
@@ -108,6 +108,11 @@ module Duel
 
     def hint_at(spot)
       notes_at(spot).find { |hint| hint[:kind] != "control" }&.slice(:kind, :value)
+    end
+
+    def with_limit(hint, code)
+      limit = TurnLimits.for(code) if hint[:kind] == "turn"
+      limit ? hint.merge(limit:) : hint
     end
 
     def control_at(spot)

@@ -357,6 +357,8 @@ button.pile {
   border-radius: 3px;
   background: var(--color-surface);
   font-size: 0.625rem;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .card img,

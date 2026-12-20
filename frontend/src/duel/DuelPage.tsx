@@ -27,6 +27,7 @@ import { withEngineCards } from "./engineCards.ts";
 import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
+import { lastCombat } from "./combatSummary.ts";
 import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
@@ -236,6 +237,7 @@ export function DuelPage() {
         common.onAnswer({ places: [zone.player, zone.location, zone.sequence] });
     },
     finished: !live,
+    combat: live ? lastCombat(state.view.events) : undefined,
     playNote: move
       ? (describe(move.event, { you: state.you, names, cards, language }) ?? undefined)
       : undefined,

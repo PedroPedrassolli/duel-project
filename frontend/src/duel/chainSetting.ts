@@ -9,6 +9,12 @@ export const CHAIN_MODES: [ChainMode, string][] = [
   ["never", "Nunca"],
 ];
 
+export const CHAIN_SHORT: Record<ChainMode, string> = {
+  auto: "auto",
+  always: "sempre",
+  never: "nunca",
+};
+
 function chainModeFrom(stored: string | null): ChainMode {
   return CHAIN_MODES.find(([mode]) => mode === stored)?.[0] ?? "auto";
 }

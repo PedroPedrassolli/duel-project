@@ -1666,6 +1666,12 @@ button[aria-busy="true"] {
   }
 }
 
+@media (width < 72rem) {
+  .shell.in-duel .topbar {
+    display: none;
+  }
+}
+
 .notice {
   margin: 0;
   padding-block: 0.6rem;

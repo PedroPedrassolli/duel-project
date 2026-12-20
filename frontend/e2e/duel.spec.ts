@@ -1421,7 +1421,7 @@ test("a mesa cheia cabe na tela, sem rolar, do celular pequeno ao monitor, em p�
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.goto("/duelo/5");
-    await expect(page.getByRole("button", { name: "Encerrar o turno" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Ir para a Batalha" })).toBeInViewport();
     const fit = await page.evaluate(() => ({
       page: document.documentElement.scrollHeight - innerHeight,
       wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -1474,10 +1474,8 @@ test("no celular, monte, cemitério e Extra ficam no cartão de cada jogador, e 
   await expect(deck).toHaveCSS("color", "rgb(255, 154, 165)");
   await expect(mine.locator(".side-deck")).not.toHaveCSS("color", "rgb(255, 154, 165)");
 
-  const phases = page.getByRole("list", { name: "Fases do turno" });
-  await expect(phases.getByText("Batalha")).toBeInViewport();
-  await expect(phases.getByText("Final")).toBeInViewport();
-  await expect(phases.getByText("Compra")).not.toBeInViewport();
+  await expect(page.getByRole("list", { name: "Fases do turno" })).toHaveCount(0);
+  await expect(page.locator(".turn-bar").getByRole("status")).toHaveText("Vez de Syrus");
 
   await expect(theirs.getByRole("button", { name: "Magia de campo de Syrus" })).toBeVisible();
 
@@ -1515,7 +1513,7 @@ test("girar o celular no meio de uma pergunta mantém a pergunta; deitado, a mes
   await expectAccessible(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("banner")).toBeVisible();
+  await expect(page.getByRole("banner")).toBeHidden();
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Sim" }).click();
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { yes: true } }]);
@@ -2376,13 +2374,20 @@ test("tipo, atributo e nome de carta mandam a escolha certa", async ({ page }) =
   await expect.poll(() => name).toEqual([{ seq: 3, response: { code: 46986414 } }]);
 });
 
-test("no celular, as fases ficam no meio da mesa e o replay não se sobrepõe aos botões", async ({
+test("no celular, a vez fica na barra de baixo, fora da mesa, e o replay não se sobrepõe aos botões", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockMatch(page);
   await page.goto("/duelo/5");
-  await expect(page.locator(".board").getByRole("list", { name: "Fases do turno" })).toBeVisible();
+  const bar = page.locator(".turn-bar");
+  await expect(bar.getByRole("status")).toHaveText("Vez de Syrus");
+  const [table, below] = await Promise.all([
+    page.locator(".board").boundingBox(),
+    bar.boundingBox(),
+  ]);
+  expect((table?.y ?? 0) + (table?.height ?? 0)).toBeLessThanOrEqual(below?.y ?? 0);
+  await expect(page.locator(".board").getByText("Turno 3, vez de Syrus")).toHaveCount(0);
 
   await page.route("**/api/matches/5/replay*", (route) =>
     route.fulfill({
@@ -2412,6 +2417,10 @@ async function endTurnAgainstBot(page: Page, after: unknown) {
     route.fulfill({ json: { data: after } }),
   );
   await page.goto("/duelo/5");
+  await expect(page.getByRole("region", { name: "Lado de Chumley" })).toBeVisible();
+  if (await page.locator(".turn-bar").count()) {
+    await page.getByRole("button", { name: "Mais" }).click();
+  }
   const endTurn = page.getByRole("button", { name: "Encerrar o turno" });
   await endTurn.waitFor();
   await page.clock.install({ time: new Date("2026-11-28T12:00:00Z") });
@@ -2711,7 +2720,7 @@ for (const [width, height] of SCREENS) {
     };
     match.set({ ...STATE, view });
     await page.goto("/duelo/5");
-    await expect(page.getByText("Turno 3, vez de Syrus")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
     await page.getByRole("list", { name: "Sua mão" }).getByRole("button").nth(2).hover();
 
     const emote_at = new Date().toISOString();
@@ -2754,9 +2763,8 @@ for (const [width, height] of SCREENS) {
     await expect(page.getByText("Nenhum monstro seu pode atacar agora.")).toBeVisible();
     await page.getByRole("button", { name: "Ir para a Principal 2" }).click();
 
-    const busy = page.locator('.turn-actions button[aria-busy="true"]');
-    await expect(busy).toHaveText("Ir para a Principal 2");
-    await expect(page.getByRole("button", { name: "Encerrar o turno" })).toBeDisabled();
+    const busy = page.locator('button[aria-busy="true"]');
+    await expect(busy).toHaveAccessibleName("Ir para a Principal 2");
     const fit = await busy.evaluate((button) => {
       const outer = button.getBoundingClientRect();
       const inner = button.querySelector(".spinner")!.getBoundingClientRect();
@@ -2776,6 +2784,168 @@ for (const [width, height] of SCREENS) {
     expect(fit.spinner, "folga do giro dentro do botão").toBeGreaterThanOrEqual(1);
     expect(fit.text, "texto dentro do botão").toBeLessThanOrEqual(0);
     expect(fit.board, "cartas dentro da mesa").toBeLessThanOrEqual(0);
-    expect(await coveredBy(page, ".turn-actions .spinner")).toEqual(["visível"]);
+    expect(await coveredBy(page, 'button[aria-busy="true"] .spinner')).toEqual(["visível"]);
+    if (await page.locator(".turn-bar").count()) {
+      await page.getByRole("button", { name: "Mais" }).click();
+    }
+    await expect(page.getByRole("button", { name: "Encerrar o turno" })).toBeDisabled();
   });
 }
+
+test("no celular, a barra de baixo tem a fase, o relógio, o que fazer e um botão; o ··· tem o resto (GXP-300)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockMatch(page);
+  const soon = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+  const mine = {
+    ...STATE,
+    deadline_at: soon(1),
+    ends_at: soon(40),
+    view: { ...STATE.view, turn_team: 0, waiting_for: 0, phase: "main1", prompt: IDLE },
+  };
+  await page.route("**/api/matches/5", (route) => route.fulfill({ json: { data: mine } }));
+  const sent: unknown[] = [];
+  await page.route("**/api/matches/5/responses", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: { data: mine } });
+  });
+  const said: unknown[] = [];
+  await page.route("**/api/matches/5/emotes", (route) => {
+    said.push(route.request().postDataJSON());
+    return route.fulfill({
+      json: { data: { id: 5, team: 0, emote: "hello", emote_at: new Date().toISOString() } },
+    });
+  });
+  await page.goto("/duelo/5");
+
+  await expect(page.getByRole("banner")).toBeHidden();
+  const bar = page.locator(".turn-bar");
+  await expect(bar.getByRole("status")).toHaveText("Sua vez: Principal 1");
+  await expect(bar.getByRole("timer")).toHaveText(/^Resposta: (0:5\d|1:00)$/);
+  await expect(bar.getByText("Toque numa carta que brilha para jogar.")).toBeVisible();
+  const main = bar.getByRole("button", { name: "Ir para a Batalha" });
+  await expect(main).toHaveText("Batalha");
+  const box = await main.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+  await expect(page.getByRole("button", { name: "Encerrar o turno" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Desistir" })).toHaveCount(0);
+
+  await bar.getByRole("button", { name: "Mais" }).click();
+  const menu = page.getByRole("dialog", { name: "Duelo" });
+  await expect(menu.getByRole("timer")).toHaveText(/^(39:5\d|40:00)$/);
+  await expect(menu.getByRole("heading", { name: "Histórico" })).toBeVisible();
+  await expect(menu.getByLabel("Perguntar na corrente")).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Reportar problema" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Sair da mesa" })).toHaveAttribute("href", "/");
+  await expect(menu.getByRole("button", { name: "Desistir" })).toBeVisible();
+  await expectAccessible(page);
+
+  await menu.getByRole("button", { name: "Todas as ações" }).click();
+  const all = page.getByRole("dialog", { name: "Fase principal: o que fazer?" });
+  await expect(all).toBeVisible();
+  await expect(menu).toBeHidden();
+  await all.getByRole("button", { name: "Fechar" }).click();
+
+  await bar.getByRole("button", { name: "Mais" }).click();
+  await menu.getByRole("button", { name: "Olá!" }).click();
+  await expect(menu).toBeHidden();
+  await expect.poll(() => said).toEqual([{ emote: "hello" }]);
+
+  await bar.getByRole("button", { name: "Mais" }).click();
+  await menu.getByRole("button", { name: "Encerrar o turno" }).click();
+  await expect(menu).toBeHidden();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "end" } }]);
+
+  await main.click();
+  await expect
+    .poll(() => sent)
+    .toEqual([
+      { seq: 3, response: { command: "end" } },
+      { seq: 3, response: { command: "battle" } },
+    ]);
+});
+
+test("no celular, o botão da barra muda com a vez: corrente na vez do oponente, Responder na pergunta e Ver o resultado no fim", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const { modes } = await mockChainSettings(page, match);
+  await page.goto("/duelo/5");
+
+  const bar = page.locator(".turn-bar");
+  await expect(bar.getByRole("status")).toHaveText("Vez de Syrus");
+  await expect(bar.getByText("Esperando Syrus…")).toBeVisible();
+  const chain = bar.getByRole("button", { name: /^Corrente:/ });
+  await expect(chain).toContainText("Corrente: auto");
+  await chain.click();
+  await expect(chain).toContainText("Corrente: sempre");
+  await expect.poll(modes).toEqual(["always"]);
+
+  const question = { type: "select_yesno", player: 0, text: "Continuar?" };
+  match.set({ ...STATE, view: { ...STATE.view, turn_team: 0, waiting_for: 0, prompt: question } });
+  await page.reload();
+  const dialog = page.getByRole("dialog", { name: "Continuar?" });
+  await dialog.getByRole("button", { name: "Ver a mesa" }).click();
+  await expect(bar.getByRole("status")).toHaveText("Continuar?");
+  await expect(bar.getByText("Toque em Responder para escolher.")).toBeVisible();
+  await bar.getByRole("button", { name: "Responder: Continuar?" }).click();
+  await expect(dialog).toBeVisible();
+
+  match.set({ ...STATE, status: "finished", winner_team: 0 });
+  await page.reload();
+  const result = page.getByRole("dialog", { name: "Você venceu!" });
+  await result.getByRole("button", { name: "Ver a mesa" }).click();
+  await expect(bar.getByRole("status")).toHaveText("Você venceu!");
+  await expect(bar.getByText("Fim do duelo no turno 3.")).toBeVisible();
+  for (const [width, height] of [
+    [360, 640],
+    [412, 915],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(bar.getByRole("button", { name: "Ver o resultado" })).toBeInViewport({
+      ratio: 1,
+    });
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(wide, `largura em ${width}x${height}`).toBeLessThanOrEqual(0);
+  }
+  await bar.getByRole("button", { name: "Ver o resultado" }).click();
+  await expect(result).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("no celular, a barra avisa sem conexão e o relógio dela, ao acabar, mostra a derrota", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  match.set({ ...STATE, deadline_at: new Date(Date.now() + 12_000).toISOString() });
+  await page.clock.install();
+  await page.goto("/duelo/5");
+
+  const bar = page.locator(".turn-bar");
+  await expect(bar.getByRole("timer")).toHaveClass(/urgent/);
+  match.set({ ...STATE, status: "finished", winner_team: 1, finish_reason: "timeout" });
+  await page.clock.fastForward(13_000);
+  await expect(page.getByRole("heading", { name: "Syrus venceu." })).toBeVisible();
+  await expect(page.getByText("Você deixou o tempo acabar.")).toBeVisible();
+});
+
+test("no celular, sem conexão a barra avisa e a mesa continua", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockMatch(page);
+  await page.goto("/duelo/5");
+  const bar = page.locator(".turn-bar");
+  await expect(bar.getByRole("status")).toHaveText("Vez de Syrus");
+
+  await page.route("**/api/matches/5", (route) => route.abort("internetdisconnected"));
+  await expect(bar.getByRole("alert")).toHaveText("A mesa volta sozinha quando a conexão voltar.", {
+    timeout: 8000,
+  });
+  await expect(bar.getByRole("status")).toHaveText("Sem conexão");
+  await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+});

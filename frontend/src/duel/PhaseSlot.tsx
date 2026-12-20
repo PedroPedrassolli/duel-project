@@ -2,15 +2,7 @@ import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName } from "../catalog/cards.ts";
 import type { ChainLink } from "./api.ts";
 import type { Props } from "./boardTypes.ts";
-
-const PHASES = [
-  ["draw", "Compra"],
-  ["standby", "Apoio"],
-  ["main1", "Principal 1"],
-  ["battle", "Batalha"],
-  ["main2", "Principal 2"],
-  ["end", "Final"],
-] as const;
+import { PHASES } from "./phases.ts";
 
 export function PhaseSlot(props: Props) {
   const { view } = props;
@@ -19,13 +11,18 @@ export function PhaseSlot(props: Props) {
       {props.chain && props.chain.length > 0 ? (
         <ChainStrip {...props} chain={props.chain} />
       ) : (
-        <ol className="phase-list" aria-label="Fases do turno">
-          {PHASES.map(([key, label]) => (
-            <li key={key} aria-current={!props.finished && view.phase === key ? "step" : undefined}>
-              {label}
-            </li>
-          ))}
-        </ol>
+        props.phases !== false && (
+          <ol className="phase-list" aria-label="Fases do turno">
+            {PHASES.map(([key, label]) => (
+              <li
+                key={key}
+                aria-current={!props.finished && view.phase === key ? "step" : undefined}
+              >
+                {label}
+              </li>
+            ))}
+          </ol>
+        )
       )}
     </div>
   );

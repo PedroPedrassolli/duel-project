@@ -2202,6 +2202,7 @@ input[type="file"]::file-selector-button {
     grid-area: title;
     margin: 0;
     font-size: 1rem;
+    overflow-wrap: anywhere;
 
     a {
       color: var(--color-text);

@@ -121,7 +121,9 @@ export const ROOM = {
   status: "waiting",
   owner_id: 1,
   seats: 2,
-  players: [{ seat: 0, user_id: 1, nickname: "WWWWWWWWWWWWWWWWWWWW", ready: false, deck_chosen: false }],
+  players: [
+    { seat: 0, user_id: 1, nickname: "WWWWWWWWWWWWWWWWWWWW", ready: false, deck_chosen: false },
+  ],
 };
 export const DECK = {
   id: 7,

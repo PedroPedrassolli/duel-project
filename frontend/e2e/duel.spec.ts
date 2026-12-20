@@ -1388,6 +1388,34 @@ test("na fase principal, a carta que brilha abre as ações dela, e a escolha va
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "summon", index: 0 } }]);
 });
 
+test("no celular, segurar a carta que brilha abre a leitura dela sem abrir as ações", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockPrompt(page, IDLE);
+  await page.goto("/duelo/5");
+  const card = page
+    .getByRole("list", { name: "Sua mão" })
+    .getByRole("button", { name: "Mago Negro" });
+  const actions = page.getByRole("dialog", { name: "Mago Negro" }).filter({
+    has: page.getByRole("button", { name: "Invocar" }),
+  });
+
+  await card.dispatchEvent("pointerdown");
+  await page.waitForTimeout(700);
+  await card.dispatchEvent("pointerup");
+  await card.dispatchEvent("click");
+  await expect(page.locator(".duel-detail")).toContainText("O mago supremo.");
+  await expect(actions).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await card.dispatchEvent("pointerdown");
+  await card.dispatchEvent("pointerup");
+  await card.dispatchEvent("click");
+  await expect(actions.getByRole("button", { name: "Invocar" })).toBeVisible();
+  expect(await card.evaluate((element) => getComputedStyle(element).userSelect)).toBe("none");
+});
+
 test("a mesa cheia cabe na tela, sem rolar, do celular pequeno ao monitor, em pé ou deitado", async ({
   page,
 }) => {

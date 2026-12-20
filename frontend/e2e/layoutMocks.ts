@@ -34,6 +34,10 @@ export const SHOP = {
         : "Tenha 50% das cartas de Pacote com um nome bem comprido 1 (você tem 12%).",
     progress: index % 2 === 0 ? null : 24,
     new: index === 0,
+    card_count: 120,
+    missing: index * 30,
+    ultra_left: index % 2 === 0 ? 7 : null,
+    chances: { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 },
   })),
 };
 export const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((status, index) => ({
@@ -201,7 +205,73 @@ export const ACTION = {
   user_id: 2,
 };
 
+export const DP_MOVEMENT = {
+  id: 4,
+  amount: 2849,
+  balance_after: 12320,
+  reason: "duel",
+  note: null,
+  created_at: "2026-11-28T15:00:00Z",
+};
+export const CHALLENGES = [
+  {
+    number: 1,
+    label: "Causar 10.000 ou mais de dano de batalha num duelo",
+    done: true,
+    possible: true,
+  },
+  { number: 25, label: "Vencer uma partida melhor de três", done: false, possible: false },
+];
+export const MISSIONS = [
+  {
+    id: "torneio_slifer_red",
+    name: "Torneio Slifer Red com um nome bem comprido",
+    goal: "Vença 10 duelos",
+    reward: "Libera os pacotes Test of Luck e Power of the Heroes",
+    progress: 4,
+    target: 10,
+    done: false,
+    repeats: false,
+  },
+];
+export const DAILY = [
+  {
+    id: "dano_20000",
+    name: "Causar 20.000 de dano",
+    difficulty: "dificil",
+    difficulty_label: "Difícil",
+    dp: 500,
+    progress: 12500,
+    target: 20000,
+    done: false,
+  },
+];
+const metric = (p75: number) => ({ p75, count: 40 });
+export const VITALS = {
+  route: "/duelo/:id",
+  visits: 105,
+  metrics: {
+    lcp: metric(2100),
+    inp: metric(180),
+    cls: metric(0.04),
+    fcp: metric(900),
+    ttfb: metric(300),
+  },
+  parts: {
+    ttfb_wait: 10,
+    ttfb_dns: 5,
+    ttfb_connection: 40,
+    ttfb_request: 200,
+    lcp_load_delay: 300,
+    lcp_load_time: 600,
+    lcp_render: 200,
+  },
+  navigations: { navigate: 90, reload: 15 },
+  targets: { lcp_target: "img.card-art-com-um-nome-de-classe-bem-comprido", cls_target: null },
+};
+
 export async function mockApi(page: Page, delay = 0, overrides: Record<string, unknown> = {}) {
+  const missing: string[] = [];
   await page.route("**/api/**", async (route) => {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     const path = new URL(route.request().url()).pathname;
@@ -275,6 +345,8 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
       "/api/rooms/ABC234": ROOM,
       "/api/matches/5": MATCH,
       "/api/characters": { characters: CHARACTERS },
+      "/api/challenges": { done: 1, total: 104, challenges: CHALLENGES },
+      "/api/admin/vitals": [VITALS],
       "/api/me/profile": {
         nickname: "WWWWWWWWWWWWWWWWWWWW",
         avatar: null,
@@ -320,10 +392,23 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
     if (path === "/api/admin/actions") {
       return route.fulfill({ json: { data: [ACTION], meta: { next: null } } });
     }
+    if (path === "/api/me/dp") {
+      return route.fulfill({ json: { data: [DP_MOVEMENT], meta: { next: null } } });
+    }
+    if (path === "/api/missions") {
+      return route.fulfill({ json: { data: MISSIONS, meta: { hint: "Conta todo duelo." } } });
+    }
+    if (path === "/api/daily_missions") {
+      return route.fulfill({
+        json: { data: DAILY, meta: { hint: "Missões novas à meia-noite." } },
+      });
+    }
     const all = { ...data, ...overrides };
     if (path in all) return route.fulfill({ json: { data: all[path] } });
+    missing.push(`${route.request().method()} ${path}`);
     return route.fulfill(apiError(503, "Desligado."));
   });
+  return missing;
 }
 
 const rewardLine = (key: string, label: string, dp: number) => ({ key, label, dp });
@@ -403,6 +488,9 @@ export const PAGES: [string, string, boolean | "admin"][] = [
   ["/admin/reports", "Admin: reports", "admin"],
   ["/admin/reports/12", "Admin: report", "admin"],
   ["/admin/historico", "Admin: histórico", "admin"],
+  ["/admin/desempenho", "Admin: desempenho", "admin"],
+  ["/desafios", "Missões e desafios", true],
+  ["/conta", "Conta", true],
 ];
 
 export type OpenState = {
@@ -413,6 +501,21 @@ export type OpenState = {
 };
 
 const finished = { "/api/matches/5": FINISHED_MATCH };
+
+const LONG_CHAIN = {
+  ...MATCH,
+  view: {
+    ...MATCH.view,
+    chain: Array.from({ length: 9 }, (_, index) => ({
+      code: index % 2 === 0 ? 46986414 : 83764718,
+      link: index + 1,
+      controller: index % 2,
+      location: 4,
+      sequence: 0,
+      negated: index === 8,
+    })),
+  },
+};
 
 export const STATES: OpenState[] = [
   {
@@ -429,6 +532,13 @@ export const STATES: OpenState[] = [
       await page.getByRole("button", { name: "Ver a mesa" }).click();
       await expect(page.getByRole("button", { name: "Ver o resultado" })).toBeVisible();
     },
+  },
+  {
+    name: "Duelo com uma corrente de 9 elos",
+    path: "/duelo/5",
+    overrides: { "/api/matches/5": LONG_CHAIN },
+    open: (page) =>
+      expect(page.getByRole("list", { name: /^Corrente com 9 elos/ }).first()).toBeVisible(),
   },
   {
     name: "Deck com o baú aberto",

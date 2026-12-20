@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 export function pageProblems(page: Page) {
   return page.evaluate(() => {
@@ -78,6 +78,7 @@ export function boxProblems(page: Page) {
     };
     const shown = (element: Element) =>
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const tiny = (box: DOMRect) => box.width < 2 || box.height < 2;
     const scrollsSideways = (element: Element) =>
       ["auto", "scroll"].includes(getComputedStyle(element).overflowX) &&
       element.scrollWidth > element.clientWidth;
@@ -85,38 +86,40 @@ export function boxProblems(page: Page) {
       const style = getComputedStyle(element);
       return style.overflowX !== "visible" || style.overflowY !== "visible";
     };
-    const floats = (element: Element, until: Element | null) => {
-      for (let node: Element | null = element; node && node !== until; node = node.parentElement) {
-        if (["absolute", "fixed", "sticky"].includes(getComputedStyle(node).position)) return true;
-      }
-      return false;
+    const upTo = (element: Element, until: Element | null) => {
+      const nodes: Element[] = [];
+      for (let node: Element | null = element; node && node !== until; node = node.parentElement)
+        nodes.push(node);
+      return nodes;
     };
-    const textBox = (element: Element) => {
+    const placedOnTop = (element: Element, until: Element | null) =>
+      upTo(element, until).some((node) => {
+        const style = getComputedStyle(node);
+        const pulledBack = [style.marginLeft, style.marginRight, style.marginTop].some(
+          (margin) => parseFloat(margin) < 0,
+        );
+        return ["absolute", "fixed", "sticky"].includes(style.position) || pulledBack;
+      });
+    const textLines = (element: Element) => {
       const range = document.createRange();
-      let box: DOMRect | null = null;
+      const lines: DOMRect[] = [];
       for (const node of element.childNodes) {
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
         range.selectNodeContents(node);
-        const part = range.getBoundingClientRect();
-        if (part.width < 1 || part.height < 1) continue;
-        box = box
-          ? new DOMRect(
-              Math.min(box.left, part.left),
-              Math.min(box.top, part.top),
-              Math.max(box.right, part.right) - Math.min(box.left, part.left),
-              Math.max(box.bottom, part.bottom) - Math.min(box.top, part.top),
-            )
-          : part;
+        lines.push(...[...range.getClientRects()].filter((line) => !tiny(line)));
       }
-      return box;
+      return lines;
     };
-    const visiblePart = (element: Element, box: DOMRect) => {
+    const union = (boxes: DOMRect[]) => {
+      const left = Math.min(...boxes.map((box) => box.left));
+      const top = Math.min(...boxes.map((box) => box.top));
+      const right = Math.max(...boxes.map((box) => box.right));
+      const bottom = Math.max(...boxes.map((box) => box.bottom));
+      return new DOMRect(left, top, right - left, bottom - top);
+    };
+    const visiblePart = (from: Element | null, box: DOMRect) => {
       let { left, top, right, bottom } = box;
-      for (
-        let node = element.parentElement;
-        node && node !== document.body;
-        node = node.parentElement
-      ) {
+      for (let node = from; node && node !== document.body; node = node.parentElement) {
         if (!clipsContent(node)) continue;
         const clip = node.getBoundingClientRect();
         left = Math.max(left, clip.left);
@@ -138,51 +141,53 @@ export function boxProblems(page: Page) {
         found.add(`janela mais alta que a tela: ${name(scope)}`);
     }
 
-    const items: { element: Element; box: DOMRect }[] = [];
+    const items: { element: Element; boxes: DOMRect[] }[] = [];
     for (const element of scope.querySelectorAll("*")) {
-      if (!shown(element) || element.closest(".visually-hidden, .skip-link")) continue;
-      const text = textBox(element);
+      if (!shown(element) || tiny(element.getBoundingClientRect())) continue;
+      const lines = textLines(element);
       const isControl = element.matches(controls);
-      if (!text && !isControl) continue;
-      const box = text ?? element.getBoundingClientRect();
-      if (box.width < 2 || box.height < 2) continue;
-
-      let sideways = false;
-      for (let node = element.parentElement; node; node = node.parentElement) {
-        if (scrollsSideways(node)) sideways = true;
-      }
+      if (lines.length === 0 && !isControl) continue;
+      const box = lines.length > 0 ? union(lines) : element.getBoundingClientRect();
+      const sideways = upTo(element, null).slice(1).some(scrollsSideways);
       if (!sideways && (box.left < -1 || box.right > width + 1))
         found.add(`fora da tela: ${name(element)}`);
 
-      if (text) {
-        const style = getComputedStyle(element);
-        const ellipsis = style.textOverflow === "ellipsis";
+      const decorative = element.closest("[aria-hidden='true']") !== null;
+      if (lines.length > 0) {
+        const ellipsis = getComputedStyle(element).textOverflow === "ellipsis";
         const cut = element.scrollWidth > element.clientWidth + 1 && clipsContent(element);
         if (cut && !ellipsis) found.add(`texto cortado: ${name(element)}`);
-        const visible = visiblePart(element, text);
-        const lost = visible.height < 1 ? 0 : text.width - visible.width;
-        if (!ellipsis && !sideways && lost > 2 && !element.closest("[aria-hidden='true']"))
+        const visible = visiblePart(element.parentElement, box);
+        const lost = visible.height < 1 ? 0 : box.width - visible.width;
+        if (!ellipsis && !sideways && !decorative && lost > 2)
           found.add(`texto cortado pela caixa de fora: ${name(element)}`);
         const control = element.closest(controls);
-        if (control && control !== element && !floats(element, control)) {
+        if (control && control !== element && !placedOnTop(element, control)) {
           const outer = control.getBoundingClientRect();
-          if (visible.left < outer.left - 1 || visible.right > outer.right + 1)
+          const shownText = visiblePart(element, box);
+          if (shownText.left < outer.left - 1 || shownText.right > outer.right + 1)
             found.add(`texto sai do botão: ${name(control)}`);
         }
       }
-      if (element.closest("[aria-hidden='true']")) continue;
-      if (text) items.push({ element, box: visiblePart(element, text) });
+      if (decorative) continue;
+      if (lines.length > 0)
+        items.push({ element, boxes: lines.map((line) => visiblePart(element, line)) });
       if (isControl)
-        items.push({ element, box: visiblePart(element, element.getBoundingClientRect()) });
+        items.push({
+          element,
+          boxes: [...element.getClientRects()].map((part) =>
+            visiblePart(element.parentElement, part),
+          ),
+        });
     }
 
     for (const [index, a] of items.entries()) {
       for (const b of items.slice(index + 1)) {
         if (a.element.contains(b.element) || b.element.contains(a.element)) continue;
-        if (!overlaps(a.box, b.box)) continue;
+        if (!a.boxes.some((boxA) => b.boxes.some((boxB) => overlaps(boxA, boxB)))) continue;
         let common: Element | null = a.element.parentElement;
         while (common && !common.contains(b.element)) common = common.parentElement;
-        if (floats(a.element, common) || floats(b.element, common)) continue;
+        if (placedOnTop(a.element, common) || placedOnTop(b.element, common)) continue;
         found.add(`um em cima do outro: ${name(a.element)} e ${name(b.element)}`);
       }
     }
@@ -196,4 +201,13 @@ export async function layoutProblems(page: Page) {
     ...(await boxProblems(page)),
     ...(await reportButtonProblems(page)),
   ];
+}
+
+export async function expectLoaded(page: Page, missing: string[]) {
+  await expect(page.locator("main h1").first()).toBeAttached();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { name: "Algo deu errado" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: /^Carregando/ })).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  expect(missing, "chamadas da API sem resposta de teste").toEqual([]);
 }

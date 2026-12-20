@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support.ts";
-import { layoutProblems } from "./layoutCheck.ts";
+import { expectLoaded, layoutProblems } from "./layoutCheck.ts";
 import { PAGES, STATES, mockApi } from "./layoutMocks.ts";
 
 const WIDTHS = [320, 360, 390, 412, 768, 1024, 1280, 1440];
@@ -60,15 +60,14 @@ const NOTCHED: [number, number, Insets][] = [
 
 test("no iPhone com notch e barra de gesto, nada fica embaixo delas", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
-  await mockApi(page);
+  const missing = await mockApi(page);
   const cdp = await page.context().newCDPSession(page);
   for (const [width, height, insets] of NOTCHED) {
     await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets });
     await page.setViewportSize({ width, height });
     for (const path of ["/", "/jogar", "/decks/7", "/duelo/5"]) {
       await page.goto(path);
-      await expect(page.locator("main h1").first()).toBeAttached();
-      await page.waitForLoadState("networkidle");
+      await expectLoaded(page, missing);
       const where = `${path} em ${width}x${height}`;
       expect(await layoutProblems(page), where).toEqual([]);
       expect(await outsideSafeArea(page, insets), where).toEqual([]);
@@ -92,13 +91,12 @@ const violations = (page: Page) =>
 for (const [path, name, account] of PAGES) {
   test(`${name} fica inteira em todas as larguras, sem violar a CSP`, async ({ page }) => {
     await mockSession(page, { loggedIn: account !== false, admin: account === "admin" });
-    await mockApi(page);
+    const missing = await mockApi(page);
     await recordViolations(page);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
-      await expect(page.locator("main h1").first()).toBeAttached();
-      await page.waitForLoadState("networkidle");
+      await expectLoaded(page, missing);
       expect(await layoutProblems(page), `${name} em ${width}px`).toEqual([]);
       expect(await violations(page), `${name} em ${width}px`).toEqual([]);
     }
@@ -137,12 +135,11 @@ for (const state of STATES) {
   test(`${state.name}: nada sai da tela, corta ou fica um em cima do outro`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await mockSession(page, { loggedIn: true });
-    await mockApi(page, 0, state.overrides);
+    const missing = await mockApi(page, 0, state.overrides);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: width < 768 ? 800 : 900 });
       await page.goto(state.path);
-      await expect(page.locator("main h1").first()).toBeAttached();
-      await page.waitForLoadState("networkidle");
+      await expectLoaded(page, missing);
       await state.open(page);
       expect(await layoutProblems(page), `${state.name} em ${width}px`).toEqual([]);
     }

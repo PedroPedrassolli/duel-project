@@ -539,6 +539,97 @@ test("o valor declarado aparece em cima da carta no campo (GXP-236)", async ({ p
   await expectAccessible(page);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, a carta tomada diz quando volta para o dono (GXP-322)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const [mine, theirs] = STATE.view.sides;
+    const taken = {
+      code: 46986414,
+      face_down: false,
+      defense: false,
+      atk: 2500,
+      def: 2100,
+      owner: 1,
+      control: { source: 83764718, until: "end_phase" },
+    };
+    const kept = {
+      code: 46986414,
+      face_down: false,
+      defense: false,
+      atk: 2500,
+      def: 2100,
+      owner: 1,
+      control: { source: 83764718, until: "while_source" },
+    };
+    const sides = [{ ...mine, monsters: [null, taken, kept, null, null] }, theirs];
+    match.set({ ...STATE, view: { ...STATE.view, sides } });
+    await page.goto("/duelo/5");
+
+    const monsters = page.getByRole("list", { name: "Monstros de JadenYuki" });
+    await expect(
+      monsters.getByRole("button", {
+        name: "Mago Negro, ATK 2500, DEF 2100, carta de Syrus, volta para Syrus na Fase Final",
+      }),
+    ).toBeVisible();
+    await expect(
+      monsters.getByRole("button", {
+        name: /volta para Syrus quando Renascer do Monstro sair do campo$/,
+      }),
+    ).toBeVisible();
+    const chip = monsters.getByText("Volta na Fase Final");
+    await expect(chip).toBeVisible();
+    const [box, zone] = await Promise.all([
+      chip.boundingBox(),
+      monsters.locator('[data-place="0-4-1"]').boundingBox(),
+    ]);
+    expect(box && zone && box.x >= zone.x - 1 && box.x + box.width <= zone.x + zone.width + 1).toBe(
+      true,
+    );
+  });
+}
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, a carta que conta turnos mostra quantos faltam (GXP-321)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const [mine, theirs] = STATE.view.sides;
+    const swords = {
+      code: 83764718,
+      face_down: false,
+      defense: false,
+      hint: { kind: "turn", value: 1, limit: 3 },
+    };
+    const sides = [{ ...mine, spells: [null, swords, null, null, null] }, theirs];
+    match.set({ ...STATE, view: { ...STATE.view, sides } });
+    await page.goto("/duelo/5");
+
+    const spells = page.getByRole("list", { name: "Magias e armadilhas de JadenYuki" });
+    await expect(
+      spells.getByRole("button", {
+        name: "Renascer do Monstro, Contagem de turnos: 1 de 3, faltam 2 turnos",
+      }),
+    ).toBeVisible();
+    const chip = spells.getByText("1 de 3", { exact: true });
+    await expect(chip).toBeVisible();
+    const [box, zone] = await Promise.all([
+      chip.boundingBox(),
+      spells.locator('[data-place="0-8-1"]').boundingBox(),
+    ]);
+    expect(box && zone && box.x >= zone.x - 1 && box.x + box.width <= zone.x + zone.width + 1).toBe(
+      true,
+    );
+  });
+}
+
 test("a carta que joga moeda pede cara ou coroa antes de jogar (GXP-258)", async ({ page }) => {
   const sent = await mockPrompt(page, {
     type: "select_option",

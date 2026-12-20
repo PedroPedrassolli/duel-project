@@ -582,6 +582,12 @@ button.pile {
   pointer-events: none;
 }
 
+.card-hint.control {
+  color: var(--color-rival);
+  line-height: 1.2;
+  white-space: normal;
+}
+
 .hand {
   display: flex;
   justify-content: center;

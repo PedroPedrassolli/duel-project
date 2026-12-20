@@ -12,6 +12,7 @@ export type Props = {
   language: Language;
   onCard: (code: number) => void;
   finished?: boolean;
+  offline?: boolean;
   lpChanges?: Map<number, DuelEvent>;
   actionable?: Set<string>;
   emotes?: Map<number, string>;

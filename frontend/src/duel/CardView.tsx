@@ -4,6 +4,7 @@ import type { FieldCard, HandCard } from "./api.ts";
 import type { Props } from "./boardTypes.ts";
 import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
+import { controlLabel, controlWhen } from "./controlNote.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -51,6 +52,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     field.base_def !== undefined && `DEF original ${field.base_def}`,
     field.counters && (field.counters === 1 ? "1 marcador" : `${field.counters} marcadores`),
     owner && `carta de ${owner}`,
+    owner && field.control && controlLabel(field.control, owner, props),
     field.disabled && "efeito negado",
     hint && cardHintLabel(hint, props),
   ];
@@ -91,6 +93,11 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
       {hint && (
         <span className="card-hint" aria-hidden="true">
           {cardHintValue(hint, props)}
+        </span>
+      )}
+      {!hint && owner && field.control && (
+        <span className="card-hint control" aria-hidden="true">
+          Volta {controlWhen(field.control, props)}
         </span>
       )}
       {monster && (

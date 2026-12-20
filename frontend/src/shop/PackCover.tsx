@@ -5,17 +5,20 @@ import { LockIcon } from "../LockIcon.tsx";
 export function PackCover({
   image,
   name,
+  cards,
   locked,
   priority,
 }: {
   image: number | undefined;
   name: string;
+  cards: number;
   locked: boolean;
   priority: boolean;
 }) {
   return (
     <span className="pack-cover" aria-hidden="true">
       <span className="pack-foil">
+        <span className="pack-count">{cards} cartas</span>
         <span className="card-art pack-window">
           {image !== undefined && (
             <CardImage

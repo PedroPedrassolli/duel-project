@@ -104,9 +104,10 @@ test("a prateleira mostra a capa, o saldo, o preço, o selo de novo e o caminho 
   await expect(
     page.getByText("Nos pacotes, carta que você ainda não tem sai 3 vezes mais."),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Beginner Monsters Novo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Beginner Monsters" })).toBeVisible();
   await seen;
   const open = page.getByRole("listitem").filter({ hasText: "Beginner Monsters" });
+  await expect(open.getByText("Novo", { exact: true })).toBeVisible();
   await expect(open.locator(".pack-cover img")).toHaveAttribute("src", /46986414/);
   await expect(open.locator(".pack-name")).toHaveText("Beginner Monsters");
   await expect(open.getByText("Ultra rara garantida em até 7 pacotes")).toBeVisible();
@@ -123,8 +124,14 @@ test("a prateleira mostra a capa, o saldo, o preço, o selo de novo e o caminho 
   await expect(locked).not.toContainText("Novo");
   await expect(locked).toContainText("Faltam 3 de 3 cartas");
   await expect(locked.getByRole("button")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Comprar 10 (500 DP)" })).toBeDisabled();
+  const ten = page.getByRole("button", { name: "Comprar 10 (500 DP)" });
+  await expect(ten).toBeDisabled();
+  expect((await ten.boundingBox())?.height ?? 0).toBeLessThan(50);
   await expect(page.getByText("Faltam 380 DP para comprar 10.")).toBeVisible();
+  const color = (tile: typeof open) =>
+    tile.evaluate((item) => getComputedStyle(item).getPropertyValue("--pack"));
+  expect(await color(open)).not.toBe(await color(locked));
+  await expect(locked.locator(".pack-stage")).toContainText("Trancado");
   await expect(page.getByRole("button", { name: "Comprar 1", exact: true })).toBeEnabled();
   await expectAccessible(page);
 });
@@ -136,7 +143,7 @@ test("os filtros da loja: situação, cartas que faltam e ordem, guardados no en
   await page.goto("/loja");
   const names = page.locator("ul.shelf > li h2");
   const filters = page.getByRole("search", { name: "Filtrar pacotes" });
-  await expect(names).toHaveText(["Beginner Monsters Novo", "Making the Team 1"]);
+  await expect(names).toHaveText(["Beginner Monsters", "Making the Team 1"]);
   await expect(filters.getByRole("status")).toHaveText("2 pacotes");
   await expect(filters.getByRole("button", { name: "Limpar filtros" })).toBeDisabled();
 
@@ -145,11 +152,11 @@ test("os filtros da loja: situação, cartas que faltam e ordem, guardados no en
   await expect(filters.getByRole("status")).toHaveText("1 de 2 pacotes");
   await expect(page).toHaveURL(/\/loja\?situacao=trancados$/);
   await filters.getByRole("radio", { name: "Dá para comprar" }).check();
-  await expect(names).toHaveText(["Beginner Monsters Novo"]);
+  await expect(names).toHaveText(["Beginner Monsters"]);
   await filters.getByRole("radio", { name: "Todos" }).check();
 
   await filters.getByLabel("Ordenar").selectOption("Mais cartas faltando");
-  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters Novo"]);
+  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters"]);
   await filters.getByRole("checkbox", { name: "Com cartas que faltam" }).check();
   await expect(names).toHaveCount(2);
   await expectAccessible(page);
@@ -157,10 +164,10 @@ test("os filtros da loja: situação, cartas que faltam e ordem, guardados no en
   await page.reload();
   await expect(filters.getByLabel("Ordenar")).toHaveValue("faltam");
   await expect(filters.getByRole("checkbox", { name: "Com cartas que faltam" })).toBeChecked();
-  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters Novo"]);
+  await expect(names).toHaveText(["Making the Team 1", "Beginner Monsters"]);
   await filters.getByRole("button", { name: "Limpar filtros" }).click();
   await expect(page).toHaveURL(/\/loja$/);
-  await expect(names).toHaveText(["Beginner Monsters Novo", "Making the Team 1"]);
+  await expect(names).toHaveText(["Beginner Monsters", "Making the Team 1"]);
 });
 
 test("a busca acha o pacote pelo nome ou por uma carta dele, e diz qual carta ele tem", async ({
@@ -174,7 +181,7 @@ test("a busca acha o pacote pelo nome ou por uma carta dele, e diz qual carta el
   await search.fill("TEAM");
   await expect(names).toHaveText(["Making the Team 1"]);
   await search.fill("ganancia");
-  await expect(names).toHaveText(["Beginner Monsters Novo"]);
+  await expect(names).toHaveText(["Beginner Monsters"]);
   await expect(page.locator("ul.shelf > li").first()).toContainText("Tem Pote da Ganância");
   await expect(page).toHaveURL(/busca=ganancia/);
   await expectAccessible(page);
@@ -232,19 +239,19 @@ test("cada pacote mostra a chance de cada raridade e a da última carta", async 
   await page.goto("/loja");
 
   const beginner = page.getByRole("listitem").filter({ hasText: "Beginner Monsters" });
-  const odds = beginner.getByText("Chances de cada carta");
-  await expect(beginner.getByText("Cada carta:")).toBeHidden();
-  await odds.click();
-  await expect(beginner.getByText("Cada carta:")).toHaveText(
-    "Cada carta: Comum 78,9% · Rara 18,9% · Ultra rara 2,1%",
-  );
+  const table = beginner.getByRole("table", { name: "Chances em cada carta" });
+  await expect(table).toBeHidden();
+  await beginner.getByText("Ver as chances").click();
+  await expect(table.getByRole("row")).toHaveText(["Comum78,9%", "Rara18,9%", "Ultra rara2,1%"]);
   await expect(beginner.getByText("Última carta")).toHaveText(
-    "Última carta, sempre Rara ou melhor: Rara 90% · Ultra rara 10%",
+    "Última carta do pacote, sempre Rara ou melhor: Rara 90% · Ultra rara 10%.",
   );
 
   const team = page.getByRole("listitem").filter({ hasText: "Making the Team 1" });
-  await team.getByText("Chances de cada carta").click();
-  await expect(team.getByText("Cada carta:")).toHaveText("Cada carta: Comum 100%");
+  await team.getByText("Ver as chances").click();
+  await expect(
+    team.getByRole("table", { name: "Chances em cada carta" }).getByRole("row"),
+  ).toHaveText(["Comum100%"]);
   await expect(team.getByText("Última carta")).toHaveCount(0);
   await expectAccessible(page);
 });
@@ -302,7 +309,7 @@ test("enquanto a compra carrega, os botões travam e o tocado gira", async ({ pa
   await expect(page.getByRole("dialog", { name: "Beginner Monsters" })).toBeVisible();
 });
 
-test("comprar abre o pacote em tela cheia: a mais rara no meio e as outras para virar", async ({
+test("comprar abre o pacote em tela cheia: as cinco lado a lado para virar, a mais rara com brilho", async ({
   page,
 }) => {
   const images: string[] = [];
@@ -329,8 +336,19 @@ test("comprar abre o pacote em tela cheia: a mais rara no meio e as outras para 
 
   await dialog.getByRole("button", { name: "Virar todas" }).click();
   await expect(status).toHaveText("5 de 5 cartas viradas.");
-  await expect(featured).toContainText("Mago Negro");
+  await expect(featured.getByRole("img", { name: "Mago Negro" })).toBeVisible();
   await expect(dialog.getByText("Nova")).toHaveCount(2);
+  const tops = await dialog
+    .getByRole("listitem")
+    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  await expect(dialog).toContainText(
+    "Mago Negro, Pote da Ganância, Pote da Ganância, Mundo Claro e Mago Negro",
+  );
+  await expect(dialog.getByRole("link", { name: "Ver na coleção" })).toHaveAttribute(
+    "href",
+    "/colecao?pacote=10&ver=todas",
+  );
   await expect(dialog.getByRole("img", { name: "Mundo Claro" })).toHaveAttribute(
     "src",
     /511000306/,
@@ -344,9 +362,33 @@ test("comprar abre o pacote em tela cheia: a mais rara no meio e as outras para 
   expect(sent).toHaveLength(2);
   expect(sent[1]).toMatchObject({ pack_id: 10, count: 1 });
 
-  await dialog.getByRole("button", { name: "Fechar o pacote" }).click();
+  await dialog.getByRole("button", { name: "Virar todas" }).click();
+  await dialog.getByRole("button", { name: "Voltar à loja" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("button", { name: "Comprar 1", exact: true })).toBeVisible();
+});
+
+test("no celular, o pacote fica ao lado das informações e a abertura põe 3 cartas e depois 2", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockShop(page);
+  await page.goto("/loja");
+  const tile = page.getByRole("listitem").filter({ hasText: "Beginner Monsters" });
+  const stage = await tile.locator(".pack-stage").boundingBox();
+  const title = await tile.getByRole("heading", { name: "Beginner Monsters" }).boundingBox();
+  expect(title?.x ?? 0).toBeGreaterThan((stage?.x ?? 0) + (stage?.width ?? 0) - 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+
+  await page.getByRole("button", { name: "Comprar 1", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Beginner Monsters" });
+  await dialog.getByRole("button", { name: "Virar todas" }).click();
+  const tops = await dialog
+    .getByRole("listitem")
+    .evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top)));
+  expect(new Set(tops.slice(0, 3)).size).toBe(1);
+  expect(tops[3]).toBeGreaterThan(tops[0] ?? 0);
+  await expectAccessible(page);
 });
 
 test("a abertura tem raios de luz e a 5ª carta em dourado, e segue a velocidade das animações do duelo", async ({

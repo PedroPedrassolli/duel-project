@@ -13,6 +13,7 @@ import { FeaturedCard } from "./Featured.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { keepWithin, mostSpareFirst, pickSpares, spareAfterKeeping } from "./converterPick.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import "./shop.css";
 
 const KINDS = [
   ["", "Todos os tipos"],

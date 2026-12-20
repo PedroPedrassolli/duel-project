@@ -12,11 +12,19 @@ export function chances(weights: Record<string, number>) {
   const total = Object.values(weights).reduce((sum, weight) => sum + weight, 0);
   const rares = Object.entries(weights).filter(([rarity]) => rarity !== "common");
   const rareTotal = rares.reduce((sum, [, weight]) => sum + weight, 0);
+  const cardRows = Object.entries(weights).map(([rarity, weight]) => ({
+    label: RARITIES[rarity] ?? rarity,
+    percent: percent(weight, total),
+  }));
+  const lastRows = rares.map(([rarity, weight]) => ({
+    label: RARITIES[rarity] ?? rarity,
+    percent: percent(weight, rareTotal),
+  }));
   return {
     total,
-    card: Object.entries(weights).map(
-      ([rarity, weight]) => `${RARITIES[rarity]} ${percent(weight, total)}`,
-    ),
-    last: rares.map(([rarity, weight]) => `${RARITIES[rarity]} ${percent(weight, rareTotal)}`),
+    cardRows,
+    lastRows,
+    card: cardRows.map((row) => `${row.label} ${row.percent}`),
+    last: lastRows.map((row) => `${row.label} ${row.percent}`),
   };
 }

@@ -4,7 +4,7 @@ import { IMAGE_WIDTHS, displayName, type Language } from "../catalog/cards.ts";
 import { type CardSummary, useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { RARITIES, label } from "../catalog/labels.ts";
-import { FeaturedCard } from "./Featured.tsx";
+import { Link } from "react-router";
 import { type DrawnCard, type ShopPack } from "./api.ts";
 import { RANK, summarize } from "./summary.ts";
 import { formatNumber } from "../format.ts";
@@ -170,16 +170,9 @@ function Packs(props: { opened: Opened; buying: boolean; error?: string; onBuyAg
                 </li>
               );
             }
-            if (index === featured) {
-              return (
-                <li key={`${packIndex}-${index}`} className={classes.filter(Boolean).join(" ")}>
-                  <FeaturedCard card={card} name={name} rarity={drawn.rarity} isNew={drawn.new} />
-                </li>
-              );
-            }
             return (
               <li key={`${packIndex}-${index}`} className={classes.filter(Boolean).join(" ")}>
-                <span className="face">
+                <span className={index === featured ? `face foil rarity-${drawn.rarity}` : "face"}>
                   <CardImage card={card} size="m" width={IMAGE_WIDTHS.m} height={391} alt={name} />
                 </span>
                 <span className="drawn-tags">
@@ -192,6 +185,15 @@ function Packs(props: { opened: Opened; buying: boolean; error?: string; onBuyAg
             );
           })}
         </ol>
+      )}
+
+      {!summary && done && byId && (
+        <p className="pack-names">
+          {names(
+            cards.map((drawn) => byId.get(drawn.id)),
+            language,
+          )}
+        </p>
       )}
 
       <div className="pack-actions">
@@ -217,6 +219,18 @@ function Packs(props: { opened: Opened; buying: boolean; error?: string; onBuyAg
           <button type="button" className="secondary" onClick={showSummary}>
             Ver tudo
           </button>
+        )}
+        {(summary || (done && last)) && (
+          <>
+            <Link className="cta secondary" to={`/colecao?pacote=${pack.id}&ver=todas`}>
+              Ver na coleção
+            </Link>
+            <form method="dialog">
+              <button type="submit" className="secondary">
+                Voltar à loja
+              </button>
+            </form>
+          </>
         )}
         {props.error && (
           <p role="alert" className="form-error">
@@ -281,4 +295,9 @@ function PurchaseSummary(props: {
       </nav>
     </div>
   );
+}
+
+function names(cards: (CardSummary | undefined)[], language: Language) {
+  const list = cards.map((card) => (card ? displayName(card, language) : "Carta"));
+  return list.length > 1 ? `${list.slice(0, -1).join(", ")} e ${list.at(-1)}` : (list[0] ?? "");
 }

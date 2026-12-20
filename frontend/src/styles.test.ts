@@ -21,7 +21,7 @@ function topSelectors(css: string) {
   return selectors.filter((selector) => !selector.startsWith("@"));
 }
 
-const SHEETS = ["./styles.css", "./duel/duel.css", "./decks/decks.css"];
+const SHEETS = ["./styles.css", "./duel/duel.css", "./decks/decks.css", "./shop/shop.css"];
 
 test("as folhas de estilo não repetem o mesmo seletor em duas regras, nem de uma para a outra", () => {
   const selectors = SHEETS.flatMap((sheet) =>
@@ -53,6 +53,18 @@ test("a folha dos decks só é importada pela lista de decks e pelo Deck Edit", 
     readFileSync(new URL(file, import.meta.url), "utf8").includes('import "./decks.css";'),
   );
   assert.deepEqual(importers, ["./decks/DecksPage.tsx", "./decks/DeckEditPage.tsx"]);
+});
+
+test("a folha da loja só é importada pela loja e pelo conversor", () => {
+  const importers = [
+    "./shop/ShopPage.tsx",
+    "./shop/ConverterPage.tsx",
+    "./main.tsx",
+    "./App.tsx",
+  ].filter((file) =>
+    readFileSync(new URL(file, import.meta.url), "utf8").includes('import "./shop.css";'),
+  );
+  assert.deepEqual(importers, ["./shop/ShopPage.tsx", "./shop/ConverterPage.tsx"]);
 });
 
 test("a leitura dos seletores ignora comentários, @media e o que vem dentro das regras", () => {

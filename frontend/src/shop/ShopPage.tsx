@@ -28,8 +28,11 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import "./shop.css";
 
 const FIRST_COVERS = 2;
+const THEMES = 8;
+const PATTERNS = 4;
 const NO_MATCHES = new Map<number, string[]>();
 
 function matchText(names: string[]) {
@@ -45,6 +48,7 @@ export function ShopPage() {
   const packs = useQuery(packsQuery);
   const client = useQueryClient();
   const covers = new Map(packs.data?.map((pack) => [pack.id, pack.cover_image]));
+  const positions = new Map(packs.data?.map((pack) => [pack.id, pack.position]));
   const [filters, setFilters] = useState(() => packFilters(currentQuery()));
   const deferred = useDeferredValue(filters);
   useEffect(() => replaceQuery(packQuery(deferred)), [deferred]);
@@ -105,15 +109,17 @@ export function ShopPage() {
 
   return (
     <main className="page shop-page">
-      <h1>Loja</h1>
-      {(shop.data || shop.isError) && (
-        <div className="shop-head">
+      <header className="shop-head">
+        <div>
+          <h1>Loja</h1>
           {shop.data && (
             <p className="shop-balance">
               Você tem <strong>{formatNumber(shop.data.balance)} DP</strong>. Nível{" "}
               {shop.data.level}.
             </p>
           )}
+        </div>
+        {(shop.data || shop.isError) && (
           <p className="shop-tools">
             <Link className="cta secondary" to="/loja/conversor">
               Conversor de cartas
@@ -122,8 +128,8 @@ export function ShopPage() {
               Código secreto
             </button>
           </p>
-        </div>
-      )}
+        )}
+      </header>
       {shop.data && (
         <p className="hint">Nos pacotes, carta que você ainda não tem sai 3 vezes mais.</p>
       )}
@@ -165,95 +171,93 @@ export function ShopPage() {
         </p>
       )}
       <ul className="shelf">
-        {shown.map((pack, index) => (
-          <li key={pack.id} className={pack.available ? "pack-tile" : "pack-tile locked"}>
-            <PackCover
-              image={covers.get(pack.id)}
-              name={pack.name}
-              locked={!pack.available}
-              priority={index < FIRST_COVERS}
-            />
-            <h2>
-              {pack.name}
-              {pack.new && (
-                <>
-                  {" "}
-                  <strong className="new-pack">Novo</strong>
-                </>
-              )}
-            </h2>
-            <p className="pack-price">
-              {formatNumber(pack.price)} DP, {pack.cards_per_pack} cartas
-            </p>
-            {byCard.has(pack.id) && (
-              <p className="pack-match">{matchText(byCard.get(pack.id) ?? [])}</p>
-            )}
-            {pack.ultra_left ? (
-              <p className="pack-pity">
-                {pack.ultra_left === 1
-                  ? "Ultra rara garantida no próximo pacote"
-                  : `Ultra rara garantida em até ${pack.ultra_left} pacotes`}
-              </p>
-            ) : null}
-            {pack.card_count > 0 && (
-              <p className="pack-missing">
-                <Link to={`/colecao?pacote=${pack.id}&ver=todas`}>
-                  {pack.missing === 0
-                    ? `Você tem todas as ${pack.card_count} cartas`
-                    : `Faltam ${pack.missing} de ${pack.card_count} cartas`}
-                </Link>
-              </p>
-            )}
-            {Object.keys(pack.chances).length > 0 && <PackChances weights={pack.chances} />}
-            {pack.available ? (
-              <>
-                <p className="pack-buy">
-                  {([1, 10] as const).map((count) => (
-                    <BusyButton
-                      key={count}
-                      type="button"
-                      className={count === 1 ? "cta" : undefined}
-                      busy={buy.isPending && buying(pack, count)}
-                      disabled={buy.isPending || missing(pack, count) > 0}
-                      aria-describedby={missing(pack, count) > 0 ? `pack-${pack.id}-dp` : undefined}
-                      onClick={() => buy.mutate({ pack, count })}
-                    >
-                      {count === 1 ? (
-                        "Comprar 1"
-                      ) : (
-                        <>
-                          {"Comprar 10 "}
-                          <span className="buy-price">({formatNumber(pack.price * 10)} DP)</span>
-                        </>
-                      )}
-                    </BusyButton>
-                  ))}
+        {shown.map((pack, index) => {
+          const position = positions.get(pack.id) ?? pack.id;
+          const classes = [
+            "pack-tile",
+            `pack-theme-${position % THEMES}`,
+            `pack-pattern-${position % PATTERNS}`,
+            !pack.available && "locked",
+            pack.new && pack.available && "is-new",
+          ];
+          return (
+            <li key={pack.id} className={classes.filter(Boolean).join(" ")}>
+              <div className="pack-stage">
+                {pack.new && <strong className="new-pack">Novo</strong>}
+                {!pack.available && <span className="pack-locked">Trancado</span>}
+                <PackCover
+                  image={covers.get(pack.id)}
+                  name={pack.name}
+                  cards={pack.cards_per_pack}
+                  locked={!pack.available}
+                  priority={index < FIRST_COVERS}
+                />
+              </div>
+              <div className="pack-info">
+                <h2>{pack.name}</h2>
+                <p className="pack-price">
+                  {formatNumber(pack.price)} DP · {pack.cards_per_pack} cartas
                 </p>
-                {missing(pack, 10) > 0 && (
-                  <p id={`pack-${pack.id}-dp`} className="pack-hint">
-                    {missing(pack, 1) > 0
-                      ? `Faltam ${formatNumber(missing(pack, 1))} DP para comprar 1.`
-                      : `Faltam ${formatNumber(missing(pack, 10))} DP para comprar 10.`}
-                  </p>
+                {byCard.has(pack.id) && (
+                  <p className="pack-match">{matchText(byCard.get(pack.id) ?? [])}</p>
                 )}
-              </>
-            ) : (
-              <>
-                <p className="pack-hint">{pack.hint}</p>
-                {pack.progress !== null && (
-                  <p className="unlock-progress">
-                    <progress
-                      max={100}
-                      value={pack.progress}
-                      aria-label={`Caminho para liberar ${pack.name}`}
-                    />
-                    <span aria-hidden="true">{pack.progress}%</span>
+                {pack.card_count > 0 && <PackProgress pack={pack} />}
+                {pack.ultra_left ? (
+                  <p className="pack-pity">
+                    {pack.ultra_left === 1
+                      ? "Ultra rara garantida no próximo pacote"
+                      : `Ultra rara garantida em até ${pack.ultra_left} pacotes`}
                   </p>
+                ) : null}
+                {Object.keys(pack.chances).length > 0 && <PackChances weights={pack.chances} />}
+                {pack.available ? (
+                  <>
+                    <p className="pack-buy">
+                      {([1, 10] as const).map((count) => (
+                        <BusyButton
+                          key={count}
+                          type="button"
+                          className={count === 1 ? "cta" : "secondary"}
+                          busy={buy.isPending && buying(pack, count)}
+                          disabled={buy.isPending || missing(pack, count) > 0}
+                          aria-describedby={
+                            missing(pack, count) > 0 ? `pack-${pack.id}-dp` : undefined
+                          }
+                          onClick={() => buy.mutate({ pack, count })}
+                        >
+                          {count === 1
+                            ? "Comprar 1"
+                            : `Comprar 10 (${formatNumber(pack.price * 10)} DP)`}
+                        </BusyButton>
+                      ))}
+                    </p>
+                    {missing(pack, 10) > 0 && (
+                      <p id={`pack-${pack.id}-dp`} className="pack-hint pack-short">
+                        {missing(pack, 1) > 0
+                          ? `Faltam ${formatNumber(missing(pack, 1))} DP para comprar 1.`
+                          : `Faltam ${formatNumber(missing(pack, 10))} DP para comprar 10.`}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="pack-hint">{pack.hint}</p>
+                    {pack.progress !== null && (
+                      <p className="unlock-progress">
+                        <span aria-hidden="true">Caminho para liberar · {pack.progress}%</span>
+                        <progress
+                          max={100}
+                          value={pack.progress}
+                          aria-label={`Caminho para liberar ${pack.name}`}
+                        />
+                      </p>
+                    )}
+                  </>
                 )}
-              </>
-            )}
-          </li>
-        ))}
+              </div>
+            </li>
+          );
+        })}
       </ul>
       {opened && (
         <Opening
@@ -271,13 +275,43 @@ export function ShopPage() {
   );
 }
 
+function PackProgress({ pack }: { pack: ShopPack }) {
+  const owned = pack.card_count - pack.missing;
+  const percent = Math.round((owned * 100) / pack.card_count);
+  return (
+    <p className="pack-missing">
+      <Link to={`/colecao?pacote=${pack.id}&ver=todas`}>
+        {pack.missing === 0
+          ? `Você tem todas as ${pack.card_count} cartas`
+          : `Faltam ${pack.missing} de ${pack.card_count} cartas`}
+      </Link>
+      <span aria-hidden="true"> · {percent}%</span>
+      <progress max={100} value={percent} aria-label={`Coleção de ${pack.name}`} />
+    </p>
+  );
+}
+
 function PackChances({ weights }: { weights: Record<string, number> }) {
   const odds = chances(weights);
   return (
     <details className="pack-chances">
-      <summary>Chances de cada carta</summary>
-      <p>Cada carta: {odds.card.join(" · ")}</p>
-      {odds.last.length > 0 && <p>Última carta, sempre Rara ou melhor: {odds.last.join(" · ")}</p>}
+      <summary>Ver as chances</summary>
+      <div className="pack-chances-box">
+        <table>
+          <caption>Chances em cada carta</caption>
+          <tbody>
+            {odds.cardRows.map((row) => (
+              <tr key={row.label}>
+                <th scope="row">{row.label}</th>
+                <td>{row.percent}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {odds.last.length > 0 && (
+          <p>Última carta do pacote, sempre Rara ou melhor: {odds.last.join(" · ")}.</p>
+        )}
+      </div>
     </details>
   );
 }

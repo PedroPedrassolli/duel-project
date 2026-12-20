@@ -6,6 +6,7 @@ import {
   phaseCommands,
   type PhaseCommand,
 } from "./commands.ts";
+import { normalSummonNote } from "./normalSummon.ts";
 import { phaseName } from "./phases.ts";
 import { resultTitle } from "./status.ts";
 
@@ -21,6 +22,7 @@ export type TurnBarState = {
   heading: string;
   yours: boolean;
   line: string;
+  note?: string;
   alert: boolean;
   main: BarMain;
   more: PhaseCommand[];
@@ -62,6 +64,7 @@ function barFor(state: MatchState, names: string[], options: Options): TurnBarSt
       heading: phase ?? "Sua vez",
       yours: true,
       line: guidance(prompt),
+      note: normalSummonNote(prompt, view.events, state.you),
       alert: false,
       main: first ? { kind: "phase", command: first } : { kind: "all" },
       more: rest,

@@ -110,11 +110,19 @@ module Duel
 
     def mask(prompt)
       shown = prompt.to_h do |key, value|
-        [ key, PROMPT_LISTS.include?(key) ? value.map { |card| with_text(hidden?(card) ? card.merge(code: 0) : card) } : value ]
+        [ key, PROMPT_LISTS.include?(key) ? value.map { |card| with_text(shown_card(card)) } : value ]
       end
       shown[:options_text] = shown[:options].map { |option| text(option) } if shown[:type].to_s == "select_option"
       shown[:hint_text] = text(shown[:hint]) if shown[:hint]
       with_text(shown)
+    end
+
+    def shown_card(card)
+      return card.merge(code: 0) if hidden?(card)
+      return card unless card[:location] == Query::EXTRA
+
+      materials = Materials.for(card[:code])
+      materials ? card.merge(materials:) : card
     end
 
     def with_text(item)

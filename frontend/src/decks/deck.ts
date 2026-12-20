@@ -215,3 +215,30 @@ function cardErrors(rows: DeckRow[], card: CardSummary, name: string, owned: num
   }
   return errors;
 }
+
+type ListedDeck = {
+  id: number;
+  counts: { main: number; extra: number };
+  valid?: boolean;
+  last_used_at?: string | null;
+};
+
+function cards(count: number) {
+  return `${count} ${count === 1 ? "carta" : "cartas"}`;
+}
+
+export function deckStatus(deck: ListedDeck): { ok: boolean; label: string; sizes: string } {
+  const { main, extra } = deck.counts;
+  const sizes = [`${main} no Main`, ...(extra > 0 ? [`${extra} no Extra`] : [])].join(" · ");
+  const { min, max } = SECTIONS.main;
+  if (main < min) return { ok: false, label: `Faltam ${cards(min - main)}`, sizes };
+  if (main > max) return { ok: false, label: `${cards(main - max)} a mais`, sizes };
+  if (deck.valid === false) return { ok: false, label: "Precisa de ajuste", sizes };
+  return { ok: true, label: "Válido", sizes };
+}
+
+export function lastUsedDeck(decks: ListedDeck[]): number | undefined {
+  return decks
+    .filter((deck) => deck.last_used_at)
+    .toSorted((a, b) => (b.last_used_at ?? "").localeCompare(a.last_used_at ?? ""))[0]?.id;
+}

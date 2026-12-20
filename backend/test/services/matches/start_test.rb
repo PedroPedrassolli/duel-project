@@ -26,6 +26,7 @@ class Matches::StartTest < ActiveSupport::TestCase
     deck = match.players.find_by!(user: jaden).deck
     assert_equal rows.flat_map { |row| [ row.card.engine_code ] * row.quantity }.sort, deck["main"].sort
     assert_equal [ [], rows.select(&:destiny).map { |row| row.card.engine_code } ], deck.values_at("extra", "destiny")
+    assert_equal [ true, true ], [ jaden, syrus ].map { |user| user.decks.sole.last_used_at&.between?(match.started_at - 1.minute, Time.current) }
   end
 
   it "a partida leva os tempos da sala; sem limite, fica sem prazo, sem banco e sem fim" do

@@ -8,7 +8,10 @@ export type DeckSummary = {
   id: number;
   name: string;
   updated_at: string;
+  last_used_at?: string | null;
   counts: { main: number; extra: number };
+  valid?: boolean;
+  cover?: number[];
 };
 export type Deck = {
   id: number;

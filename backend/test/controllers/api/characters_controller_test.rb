@@ -49,6 +49,7 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
     data = response.parsed_body["data"]
     assert_equal [ "chumley", nil ], data.values_at("character", "room_code")
     assert_equal %w[Chumley Jaden], data["players"].pluck("nickname").sort
+    assert jaden.decks.sole.last_used_at
   end
 
   it "com uma sala aberta, pergunta antes (409 com o código); com replace, sai da sala e o duelo começa" do

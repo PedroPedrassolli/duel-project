@@ -9,6 +9,8 @@ class Deck < ApplicationRecord
   validates :name, presence: true, length: { maximum: 40 }
   validate :sleeve_allowed
 
+  def mark_used! = update_column(:last_used_at, Time.current)
+
   private
 
   def sleeve_allowed

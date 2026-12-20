@@ -123,6 +123,7 @@ export function DuelPage() {
   const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,
+    portraits,
     cards,
     language,
     reason:

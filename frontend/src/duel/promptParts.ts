@@ -26,6 +26,8 @@ export type PromptProps = {
   reason?: string | null;
   chained?: boolean;
   combat?: (card: PromptCard) => string | null;
+  names?: string[];
+  portraits?: Map<number, number>;
 };
 
 export function cardLabel(

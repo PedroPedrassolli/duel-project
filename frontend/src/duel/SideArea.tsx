@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
 import { CardImage } from "../catalog/CardImage.tsx";
-import { displayName, imageUrl } from "../catalog/cards.ts";
+import { displayName } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
 import { targetPlaces } from "./actionable.ts";
 import type { Pile, Props } from "./boardTypes.ts";
 import { CardView } from "./CardView.tsx";
-import { initial, lpPercent } from "./lpGauge.ts";
+import { Portrait } from "./Portrait.tsx";
+import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
 
 export function SideArea(
@@ -278,14 +279,6 @@ function TopCard(props: Props & { code: number }) {
   return (
     <span className="card" aria-hidden="true">
       <CardImage card={props.cards.get(props.code)} size="p" width={56} height={82} />
-    </span>
-  );
-}
-
-function Portrait({ name, image }: { name: string; image?: number }) {
-  return (
-    <span className="side-portrait" aria-hidden="true">
-      {image ? <img src={imageUrl(image, "p")} alt="" decoding="async" /> : initial(name)}
     </span>
   );
 }

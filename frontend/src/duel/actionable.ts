@@ -23,6 +23,15 @@ export function actionablePlaces(prompt?: Prompt): Set<string> {
   return places;
 }
 
+export function chainLinksByPlace(chain: ChainLink[] = []): Map<string, number[]> {
+  const links = new Map<string, number[]>();
+  for (const link of chain) {
+    const place = `${link.controller}-${link.location}-${link.sequence}`;
+    links.set(place, [...(links.get(place) ?? []), link.link]);
+  }
+  return links;
+}
+
 export function targetPlaces(chain: ChainLink[] = []): Set<string> {
   return addPlaces(new Set<string>(), chain.at(-1)?.targets ?? []);
 }

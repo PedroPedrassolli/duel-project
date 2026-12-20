@@ -34,7 +34,8 @@ import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
 import { useEmoteBubbles } from "./useEmoteBubbles.ts";
 import { lastCoin, lpChanges, useFreshEvents } from "./motion.ts";
-import { useMotion } from "./motionSetting.ts";
+import { useMotion, useShortcuts } from "./motionSetting.ts";
+import { DuelShortcuts } from "./DuelShortcuts.tsx";
 import { promptTitle } from "./PromptPanel.tsx";
 import { DuelSettings } from "./DuelSettings.tsx";
 import { TurnActions } from "./TurnActions.tsx";
@@ -52,6 +53,7 @@ export function DuelPage() {
   const { match, addEmote } = useDuelMatch(id, user?.id);
   const characters = useCharacters(Boolean(match.data?.character));
   const [motion, setMotion] = useMotion();
+  const [shortcuts, setShortcuts] = useShortcuts();
   const playback = usePlayback(match.data, motion);
   const shown = match.data && playback.frame ? shownState(match.data, playback.frame) : match.data;
   const fresh = useFreshEvents(shown?.view.events);
@@ -162,6 +164,7 @@ export function DuelPage() {
       onSelfChain={chainSettings.setSelfChain}
       chooseOrder={chainSettings.chooseOrder}
       onChooseOrder={chainSettings.setChooseOrder}
+      shortcuts={sideColumn ? { on: shortcuts, onChange: setShortcuts } : undefined}
     />
   );
   const history = (
@@ -182,6 +185,15 @@ export function DuelPage() {
     offline: Boolean(match.error),
     playback: Boolean(playback.frame),
   });
+  const runMain = () => {
+    const main = bar.main;
+    if (main.kind === "result") setResultClosed(false);
+    else if (main.kind === "skip") playback.skip();
+    else if (main.kind === "all") setAllCommandsSeq(state.seq);
+    else if (main.kind === "respond") setMinimizedSeq(null);
+    else if (main.kind === "phase" && !answer.isPending)
+      common.onAnswer({ command: main.command.command });
+  };
   const chainButton = (short: boolean) =>
     live && (
       <ChainModeButton
@@ -227,6 +239,9 @@ export function DuelPage() {
   return (
     <main className="page duel-page" ref={page}>
       <h1 className="visually-hidden">Duelo de {names.join(" contra ")}</h1>
+      {sideColumn && shortcuts && (
+        <DuelShortcuts onMain={runMain} onClose={() => setSelected(null)} />
+      )}
       {sideColumn && (
         <DuelBar
           state={state}

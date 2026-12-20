@@ -740,6 +740,46 @@ async function openSettings(page: Page) {
   return page.getByRole("dialog", { name: "Ajustes da mesa" });
 }
 
+test("no computador, Espaço faz a ação principal da vez; nos Ajustes dá para desligar", async ({
+  page,
+}) => {
+  const sent = await mockPrompt(page, IDLE);
+  await page.goto("/duelo/5");
+  await expect(page.getByRole("button", { name: "Ir para a Batalha" }).first()).toBeVisible();
+
+  const settings = await openSettings(page);
+  await expect(settings.getByLabel("Atalhos do teclado")).toHaveValue("on");
+  await settings.getByLabel("Atalhos do teclado").selectOption("off");
+  await settings.getByRole("button", { name: "Fechar" }).click();
+  await expect(settings).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(300);
+  expect(sent).toEqual([]);
+
+  await page.reload();
+  const again = await openSettings(page);
+  await expect(again.getByLabel("Atalhos do teclado")).toHaveValue("off");
+  await again.getByLabel("Atalhos do teclado").selectOption("on");
+  await again.getByRole("button", { name: "Fechar" }).click();
+  await expect(again).toBeHidden();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Space");
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "battle" } }]);
+});
+
+test("no computador, Esc fecha a carta aberta no painel", async ({ page }) => {
+  await mockMatch(page);
+  await page.goto("/duelo/5");
+  await page
+    .getByRole("list", { name: "Sua mão" })
+    .getByRole("button", { name: "Mago Negro" })
+    .click();
+  await expect(page.getByText("O mago supremo.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("O mago supremo.")).toBeHidden();
+});
+
 test("o modo da corrente fica no navegador e vai para cada duelo", async ({ page }) => {
   const match = await mockMatch(page);
   const { modes } = await mockChainSettings(page, match);

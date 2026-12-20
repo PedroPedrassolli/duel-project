@@ -494,6 +494,7 @@
 
 .pack-info {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.5rem;
   min-width: 0;
@@ -665,6 +666,11 @@
     width: 100%;
     min-height: 2.75rem;
     white-space: nowrap;
+
+    @media (width < 22.5rem) {
+      white-space: normal;
+      text-wrap: balance;
+    }
   }
 }
 

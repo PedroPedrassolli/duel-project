@@ -426,9 +426,7 @@ test("sem tempo real, o fim do duelo aparece na próxima consulta", async ({ pag
     timeout: 5000,
   });
   await expect(page.getByText("Turno 3, duelo encerrado")).toBeVisible();
-  await expect(
-    page.getByRole("list", { name: "Fases do turno" }).locator("[aria-current]"),
-  ).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Fases do turno" })).toHaveCount(0);
 });
 
 test("a carta ainda sem imagem mostra o nome na mesa, e não parece virada para baixo", async ({

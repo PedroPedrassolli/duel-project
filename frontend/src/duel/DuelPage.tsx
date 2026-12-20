@@ -128,6 +128,7 @@ export function DuelPage() {
   const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,
+    portraits,
     shown: opponentShownCodes(state.view.sides, state.you, state.view.events),
     cards,
     language,

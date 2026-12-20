@@ -2680,8 +2680,27 @@ test("zona, marcadores, número e pedra, papel e tesoura mandam a escolha certa"
 
   const hand = await mockPrompt(page, { type: "rock_paper_scissors", player: 0 });
   await page.goto("/duelo/5");
+  await expect(page.locator(".rps-versus")).toContainText("Você");
+  await expect(page.locator(".rps-versus")).toContainText("Syrus");
   await page.getByRole("button", { name: "Papel", exact: true }).click();
   await expect.poll(() => hand).toEqual([{ seq: 3, response: { hand: 3 } }]);
+});
+
+test("no celular, pedra, papel e tesoura mostram os dois medalhões e três mãos grandes lado a lado", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockPrompt(page, { type: "rock_paper_scissors", player: 0 });
+  await page.goto("/duelo/5");
+  const dialog = page.getByRole("dialog", { name: "Pedra, papel e tesoura" });
+  await expect(dialog.locator(".rps-versus .side-portrait")).toHaveCount(2);
+  const hands = ["Pedra", "Papel", "Tesoura"].map((name) =>
+    dialog.getByRole("button", { name, exact: true }),
+  );
+  const boxes = await Promise.all(hands.map((button) => button.boundingBox()));
+  for (const box of boxes)
+    expect(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= 360).toBe(true);
+  expect(boxes.every((box) => box && Math.abs(box.y - (boxes[0]?.y ?? 0)) < 2)).toBe(true);
 });
 
 test("tipo, atributo e nome de carta mandam a escolha certa", async ({ page }) => {

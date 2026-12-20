@@ -2,10 +2,12 @@ import { useState } from "react";
 import { freeZones } from "./announce.ts";
 import type { PromptProps } from "./promptParts.ts";
 import { Choice } from "./Choice.tsx";
+import { suggestedZone } from "./zonePick.ts";
 
 export function ZoneChoice(props: PromptProps) {
   const { prompt, onAnswer } = props;
   const zones = freeZones(prompt);
+  const suggested = suggestedZone(prompt, zones);
   const count = Number(prompt.count);
   const [chosen, setChosen] = useState<number[]>([]);
   const send = (indexes: number[]) =>
@@ -20,7 +22,12 @@ export function ZoneChoice(props: PromptProps) {
     return (
       <p className="actions">
         {zones.map((zone, index) => (
-          <Choice key={index} label={zone.label} onClick={() => send([index])} />
+          <Choice
+            key={index}
+            label={zone.label}
+            detail={zone === suggested ? "sugerida" : null}
+            onClick={() => send([index])}
+          />
         ))}
       </p>
     );

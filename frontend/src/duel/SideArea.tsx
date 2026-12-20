@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
 import { CardImage } from "../catalog/CardImage.tsx";
-import { displayName, imageUrl } from "../catalog/cards.ts";
+import { displayName } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
-import { targetPlaces } from "./actionable.ts";
+import { chainLinksByPlace, targetPlaces } from "./actionable.ts";
 import type { Pile, Props } from "./boardTypes.ts";
 import { CardView } from "./CardView.tsx";
-import { initial, lpPercent } from "./lpGauge.ts";
+import { Portrait } from "./Portrait.tsx";
+import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
 
 export function SideArea(
@@ -19,6 +20,11 @@ export function SideArea(
   const lit = (place: string) => props.actionable?.has(`${team}-${place}`) || undefined;
   const targets = targetPlaces(props.chain);
   const aimed = (place: string) => targets.has(`${team}-${place}`) || undefined;
+  const free = (place: string) => props.zones?.free.has(`${team}-${place}`) || undefined;
+  const suggested = (place: string) => props.zones?.suggested === `${team}-${place}` || undefined;
+  const pick = (place: string) => <ZoneButton {...props} place={`${team}-${place}`} />;
+  const links = chainLinksByPlace(props.chain);
+  const linkBadge = (place: string) => <ChainBadge links={links.get(`${team}-${place}`)} />;
   const open = (title: string, cards: HandCard[], location: number) => () =>
     props.onPile({
       title,
@@ -34,8 +40,12 @@ export function SideArea(
         aria-label={`Campo de ${name}`}
         data-actionable={lit("8-5")}
         data-target={aimed("8-5")}
+        data-free={free("8-5")}
+        data-suggested={suggested("8-5")}
       >
         {side.field_spell && <CardView {...props} card={side.field_spell} place={`${team}-8-5`} />}
+        {pick("8-5")}
+        {linkBadge("8-5")}
       </div>
       <ol className="zones monster-row" aria-label={`Monstros de ${name}`}>
         {side.monsters.map((card, index) => (
@@ -43,10 +53,15 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-4-${index}`}
+            data-fresh={props.freshPlace === `${team}-4-${index}` || undefined}
             data-actionable={lit(`4-${index}`)}
             data-target={aimed(`4-${index}`)}
+            data-free={free(`4-${index}`)}
+            data-suggested={suggested(`4-${index}`)}
           >
             {card && <CardView {...props} card={card} place={`${team}-4-${index}`} />}
+            {pick(`4-${index}`)}
+            {linkBadge(`4-${index}`)}
           </li>
         ))}
       </ol>
@@ -56,10 +71,15 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-8-${index}`}
+            data-fresh={props.freshPlace === `${team}-8-${index}` || undefined}
             data-actionable={lit(`8-${index}`)}
             data-target={aimed(`8-${index}`)}
+            data-free={free(`8-${index}`)}
+            data-suggested={suggested(`8-${index}`)}
           >
             {card && <CardView {...props} card={card} place={`${team}-8-${index}`} />}
+            {pick(`8-${index}`)}
+            {linkBadge(`8-${index}`)}
           </li>
         ))}
       </ol>
@@ -282,14 +302,6 @@ function TopCard(props: Props & { code: number }) {
   );
 }
 
-function Portrait({ name, image }: { name: string; image?: number }) {
-  return (
-    <span className="side-portrait" aria-hidden="true">
-      {image ? <img src={imageUrl(image, "p")} alt="" decoding="async" /> : initial(name)}
-    </span>
-  );
-}
-
 const LP_SIGNS: Record<string, string> = { damage: "−", cost: "−", recover: "+" };
 
 function LpChange({ event }: { event?: DuelEvent }) {
@@ -299,6 +311,30 @@ function LpChange({ event }: { event?: DuelEvent }) {
     <span key={event.id} className={`lp-change ${kind}`} aria-hidden="true">
       {LP_SIGNS[kind] ?? ""}
       {Number(event.amount).toLocaleString("pt-BR")}
+    </span>
+  );
+}
+
+function ZoneButton(props: Props & { place: string }) {
+  const zone = props.zones?.free.get(props.place);
+  if (!zone || !props.onZone) return null;
+  const suggested = props.zones?.suggested === props.place;
+  return (
+    <button
+      type="button"
+      className="zone-pick"
+      aria-label={suggested ? `${zone.label} (sugerida)` : zone.label}
+      onClick={() => props.onZone?.(props.place)}
+    />
+  );
+}
+
+function ChainBadge({ links }: { links?: number[] }) {
+  if (!links) return null;
+  return (
+    <span className="chain-badge">
+      <span className="visually-hidden">{links.length === 1 ? "Elo " : "Elos "}</span>
+      {links.join(" e ")}
     </span>
   );
 }

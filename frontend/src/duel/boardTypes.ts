@@ -4,6 +4,7 @@ import type { Language } from "../catalog/cards.ts";
 import type { Sleeve } from "../sleeve.ts";
 import type { ChainLink, DuelEvent, HandCard, View } from "./api.ts";
 import type { CombatSummary } from "./combatSummary.ts";
+import type { ZonePick } from "./zonePick.ts";
 
 export type Props = {
   view: View;
@@ -13,12 +14,16 @@ export type Props = {
   language: Language;
   onCard: (code: number) => void;
   finished?: boolean;
+  playNote?: string;
+  freshPlace?: string;
   offline?: boolean;
   lpChanges?: Map<number, DuelEvent>;
   actionable?: Set<string>;
   emotes?: Map<number, string>;
   portraits?: Map<number, number>;
   onCardAt?: (place: string, code: number) => void;
+  zones?: ZonePick;
+  onZone?: (place: string) => void;
   center?: ReactNode;
   chain?: ChainLink[];
   combat?: CombatSummary;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { actionablePlaces, targetPlaces } from "./actionable.ts";
+import { actionablePlaces, chainLinksByPlace, targetPlaces } from "./actionable.ts";
 
 test("actionablePlaces junta a carta e a pilha de cada lista da pergunta", () => {
   const places = actionablePlaces({
@@ -25,4 +25,21 @@ test("targetPlaces marca os alvos do último elo da corrente, e a pilha onde est
   ];
   assert.deepEqual([...targetPlaces(chain)].sort(), ["0-16", "0-16-2"]);
   assert.equal(targetPlaces([]).size, 0);
+});
+
+test("chainLinksByPlace junta os elos de cada carta da corrente, na ordem", () => {
+  const card = { code: 1, controller: 0, location: 4, sequence: 2, position: 1 };
+  const chain = [
+    { ...card, link: 1 },
+    { ...card, code: 2, controller: 1, location: 8, sequence: 0, link: 2 },
+    { ...card, link: 3 },
+  ];
+  assert.deepEqual(
+    chainLinksByPlace(chain),
+    new Map([
+      ["0-4-2", [1, 3]],
+      ["1-8-0", [2]],
+    ]),
+  );
+  assert.equal(chainLinksByPlace([]).size, 0);
 });

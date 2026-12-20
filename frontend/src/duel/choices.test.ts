@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { atLeastSum, canConfirm, exactSum, progress, sortOrder } from "./choices.ts";
+import {
+  atLeastSum,
+  canConfirm,
+  exactSum,
+  missingText,
+  progress,
+  sortOrder,
+  sumLabel,
+  sumMeter,
+} from "./choices.ts";
 
 const card = (extra: Record<string, number> = {}) => ({
   code: 1,
@@ -56,4 +65,34 @@ test("só libera o Confirmar quando a engine vai aceitar a escolha", () => {
 
 test("a ordem diz a posição de cada carta, na ordem dos toques", () => {
   assert.deepEqual(sortOrder([2, 0, 1], 3), [1, 2, 0]);
+});
+
+test("a barra da soma e o Confirmar dizem quanto falta para fechar", () => {
+  const sum = {
+    type: "select_sum",
+    player: 0,
+    select_max: true,
+    acc: 8,
+    min: 1,
+    max: 3,
+    must: [],
+    cards: [card({ sum: level(4) }), card({ sum: level(3) }), card({ sum: level(2) })],
+  };
+  assert.deepEqual(sumMeter(sum, [1]), { value: 3, target: 8, unit: ["nível", "níveis"] });
+  assert.equal(missingText(sum, [1]), "faltam 5 níveis");
+  assert.equal(missingText(sum, [0, 1]), "falta 1 nível");
+  assert.equal(missingText(sum, [0, 1, 2]), "passou de 8");
+  assert.equal(missingText({ ...sum, select_max: false }, [0, 1, 2]), undefined);
+  assert.equal(missingText({ ...sum, acc: 6 }, [0, 2]), undefined);
+
+  const tribute = { type: "select_tribute", player: 0, min: 2, max: 2, cards: [card(), card()] };
+  assert.deepEqual(sumMeter(tribute, [0]), { value: 1, target: 2, unit: ["tributo", "tributos"] });
+  assert.equal(missingText(tribute, [0]), "falta 1 tributo");
+  assert.equal(sumMeter({ ...tribute, type: "select_card" }, [0]), null);
+});
+
+test("cada carta da soma mostra o nível que conta, ou os dois jeitos", () => {
+  assert.equal(sumLabel(card({ sum: level(4) })), "Nível 4");
+  assert.equal(sumLabel(card({ sum: level(4, 6) })), "Nível 4 ou 6");
+  assert.equal(sumLabel(card()), undefined);
 });

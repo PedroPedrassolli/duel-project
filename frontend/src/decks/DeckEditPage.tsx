@@ -30,6 +30,7 @@ import {
   goesToExtra,
   sectionCount,
   typeCounts,
+  levelCounts,
   type DeckEdit,
   type DeckRow,
 } from "./deck.ts";
@@ -265,6 +266,7 @@ function Editor({ deck, cards, packs, owned, language, onLanguage }: EditorProps
           </span>
         </div>
         <TypeCounts counts={typeCounts(rows, cards, "main")} extra={extraCount} />
+        <LevelCounts tiers={levelCounts(rows, cards)} />
         {mainCount < HAND_SIZE && (
           <span id="test-hand-reason" className="visually-hidden">
             Para testar a mão, ponha pelo menos {HAND_SIZE} cartas no Main Deck.
@@ -441,6 +443,19 @@ function TypeCounts({ counts, extra }: { counts: ReturnType<typeof typeCounts>; 
         </li>
       ))}
       <li className="frame-fusion">{extra} no Extra</li>
+    </ul>
+  );
+}
+
+function LevelCounts({ tiers }: { tiers: ReturnType<typeof levelCounts> }) {
+  if (tiers.length === 0) return null;
+  return (
+    <ul className="level-counts" aria-label="Monstros do Main por nível">
+      {tiers.map((tier) => (
+        <li key={tier.label}>
+          {tier.label}: <strong>{tier.count}</strong>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -590,6 +590,33 @@ test("no celular, tocar num elo da corrente na mesa abre a carta dele (GXP-287)"
   await expect(page.getByText("O mago supremo.")).toBeVisible();
 });
 
+for (const [label, width, height] of [
+  ["no celular", 390, 844],
+  ["no computador", 1280, 800],
+] as const) {
+  test(`${label}, a carta do campo que ativou um elo mostra o número dele`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const card = { controller: 0, sequence: 0, position: 1 };
+    const chain = [
+      { ...card, code: 89631139, location: 4, link: 1 },
+      { ...card, code: 83764718, location: 8, link: 2 },
+      { ...card, code: 89631139, location: 4, link: 3 },
+    ];
+    match.set({ ...STATE, view: { ...STATE.view, chain } } as never);
+    await page.goto("/duelo/5");
+
+    await expect(page.locator('[data-place="0-4-0"] .chain-badge')).toHaveText("Elos 1 e 3");
+    await expect(page.locator('[data-place="0-8-0"] .chain-badge')).toHaveText("Elo 2");
+    await expect(page.locator(".chain-badge")).toHaveCount(2);
+
+    match.set(STATE);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+    await expect(page.locator(".chain-badge")).toHaveCount(0);
+  });
+}
+
 test("a mesa não pula quando o duelo acaba, no celular (GXP-266)", async ({ page }) => {
   await page.setViewportSize({ width: 384, height: 755 });
   const match = await mockMatch(page);

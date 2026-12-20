@@ -274,6 +274,21 @@ test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", asyn
   await expectAccessible(page);
 });
 
+test("no computador, o título da vez cabe inteiro na coluna e o painel vazio da carta é pequeno", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mockMatch(page);
+  await page.goto("/duelo/5");
+
+  const status = page.locator(".duel-bar .duel-status");
+  await expect(status).toHaveText("Vez de Syrus…");
+  expect(await status.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  const empty = page.getByRole("region", { name: "Carta" });
+  await expect(empty).toContainText("Toque numa carta para ver o detalhe dela.");
+  expect((await empty.boundingBox())?.height ?? 999).toBeLessThan(140);
+});
+
 test("sem carta escolhida, o painel mostra o último lance do oponente e abre a carta", async ({
   page,
 }) => {

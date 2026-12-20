@@ -29,5 +29,6 @@ export function lastCombat(events: DuelEvent[] = []): CombatSummary | undefined 
   const damage = after
     .filter((event) => event.type === "lp" && event.kind === "damage")
     .map((event) => ({ team: Number(event.team), amount: Number(event.amount) }));
-  return { attacker: attacker.code, target: target?.code ?? null, destroyed, damage };
+  const targetCode = target ? Number(target.code) : null;
+  return { attacker: Number(attacker.code), target: targetCode, destroyed, damage };
 }

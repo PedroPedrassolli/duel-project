@@ -28,6 +28,7 @@ import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
 import { lastPlay } from "./lastPlay.ts";
+import { lastCombat } from "./combatSummary.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { ResultDialog } from "./ResultDialog.tsx";
@@ -216,6 +217,7 @@ export function DuelPage() {
       else setSelected(code);
     },
     finished: !live,
+    combat: live ? lastCombat(state.view.events) : undefined,
     offline: Boolean(match.error),
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),

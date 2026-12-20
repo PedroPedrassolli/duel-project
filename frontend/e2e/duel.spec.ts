@@ -1774,6 +1774,51 @@ test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ 
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { places: [0, 4, 2] } }]);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, o meio da mesa resume o último combate com a carta destruída riscada`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const attack = {
+      id: 8,
+      type: "attack",
+      attacker: { code: 89631139, controller: 0, location: 4, sequence: 0 },
+      target: { code: 46986414, controller: 1, location: 4, sequence: 1 },
+    };
+    const destroyed = {
+      id: 9,
+      type: "move",
+      code: 46986414,
+      reason: 0x1 | 0x20,
+      from: { controller: 1, location: 4, sequence: 1 },
+      to: { controller: 1, location: 0x10, sequence: 0 },
+    };
+    const damage = { id: 10, type: "lp", kind: "damage", team: 1, amount: 500 };
+    match.set({ ...STATE, view: { ...STATE.view, events: [attack, destroyed, damage] } });
+    await page.goto("/duelo/5");
+
+    const note = page.locator(".combat-note");
+    await expect(note).toHaveText(
+      "Blue-Eyes White Dragon atacou Mago Negro. A carta Mago Negro foi destruída. Syrus perdeu 500 PV.",
+    );
+    await expect(note.locator("s")).toHaveText("Mago Negro");
+    const box = await note.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+
+    match.set({
+      ...STATE,
+      view: { ...STATE.view, events: [attack, destroyed, damage, { id: 11, type: "phase" }] },
+    });
+    await page.reload();
+    await expect(page.getByRole("list", { name: "Monstros de JadenYuki" })).toBeVisible();
+    await expect(note).toHaveCount(0);
+  });
+}
+
 test("a ordem dos efeitos na corrente (sort_chain) manda a ordem tocada", async ({ page }) => {
   const sent = await mockPrompt(page, {
     type: "sort_chain",

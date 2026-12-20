@@ -3,6 +3,7 @@ import type { CardSummary } from "../catalog/api.ts";
 import type { Language } from "../catalog/cards.ts";
 import type { Sleeve } from "../sleeve.ts";
 import type { ChainLink, DuelEvent, HandCard, View } from "./api.ts";
+import type { CombatSummary } from "./combatSummary.ts";
 
 export type Props = {
   view: View;
@@ -20,6 +21,7 @@ export type Props = {
   onCardAt?: (place: string, code: number) => void;
   center?: ReactNode;
   chain?: ChainLink[];
+  combat?: CombatSummary;
   track?: boolean;
   phases?: boolean;
 };

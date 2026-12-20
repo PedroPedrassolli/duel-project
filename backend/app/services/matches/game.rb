@@ -194,16 +194,40 @@ module Matches
 
     def hints = @match.hints.map(&:deep_symbolize_keys)
 
-    def log(new_events)
-      return if new_events.empty?
+    def log(all_events)
+      return if all_events.empty?
 
+      coded = all_events.each_with_index.map { |event, index| with_codes(event, all_events.drop(index + 1)) }
+      links, list = follow_table(coded)
+      new_events = coded.reject { |event| event[:type] == "chain_solving" }
       first = @match.events_count
-      numbered = new_events.each_with_index.map do |event, index|
-        with_codes(event, new_events.drop(index + 1)).merge(id: first + index + 1)
-      end
+      numbered = new_events.each_with_index.map { |event, index| event.merge(id: first + index + 1) }
       @match.assign_attributes(events: (events + numbered).last(MAX_EVENTS), events_count: first + new_events.size,
-                               chain: new_events.reduce(chain) { |links, event| follow_chain(links, event) },
-                               hints: numbered.reduce(hints) { |list, event| follow_hints(list, event) })
+                               chain: links, hints: list)
+    end
+
+    def follow_table(all_events)
+      links = chain
+      list = hints
+      source = nil
+      all_events.each do |event|
+        source = links.find { |link| link[:link] == event[:link] }&.dig(:code) if event[:type] == "chain_solving"
+        source = nil if event[:type] == "chain_end"
+        list = follow_hints(list, event) + control_note(event, source || links.last&.dig(:code))
+        links = follow_chain(links, event)
+      end
+      [ links, list ]
+    end
+
+    def control_note(event, source)
+      return [] unless source && event[:type] == "move" && taken?(event[:from], event[:to])
+
+      rule = Duel::ControlRule.for(source)
+      rule ? [ { **event[:to].slice(*SPOT), kind: "control", value: source, until: rule } ] : []
+    end
+
+    def taken?(from, to)
+      [ from, to ].all? { |place| place[:location] == Duel::Query::MONSTERS } && from[:controller] != to[:controller]
     end
 
     def with_codes(event, later = [])
@@ -244,13 +268,15 @@ module Matches
 
     def follow_hints(list, event)
       case event[:type]
-      when "hint" then without(list, event) + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
+      when "hint" then without(list, event, keep: "control") + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
       when "move" then without(list, event[:from])
       else list
       end
     end
 
-    def without(list, place) = list.reject { |hint| hint.values_at(*SPOT) == place.values_at(*SPOT) }
+    def without(list, place, keep: nil)
+      list.reject { |hint| hint[:kind] != keep && hint.values_at(*SPOT) == place.values_at(*SPOT) }
+    end
 
     def lasting?(hint)
       return false unless Duel::Events::FIELD.include?(hint[:location])

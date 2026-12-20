@@ -1,6 +1,5 @@
 module Duel
   class Stats
-    CHAIN_SOLVING = 72
     EQUIP = 93
     LP_UPDATE = 94
     ADD_COUNTER = 101
@@ -181,7 +180,6 @@ module Duel
     def extra_event(message)
       reader = ByteReader.new(message.payload)
       case message.type
-      when CHAIN_SOLVING then { type: "chain_solving", link: reader.u8 }
       when EQUIP then { type: "equip", **reader.location }
       when LP_UPDATE then { type: "lp", kind: "set", team: reader.u8, amount: reader.u32 }
       when ADD_COUNTER, REMOVE_COUNTER

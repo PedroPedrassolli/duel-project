@@ -83,7 +83,9 @@ module Duel
 
       shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def], **details(card, spot.first, monster))
       hint = hint_at(spot)
-      hint ? shown.merge(hint: with_limit(hint, card[:code])) : shown
+      shown = shown.merge(hint: with_limit(hint, card[:code])) if hint
+      control = control_at(spot) if card[:owner] && card[:owner] != spot.first
+      control ? shown.merge(control:) : shown
     end
 
     def details(card, team, monster)
@@ -105,13 +107,20 @@ module Duel
     end
 
     def hint_at(spot)
-      @hints.to_a.find { |hint| hint.values_at(:controller, :location, :sequence) == spot }&.slice(:kind, :value)
+      notes_at(spot).find { |hint| hint[:kind] != "control" }&.slice(:kind, :value)
     end
 
     def with_limit(hint, code)
       limit = TurnLimits.for(code) if hint[:kind] == "turn"
       limit ? hint.merge(limit:) : hint
     end
+
+    def control_at(spot)
+      note = notes_at(spot).find { |hint| hint[:kind] == "control" }
+      { source: note[:value], until: note[:until] } if note
+    end
+
+    def notes_at(spot) = @hints.to_a.select { |hint| hint.values_at(:controller, :location, :sequence) == spot }
 
     def mask(prompt)
       shown = prompt.to_h do |key, value|

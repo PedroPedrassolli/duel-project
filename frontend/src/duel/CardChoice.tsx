@@ -4,6 +4,7 @@ import { type PromptProps, list, cardLabel } from "./promptParts.ts";
 import { Choice } from "./Choice.tsx";
 import { showCard } from "./showCard.ts";
 import { PickList } from "./PickList.tsx";
+import { pickIndexAt, withPick } from "./fieldPick.ts";
 
 const ATTACK_TARGET = 549;
 
@@ -12,6 +13,11 @@ export function CardChoice(props: PromptProps) {
   const cards = list(prompt, "cards");
   const [chosen, setChosen] = useState<number[]>([]);
   const single = prompt.type !== "select_sum" && Number(prompt.max) === 1;
+  const [seenPick, setSeenPick] = useState(props.picked);
+  if (props.picked !== seenPick) {
+    setSeenPick(props.picked);
+    if (props.picked) setChosen(withPick(chosen, pickIndexAt(prompt, props.picked.place), single));
+  }
   const cancel = Boolean(prompt.cancelable) && (
     <Choice label="Cancelar" onClick={() => onAnswer({ cancel: true })} />
   );

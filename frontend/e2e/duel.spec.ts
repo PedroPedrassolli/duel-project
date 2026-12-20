@@ -1774,6 +1774,61 @@ test("escolher a zona de uma carta (select_place) manda a zona certa", async ({ 
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { places: [0, 4, 2] } }]);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, tocar no alvo aceso da mesa marca o alvo e reabre a janela`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const sent = await mockPrompt(page, {
+      type: "select_card",
+      player: 0,
+      min: 1,
+      max: 1,
+      cards: [
+        { code: 89631139, controller: 0, location: 4, sequence: 0 },
+        { code: 0, controller: 1, location: 4, sequence: 1 },
+      ],
+    });
+    await page.goto("/duelo/5");
+    const dialog = page.locator("dialog.prompt-dialog");
+    await dialog.getByRole("button", { name: "Ver a mesa" }).click();
+    await expect(dialog).not.toBeVisible();
+
+    await page.locator('[data-place="1-4-1"]').getByRole("button").click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("radio").nth(1)).toBeChecked();
+    await dialog.getByRole("button", { name: "Confirmar" }).click();
+    await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [1] } }]);
+  });
+}
+
+test("nas escolhas de várias cartas, cada toque na mesa soma à escolha", async ({ page }) => {
+  const sent = await mockPrompt(page, {
+    type: "select_tribute",
+    player: 0,
+    min: 2,
+    max: 2,
+    cards: [
+      { code: 89631139, controller: 0, location: 4, sequence: 0 },
+      { code: 0, controller: 1, location: 4, sequence: 1 },
+    ],
+  });
+  await page.goto("/duelo/5");
+  const dialog = page.locator("dialog.prompt-dialog");
+  await dialog.getByRole("button", { name: "Ver a mesa" }).click();
+  await page.locator('[data-place="0-4-0"]').getByRole("button").click();
+  await expect(dialog.getByRole("checkbox").nth(0)).toBeChecked();
+  await dialog.getByRole("button", { name: "Ver a mesa" }).click();
+  await page.locator('[data-place="1-4-1"]').getByRole("button").click();
+  await expect(dialog.getByRole("checkbox").nth(0)).toBeChecked();
+  await expect(dialog.getByRole("checkbox").nth(1)).toBeChecked();
+  await dialog.getByRole("button", { name: "Confirmar" }).click();
+  await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [0, 1] } }]);
+});
+
 test("a ordem dos efeitos na corrente (sort_chain) manda a ordem tocada", async ({ page }) => {
   const sent = await mockPrompt(page, {
     type: "sort_chain",

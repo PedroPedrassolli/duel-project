@@ -12,13 +12,17 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   });
   const defense = "defense" in card && card.defense;
   if (!card.code) {
-    return (
-      <span
-        className={defense ? "card back defense" : "card back"}
-        role="img"
-        aria-label="Carta virada para baixo"
-      />
-    );
+    const back = defense ? "card back defense" : "card back";
+    if (props.onCardAt && props.actionable?.has(props.place))
+      return (
+        <button
+          type="button"
+          className={back}
+          aria-label="Carta virada para baixo"
+          onClick={() => props.onCardAt?.(props.place, 0)}
+        />
+      );
+    return <span className={back} role="img" aria-label="Carta virada para baixo" />;
   }
 
   const code = card.code;

@@ -216,6 +216,7 @@ export function DuelPage() {
       else setSelected(code);
     },
     finished: !live,
+    offline: Boolean(match.error),
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),
     emotes,

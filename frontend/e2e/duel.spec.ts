@@ -426,9 +426,7 @@ test("sem tempo real, o fim do duelo aparece na próxima consulta", async ({ pag
     timeout: 5000,
   });
   await expect(page.getByText("Turno 3, duelo encerrado")).toBeVisible();
-  await expect(
-    page.getByRole("list", { name: "Fases do turno" }).locator("[aria-current]"),
-  ).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Fases do turno" })).toHaveCount(0);
 });
 
 test("a carta ainda sem imagem mostra o nome na mesa, e não parece virada para baixo", async ({
@@ -1428,6 +1426,36 @@ test("na fase principal, a carta que brilha abre as ações dela, e a escolha va
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { command: "summon", index: 0 } }]);
 });
 
+test("no celular, segurar a carta que brilha abre a leitura dela sem abrir as ações", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockPrompt(page, IDLE);
+  await page.goto("/duelo/5");
+  const card = page
+    .getByRole("list", { name: "Sua mão" })
+    .getByRole("button", { name: "Mago Negro" });
+  const actions = page.getByRole("dialog", { name: "Mago Negro" }).filter({
+    has: page.getByRole("button", { name: "Invocar" }),
+  });
+
+  await card.dispatchEvent("pointerdown");
+  await page.waitForTimeout(700);
+  await card.dispatchEvent("pointerup");
+  await card.dispatchEvent("click");
+  const reading = page.locator("dialog.card-dialog");
+  await expect(reading).toContainText("O mago supremo.");
+  await expect(actions).toHaveCount(0);
+  await reading.getByRole("button", { name: "Fechar" }).click();
+  await expect(reading).toHaveCount(0);
+
+  await card.dispatchEvent("pointerdown");
+  await card.dispatchEvent("pointerup");
+  await card.dispatchEvent("click");
+  await expect(actions.getByRole("button", { name: "Invocar" })).toBeVisible();
+  expect(await card.evaluate((element) => getComputedStyle(element).userSelect)).toBe("none");
+});
+
 test("a mesa cheia cabe na tela, sem rolar, do celular pequeno ao monitor, em pé ou deitado", async ({
   page,
 }) => {
@@ -1911,6 +1939,9 @@ test("com a rede caindo, a mesa continua, avisa e volta sozinha; a resposta vai 
   });
   await expect(notice).toBeVisible({ timeout: 6000 });
   await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeAttached();
+  const board = page.locator(".board");
+  await expect(board).toHaveClass(/offline/);
+  await expect(board).toHaveAttribute("inert");
   await dialog.getByRole("button", { name: "Sim" }).click();
   await expect(dialog.getByRole("alert")).toHaveText(
     "Sem conexão com o servidor. Confira a internet e tente de novo.",
@@ -1919,6 +1950,8 @@ test("com a rede caindo, a mesa continua, avisa e volta sozinha; a resposta vai 
   await page.unroute("**/api/matches/5", offline);
   await page.unroute("**/api/matches/5/responses", offline);
   await expect(notice).toBeHidden({ timeout: 6000 });
+  await expect(board).not.toHaveClass(/offline/);
+  await expect(board).not.toHaveAttribute("inert");
   await dialog.getByRole("button", { name: "Sim" }).click();
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { yes: true } }]);
 });
@@ -2975,17 +3008,29 @@ test("no celular, a barra avisa sem conexão e o relógio dela, ao acabar, mostr
   await expect(page.getByText("Você deixou o tempo acabar.")).toBeVisible();
 });
 
-test("no celular, sem conexão a barra avisa e a mesa continua", async ({ page }) => {
+test("no celular, sem conexão a barra avisa e a mesa fica apagada até voltar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockMatch(page);
   await page.goto("/duelo/5");
   const bar = page.locator(".turn-bar");
+  const board = page.locator(".board");
   await expect(bar.getByRole("status")).toHaveText("Vez de Syrus");
+  await expect(board).not.toHaveAttribute("inert");
 
-  await page.route("**/api/matches/5", (route) => route.abort("internetdisconnected"));
+  const offline = (route: Route) => route.abort("internetdisconnected");
+  await page.route("**/api/matches/5", offline);
   await expect(bar.getByRole("alert")).toHaveText("A mesa volta sozinha quando a conexão voltar.", {
     timeout: 8000,
   });
   await expect(bar.getByRole("status")).toHaveText("Sem conexão");
   await expect(page.getByRole("region", { name: "Lado de Syrus" })).toBeVisible();
+  await expect(board).toHaveAttribute("inert");
+  expect(await board.evaluate((element) => Number(getComputedStyle(element).opacity))).toBeLessThan(
+    0.6,
+  );
+  await expect(bar.getByRole("button", { name: "Mais" })).toBeEnabled();
+
+  await page.unroute("**/api/matches/5", offline);
+  await expect(bar.getByRole("status")).toHaveText("Vez de Syrus", { timeout: 8000 });
+  await expect(board).not.toHaveAttribute("inert");
 });

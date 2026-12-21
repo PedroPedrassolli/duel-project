@@ -1644,10 +1644,6 @@ button[aria-busy="true"] {
     font-size: 0.75rem;
   }
 
-  .mainnav:has(> a:nth-child(7)) a {
-    font-size: 0.65rem;
-  }
-
   .mainnav a[aria-current="page"] {
     background: none;
     color: var(--color-text);

@@ -72,6 +72,19 @@ class Duel::ViewTest < ActiveSupport::TestCase
     assert_equal [ nil, { kind: "turn", value: 1 } ], theirs[:monsters].first(2).map { |card| card[:hint] }
   end
 
+  it "a contagem de turnos leva o total da carta quando ele é fixo (GXP-321)" do
+    cards = { [ 0, Duel::Query::SPELLS ] => [ { code: 72_302_403, position: 0x5 }, { code: 17_078_030, position: 0x5 } ] }
+    fake = Object.new
+    fake.define_singleton_method(:deck_reversed) { false }
+    fake.define_singleton_method(:query_field) { [ { lp: 8000, deck: 30, extra: 0 }, { lp: 8000, deck: 30, extra: 0 } ] }
+    fake.define_singleton_method(:query_location) { |team, location| cards.fetch([ team, location ], []) }
+    hints = [ { controller: 0, location: 8, sequence: 0, kind: "turn", value: 1 },
+              { controller: 0, location: 8, sequence: 1, kind: "turn", value: 2 } ]
+
+    mine = Duel::View.new(fake, 0).to_h(**state, prompt: nil, hints:)[:sides].first
+    assert_equal [ { kind: "turn", value: 1, limit: 3 }, { kind: "turn", value: 2 } ], mine[:spells].first(2).map { |card| card[:hint] }
+  end
+
   it "mostra ATK original quando mudou, marcadores, dono, carta negada e a ligação do equipamento" do
     cards = {
       [ 0, Duel::Query::MONSTERS ] => [ nil, { code: 35_809_262, position: 0x1, atk: 3100, def: 1200, base_atk: 2100, base_def: 1200, owner: 0 },
@@ -159,5 +172,20 @@ class Duel::ViewTest < ActiveSupport::TestCase
     _(view[:cards][46173680]).must_equal Duel::CardSummary.call(46173680)
     _(Duel::View.new(fake, 1).to_h(**state, prompt: nil, events: [])).wont_include :cards
     Catalog::Snapshot.reset!
+  end
+  it "as cartas do Extra na escolha levam os materiais, em português quando houver (GXP-323)" do
+    Card.create!(engine_code: 6_205_579, name: "Master of Oz", source_revision: 1,
+                 text: "\"Big Koala\" + \"Des Kangaroo\"\nNo effect.", text_pt: "\"Grande Coala\" + \"Canguru Des\"")
+    Card.create!(engine_code: 25_655_502, name: "Bickuribox", source_revision: 1, text: "\"Crass Clown\" + \"Dream Clown\"")
+    Card.create!(engine_code: 46_986_414, name: "Dark Magician", source_revision: 1, text: "The ultimate wizard.")
+    prompt = { type: :select_card, player: 0, min: 1, max: 1,
+               cards: [ { code: 6_205_579, controller: 0, location: Duel::Query::EXTRA, sequence: 0 },
+                        { code: 25_655_502, controller: 0, location: Duel::Query::EXTRA, sequence: 1 },
+                        { code: 46_986_414, controller: 0, location: Duel::Query::EXTRA, sequence: 2 },
+                        { code: 99, controller: 0, location: Duel::Query::EXTRA, sequence: 3 },
+                        { code: 46_986_414, controller: 0, location: Duel::Query::HAND, sequence: 0 } ] }
+
+    cards = Duel::View.new(engine, 0).to_h(**state, prompt:)[:prompt][:cards]
+    assert_equal [ "\"Grande Coala\" + \"Canguru Des\"", "\"Crass Clown\" + \"Dream Clown\"", nil, nil, nil ], cards.map { |card| card[:materials] }
   end
 end

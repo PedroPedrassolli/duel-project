@@ -173,6 +173,9 @@ function BackToCharacters({ state }: { state: MatchState }) {
       <Link className="cta secondary" to={`/duelo/${state.id}/replay`}>
         Ver o replay
       </Link>
+      <Link className="cta secondary" to="/">
+        Deixar a mesa
+      </Link>
       <ReplayKept />
     </p>
   );
@@ -196,6 +199,13 @@ function BackToRoom({ code, matchId }: { code?: string | null; matchId: number }
       navigate(`/salas/${code}`);
     },
   });
+  const leave = useMutation({
+    mutationFn: () => roomAction(code ?? "", "leave"),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.session });
+      navigate("/");
+    },
+  });
   const closed = rematch.error instanceof ApiError && rematch.error.status === 404;
   return (
     <>
@@ -216,6 +226,20 @@ function BackToRoom({ code, matchId }: { code?: string | null; matchId: number }
         <Link className="cta secondary" to={`/duelo/${matchId}/replay`}>
           Ver o replay
         </Link>
+        {code ? (
+          <BusyButton
+            type="button"
+            className="cta secondary"
+            busy={leave.isPending}
+            onClick={() => leave.mutate()}
+          >
+            Deixar a mesa
+          </BusyButton>
+        ) : (
+          <Link className="cta secondary" to="/">
+            Deixar a mesa
+          </Link>
+        )}
         <ReplayKept />
       </p>
       {rematch.error && (

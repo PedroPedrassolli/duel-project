@@ -93,6 +93,13 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal Matches::Game::FIRST, chain_game(choose_order: true).send(:automatic, prompt)
   end
 
+  it "dois gatilhos obrigatórios ao mesmo tempo ficam na ordem da engine, a menos que o jogador escolha" do
+    prompt = chain_prompt(1, spe_count: Matches::Game::OPTIONAL_TRIGGERS, forced: true, chains: [ { code: 1 }, { code: 1 } ])
+
+    assert_equal Matches::Game::FIRST, chain_game.send(:automatic, prompt)
+    assert_nil chain_game(choose_order: true).send(:automatic, prompt)
+  end
+
   it "na End Phase, a volta do controle de dois Mind Control fica na ordem da engine, a menos que o jogador escolha (report 5)" do
     puzzle = DuelPuzzle.new([ [ 0, MIND_CONTROL, HAND, 0, UP ], [ 0, MIND_CONTROL, HAND, 1, UP ],
                               [ 1, BLUE_EYES, MZONE, 0, UP ], [ 1, DARK_MAGICIAN, MZONE, 1, UP ] ]).start
@@ -281,6 +288,17 @@ class Matches::GameTest < ActiveSupport::TestCase
 
     game.send(:log, [ { type: "hint", **place.call(1, 4, 2), kind: "turn", value: 0 } ])
     assert_empty kept.call
+  end
+
+  it "a contagem zero fica na carta que tem total de turnos, para mostrar 0 de 3 (GXP-321)" do
+    match = empty_match
+    game = Matches::Game.new(match)
+    engine = Struct.new(:cards) { def query_location(*) = cards }.new([ { code: 72_302_403, position: 0x5 } ])
+    game.instance_variable_get(:@session).define_singleton_method(:with_engine) { |&block| block.call(engine) }
+
+    game.send(:log, [ { type: "hint", controller: 0, location: 8, sequence: 0, position: 0x5, kind: "turn", value: 0 } ])
+    match.save!
+    assert_equal [ [ 0, 8, 0, "turn", 0 ] ], match.reload.hints.map { |hint| hint.values_at("controller", "location", "sequence", "kind", "value") }
   end
 
   it "o prazo da pergunta é o da decisão ou o que sobra do banco do turno de quem joga" do

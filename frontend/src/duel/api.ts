@@ -11,6 +11,12 @@ import { queryKeys } from "../queryKeys.ts";
 export type CardHint = {
   kind: "turn" | "card" | "race" | "attribute" | "number" | "coin";
   value: number;
+  limit?: number;
+};
+
+export type ControlNote = {
+  source: number;
+  until: "end_phase" | "battle_end" | "next_end_phase" | "while_source";
 };
 
 type CardLink = { team: number; zone: "monsters" | "spells"; sequence: number };
@@ -28,6 +34,7 @@ export type FieldCard = {
   disabled?: boolean;
   links?: CardLink[];
   hint?: CardHint;
+  control?: ControlNote;
 };
 
 export type HandCard = { code?: number; hidden?: boolean; public?: boolean };

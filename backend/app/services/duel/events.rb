@@ -8,6 +8,7 @@ module Duel
     SET = 54
     SUMMONS = { 60 => "normal", 62 => "special", 64 => "flip" }.freeze
     CHAINING = 70
+    CHAIN_SOLVING = 72
     CHAIN_SOLVED = 73
     CHAIN_END = 74
     CHAIN_NEGATED = [ 75, 76 ].freeze
@@ -40,7 +41,7 @@ module Duel
       type = message.type
       reader = ByteReader.new(message.payload)
       return card_event(type, reader) if [ MOVE, POS_CHANGE, SET, *SUMMONS.keys ].include?(type)
-      return chain_event(type, reader) if [ CHAINING, CHAIN_SOLVED, CHAIN_END, *CHAIN_NEGATED ].include?(type)
+      return chain_event(type, reader) if [ CHAINING, CHAIN_SOLVING, CHAIN_SOLVED, CHAIN_END, *CHAIN_NEGATED ].include?(type)
 
       other_event(type, reader, message)
     end
@@ -62,6 +63,7 @@ module Duel
         event = { type: "chain", code: reader.u32, **reader.location }
         _trigger = reader.bytes(6)
         event.merge(description: reader.u64, link: reader.u32)
+      when CHAIN_SOLVING then { type: "chain_solving", link: reader.u8 }
       when CHAIN_SOLVED then { type: "chain_solved", link: reader.u8 }
       when CHAIN_END then { type: "chain_end" }
       else { type: "chain_negated", link: reader.u8 }

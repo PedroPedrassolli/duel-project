@@ -539,6 +539,97 @@ test("o valor declarado aparece em cima da carta no campo (GXP-236)", async ({ p
   await expectAccessible(page);
 });
 
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, a carta tomada diz quando volta para o dono (GXP-322)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const [mine, theirs] = STATE.view.sides;
+    const taken = {
+      code: 46986414,
+      face_down: false,
+      defense: false,
+      atk: 2500,
+      def: 2100,
+      owner: 1,
+      control: { source: 83764718, until: "end_phase" },
+    };
+    const kept = {
+      code: 46986414,
+      face_down: false,
+      defense: false,
+      atk: 2500,
+      def: 2100,
+      owner: 1,
+      control: { source: 83764718, until: "while_source" },
+    };
+    const sides = [{ ...mine, monsters: [null, taken, kept, null, null] }, theirs];
+    match.set({ ...STATE, view: { ...STATE.view, sides } });
+    await page.goto("/duelo/5");
+
+    const monsters = page.getByRole("list", { name: "Monstros de JadenYuki" });
+    await expect(
+      monsters.getByRole("button", {
+        name: "Mago Negro, ATK 2500, DEF 2100, carta de Syrus, volta para Syrus na Fase Final",
+      }),
+    ).toBeVisible();
+    await expect(
+      monsters.getByRole("button", {
+        name: /volta para Syrus quando Renascer do Monstro sair do campo$/,
+      }),
+    ).toBeVisible();
+    const chip = monsters.getByText("Volta na Fase Final");
+    await expect(chip).toBeVisible();
+    const [box, zone] = await Promise.all([
+      chip.boundingBox(),
+      monsters.locator('[data-place="0-4-1"]').boundingBox(),
+    ]);
+    expect(box && zone && box.x >= zone.x - 1 && box.x + box.width <= zone.x + zone.width + 1).toBe(
+      true,
+    );
+  });
+}
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, a carta que conta turnos mostra quantos faltam (GXP-321)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const [mine, theirs] = STATE.view.sides;
+    const swords = {
+      code: 83764718,
+      face_down: false,
+      defense: false,
+      hint: { kind: "turn", value: 1, limit: 3 },
+    };
+    const sides = [{ ...mine, spells: [null, swords, null, null, null] }, theirs];
+    match.set({ ...STATE, view: { ...STATE.view, sides } });
+    await page.goto("/duelo/5");
+
+    const spells = page.getByRole("list", { name: "Magias e armadilhas de JadenYuki" });
+    await expect(
+      spells.getByRole("button", {
+        name: "Renascer do Monstro, Contagem de turnos: 1 de 3, faltam 2 turnos",
+      }),
+    ).toBeVisible();
+    const chip = spells.getByText("1 de 3", { exact: true });
+    await expect(chip).toBeVisible();
+    const [box, zone] = await Promise.all([
+      chip.boundingBox(),
+      spells.locator('[data-place="0-8-1"]').boundingBox(),
+    ]);
+    expect(box && zone && box.x >= zone.x - 1 && box.x + box.width <= zone.x + zone.width + 1).toBe(
+      true,
+    );
+  });
+}
+
 test("a carta que joga moeda pede cara ou coroa antes de jogar (GXP-258)", async ({ page }) => {
   const sent = await mockPrompt(page, {
     type: "select_option",
@@ -750,6 +841,50 @@ test("do resultado, volta para a sala reaberta sem cair de novo na mesa", async 
   await page.getByRole("link", { name: "Voltar para a sala" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Sala ABC234" })).toBeVisible();
   await expect(page).toHaveURL(/\/salas\/ABC234$/);
+});
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, Deixar a mesa sai da sala e volta ao início, mesmo com a sala fechada`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    match.set({ ...STATE, status: "finished", winner_team: 1, room_code: "ABC234" });
+    const left: string[] = [];
+    let closed = false;
+    await page.route("**/api/rooms/ABC234/leave", (route) => {
+      left.push(route.request().method());
+      return closed
+        ? route.fulfill(apiError(404, "Não encontrado."))
+        : route.fulfill({ status: 204, body: "" });
+    });
+    await page.goto("/duelo/5");
+    const result = page.getByRole("dialog", { name: "Syrus venceu." });
+    const leave = result.getByRole("button", { name: "Deixar a mesa" });
+    await expect(leave).toBeVisible();
+    const box = await leave.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+    await leave.click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(left).toEqual(["POST"]);
+
+    closed = true;
+    await page.goto("/duelo/5");
+    await page.getByRole("button", { name: "Deixar a mesa" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(left).toEqual(["POST", "POST"]);
+  });
+}
+
+test("contra personagem, Deixar a mesa volta ao início", async ({ page }) => {
+  const match = await mockMatch(page);
+  match.set({ ...STATE, status: "finished", winner_team: 0, character: "chumley" });
+  await page.goto("/duelo/5");
+  await page.getByRole("link", { name: "Deixar a mesa" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("revanche: um clique deixa pronto com o mesmo deck e volta para a sala", async ({ page }) => {
@@ -2091,6 +2226,58 @@ test("nas escolhas de várias cartas, cada toque na mesa soma à escolha", async
   await dialog.getByRole("button", { name: "Confirmar" }).click();
   await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [0, 1] } }]);
 });
+
+for (const { width, height } of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+]) {
+  test(`em ${width}px, a escolha do Extra mostra os materiais e apaga o que não dá (GXP-323)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const [mine] = STATE.view.sides;
+    const sent = await mockPrompt(
+      page,
+      {
+        type: "select_card",
+        player: 0,
+        min: 1,
+        max: 1,
+        cards: [
+          {
+            code: 89631139,
+            controller: 0,
+            location: 0x40,
+            sequence: 0,
+            materials: '"Mago Negro" + "Renascer do Monstro"',
+          },
+        ],
+      },
+      { status: 200 },
+      {
+        sides: [
+          { ...mine, extra: 2, extra_cards: [{ code: 89631139 }, { code: 46986414 }] },
+          STATE.view.sides[1],
+        ],
+      },
+    );
+    await page.goto("/duelo/5");
+    const dialog = page.locator("dialog.prompt-dialog");
+    const grid = dialog.locator(".picks.card-grid");
+    await expect(grid.locator("li")).toHaveCount(2);
+    await expect(grid.locator("li").first()).toContainText('"Mago Negro" + "Renascer do Monstro"');
+    const blocked = grid.locator("li.unavailable");
+    await expect(blocked).toContainText("Mago Negro");
+    await expect(blocked).toContainText("não dá agora");
+    await expect(blocked.getByRole("radio")).toBeDisabled();
+    const box = await grid.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+
+    await dialog.getByRole("radio").first().check();
+    await dialog.getByRole("button", { name: "Confirmar" }).click();
+    await expect.poll(() => sent).toEqual([{ seq: 3, response: { indexes: [0] } }]);
+  });
+}
 
 test("a ordem dos efeitos na corrente (sort_chain) manda a ordem tocada", async ({ page }) => {
   const sent = await mockPrompt(page, {

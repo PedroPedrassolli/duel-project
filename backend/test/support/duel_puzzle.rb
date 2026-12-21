@@ -3,9 +3,9 @@ class DuelPuzzle < Duel::Engine
   FACE_UP_ATTACK = 0x1
   FACE_DOWN_DEFENSE = 0x8
 
-  def initialize(cards)
+  def initialize(cards, decks: Array.new(2) { { main: [ FILLER ] * 40, extra: [] } })
     @puzzle = cards
-    super(seed: [ 1, 2, 3, 4 ], decks: Array.new(2) { { main: [ FILLER ] * 40, extra: [] } }, destiny_draw: false)
+    super(seed: [ 1, 2, 3, 4 ], decks:, destiny_draw: false)
   end
 
   attr_reader :messages

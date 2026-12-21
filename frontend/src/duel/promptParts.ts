@@ -13,6 +13,7 @@ export type PromptCard = {
   position?: number;
   description?: number;
   text?: string | null;
+  materials?: string;
 };
 
 export type PromptProps = {
@@ -27,6 +28,7 @@ export type PromptProps = {
   chained?: boolean;
   combat?: (card: PromptCard) => string | null;
   picked?: { place: string };
+  extra?: number[];
   names?: string[];
   portraits?: Map<number, number>;
   shown?: ReadonlySet<number>;

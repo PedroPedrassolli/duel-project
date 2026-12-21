@@ -1,9 +1,9 @@
 module Matches
   class Game
-    PASS = [ -1 ].pack("l<")
-    ENGINE_ORDER = Duel::ResponseEncoder.encode(:sort_chain, {})
-    FIRST = Duel::ResponseEncoder.encode(:select_chain, { index: 0 })
-    OPTIONAL_TRIGGERS = 0x7f
+    PASS = ChainRules::PASS
+    ENGINE_ORDER = ChainRules::ENGINE_ORDER
+    FIRST = ChainRules::FIRST
+    OPTIONAL_TRIGGERS = ChainRules::OPTIONAL_TRIGGERS
     MAX_EVENTS = 50
     BOT_TRIES = 50
     SPOT = %i[controller location sequence].freeze
@@ -194,16 +194,40 @@ module Matches
 
     def hints = @match.hints.map(&:deep_symbolize_keys)
 
-    def log(new_events)
-      return if new_events.empty?
+    def log(all_events)
+      return if all_events.empty?
 
+      coded = all_events.each_with_index.map { |event, index| with_codes(event, all_events.drop(index + 1)) }
+      links, list = follow_table(coded)
+      new_events = coded.reject { |event| event[:type] == "chain_solving" }
       first = @match.events_count
-      numbered = new_events.each_with_index.map do |event, index|
-        with_codes(event, new_events.drop(index + 1)).merge(id: first + index + 1)
-      end
+      numbered = new_events.each_with_index.map { |event, index| event.merge(id: first + index + 1) }
       @match.assign_attributes(events: (events + numbered).last(MAX_EVENTS), events_count: first + new_events.size,
-                               chain: new_events.reduce(chain) { |links, event| follow_chain(links, event) },
-                               hints: new_events.reduce(hints) { |list, event| follow_hints(list, event) })
+                               chain: links, hints: list)
+    end
+
+    def follow_table(all_events)
+      links = chain
+      list = hints
+      source = nil
+      all_events.each do |event|
+        source = links.find { |link| link[:link] == event[:link] }&.dig(:code) if event[:type] == "chain_solving"
+        source = nil if event[:type] == "chain_end"
+        list = follow_hints(list, event) + control_note(event, source || links.last&.dig(:code))
+        links = follow_chain(links, event)
+      end
+      [ links, list ]
+    end
+
+    def control_note(event, source)
+      return [] unless source && event[:type] == "move" && taken?(event[:from], event[:to])
+
+      rule = Duel::ControlRule.for(source)
+      rule ? [ { **event[:to].slice(*SPOT), kind: "control", value: source, until: rule } ] : []
+    end
+
+    def taken?(from, to)
+      [ from, to ].all? { |place| place[:location] == Duel::Query::MONSTERS } && from[:controller] != to[:controller]
     end
 
     def with_codes(event, later = [])
@@ -244,15 +268,21 @@ module Matches
 
     def follow_hints(list, event)
       case event[:type]
-      when "hint" then without(list, event) + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
+      when "hint" then without(list, event, keep: "control") + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
       when "move" then without(list, event[:from])
       else list
       end
     end
 
-    def without(list, place) = list.reject { |hint| hint.values_at(*SPOT) == place.values_at(*SPOT) }
+    def without(list, place, keep: nil)
+      list.reject { |hint| hint[:kind] != keep && hint.values_at(*SPOT) == place.values_at(*SPOT) }
+    end
 
-    def lasting?(hint) = Duel::Events::FIELD.include?(hint[:location]) && hint[:value].positive?
+    def lasting?(hint)
+      return false unless Duel::Events::FIELD.include?(hint[:location])
+
+      hint[:value].positive? || (hint[:kind] == "turn" && Duel::TurnLimits.for(hint[:code]).present?)
+    end
 
     def aim(links, cards)
       return links if links.empty?
@@ -306,44 +336,14 @@ module Matches
       nil
     end
 
-    def automatic(prompt)
-      case prompt&.fetch(:type)
-      when :select_chain then chain_answer(prompt)
-      when :select_place then AutoPlace.pick(prompt)
-      when :sort_chain then ENGINE_ORDER unless chooses_order?(prompt[:player])
+    def automatic(prompt) = ChainRules.new(seats, chain).answer(prompt)
+
+    def seats
+      @match.players.to_h do |player|
+        [ player.team, ChainRules::Seat.new(chain_mode: player.chain_mode, self_chain: player.self_chain,
+                                            choose_order: player.choose_order, bot: player.character.present?) ]
       end
     end
-
-    def chooses_order?(team) = @match.players.find { |player| player.team == team }&.choose_order
-
-    def chain_answer(prompt)
-      if prompt[:forced]
-        FIRST if engine_orders?(prompt)
-      elsif pass_chain?(prompt)
-        PASS
-      end
-    end
-
-    def engine_orders?(prompt)
-      prompt[:chains].size == 1 || (prompt[:spe_count].to_i.zero? && !chooses_order?(prompt[:player]))
-    end
-
-    def pass_chain?(prompt)
-      team = prompt[:player]
-      case chain_mode(team)
-      when "always" then false
-      when "never" then true
-      else prompt[:chains].empty? || (!bot?(team) && (prompt[:spe_count].to_i.zero? || skips_own_link?(team, prompt)))
-      end
-    end
-
-    def skips_own_link?(team, prompt) = prompt[:spe_count] != OPTIONAL_TRIGGERS && own_link?(team)
-
-    def own_link?(team)
-      chain.last&.dig(:controller) == team && !@match.players.find { |player| player.team == team }&.self_chain
-    end
-
-    def chain_mode(team) = @match.players.find { |player| player.team == team }&.chain_mode
 
     def finish(win)
       @match.assign_attributes(status: "finished", winner_team: (win[:player] unless win[:player] == 2), finish_reason: "duel",

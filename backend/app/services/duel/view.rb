@@ -83,7 +83,9 @@ module Duel
 
       shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def], **details(card, spot.first, monster))
       hint = hint_at(spot)
-      hint ? shown.merge(hint:) : shown
+      shown = shown.merge(hint: with_limit(hint, card[:code])) if hint
+      control = control_at(spot) if card[:owner] && card[:owner] != spot.first
+      control ? shown.merge(control:) : shown
     end
 
     def details(card, team, monster)
@@ -105,16 +107,36 @@ module Duel
     end
 
     def hint_at(spot)
-      @hints.to_a.find { |hint| hint.values_at(:controller, :location, :sequence) == spot }&.slice(:kind, :value)
+      notes_at(spot).find { |hint| hint[:kind] != "control" }&.slice(:kind, :value)
     end
+
+    def with_limit(hint, code)
+      limit = TurnLimits.for(code) if hint[:kind] == "turn"
+      limit ? hint.merge(limit:) : hint
+    end
+
+    def control_at(spot)
+      note = notes_at(spot).find { |hint| hint[:kind] == "control" }
+      { source: note[:value], until: note[:until] } if note
+    end
+
+    def notes_at(spot) = @hints.to_a.select { |hint| hint.values_at(:controller, :location, :sequence) == spot }
 
     def mask(prompt)
       shown = prompt.to_h do |key, value|
-        [ key, PROMPT_LISTS.include?(key) ? value.map { |card| with_text(hidden?(card) ? card.merge(code: 0) : card) } : value ]
+        [ key, PROMPT_LISTS.include?(key) ? value.map { |card| with_text(shown_card(card)) } : value ]
       end
       shown[:options_text] = shown[:options].map { |option| text(option) } if shown[:type].to_s == "select_option"
       shown[:hint_text] = text(shown[:hint]) if shown[:hint]
       with_text(shown)
+    end
+
+    def shown_card(card)
+      return card.merge(code: 0) if hidden?(card)
+      return card unless card[:location] == Query::EXTRA
+
+      materials = Materials.for(card[:code])
+      materials ? card.merge(materials:) : card
     end
 
     def with_text(item)

@@ -69,6 +69,9 @@ export function ChallengerHero({
         <Link className="cta" to={`/personagens?duelar=${rival.id}`}>
           {next ? "Duelar" : "Revanche"} contra {rival.name}
         </Link>
+        <Link className="cta secondary" to="/personagens">
+          Todos os bots
+        </Link>
         {friends && (
           <Link className="cta secondary" to="/salas">
             Duelar com amigos

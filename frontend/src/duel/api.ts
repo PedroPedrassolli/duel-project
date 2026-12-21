@@ -11,6 +11,7 @@ import { queryKeys } from "../queryKeys.ts";
 export type CardHint = {
   kind: "turn" | "card" | "race" | "attribute" | "number" | "coin";
   value: number;
+  limit?: number;
 };
 
 export type ControlNote = {

@@ -134,6 +134,9 @@ export function DuelPage() {
     you: state.you,
     portraits,
     shown: opponentShownCodes(state.view.sides, state.you, state.view.events),
+    extra: state.view.sides
+      .find((side) => side.team === state.you)
+      ?.extra_cards?.flatMap((card) => (card.code ? [card.code] : [])),
     cards,
     language,
     reason:

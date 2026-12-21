@@ -197,12 +197,11 @@ module Matches
     def log(all_events)
       return if all_events.empty?
 
-      links, list = follow_table(all_events)
-      new_events = all_events.reject { |event| event[:type] == "chain_solving" }
+      coded = all_events.each_with_index.map { |event, index| with_codes(event, all_events.drop(index + 1)) }
+      links, list = follow_table(coded)
+      new_events = coded.reject { |event| event[:type] == "chain_solving" }
       first = @match.events_count
-      numbered = new_events.each_with_index.map do |event, index|
-        with_codes(event, new_events.drop(index + 1)).merge(id: first + index + 1)
-      end
+      numbered = new_events.each_with_index.map { |event, index| event.merge(id: first + index + 1) }
       @match.assign_attributes(events: (events + numbered).last(MAX_EVENTS), events_count: first + new_events.size,
                                chain: links, hints: list)
     end
@@ -279,7 +278,11 @@ module Matches
       list.reject { |hint| hint[:kind] != keep && hint.values_at(*SPOT) == place.values_at(*SPOT) }
     end
 
-    def lasting?(hint) = Duel::Events::FIELD.include?(hint[:location]) && hint[:value].positive?
+    def lasting?(hint)
+      return false unless Duel::Events::FIELD.include?(hint[:location])
+
+      hint[:value].positive? || (hint[:kind] == "turn" && Duel::TurnLimits.for(hint[:code]).present?)
+    end
 
     def aim(links, cards)
       return links if links.empty?

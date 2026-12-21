@@ -17,7 +17,8 @@ const TITLES: Record<CardHint["kind"], string> = {
 const HEADS_EFFECT = 62;
 
 export function cardHintValue(hint: CardHint, names: Names) {
-  if (hint.kind === "turn") return `Turno ${hint.value}`;
+  if (hint.kind === "turn")
+    return hint.limit ? `${hint.value} de ${hint.limit}` : `Turno ${hint.value}`;
   if (hint.kind === "number") return String(hint.value);
   if (hint.kind === "coin") return hint.value === HEADS_EFFECT ? "Cara" : "Coroa";
   if (hint.kind === "card") {
@@ -28,6 +29,12 @@ export function cardHintValue(hint: CardHint, names: Names) {
 }
 
 export function cardHintLabel(hint: CardHint, names: Names, holder?: string | null) {
-  const value = hint.kind === "turn" ? String(hint.value) : cardHintValue(hint, names);
+  const value = hint.kind === "turn" ? turnCount(hint) : cardHintValue(hint, names);
   return `${TITLES[hint.kind]}${holder ? ` em ${holder}` : ""}: ${value}`;
+}
+
+function turnCount(hint: CardHint) {
+  if (!hint.limit) return String(hint.value);
+  const left = Math.max(hint.limit - hint.value, 0);
+  return `${hint.value} de ${hint.limit}, ${left === 1 ? "falta 1 turno" : `faltam ${left} turnos`}`;
 }

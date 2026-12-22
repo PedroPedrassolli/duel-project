@@ -185,6 +185,12 @@ test("com conta, o início tem o herói largo, o progresso ao lado e um atalho c
   const phoneSide = await side.boundingBox();
   expect(phoneSide?.y ?? 0).toBeGreaterThan((phoneHero?.y ?? 0) + (phoneHero?.height ?? 0));
   expect(await gapUnderActions()).toBeLessThan(32);
+  const allBots = hero.getByRole("link", { name: "Todos os bots" });
+  await expect(allBots).toHaveAttribute("href", "/personagens");
+  for (const action of await hero.locator(".hero-actions a").all()) {
+    const box = await action.boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 360).toBe(true);
+  }
   await expectAccessible(page);
 });
 

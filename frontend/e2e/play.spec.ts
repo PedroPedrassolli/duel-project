@@ -138,6 +138,10 @@ test("depois de vencer todos, Jogar sugere a revanche que dá mais DP, sem link 
     "/personagens?duelar=syrus",
   );
   await expect(main.getByRole("link", { name: "Duelar com amigos" })).toHaveCount(0);
+  await expect(main.getByRole("link", { name: "Todos os bots" })).toHaveAttribute(
+    "href",
+    "/personagens",
+  );
   await expect(main.locator('a[href="/jogar"]')).toHaveCount(0);
   await expectAccessible(page);
 });

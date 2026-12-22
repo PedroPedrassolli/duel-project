@@ -11,6 +11,7 @@ import { PERSONAL } from "../browserData.ts";
 import { readPreference, savePreference } from "../preferences.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { DeckPrize } from "./DeckPrize.tsx";
 
 export function DeckDialog(props: {
   character: Character;
@@ -113,6 +114,7 @@ export function DeckDialog(props: {
                   <span className="deck-option-text">
                     <strong>{deck.name}</strong>
                     <span>{status.sizes}</span>
+                    {props.character.era && <DeckPrize deck={deck} character={props.character} />}
                   </span>
                   <span className="deck-option-status">
                     {status.ok ? `✓ ${status.label}` : status.label}

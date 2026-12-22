@@ -75,7 +75,7 @@ test("a coleção conta cada época, e o deck diz a época mais nova e separa o 
   await expectAccessible(page);
 
   await page.goto("/decks");
-  await expect(page.locator(".deck-tile-status")).toContainText("Arc-V");
+  await expect(page.locator(".deck-tile-status").first()).toContainText("Arc-V");
   await page.goto("/decks/7");
   await expect(page.locator(".deck-status")).toContainText("Arc-V");
   await expect(page.getByRole("heading", { name: /^Sincro/ })).toBeVisible();
@@ -161,4 +161,43 @@ test("com as novas eras abertas, o site inteiro se chama Duel Project", async ({
     ).toBeVisible();
     await expect(page.locator("body")).not.toContainText("GX Project");
   }
+});
+
+test("cada época tem a própria trilha de personagens, e o deck velho mostra o prêmio maior", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/personagens");
+
+  const eras = page.getByRole("group", { name: "Época" });
+  await expect(eras.getByRole("button", { name: "DM e GX 0 de 1" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByText("Deck velho, prêmio maior.")).toHaveCount(0);
+  await eras.getByRole("button", { name: "Arc-V 0 de 2" }).click();
+  await expect(page).toHaveURL(/epoca=arcv/);
+  await expect(page.getByText("Deck velho, prêmio maior.")).toBeVisible();
+  await expect(page.getByText("Vença Yuya para liberar.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Trudge" })).toHaveCount(0);
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Duelar contra Yuya" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("radio", { name: /Arc-V · \+2\.250 DP/ })).toBeVisible();
+  await expect(
+    dialog.getByRole("radio", { name: /DM e GX · \+5\.625 DP \(3 épocas atrás\)/ }),
+  ).toBeVisible();
+  await expectAccessible(page);
+});
+
+test("com a chave fechada, a tela dos personagens não fala de época", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page);
+  await page.goto("/personagens");
+
+  await expect(page.getByRole("button", { name: /^Duelar/ }).first()).toBeVisible();
+  await expect(page.getByRole("group", { name: "Época" })).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(/época/i);
 });

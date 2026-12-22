@@ -331,8 +331,10 @@ module Matches
       @bots[team] ||= begin
         player = @match.players.find { |item| item.team == team }
         deck = player.deck.deep_symbolize_keys
-        Bots::Player.new(team:, skill: Characters::Roster.find(player.character)&.skill || 3,
-                         random: Random.new(@match.seed.first + @match.responses.size), codes: deck[:main] + deck[:extra])
+        character = Characters::Roster.find(player.character)
+        options = { team:, skill: character&.skill || 3, random: Random.new(@match.seed.first + @match.responses.size),
+                    codes: deck[:main] + deck[:extra] }
+        character&.rehearses ? Bots::Planner.new(session: @session, **options) : Bots::Player.new(**options)
       end
     end
 

@@ -2,7 +2,7 @@
 
 Cartas, pacotes, deck inicial, conversor, desafios e banlist do jogo de referência, tirados da
 Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`. O `disponibilidade.yml`, o
-`personagens.yml` e o `traducoes.yml` são escritos à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
+`personagens.yml`, o `novos_personagens.yml` e o `traducoes.yml` são escritos à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
 
 | Arquivo | O que tem | Anexo B |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `banlist.yml` | banlist padrão do jogo (na importação, cada carta passa a permitir as cópias que o personagem que mais a usa tem no `personagens.yml`) | 8 |
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
+| `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um; escondidos até a chave do admin abrir (escrito à mão; ADRs 0026 e 0027) | — |
 | `traducoes.yml` | nossa tradução para o português dos 1.006 textos sem tradução oficial que possa aparecer, com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
 | `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V, escondidas até a chave do admin abrir (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |

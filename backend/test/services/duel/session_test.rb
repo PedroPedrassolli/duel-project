@@ -33,6 +33,19 @@ class Duel::SessionTest < ActiveSupport::TestCase
     end
   end
 
+  describe "#rehearse" do
+    it "ensaia numa cópia, com os dois decks embaralhados de novo, e o duelo fica onde estava" do
+      current = session(responses.first(5))
+      decks = ->(engine) { [ 0, 1 ].map { |team| engine.query_location(team, Duel::Query::DECK).pluck(:code) } }
+      real = current.with_engine(&decks)
+      copy = current.rehearse { |engine, messages| [ decks.call(engine), engine.errors, Duel::MessageParser::PROMPTS.key?(messages.last.type) ] }
+
+      assert_equal [ real.map(&:sort), [], true ], [ copy.first.map(&:sort), *copy.drop(1) ]
+      assert(real.zip(copy.first).none? { |before, after| before == after })
+      assert_equal [ responses.first(5), real ], [ current.responses, current.with_engine(&decks) ]
+    end
+  end
+
   describe "#respond" do
     it "com o duelo no cache, só processa a resposta nova" do
       expected = reference(0)

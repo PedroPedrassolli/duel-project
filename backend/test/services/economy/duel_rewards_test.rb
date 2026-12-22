@@ -45,6 +45,21 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     assert_equal [ [ "duel", "partida:#{played.id}", 694 ] ], jaden.dp_transactions.order(:id).map { |line| [ line.reason, line.key, line.amount ] }
   end
 
+  it "contra um personagem das eras novas, a época do deck é a da carta mais nova dele" do
+    codes = { "gx" => 111, "zexal" => 222 }.map { |era, code| Card.create!(name: era, card_type: "Spell", engine_code: code, era:, source_revision: 1).engine_code }
+    Card.create!(name: "Odd-Eyes Pendulum Dragon", card_type: "Monster", engine_code: 333, era: "arcv", source_revision: 1)
+    label = ->(deck) do
+      played = Match.create!(mode: "1x1", banlist: false, destiny_draw: true, seed: [ 1, 2, 3, 4 ], started_at: 10.minutes.ago, turn: 6)
+      played.players.create!(team: 0, seat: 0, user: jaden, deck:)
+      played.players.create!(team: 1, seat: 1, character: "yuya", deck: { main: [], extra: [] })
+      Matches::Game.new(played).surrender!(1)
+      rewards(jaden, played)["lines"].find { |line| line["key"] == "era" }&.fetch("label")
+    end
+
+    assert_equal "Deck do GX contra o Arc-V: 3 épocas de diferença", label.call({ main: [ codes.first ], extra: [] })
+    assert_equal "Deck do ZEXAL contra o Arc-V: 1 época de diferença", label.call({ main: [ codes.first ], extra: [ codes.last ] })
+  end
+
   it "contra o computador: o bônus do personagem na vitória; desistir paga como duelo curto" do
     load_character_cards("chumley")
     duel = ->(winner) do

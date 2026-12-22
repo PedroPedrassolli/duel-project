@@ -12,7 +12,7 @@ fim, e o jogo continua no ar enquanto isso.
 ## Decisão
 
 1. **Tudo entra na `main`, escondido.** Cartas e pacotes novos nascem com `upcoming` ligado no
-   banco; personagens, com `novo: true` no `personagens.yml`.
+   banco; personagens, num arquivo só deles (`novos_personagens.yml`), cada um na trilha da sua era.
 2. **Uma chave só, no admin** (`game_settings`, `new_eras`), com três posições: ninguém (o
    padrão), admins e todos. Abrir é um clique, e voltar atrás é outro.
 3. **Quem esconde é a API**, não a tela. Toda consulta que mostra conteúdo ao jogador passa por
@@ -35,6 +35,8 @@ fim, e o jogo continua no ar enquanto isso.
 8. **O nome Duel Project** (decisão do Pedro em 22/12) aparece junto com as cartas, pela mesma chave:
    `brand.ts` no front e `NewEras.brand` nos e-mails. O que é fixo no HTML (`index.html` e o
    manifesto) troca num PR no dia da abertura.
+9. **Quatro trilhas de personagens**, uma por época, todas abertas desde o começo. Vencer com um deck
+   mais antigo que o do personagem paga 50% a mais por época de diferença.
 
 ## Consequências
 
@@ -42,4 +44,4 @@ fim, e o jogo continua no ar enquanto isso.
 - O código e os nomes das cartas ficam à vista no GitHub, porque o repositório é público. A chave
   esconde o conteúdo no jogo, não o fato de que ele vem aí.
 - Um deck com carta escondida continua salvo, mas não vale até a chave abrir.
-- Depois da abertura e de um tempo sem precisar voltar, a chave, a coluna e o `novo: true` saem.
+- Depois da abertura e de um tempo sem precisar voltar, a chave e a coluna saem.

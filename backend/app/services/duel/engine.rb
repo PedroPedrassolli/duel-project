@@ -13,6 +13,7 @@ module Duel
 
     DESTINY_DRAW_SCRIPT = File.binread(File.join(__dir__, "destiny_draw.lua")).freeze
     DESTINY_DRAW_LP = 4000
+    SHUFFLE_DECKS = "for team = 0, 1 do pcall(Duel.ShuffleDeck, team) end".freeze
     DESTINY_DRAW_QUESTION = 511_004_000 << 20
 
     class << self
@@ -105,6 +106,8 @@ module Duel
     def respond(bytes)
       Native.set_response(@handle, bytes, bytes.bytesize)
     end
+
+    def shuffle_decks = as_current { load_script(SHUFFLE_DECKS, "shuffle_decks.lua") }
 
     def finished? = @status == STATUS_END
 

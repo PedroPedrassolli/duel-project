@@ -2,19 +2,30 @@ import { ERAS } from "./eras.ts";
 
 const ALL = { id: "", name: "Todas", short: "Todas" };
 
-export function EraTabs(props: { value: string; onChange: (era: string) => void }) {
+type Props = {
+  value: string;
+  onChange: (era: string) => void;
+  notes?: Record<string, string>;
+};
+
+export function EraTabs({ value, onChange, notes }: Props) {
   return (
-    <div className="segmented era-tabs" role="group" aria-label="Época">
-      {[ALL, ...ERAS].map((era) => (
+    <div
+      className={notes ? "segmented era-tabs with-notes" : "segmented era-tabs"}
+      role="group"
+      aria-label="Época"
+    >
+      {(notes ? ERAS : [ALL, ...ERAS]).map((era) => (
         <button
           key={era.id}
           type="button"
-          aria-pressed={props.value === era.id}
-          aria-label={era.name}
-          onClick={() => props.onChange(era.id)}
+          aria-pressed={value === era.id}
+          aria-label={notes ? `${era.name} ${notes[era.id]}` : era.name}
+          onClick={() => onChange(era.id)}
         >
-          <span className="era-short">{era.short}</span>
-          <span className="era-name">{era.name}</span>
+          <span className="era-short">{era.short}</span>{" "}
+          <span className="era-name">{era.name}</span>{" "}
+          {notes && <span className="era-note">{notes[era.id]}</span>}
         </button>
       ))}
     </div>

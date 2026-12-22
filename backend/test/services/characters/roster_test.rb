@@ -1,7 +1,8 @@
 require "test_helper"
 
 describe Characters::Roster do
-  let(:roster) { Characters::Roster.all }
+  let(:roster) { Characters::Roster.trail("gx") }
+  let(:everyone) { Characters::Roster.all }
 
   it "tem os 30 personagens na ordem, de alunos a lendas, com o Yugi por último" do
     _(roster.map(&:id)).must_equal %w[chumley syrus hassleberry blair alexis chazz bastion atticus
@@ -12,6 +13,28 @@ describe Characters::Roster do
       .must_equal %w[alunos sombras rivais professores chefes lendas]
     _(roster.map(&:group).uniq.map(&:short)).must_equal %w[Alunos Cavaleiros Rivais Professores Chefes Lendas]
     _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 18 + [ 3 ] * 4
+  end
+
+  it "tem uma trilha para cada era nova, escondida, cada uma com o próprio começo e fim" do
+    trails = everyone.group_by(&:era).transform_values { |list| list.map(&:id) }
+
+    _(trails.transform_values(&:size)).must_equal({ "gx" => 30, "5ds" => 10, "zexal" => 10, "arcv" => 12 })
+    _(trails.values.drop(1).map { |ids| ids.values_at(0, -1) }).must_equal [ %w[trudge yusei], %w[bronk astral], %w[gong leo_akaba] ]
+    _(everyone.map(&:id).uniq.size).must_equal 62
+    _(everyone.select(&:upcoming)).must_equal everyone - roster
+    _(everyone.reject(&:rehearses)).must_equal roster
+    trudge, yusei = %w[trudge yusei].map { |id| Characters::Roster.find(id) }
+    _([ Characters::Roster.before(trudge), Characters::Roster.after(yusei), Characters::Roster.after(trudge).id ]).must_equal [ nil, nil, "luna" ]
+  end
+
+  it "o prêmio das eras novas sobe a cada personagem, dentro da faixa da era" do
+    ranges = { "5ds" => [ 700, 1700 ], "zexal" => [ 850, 2000 ], "arcv" => [ 1000, 2400 ] }
+    ranges.each do |era, range|
+      prizes = Characters::Roster.trail(era).map(&:victory_bonus)
+
+      _(prizes.minmax).must_equal range
+      _(prizes).must_equal prizes.uniq.sort
+    end
   end
 
   it "acha pelo id e diz quem vem depois" do
@@ -38,15 +61,16 @@ describe Characters::Roster do
       @pool ||= begin
         seeds = Rails.root.join("db/seeds/jogo")
         exceptions = GameData::Pool.exceptions(seeds)
-        YAML.safe_load_file(seeds.join("cartas.yml")).to_h { |card| [ card["nome"], card.merge("codigo" => GameData::Pool.engine_code(card, exceptions)) ] }
+        old = YAML.safe_load_file(seeds.join("cartas.yml")).to_h { |card| [ card["nome"], card.merge("codigo" => GameData::Pool.engine_code(card, exceptions)) ] }
+        GameData::Pool.new_cards(seeds).to_h { |card| [ card["nome"], card.merge("codigo" => card["passcode"]) ] }.merge(old)
       end
     end
 
     let(:pool) { self.class.pool }
-    let(:extra_types) { %w[Fusion Synchro] }
+    let(:extra_types) { %w[Fusion Synchro Xyz] }
 
     it "têm só cartas do pool, com código na engine" do
-      roster.each do |character|
+      everyone.each do |character|
         missing = character.deck.card_names.reject { |name| pool[name]&.fetch("codigo") }
 
         _(missing).must_be_empty "#{character.id}: fora do pool"
@@ -54,7 +78,7 @@ describe Characters::Roster do
     end
 
     it "têm o tamanho e as cópias que a regra deixa, cada carta no deck certo" do
-      roster.each do |character|
+      everyone.each do |character|
         deck = character.deck
         copies = deck.main.merge(deck.extra) { |_name, main, extra| main + extra }
 
@@ -67,23 +91,23 @@ describe Characters::Roster do
     end
 
     it "têm a carta-símbolo e as cartas que entraram nas trocas" do
-      roster.each do |character|
+      everyone.each do |character|
         deck = character.deck
 
         _(deck.card_names).must_include character.signature
         deck.swaps.each do |swap|
-          _(pool[swap["sai"]]).must_be_nil "#{character.id}: #{swap['sai']} está no pool, não precisa de troca"
+          _(pool.dig(swap["sai"], "fonte")).must_be_nil "#{character.id}: #{swap['sai']} está no pool, não precisa de troca"
           _(deck.main.fetch(swap["entra"])).must_be :>=, swap["quantidade"]
         end
       end
       _(roster.select { |character| character.deck.swaps.any? }.map(&:id)).must_equal %w[dark_magician_girl kaiba yugi]
     end
 
-    it "guardam o nome, o nível e a fonte de cada deck" do
-      roster.each do |character|
+    it "guardam o nome, o nível e a fonte de cada deck; os das eras novas são montados à mão" do
+      everyone.each do |character|
         _(character.deck.name).must_be :present?
         _(1..10).must_include character.deck.level
-        _(character.deck.source).must_be_kind_of Integer
+        _(character.deck.source.is_a?(Integer)).must_equal character.era == "gx"
         _(character.description).must_be :present?
       end
     end

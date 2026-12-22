@@ -54,6 +54,17 @@ class Economy::DailyMissionsTest < ActiveSupport::TestCase
                  award(match).map { |line| line.values_at(:label, :dp) }
   end
 
+  it "com vários duelos no dia, a época das cartas sai de uma consulta só" do
+    Economy::DailyMissions.stubs(:of_day).returns([ mission("rival_do_futuro_1") ])
+    3.times do
+      match = played
+      match.players.sole.update!(deck: { main: [ 1 ] })
+      match.players.create!(team: 1, seat: 1, deck: {}, character: "yuya")
+    end
+
+    assert_queries_match(/FROM "cards"/, count: 1) { Economy::DailyMissions.new(user, DAY).progress }
+  end
+
   it "conta só os duelos do dia que não são curtos e paga cada missão uma vez, com o DP contando para o nível" do
     Economy::DailyMissions.stubs(:of_day).returns(%w[jogar_2 vencer_1 personagens_2 magias_5].map { |id| mission(id) })
     played(at: NOON - 1.day, counters: { "spells" => 9 })

@@ -2,10 +2,9 @@ module Economy
   class EraWin
     attr_reader :deck_era
 
-    def self.of(match, player)
-      copies = player.deck.values_at("main", "extra").flatten.compact.tally
-      eras = Card.where(engine_code: copies.keys).pluck(:engine_code, :era).each_with_object(Hash.new(0)) { |(code, era), sum| sum[era] += copies[code] }
-      new(eras:, character: Characters::Roster.find(match.bot&.character), turns: match.turn)
+    def self.of(player, eras: Card.eras(player.codes))
+      new(eras: player.codes.filter_map { |code| eras[code] }.tally, character: Characters::Roster.find(player.match.bot&.character),
+          turns: player.match.turn)
     end
 
     def initialize(eras:, character:, turns:)

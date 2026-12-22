@@ -38,6 +38,35 @@ class Bots::PlannerTest < ActiveSupport::TestCase
     assert_equal [ GEMINI_ELF ], first_turn(planner)
   end
 
+  def idle(code, **view) = { turn: 1, turn_team: 0, phase: "main1", prompt: { type: :select_idlecmd, summonable: [ { code:, controller: 0 } ] }, **view }
+
+  def step(code, choice) = Bots::Rehearsal::Step.new(question: Bots::Rehearsal.question(idle(code)[:prompt], 0), choice:)
+
+  it "segue as jogadas do ensaio na ordem, pulando a pergunta que não veio" do
+    Bots::Player.any_instance.stubs(:choose).returns(:regra_de_hoje)
+    Bots::Rehearsal.any_instance.stubs(:best_steps).returns([ step(1, :a), step(2, :b), step(3, :c), step(4, :d) ], [])
+    planner = Bots::Planner.new(session:, **options)
+
+    assert_equal %i[a b d regra_de_hoje], [ 1, 2, 4, 5 ].map { |code| planner.choose(idle(code)) }
+  end
+
+  it "ensaia até 4 vezes por turno, com 3 segundos para o turno, e volta a ensaiar no turno seguinte" do
+    Bots::Player.any_instance.stubs(:choose).returns(:regra_de_hoje)
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    Bots::Rehearsal.any_instance.expects(:best_steps).with { |deadline:| deadline.between?(now + 3, now + 4) }.times(5).returns([ step(1, :a) ])
+    planner = Bots::Planner.new(session:, **options)
+
+    assert_equal %i[a a a a regra_de_hoje regra_de_hoje a], [ 1, 1, 1, 1, 1, 1, 3 ].map { |turn| planner.choose(idle(1, turn:)) }
+  end
+
+  it "não ensaia no turno do outro nem fora da Fase Principal 1" do
+    Bots::Player.any_instance.stubs(:choose).returns(:regra_de_hoje)
+    Bots::Rehearsal.any_instance.expects(:best_steps).never
+    planner = Bots::Planner.new(session:, **options)
+
+    assert_equal %i[regra_de_hoje] * 2, [ { turn_team: 1 }, { phase: "main2" } ].map { |view| planner.choose(idle(1, **view)) }
+  end
+
   it "se o ensaio quebra, avisa no log e joga como o de hoje, sem parar o duelo" do
     Bots::Rehearsal.any_instance.stubs(:best_steps).raises(RuntimeError, "quebrou")
     Rails.logger.expects(:error).with("O ensaio do computador falhou: RuntimeError: quebrou").at_least_once

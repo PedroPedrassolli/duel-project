@@ -6,6 +6,7 @@ import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
 import { levelLabel, materialCount, materialLabel } from "./overlay.ts";
+import { tokenName } from "./tokenName.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -46,7 +47,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const owner = field.owner === undefined ? undefined : props.names[field.owner];
   const label = [
     name,
-    token && "ficha",
+    token && tokenName(name) === name && "ficha",
     faceDown && "virada para baixo",
     defense && "em defesa",
     revealed && "revelada",
@@ -145,7 +146,7 @@ function TokenFace({ name }: { name: string }) {
   return (
     <span className="token-face" aria-hidden="true">
       <span className="token-kind">Ficha</span>
-      <span className="token-name">{name}</span>
+      <span className="token-name">{tokenName(name)}</span>
     </span>
   );
 }

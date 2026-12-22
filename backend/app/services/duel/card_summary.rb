@@ -19,7 +19,14 @@ module Duel
 
     module_function
 
-    def call(code, database = Engine.cards)
+    def call(code, database = Engine.cards) = from_catalog(code) || from_engine(code, database)
+
+    def from_catalog(code)
+      id = Card.where(engine_code: code).pick(:id)
+      Catalog::Snapshot.current(upcoming: true).card(id) if id
+    end
+
+    def from_engine(code, database)
       card = database.find(code)
       name, text = database.texts(code)
       return unless card && name

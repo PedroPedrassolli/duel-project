@@ -289,12 +289,16 @@ export const ERA_MATCH = {
       {
         ...MATCH.view.sides[0],
         hand: [{ code: MAGICIAN }, { code: ODD_EYES }],
-        notes: ["Não pode Invocar por Invocação-Especial nesta rodada."],
+        notes: ["Não pode Invocar monstros por Invocação-Especial"],
         monsters: [
           null,
           null,
           field(UTOPIA, { overlay, level: 5, disabled: true }),
-          field(STARDUST, { level: 6, counters: 2, notes: ["Não pode ser destruída em batalha."] }),
+          field(STARDUST, {
+            level: 6,
+            counters: 2,
+            notes: ["Não pode ser destruída em batalha", "Não pode atacar"],
+          }),
           null,
         ],
         spells: [
@@ -310,7 +314,7 @@ export const ERA_MATCH = {
         ...MATCH.view.sides[1],
         extra: 11,
         extra_up: [{ code: ODD_EYES, up: true }],
-        notes: ["Não pode ativar Armadilhas.", "Todo dano recebido vira 0."],
+        notes: ["Não pode ativar Armadilhas", "Não pode atacar diretamente"],
         monsters: [field(ODD_EYES, { defense: true, level: 12 }), null, field(UTOPIA), null, null],
         spells: [field(ODD_EYES, { scale: 1 }), null, null, null, null],
       },

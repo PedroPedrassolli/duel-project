@@ -35,11 +35,11 @@ export function DuelDetail(props: {
             <strong>{levelLabel(level, card)}</strong>
           </p>
         ))}
-        {notes.size > 0 && (
-          <p>
-            <strong>Em vigor:</strong> {[...notes].join(" ")}
+        {[...notes].map((note) => (
+          <p key={note}>
+            <strong>Em vigor:</strong> {note}
           </p>
-        )}
+        ))}
       </div>
     );
     return (

@@ -355,10 +355,17 @@ test("a ficha que o catálogo não tem aparece com o nome e abre o detalhe", asy
     atk: 0,
     def: 0,
     text: 'Special Summoned with the effect of "Fires of Doomsday".',
+    name_pt: "Ficha de Juízo Final",
+    text_pt: 'Invocada por Invocação-Especial pelo efeito de "Fogos do Juízo Final".',
+    text_pt_unofficial: true,
     image: 46173680,
   };
   const theirs = STATE.view.sides[1];
-  const monsters = [null, { face_down: true, defense: true }, { ...token, face_down: false }];
+  const monsters = [
+    null,
+    { face_down: true, defense: true },
+    { code: token.code, atk: 0, def: 0, face_down: false },
+  ];
   match.set({
     ...STATE,
     view: {
@@ -368,18 +375,20 @@ test("a ficha que o catálogo não tem aparece com o nome e abre o detalhe", asy
     },
   });
   await page.goto("/duelo/5");
-  const tokenCard = page.getByRole("button", { name: /^Doomsday Token, ficha/ });
+  const tokenCard = page.getByRole("button", { name: /^Ficha de Juízo Final, ATK/ });
   await expect(tokenCard).toHaveClass(/token/);
-  await expect(tokenCard.locator(".token-face")).toContainText("Ficha");
+  await expect(tokenCard.locator(".token-face")).toHaveText("FichaJuízo Final");
   await expect(tokenCard.locator("img")).toHaveCount(0);
   await tokenCard.click();
 
-  await expect(page.getByRole("heading", { name: "Doomsday Token" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ficha de Juízo Final" })).toBeVisible();
   await expect(page.getByText("Demônio / Ficha")).toBeVisible();
-  await expect(page.getByText(/Special Summoned with the effect/)).toBeVisible();
+  await expect(page.getByText(/^Invocada por Invocação-Especial pelo efeito/)).toBeVisible();
 });
 
-test("no celular, a ficha em defesa fica deitada com o desenho de ficha", async ({ page }) => {
+test("no celular, a ficha em defesa fica deitada, e o nível mudado não cobre a palavra Ficha", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const match = await mockMatch(page);
   const sheep = {
@@ -391,16 +400,22 @@ test("no celular, a ficha em defesa fica deitada com o desenho de ficha", async 
     atk: 0,
     def: 0,
     text: "Special Summoned with the effect of Scapegoat.",
+    name_pt: "Ficha de Ovelha",
+    text_pt: 'Invocada por Invocação-Especial pelo efeito de "Bode Expiatório".',
+    text_pt_unofficial: true,
     image: 73915052,
   };
   const mine = STATE.view.sides[0];
-  const token = { ...sheep, face_down: false, defense: true };
+  const token = { code: sheep.code, atk: 0, def: 0, face_down: false };
   match.set({
     ...STATE,
     view: {
       ...STATE.view,
       sides: [
-        { ...mine, monsters: [mine?.monsters[0] ?? null, token, token, null, null] },
+        {
+          ...mine,
+          monsters: [{ ...token, defense: true }, { ...token, level: 3 }, null, null, null],
+        },
         STATE.view.sides[1],
       ],
       cards: { [sheep.code]: sheep },
@@ -408,12 +423,16 @@ test("no celular, a ficha em defesa fica deitada com o desenho de ficha", async 
   });
   await page.goto("/duelo/5");
 
-  const tokens = page.getByRole("button", { name: /^Sheep Token, ficha, em defesa/ });
-  await expect(tokens).toHaveCount(2);
-  await expect(tokens.first()).toHaveClass(/defense/);
-  await expect(tokens.first().locator(".token-face")).toBeVisible();
-  const card = await tokens.first().boundingBox();
+  const lying = page.getByRole("button", { name: /^Ficha de Ovelha, em defesa/ });
+  await expect(lying).toHaveClass(/defense/);
+  await expect(lying.locator(".token-face")).toBeVisible();
+  const card = await lying.boundingBox();
   expect(card && card.width > card.height).toBe(true);
+
+  const standing = page.getByRole("button", { name: /^Ficha de Ovelha, ATK.*Nível 3 agora/ });
+  const badge = await page.locator(".card-level").boundingBox();
+  const word = await standing.locator(".token-kind").boundingBox();
+  expect(badge && word && badge.y + badge.height <= word.y).toBe(true);
 });
 
 test("o texto de todas as cartas vem num pedido só, sem esperar o toque", async ({ page }) => {
@@ -2410,11 +2429,23 @@ test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta,
     atk: 1000,
     def: 1000,
     text: 'Special Summoned with the effect of "Wild Fire".',
+    name_pt: "Ficha de Fogo Selvagem",
+    text_pt: 'Invocada por Invocação-Especial pelo efeito de "Fogo Selvagem".',
+    text_pt_unofficial: true,
   };
   const mine = STATE.view.sides[0];
   const view = {
     sides: [
-      { ...mine, monsters: [{ ...token, face_down: false }, null, null, null, null] },
+      {
+        ...mine,
+        monsters: [
+          { code: token.code, atk: 1000, def: 1000, face_down: false },
+          null,
+          null,
+          null,
+          null,
+        ],
+      },
       STATE.view.sides[1],
     ],
     cards: { [token.code]: token },
@@ -2426,9 +2457,9 @@ test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta,
     view,
   );
   await page.goto("/duelo/5");
-  await page.getByRole("button", { name: /Wild Fire Token/ }).click();
-  const actions = page.getByRole("dialog", { name: "Wild Fire Token" });
-  await expect(actions.getByText(/Special Summoned with the effect of "Wild Fire"/)).toBeVisible();
+  await page.getByRole("button", { name: /^Ficha de Fogo Selvagem/ }).click();
+  const actions = page.getByRole("dialog", { name: "Ficha de Fogo Selvagem" });
+  await expect(actions.getByText(/pelo efeito de "Fogo Selvagem"/)).toBeVisible();
   await expect(actions.getByText("Carregando o texto…")).toBeHidden();
 
   await mockPrompt(
@@ -2440,9 +2471,7 @@ test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta,
     },
   );
   await page.goto("/duelo/5");
-  await expect(
-    page.getByRole("dialog").getByText(/Special Summoned with the effect of "Wild Fire"/),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog").getByText(/pelo efeito de "Fogo Selvagem"/)).toBeVisible();
   await expect(page.getByText("Carregando o texto…")).toBeHidden();
 });
 
@@ -2760,12 +2789,12 @@ for (const [label, width] of [
     await page.goto("/duelo/5");
     const items = page.locator(".picks.card-grid li");
     await expect(items).toHaveCount(4);
-    const [first, second] = await Promise.all([
-      items.nth(0).boundingBox(),
-      items.nth(1).boundingBox(),
-    ]);
-    expect(first && second && Math.abs(first.y - second.y) < 2).toBe(true);
-    expect(second && second.x + second.width <= width).toBe(true);
+    await expect(async () => {
+      const first = await items.nth(0).boundingBox();
+      const second = await items.nth(1).boundingBox();
+      expect(first && second && Math.abs(first.y - second.y) < 2).toBe(true);
+      expect(second && second.x + second.width <= width).toBe(true);
+    }).toPass();
     const image = await items.nth(0).locator(".pick-thumb").boundingBox();
     expect(image && image.width >= 60).toBe(true);
     const name = await items

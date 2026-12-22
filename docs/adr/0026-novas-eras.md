@@ -20,7 +20,9 @@ fim, e o jogo continua no ar enquanto isso.
    avatar, a importação e a validação de deck. O catálogo fica em duas versões na memória, e a do
    teste dos admins sai como `private`, para nenhum cache servir a outra pessoa.
 4. **Sala é para todos:** a carta nova só vale numa sala quando a chave está em todos, porque o
-   outro jogador também a veria na mesa.
+   outro jogador também a veria na mesa. No duelo, a mesa usa o catálogo que os jogadores daquela
+   partida veem. Se a chave fechar no meio, ou num replay de antes, ela manda a carta nova inteira,
+   em português e com a imagem.
 5. **Rota nova não escapa:** o `upcoming_content_test.rb` abre todas as rotas de leitura do jogador
    com uma carta, um pacote e um personagem escondidos, e falha se algo aparecer ou se uma rota
    nova não estiver na lista dele.

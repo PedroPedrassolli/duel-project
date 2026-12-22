@@ -185,6 +185,24 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
     assert_equal 300, Economy::Ledger.balance(player)
   end
 
+  it "no duelo, a carta nova sai do catálogo de quem joga; com a chave fechada no meio, a mesa a manda em português e com a imagem nova" do
+    odd_eyes = 16_178_681
+    card.update!(engine_code: odd_eyes, image_code: GameData::Pictures::NEW + odd_eyes, name_pt: "Dragão Pêndulo", text_pt: "Texto em português")
+    match = Match.create!(mode: "1x1", banlist: false, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current)
+    match.players.create!(user: admin, team: 0, seat: 0, deck: { main: [ odd_eyes ] * 40, extra: [], destiny: [] })
+    match.players.create!(character: "yugi", team: 1, seat: 1, deck: { main: [ odd_eyes ] * 40, extra: [], destiny: [] })
+    match.start!
+    log_in(admin)
+    sent = lambda do |access|
+      open_to(access)
+      get api_match_path(match)
+      response.parsed_body.dig("data", "view", "cards", odd_eyes.to_s)
+    end
+
+    assert_equal [ nil, nil ], %w[admins everyone].map(&sent)
+    assert_equal [ "Dragão Pêndulo", "Texto em português", 1_016_178_681 ], sent.call("off").values_at("name_pt", "text_pt", "image")
+  end
+
   it "nas salas, carta das novas eras só vale quando está aberto para todos, porque o outro jogador também a veria" do
     log_in(admin)
     CollectionCard.add!(admin, { card.id => 3 })

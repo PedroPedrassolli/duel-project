@@ -205,14 +205,16 @@ for (const width of [360, 1280]) {
 
     await stardust.click();
     await expect(page.getByText("Nível 6 agora", { exact: true })).toBeVisible();
-    await expect(page.getByText("Em vigor: Não pode ser destruída em batalha.")).toBeVisible();
+    for (const note of ["Não pode ser destruída em batalha", "Não pode atacar"]) {
+      await expect(page.getByText(`Em vigor: ${note}`, { exact: true })).toBeVisible();
+    }
     await page.keyboard.press("Escape");
 
     await page.getByRole("button", { name: /^Em vigor para .*2 efeitos$/ }).click();
     const notes = page.getByRole("dialog", { name: /^Em vigor para/ });
     await expect(notes.getByRole("listitem")).toHaveText([
-      "Não pode ativar Armadilhas.",
-      "Todo dano recebido vira 0.",
+      "Não pode ativar Armadilhas",
+      "Não pode atacar diretamente",
     ]);
     await expectAccessible(page);
     await notes.getByRole("button", { name: "Fechar" }).click();

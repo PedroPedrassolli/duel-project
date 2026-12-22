@@ -66,13 +66,15 @@ export function cardsByPack(
 ) {
   const found = new Map<number, string[]>();
   if (plain(typed.trim()).length < MIN_CARD_SEARCH) return found;
-  const matches = cards
-    .filter((card) => hasName(card, typed.trim()))
-    .map((card) => ({ id: card.id, name: displayName(card, language) }))
-    .sort((one, other) => ALPHABET.compare(one.name, other.name));
+  const matches = new Map(
+    cards
+      .filter((card) => hasName(card, typed.trim()))
+      .map((card) => [card.id, displayName(card, language)]),
+  );
   for (const pack of packs) {
-    const inPack = new Set(pack.card_ids);
-    const names = matches.filter((card) => inPack.has(card.id)).map((card) => card.name);
+    const names = (pack.card_ids ?? [])
+      .flatMap((id) => matches.get(id) ?? [])
+      .sort(ALPHABET.compare);
     if (names.length > 0) found.set(pack.id, names);
   }
   return found;

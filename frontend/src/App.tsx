@@ -94,7 +94,7 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
       <h1>Olá, {nickname}</h1>
       <div className="home-grid">
         {duel ? (
-          <DuelHero matchId={duel.match_id} />
+          <DuelHero matchId={duel.match_id} room={duel.room_code !== null} />
         ) : (
           <ChallengerHero characters={live ?? snapshot?.characters} />
         )}
@@ -182,12 +182,16 @@ function StatArt({ image }: { image: number }) {
   );
 }
 
-function DuelHero({ matchId }: { matchId: number }) {
+function DuelHero({ matchId, room }: { matchId: number; room: boolean }) {
   return (
     <section className="home-hero duel" aria-labelledby="hero-title">
       <div>
         <h2 id="hero-title">Você tem um duelo em andamento</h2>
-        <p className="muted">O prazo da resposta continua correndo enquanto você está fora.</p>
+        <p className="muted">
+          {room
+            ? "Se a sala tem limite de tempo, ele continua correndo enquanto você está fora."
+            : "O computador espera: esse duelo não tem limite de tempo."}
+        </p>
         <p className="actions">
           <Link className="cta" to={`/duelo/${matchId}`}>
             Voltar para a mesa

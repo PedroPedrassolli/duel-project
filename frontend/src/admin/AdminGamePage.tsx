@@ -12,6 +12,7 @@ import { chances, RARITIES } from "../shop/chances.ts";
 import { SETTINGS } from "./format.ts";
 import { ExternalLink } from "../ExternalLink.tsx";
 import { Choices } from "../catalog/Choices.tsx";
+import { displayName } from "../catalog/cards.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
 
@@ -287,7 +288,10 @@ function Banlists() {
   const catalog = useCatalog({ prefetchDetails: false });
   const groups = Object.entries(BANLIST).map(([status, label]) => ({
     label,
-    cards: (catalog.data?.cards ?? []).filter((card) => card.banlist === status),
+    names: (catalog.data?.cards ?? [])
+      .filter((card) => card.banlist === status)
+      .map((card) => displayName(card, "pt"))
+      .sort((a, b) => a.localeCompare(b, "pt-BR")),
   }));
   return (
     <section aria-labelledby="admin-banlists" className="admin-setting">
@@ -299,8 +303,8 @@ function Banlists() {
       </p>
       {groups.map((group) => (
         <BanlistGroup key={group.label} label={group.label}>
-          {group.cards.map((card) => (
-            <li key={card.id}>{card.name}</li>
+          {group.names.map((name) => (
+            <li key={name}>{name}</li>
           ))}
         </BanlistGroup>
       ))}

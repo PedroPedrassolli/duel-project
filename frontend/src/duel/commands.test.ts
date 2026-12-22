@@ -45,11 +45,16 @@ test("a carta Pêndulo vai para a zona dela, e as escalas fazem a Invocação-P�
     type: "select_idlecmd",
     player: 0,
     spsummonable: [hand(3, 7), { code: 9, controller: 0, location: 8, sequence: 0 }],
-    activatable: [{ ...hand(0, 9), description: 1160 }],
+    activatable: [{ ...hand(0, 9), description: 1160 }, hand(1, 9)],
   };
   assert.deepEqual(
     commands(prompt).map((item) => item.verb),
-    ["Invocar por Invocação-Especial", "Fazer a Invocação-Pêndulo", "Colocar na Zona de Pêndulo"],
+    [
+      "Invocar por Invocação-Especial",
+      "Fazer a Invocação-Pêndulo",
+      "Colocar na Zona de Pêndulo",
+      "Ativar",
+    ],
   );
 });
 

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,6 +41,9 @@ jobs:
         env:
           VERSION: 1.32.0
         run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
+
+      - name: Testes da fila do Dependabot
+        run: .github/scripts/dependabot-queue.test.sh
 
   backend:
     name: Backend (Rails)
@@ -325,3 +329,17 @@ jobs:
           name: playwright-report-${{ matrix.shard }}
           path: frontend/playwright-report
           retention-days: 7
+
+  auto-merge:
+    name: Chamar o auto-merge
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/dependabot/') }}
+    needs: [workflows, backend, e2e-full, container, site, frontend, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Avisar que a CI deste commit terminou
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run auto-merge.yml --repo "$GITHUB_REPOSITORY" --ref main -f sha="$GITHUB_SHA"

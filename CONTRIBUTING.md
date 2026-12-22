@@ -66,6 +66,10 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   rótulo `segurar`, vem deste repositório, passou na CI no commit atual e está em dia com a
   `main` (atrás dela, "Update branch"). Vale também para todo PR do Dependabot, de qualquer
   grupo ou versão: a CI é quem segura uma atualização que quebra.
+  Os do Dependabot entram em fila (`dependabot-queue.sh`): no fim de cada execução, o
+  auto-merge atualiza o próximo que está verde e atrás da `main` e roda a CI nele. Vai um por
+  vez, para não repetir a CI de todos a cada merge. O commit de atualização leva
+  `[dependabot skip]`, para o Dependabot continuar refazendo a branch quando há conflito.
   Nunca roda o código do PR: só a API do GitHub e o script do Jira da `main`. O
   `actions: write` é para ler as execuções da CI e disparar o *Banco de produção*.
 - **Banco de produção** (`banco.yml`): quando a `main` muda o que vai para o banco (o
@@ -171,7 +175,9 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
 - **Marcador de pular a CI** (colchetes + `skip ci`) em **qualquer** mensagem de commit pula a
   CI de push e de pull request. Nunca cite o marcador em commits nem no corpo do PR.
 - **Merge pelo `GITHUB_TOKEN` não dispara workflows**: por isso o `auto-merge.yml` move o
-  card do Jira sozinho.
+  card do Jira sozinho. O `workflow_dispatch` é a exceção, e a fila do Dependabot usa isso: ela
+  dispara a CI na branch, e o último job da CI chama o auto-merge. No
+  PR também aparece uma CI "esperando aprovação", do commit do robô: pode ignorar.
 - Workflows disparados por `workflow_run` ou `status` só usam a versão que está na `main`.
 - **Workflows conferidos pela CI** com o actionlint e o zizmor (segurança). Localmente:
   `pipx run zizmor==1.32.0 --offline --min-severity medium .github/workflows`. Todo

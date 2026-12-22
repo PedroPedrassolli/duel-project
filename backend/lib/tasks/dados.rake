@@ -17,6 +17,15 @@ namespace :dados do
     puts cards.summary
   end
 
+  desc "Monta o novos_pacotes.yml com as cartas do novas_eras.yml e os temas do temas_dos_pacotes.yml (a pasta data/cards do yaml-yugi)"
+  task :novos_pacotes, [ :pasta ] => :environment do |_task, arguments|
+    directory = Rails.root.join("db/seeds/jogo")
+    packs = GameData::NewPacks.new(source: GameData::NewEras.read(arguments.fetch(:pasta)),
+                                   cards: GameData::Pool.new_cards(directory), themes: YAML.safe_load_file(directory.join("temas_dos_pacotes.yml")))
+    File.write(directory.join("novos_pacotes.yml"), packs.file)
+    puts packs.summary
+  end
+
   desc "Cruza o pool com os scripts e o BabelCDB da engine, as imagens do YGOPRODeck e as errata da Yugipedia"
   task cobertura: :environment do
     cards = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/cartas.yml"))

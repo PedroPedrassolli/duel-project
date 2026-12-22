@@ -61,6 +61,7 @@ test("a busca acha o pacote pelo nome, sem acento nem maiúscula, ou pela carta 
     { id: 2, name: "Pharaoh's Servant", position: 2, card_count: 1, card_ids: [7] },
     { id: 3, name: "Dark Crisis", position: 3, card_count: 1 },
   ] satisfies Pack[];
+  const everything = { id: 4, name: "Tudo", position: 4, card_count: 3, card_ids: [9, 8, 7] };
 
   const byCard = cardsByPack("ganancia", cards, packs, "pt");
   assert.deepEqual([...byCard], [[1, ["Pote da Ganância"]]]);
@@ -72,19 +73,54 @@ test("a busca acha o pacote pelo nome, sem acento nem maiúscula, ou pela carta 
     [2, 3],
   );
   assert.equal(cardsByPack("d", cards, packs, "pt").size, 0);
+  assert.deepEqual(cardsByPack("ag", cards, [everything], "pt").get(4), [
+    "Dragão Branco de Olhos Azuis",
+    "Mago Negro",
+  ]);
+});
+
+test("a aba da época deixa só os pacotes dela, e quem não vê as épocas não perde nenhum", () => {
+  const eras = [
+    shopPack(1, "Antigo", { era: "gx" }),
+    shopPack(2, "Novo", { era: "5ds" }),
+    shopPack(3, "Outro", { era: "5ds", available: false }),
+  ];
+  assert.deepEqual(ids(shownPacks(eras, { ...ALL, era: "5ds" }, 0, NONE)), [2, 3]);
+  assert.deepEqual(
+    ids(shownPacks(eras, { ...ALL, era: "5ds", status: "liberados" }, 0, NONE)),
+    [2],
+  );
+  assert.deepEqual(ids(shownPacks(eras, { ...ALL, era: "arcv" }, 0, NONE)), []);
+  assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, era: "arcv" }, 0, NONE)), [1, 2, 3]);
 });
 
 test("os filtros vão e voltam do endereço, e o que não existe vira o padrão", () => {
   const filters = packFilters(
-    new URLSearchParams("busca=mago&situacao=comprar&faltam=1&ordem=caros"),
+    new URLSearchParams("busca=mago&epoca=zexal&situacao=comprar&faltam=1&ordem=caros"),
   );
-  assert.deepEqual(filters, { q: "mago", status: "comprar", missing: true, sort: "caros" });
+  assert.deepEqual(filters, {
+    q: "mago",
+    era: "zexal",
+    status: "comprar",
+    missing: true,
+    sort: "caros",
+  });
   assert.deepEqual(packQuery(filters), {
     busca: "mago",
+    epoca: "zexal",
     situacao: "comprar",
     faltam: "1",
     ordem: "caros",
   });
-  assert.deepEqual(packFilters(new URLSearchParams("situacao=tudo&ordem=nome&faltam=sim")), ALL);
-  assert.deepEqual(packQuery(ALL), { busca: "", situacao: "", faltam: "", ordem: "" });
+  assert.deepEqual(
+    packFilters(new URLSearchParams("epoca=vrains&situacao=tudo&ordem=nome&faltam=sim")),
+    ALL,
+  );
+  assert.deepEqual(packQuery(ALL), {
+    busca: "",
+    epoca: "",
+    situacao: "",
+    faltam: "",
+    ordem: "",
+  });
 });

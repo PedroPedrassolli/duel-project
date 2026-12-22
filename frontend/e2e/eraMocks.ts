@@ -1,6 +1,6 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect } from "@playwright/test";
-import { DECK, DETAIL, MATCH, type OpenState } from "./layoutMocks.ts";
+import { DECK, DETAIL, MATCH, PACKS, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
   card_type: "Monster" as const,
@@ -119,7 +119,32 @@ export const ERA_CHARACTERS = [
   }),
 ];
 
+const PACK_NAMES: [string, string, string | null][] = [
+  ["Beginner Monsters", "gx", null],
+  ["Armadilhas da Cidade 2", "5ds", null],
+  ["Reunião da Academia 1", "5ds", "Tenha 50% das cartas de Primeira Marcha 1 (você tem 12%)."],
+  ["Jardim de Espinhos", "5ds", "Vença Akiza."],
+  ["Armadilhas de Heartland 1", "zexal", null],
+  ["Casa Mal-Assombrada", "zexal", "Tenha 50% das cartas de Magias de Heartland 1 (você tem 0%)."],
+  ["Que Comece o Show 1", "arcv", "Vença Yuya."],
+];
+
+export const ERA_PACKS = PACK_NAMES.map(([name, era, hint], index) => ({
+  ...PACKS[index],
+  name,
+  era,
+  card_count: 1,
+  card_ids: [(index % ERA_CARDS.length) + 1],
+  hint,
+  available: hint === null,
+}));
+
 export const ERA_DATA = {
+  "/api/packs": ERA_PACKS,
+  "/api/shop": {
+    ...SHOP,
+    packs: ERA_PACKS.map((pack, index) => ({ ...SHOP.packs[index % 4], ...pack, card_count: 64 })),
+  },
   "/api/cards": ERA_CARDS,
   "/api/cards/details": extras,
   ...Object.fromEntries(
@@ -166,6 +191,7 @@ export const ERA_PAGES: [string, string][] = [
   ["/personagens?epoca=arcv", "Personagens"],
   ["/personagens?epoca=arcv&duelar=yuya", "Personagens com o deck"],
   ["/jogar", "Jogar"],
+  ["/loja", "Loja"],
   ["/cartas?carta=4", "Cartas"],
   ["/colecao?carta=4", "Coleção"],
   ["/decks", "Decks"],

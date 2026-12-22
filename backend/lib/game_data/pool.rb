@@ -21,8 +21,11 @@ module GameData
 
     def codes(seeds) = each_code(seeds) { |card, exceptions| engine_code(card, exceptions) } + new_cards(seeds).map { |card| card["passcode"] }
 
-    def new_cards(seeds)
-      file = File.join(seeds, "novas_eras.yml")
+    def new_cards(seeds) = rows(seeds, "novas_eras.yml")
+    def new_packs(seeds) = rows(seeds, "novos_pacotes.yml")
+
+    def rows(seeds, name)
+      file = File.join(seeds, name)
       File.exist?(file) ? YAML.safe_load_file(file) : []
     end
 

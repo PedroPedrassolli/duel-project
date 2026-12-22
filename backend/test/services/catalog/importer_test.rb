@@ -99,6 +99,24 @@ describe Catalog::Importer do
     _(pack("Everything").cards.count).must_equal 4
   end
 
+  it "com o novos_pacotes.yml, grava os pacotes novos escondidos, com a era e a regra, fora dos que juntam outros" do
+    Dir.mktmpdir do |directory|
+      FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), directory)
+      File.write(File.join(directory, "novas_eras.yml"), [ { "nome" => "Utopia", "era" => "zexal", "passcode" => 990, "tipo" => "Monster", "pagina" => 33 } ].to_yaml)
+      File.write(File.join(directory, "novos_pacotes.yml"), [
+        { "nome" => "Números", "ordem" => 101, "era" => "zexal", "preco" => 275, "cartas_por_pacote" => 5, "regra" => { "regra" => "vitoria", "personagem" => "yuma" },
+          "cartas" => [ { "nome" => "Utopia", "passcode" => 990, "raridade" => "ultra_rara" } ] }
+      ].to_yaml)
+      Catalog::Importer.new(directory).run
+    end
+
+    _(Pack.where(upcoming: true).map { |item| item.slice(:name, :position, :era, :price, :availability, :source_revision) }).must_equal [
+      { "name" => "Números", "position" => 101, "era" => "zexal", "price" => 275, "availability" => { "regra" => "vitoria", "personagem" => "yuma" }, "source_revision" => nil }
+    ]
+    _(pack("Números").pack_cards.map { |item| [ item.card.name, item.rarity ] }).must_equal [ %w[Utopia ultra_rare] ]
+    _([ pack("Pack A").era, pack("Everything").cards.pluck(:name).include?("Utopia") ]).must_equal [ "gx", false ]
+  end
+
   it "grava a banlist e os grupos do conversor, pulando o que não está no pool" do
     importer.run
 

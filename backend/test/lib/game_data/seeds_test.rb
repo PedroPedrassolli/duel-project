@@ -20,6 +20,23 @@ describe "dados do jogo de referência" do
     _(all.filter_map { |rule| rule["pacote"] } - packs.pluck("nome")).must_be_empty
   end
 
+  it "põe cada carta nova em um pacote só, com quatro raridades, preço da era e um jeito de abrir que existe" do
+    shop = load("novos_pacotes.yml")
+    characters = load("novos_personagens.yml")
+    groups = characters["grupos"].to_h { |group| group.values_at("id", "era") }
+    owners = characters["personagens"].to_h { |character| [ character["id"], groups.fetch(character["grupo"]) ] }
+    rules = shop.group_by { |pack| pack.dig("regra", "regra") }
+
+    _(shop.flat_map { |pack| pack["cartas"].pluck("passcode") }.sort).must_equal load("novas_eras.yml").pluck("passcode").sort
+    _(shop.pluck("era").tally).must_equal({ "gx" => 2, "5ds" => 23, "zexal" => 23, "arcv" => 29 })
+    _((shop + packs).pluck("nome").uniq.size).must_equal shop.size + packs.size
+    _(shop.pluck("ordem").uniq.size).must_equal shop.size
+    _(shop.reject { |pack| pack["cartas"].pluck("raridade").uniq.size == 4 && pack["cartas"].size.between?(40, 90) }).must_be_empty
+    _(rules.keys.sort).must_equal %w[porcentagem_de_pacote sempre vitoria]
+    _(rules["porcentagem_de_pacote"].map { |pack| pack.dig("regra", "pacote") } - shop.pluck("nome")).must_be_empty
+    _(rules["vitoria"].reject { |pack| owners[pack.dig("regra", "personagem")] == pack["era"] }).must_be_empty
+  end
+
   it "libera pela missão certa, e a missão cita pacotes e cartas que existem" do
     by_mission = availability.select { |_pack, rule| rule["regra"] == "missao" }.group_by { |_pack, rule| rule["missao"] }
     names = load("cartas.yml").pluck("nome")

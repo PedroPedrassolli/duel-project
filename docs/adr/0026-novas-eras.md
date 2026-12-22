@@ -37,6 +37,9 @@ fim, e o jogo continua no ar enquanto isso.
    manifesto) troca num PR no dia da abertura.
 9. **Quatro trilhas de personagens**, uma por época, todas abertas desde o começo. Vencer com um deck
    mais antigo que o do personagem paga 50% a mais por época de diferença.
+10. **Os pacotes novos saem de um arquivo de temas** (`temas_dos_pacotes.yml`), escrito à mão: cada
+   carta fica no primeiro pacote em que a família dela cabe. A raridade segue a impressa, com as
+   mesmas partes dos pacotes do jogo, para o sorteio e a garantia de Ultra rara valerem igual.
 
 ## Consequências
 

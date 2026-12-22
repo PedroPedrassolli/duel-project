@@ -16,6 +16,7 @@
 #   todos_os_desafios       concluir todos os desafios
 #   qualquer                vale qualquer uma das regras da lista
 #   missao                  concluir a missão indicada
+#   vitoria                 vencer o personagem indicado (só nos pacotes do novos_pacotes.yml)
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 
 "Beginner Monsters": { regra: sempre }

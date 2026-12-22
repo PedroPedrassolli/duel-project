@@ -25,6 +25,7 @@ import {
 } from "./filters.ts";
 import { currentQuery, replaceQuery } from "../catalog/query.ts";
 import { useCardLanguage } from "../catalog/language.ts";
+import { eraName } from "../eras/eras.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -157,6 +158,7 @@ export function ShopPage() {
       {shop.data && (
         <ShopFilters
           filters={filters}
+          eras={shop.data.packs.some((pack) => pack.era)}
           onChange={changeFilters}
           onReset={resetFilters}
           status={searching && catalog.isPending ? `${count}. Procurando nas cartas…` : count}
@@ -194,6 +196,7 @@ export function ShopPage() {
                 />
               </div>
               <div className="pack-info">
+                {pack.era && filters.era === "" && <p className="pack-era">{eraName(pack.era)}</p>}
                 <h2>{pack.name}</h2>
                 <p className="pack-price">
                   {formatNumber(pack.price)} DP · {pack.cards_per_pack} cartas

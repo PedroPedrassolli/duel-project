@@ -1,4 +1,5 @@
 import { Choices } from "../catalog/Choices.tsx";
+import { EraTabs } from "../eras/EraTabs.tsx";
 import { PACK_SORTS, PACK_STATUSES, type PackFilters } from "./filters.ts";
 
 type Props = {
@@ -6,11 +7,11 @@ type Props = {
   onChange: (change: Partial<PackFilters>) => void;
   onReset: () => void;
   status: string;
+  eras: boolean;
 };
 
-export function ShopFilters({ filters, onChange, onReset, status }: Props) {
-  const active =
-    filters.q !== "" || filters.status !== "" || filters.missing || filters.sort !== "";
+export function ShopFilters({ filters, onChange, onReset, status, eras }: Props) {
+  const active = Object.values(filters).some(Boolean);
   return (
     <form
       className="filters shop-filters"
@@ -18,6 +19,7 @@ export function ShopFilters({ filters, onChange, onReset, status }: Props) {
       aria-label="Filtrar pacotes"
       onSubmit={(event) => event.preventDefault()}
     >
+      {eras && <EraTabs value={filters.era} onChange={(era) => onChange({ era })} />}
       <div className="filter-bar">
         <div className="search-field">
           <label htmlFor="pack-search" className="visually-hidden">

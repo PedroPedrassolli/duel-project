@@ -32,6 +32,13 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
     assert check(rule, challenges: 101)[:available]
   end
 
+  it "vitória: libera para quem venceu o dono do pacote" do
+    rule = { "regra" => "vitoria", "personagem" => "yusei" }
+
+    assert_equal({ available: false, hint: "Vença Yusei.", progress: nil }, check(rule))
+    assert check(rule, characters: [ "yusei" ])[:available]
+  end
+
   it "missão: libera para quem concluiu; código: para quem já digitou, e a dica não mostra o código" do
     mission = { "regra" => "missao", "missao" => "torneio_slifer_red" }
     assert_equal({ available: false, hint: "Conclua a missão Torneio Slifer Red.", progress: nil }, check(mission))

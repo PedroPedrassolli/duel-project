@@ -2,11 +2,13 @@ import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { NetworkError, request } from "../api.ts";
 import type { CardSummary } from "../catalog/api.ts";
+import type { EraId } from "../eras/eras.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type ShopPack = {
   id: number;
   name: string;
+  era?: EraId;
   price: number;
   cards_per_pack: number;
   available: boolean;

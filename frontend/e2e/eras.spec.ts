@@ -6,7 +6,7 @@ import { ERA_DATA, ERA_MATCH, ERA_MATERIALS } from "./eraMocks.ts";
 test("com a chave fechada, nenhuma tela de cartas fala das novas eras", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await mockApi(page);
-  for (const path of ["/cartas", "/colecao", "/decks/7"]) {
+  for (const path of ["/cartas", "/colecao", "/decks/7", "/loja"]) {
     await page.goto(path);
     await expect(page.getByRole("search")).toBeAttached();
     await expect(page.getByRole("group", { name: "Época" })).toHaveCount(0);
@@ -200,4 +200,28 @@ test("com a chave fechada, a tela dos personagens não fala de época", async ({
   await expect(page.getByRole("button", { name: /^Duelar/ }).first()).toBeVisible();
   await expect(page.getByRole("group", { name: "Época" })).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(/época/i);
+});
+
+test("a loja separa os pacotes por época, e o do topo diz quem vencer", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/loja");
+
+  const eras = page.getByRole("group", { name: "Época" });
+  const status = page.getByRole("search").getByRole("status");
+  const tiles = page.locator(".pack-tile");
+  await expect(status).toHaveText("7 pacotes");
+  await expect(tiles.first().locator(".pack-era")).toHaveText("DM e GX");
+
+  await eras.getByRole("button", { name: "5D's" }).click();
+  await expect(status).toHaveText("3 de 7 pacotes");
+  await expect(page).toHaveURL(/epoca=5ds/);
+  await expect(page.locator(".pack-era")).toHaveCount(0);
+  await expect(tiles.filter({ hasText: "Jardim de Espinhos" })).toContainText("Vença Akiza.");
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await page.getByLabel("Buscar pacote ou carta").fill("utopia");
+  await expect(status).toHaveText("2 de 7 pacotes");
+  await expect(tiles.first()).toContainText("Tem Número 39: Utopia");
 });

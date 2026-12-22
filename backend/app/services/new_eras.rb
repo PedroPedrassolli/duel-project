@@ -5,6 +5,8 @@ module NewEras
 
   def access = GameSettings.all.dig("new_eras", "access")
 
+  def bonus_percent = GameSettings.all.dig("new_eras", "bonus_percent") || GameSettings::DEFAULTS.dig("new_eras", "bonus_percent")
+
   def open? = access == "everyone"
 
   def brand = open? ? "Duel Project" : "GX Project"

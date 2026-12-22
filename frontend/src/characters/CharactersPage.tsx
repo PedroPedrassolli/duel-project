@@ -54,6 +54,7 @@ export function CharactersPage() {
   );
   const all = data?.characters ?? [];
   const era = trailOf(all, params.get("epoca") ?? chosen?.era);
+  const eraBonus = all[0]?.era_bonus ?? 0;
   const trail = era === undefined ? all : all.filter((character) => character.era === era);
   const next = nextCharacter(trail);
   const groups = byGroup(trail);
@@ -92,10 +93,10 @@ export function CharactersPage() {
               onChange={(value) => setParams({ epoca: value }, { replace: true })}
             />
           )}
-          {era !== undefined && era !== "gx" && (
+          {era !== undefined && era !== "gx" && eraBonus > 0 && (
             <p className="era-tip">
               <strong>Deck velho, prêmio maior.</strong> Cada época que o seu deck fica atrás do
-              rival soma 50% ao prêmio da vitória.
+              rival soma {eraBonus}% ao prêmio da vitória.
             </p>
           )}
           <div className="group-tabs" role="group" aria-label="Grupos de personagens">

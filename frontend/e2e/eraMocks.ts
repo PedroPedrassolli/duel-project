@@ -100,6 +100,7 @@ const rival = (id: string, name: string, era: string, position: number, more: ob
   deck: "Performapal Odd-Eyes",
   level: 10,
   bonus: 2250,
+  era_bonus: 50,
   signature: ERA_CARDS[3],
   wins: 0,
   status: "unlocked",

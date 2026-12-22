@@ -9,10 +9,11 @@ test("conta quantas épocas o deck está atrás do rival; deck mais novo não pe
   assert.equal(erasBehind(undefined, "5ds"), 1);
 });
 
-test("cada época atrás soma metade do prêmio", () => {
-  assert.equal(eraBonus(2250, 3), 3375);
-  assert.equal(eraBonus(850, 1), 425);
-  assert.equal(eraBonus(850, 0), 0);
+test("cada época atrás soma ao prêmio a parte que o admin escolheu", () => {
+  assert.equal(eraBonus(2250, 3, 50), 3375);
+  assert.equal(eraBonus(850, 1, 20), 170);
+  assert.equal(eraBonus(850, 0, 50), 0);
+  assert.equal(eraBonus(850, 1), 0);
 });
 
 test("só reconhece as épocas que existem", () => {

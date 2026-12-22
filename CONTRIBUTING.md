@@ -105,6 +105,11 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   pede. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o
   token só assina o canal do jogador e que o evento chega só nele (3 mensagens do plano).
+- **Robôs da noite** (`robos.yml`): de madrugada, 1.000 duelos de robôs com cartas sorteadas de todas
+  as épocas, em 4 partes, pela mesma partida que o jogador usa. Trava, resposta recusada ou erro de
+  script abre a issue com o rótulo `robos`; a noite seguinte sem erro a fecha. As sementes saem nas
+  anotações. Para repetir uma aqui: `DUELOS=1 SEMENTE=N bin/rails test
+  test/services/matches/bot_duel_test.rb -i /sorteadas/`, ou o botão, com a semente.
 - **Medição da engine** (`engine-benchmark.yml`): manual. Chama o `/up/engine` várias vezes e
   resume a 1ª chamada, o p50, o p95 e o máximo (meta do GXP-3: p95 abaixo de 300 ms).
 - **Dependabot** (`dependabot.yml`): PRs toda segunda às 6h (gems, pacotes do front e

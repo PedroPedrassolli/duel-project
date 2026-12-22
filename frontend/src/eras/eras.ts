@@ -9,8 +9,6 @@ export const ERAS = [
 
 export type EraId = (typeof ERAS)[number]["id"];
 
-const BONUS_PER_ERA = 0.5;
-
 export const isEra = (value: string | null | undefined): value is EraId =>
   ERAS.some((era) => era.id === value);
 
@@ -33,8 +31,8 @@ const eraIndex = (id: string | undefined) => ERAS.findIndex((era) => era.id === 
 export const erasBehind = (deck: string | undefined, rival: string | undefined) =>
   Math.max(eraIndex(rival) - Math.max(eraIndex(deck), 0), 0);
 
-export const eraBonus = (bonus: number, behind: number) =>
-  Math.round(bonus * behind * BONUS_PER_ERA);
+export const eraBonus = (bonus: number, behind: number, percent = 0) =>
+  Math.round((bonus * behind * percent) / 100);
 
 export function newestEra(cards: (CardSummary | undefined)[]) {
   return ERAS[Math.max(-1, ...cards.map((card) => eraIndex(card?.era)))]?.id;

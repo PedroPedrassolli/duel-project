@@ -39,6 +39,10 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
     assert_includes labels(character: rival.call("5ds", "gx")), "Deck do GX contra o 5D's: 1 época de diferença"
     assert_not dp(character: rival.call("5ds", "arcv")).key?("era")
     assert_not dp(result: :loss, character: rival.call("arcv", "gx")).key?("era")
+
+    Current.reset
+    GameSetting.create!(key: "new_eras", value: { access: "everyone", bonus_percent: 20 })
+    assert_equal 450, dp(character: rival.call("5ds", "gx"))["era"]
   end
 
   it "derrota e empate: o próprio bônus e 1 por turno; 2 por desafio concluído" do

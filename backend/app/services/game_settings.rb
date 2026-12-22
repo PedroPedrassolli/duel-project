@@ -8,12 +8,13 @@ module GameSettings
     "rarity_weights" => { "common" => 75, "rare" => 18, "super_rare" => 5, "ultra_rare" => 2 }.freeze,
     "anti_farm" => { "short_turns" => 3, "short_minutes" => 1, "short_dp" => 10, "daily_cap" => 50_000 }.freeze,
     **SWITCHES.index_with(SWITCH_ON),
-    "new_eras" => { "access" => "off" }.freeze
+    "new_eras" => { "access" => "off", "bonus_percent" => 50 }.freeze
   }.freeze
   LIMITS = { "short_turns" => 0..20, "short_minutes" => 0..30, "short_dp" => 0..1000, "daily_cap" => 100..1_000_000 }.freeze
+  BONUS_PERCENT = 0..200
   LABELS = { "common" => "Comum", "rare" => "Rara", "super_rare" => "Super rara", "ultra_rare" => "Ultra rara",
              "short_turns" => "Turnos do duelo curto", "short_minutes" => "Minutos do duelo curto",
-             "short_dp" => "DP do duelo curto", "daily_cap" => "Teto diário" }.freeze
+             "short_dp" => "DP do duelo curto", "daily_cap" => "Teto diário", "bonus_percent" => "Prêmio por época" }.freeze
   MAINTENANCE = "Em manutenção. Volte daqui a pouco.".freeze
   ON_OFF = { true => true, false => false, "true" => true, "false" => false }.freeze
 
@@ -36,7 +37,7 @@ module GameSettings
     rows = GameSetting.includes(:updated_by).index_by(&:key)
     DEFAULTS.map do |key, default|
       row = rows[key]
-      { key:, value: row&.value || default, default:, version: row&.version || 0,
+      { key:, value: default.merge(row&.value || {}), default:, version: row&.version || 0,
         changed_by: row&.updated_by&.nickname, changed_at: row&.updated_at }
     end
   end
@@ -104,7 +105,8 @@ module GameSettings
   def access(value)
     raise Invalid, "Escolha quem vê as novas eras." unless NewEras::ACCESS.include?(value["access"])
 
-    value.slice("access")
+    value = DEFAULTS.fetch("new_eras").merge(value)
+    { "access" => value["access"], "bonus_percent" => integer(value, "bonus_percent", BONUS_PERCENT) }
   end
 
   def switch(value)

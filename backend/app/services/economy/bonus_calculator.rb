@@ -2,7 +2,6 @@ module Economy
   class BonusCalculator
     DUEL_PRIZE = 300
     WIN_PRIZE = 200
-    BONUS_PER_ERA = 0.5
     LP_ZERO = 1
     DECK_OUT = 2
     SPECIAL_WINS = { 0x10 => [ "exodia", "Vitória com Exodia", 50 ], 0x11 => [ "final_countdown", "Vitória com Contagem Final", 50 ],
@@ -79,7 +78,7 @@ module Economy
       behind = Decks::Era.behind(character[:deck_era], character[:era])
       eras = behind == 1 ? "1 época de diferença" : "#{behind} épocas de diferença"
       add("era", "Deck do #{Card::ERA_NAMES[character[:deck_era]]} contra o #{Card::ERA_NAMES[character[:era]]}: #{eras}",
-          (character[:bonus] * behind * BONUS_PER_ERA).round)
+          (character[:bonus] * behind * NewEras.bonus_percent / 100.0).round)
     end
 
     def feats

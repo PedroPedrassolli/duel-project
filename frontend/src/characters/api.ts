@@ -11,6 +11,7 @@ export type Character = {
   name: string;
   description: string;
   era?: string;
+  era_bonus?: number;
   group: { id: string; name: string; short: string };
   deck: string;
   level: number;

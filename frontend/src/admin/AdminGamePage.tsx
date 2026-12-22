@@ -18,11 +18,13 @@ import { BusyButton } from "../BusyButton.tsx";
 const BANLIST_FILE =
   "https://github.com/PedroPedrassolli/gx-project/blob/main/backend/db/seeds/jogo/banlist.yml";
 
-const ANTI_FARM: Record<string, string> = {
+const NUMBERS: Record<string, string> = {
+  ...RARITIES,
   short_turns: "Duelo curto: menos de quantos turnos",
   short_minutes: "Duelo curto: menos de quantos minutos",
   short_dp: "DP do duelo curto",
   daily_cap: "Teto diário de DP em duelos",
+  bonus_percent: "Prêmio a mais por época de diferença (%)",
 };
 
 const SWITCHES = ["shop", "characters", "rooms", "sign_up"];
@@ -219,22 +221,34 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
 
   if (item.key === "new_eras") {
     return (
-      <Choices
-        name={item.key}
-        title="Quem vê as cartas, os pacotes e os personagens novos"
-        value={String(values.access)}
-        options={NEW_ERAS}
-        onChange={(access) => set("access", access)}
-      />
+      <>
+        <Choices
+          name={item.key}
+          title="Quem vê as cartas, os pacotes e os personagens novos"
+          value={String(values.access)}
+          options={NEW_ERAS}
+          onChange={(access) => set("access", access)}
+        />
+        <Numbers item={item} names={["bonus_percent"]} values={values} onChange={set} />
+      </>
     );
   }
 
-  const labels = item.key === "rarity_weights" ? RARITIES : ANTI_FARM;
+  return <Numbers item={item} names={Object.keys(item.default)} values={values} onChange={set} />;
+}
+
+function Numbers(props: {
+  item: Setting;
+  names: string[];
+  values: Values;
+  onChange: (name: string, value: number | string) => void;
+}) {
+  const { item, values } = props;
   return (
     <div className="admin-numbers">
-      {Object.keys(item.default).map((name) => (
+      {props.names.map((name) => (
         <div className="field" key={name}>
-          <label htmlFor={`${item.key}-${name}`}>{labels[name]}</label>
+          <label htmlFor={`${item.key}-${name}`}>{NUMBERS[name]}</label>
           <input
             id={`${item.key}-${name}`}
             type="number"
@@ -242,7 +256,7 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
             required
             value={String(values[name] ?? "")}
             onChange={(event) =>
-              set(name, event.target.value === "" ? "" : Number(event.target.value))
+              props.onChange(name, event.target.value === "" ? "" : Number(event.target.value))
             }
           />
           <span className="hint">Padrão: {String(item.default[name])}</span>

@@ -26,13 +26,14 @@ class Api::CharactersController < Api::BaseController
   def character_json(character, progress, card)
     wins = progress.wins(character)
     unlocked = progress.unlocked?(character)
-    era = character.era if NewEras.open_to?(current_user)
-    { id: character.id, era:, position: character.position, name: character.name, description: character.description,
+    { id: character.id, **eras(character), position: character.position, name: character.name, description: character.description,
       group: character.group.to_h.slice(:id, :name, :short), deck: character.deck.name, level: character.deck.level, bonus: character.victory_bonus,
       signature: card&.summary,
       wins:, status: status(wins, unlocked),
       unlock_hint: ("Vença #{Characters::Roster.before(character).name} para liberar." unless unlocked) }.compact
   end
+
+  def eras(character) = NewEras.open_to?(current_user) ? { era: character.era, era_bonus: NewEras.bonus_percent } : {}
 
   def status(wins, unlocked)
     return "beaten" if wins.positive?

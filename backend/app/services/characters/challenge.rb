@@ -27,7 +27,7 @@ module Characters
       match.players.create!(user: @user, team: player, seat: player, deck: Decks::Snapshot.of(@deck))
       @deck.mark_used!
       match.players.create!(character: @character.id, team: bot, seat: bot, deck: bot_deck)
-      Matches::Game.new(match).start!
+      match.start!
       match
     end
 

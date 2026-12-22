@@ -28,6 +28,21 @@ class Matches::ReplayTest < ActiveSupport::TestCase
     assert_equal engines, Duel::Session::CACHE.size
   end
 
+  it "a regra do Pêndulo fica gravada na partida: o duelo e o replay usam a mesma, e deck sem Pêndulo segue a de sempre" do
+    assert_not match.pendulum
+    duel = Match.create!(mode: "1x1", banlist: true, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current)
+    [ 94_415_058, CHAMBERLAIN ].each_with_index { |code, team| duel.players.create!(team:, seat: team, deck: { main: [ code ] * 40, extra: [] }) }
+    duel.start!
+    assert duel.reload.pendulum
+    Matches::Game.new(duel).respond!(0, { command: "activate", index: 0 })
+    Matches::Game.new(duel).surrender!(1)
+
+    table = Matches::Replay.new(duel.reload).frames(0, 1).last[:view][:sides][0]
+    assert_equal [ 94_415_058 ], table[:spells].compact.pluck(:code)
+    duel.update!(pendulum: false)
+    assert_raises(Duel::Session::InvalidResponse, Duel::ResponseEncoder::InvalidChoice) { Matches::Replay.new(duel.reload).frames(0, 1) }
+  end
+
   it "o turno pedido traz só os quadros dele, vistos pelo time de quem assiste" do
     second = Matches::Replay.new(match).frames(1, 2)
 

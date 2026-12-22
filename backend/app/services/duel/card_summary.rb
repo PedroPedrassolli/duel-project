@@ -32,7 +32,7 @@ module Duel
     def monster(card)
       types = card.type.anybits?(TOKEN) ? [ "Token" ] : monster_types(card.type)
       { attribute: ATTRIBUTES[card.attribute], race: RACES[card.race], monster_types: types, level: card.level,
-        atk: stat(card.attack), def: stat(card.defense) }
+        scale: (card.lscale if card.type.anybits?(CardDatabase::TYPE_PENDULUM)), atk: stat(card.attack), def: stat(card.defense) }
     end
 
     def monster_types(type) = MONSTER_TYPES.filter_map { |bit, name| name if type.anybits?(bit) }

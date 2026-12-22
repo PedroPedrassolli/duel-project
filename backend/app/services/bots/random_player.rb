@@ -147,7 +147,13 @@ module Bots
 
     def announce_race(prompt) = { mask: pick_bits(prompt[:available], prompt[:count]) }
     def announce_attrib(prompt) = { mask: pick_bits(prompt[:available], prompt[:count]) }
-    def announce_card(_prompt) = { code: @codes.sample(random: @random) }
+
+    def announce_card(prompt)
+      rule = Duel::Declarable.new(prompt[:opcodes])
+      { code: allowed(rule, @codes) || allowed(rule, Catalog::Snapshot.current(upcoming: false).codes.to_a) }
+    end
+
+    def allowed(rule, codes) = codes.shuffle(random: @random).find { |code| rule.allows?(Duel::Engine.cards.find(code)) }
 
     def pick_bits(available, count)
       bits = (0..63).select { |bit| available[bit] == 1 }

@@ -29,6 +29,11 @@ fim, e o jogo continua no ar enquanto isso.
    de cada uma. O pacote que abre com uma parte de todas as cartas continua contando só as do jogo
    de referência.
 
+7. **Uma regra só para a mesa toda**, a de 2008, com as escalas do Pêndulo nos dois cantos das
+   magias. O canto só vira zona de Pêndulo quando algum deck do duelo tem carta Pêndulo, e isso fica
+   gravado na partida: duelo em andamento e replay antigo não mudam.
+8. **O nome Duel Project** (decisão do Pedro em 22/12) aparece junto com as cartas, pela mesma chave.
+
 ## Consequências
 
 - Fechar de novo não apaga nada: o que o jogador ganhou some das telas e volta quando abrir.

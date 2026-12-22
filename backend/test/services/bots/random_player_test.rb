@@ -43,7 +43,19 @@ class Bots::RandomPlayerTest < ActiveSupport::TestCase
 
     _(player.choose({ type: "announce_race", count: 1, available: 0b110 })).must_equal({ mask: 0b10 })
     _(player.choose({ type: "announce_attrib", count: 2, available: 0b1010 })).must_equal({ mask: 0b1010 })
-    _(player.choose({ type: "announce_card", opcodes: [] })).must_equal({ code: 46986414 })
+    _(player.choose({ type: "announce_card", opcodes: [ 1 ] })).must_equal({ code: 46986414 })
     _(player.seen).must_equal({ announce_race: 1, announce_attrib: 1, announce_card: 1 })
+  end
+
+  it "a carta declarada segue a pergunta: do próprio deck e, se nenhuma serve, do catálogo que todos veem" do
+    Card.create!(engine_code: 4_206_964, name: "Trap Hole", card_type: "Trap", source_revision: 1)
+    Card.create!(engine_code: 94_415_058, name: "Stargazer", card_type: "Monster", source_page: 1, upcoming: true)
+    Catalog::Snapshot.reset!
+    trap, pendulum = [ 0x4, 0x1000000 ].map { |type| [ type, 0x40000102 << 32 ] }
+
+    _(robot.choose({ type: "announce_card", opcodes: trap })).must_equal({ code: 4_206_964 })
+    _(robot.choose({ type: "announce_card", opcodes: pendulum })).must_equal({ code: nil })
+  ensure
+    Catalog::Snapshot.reset!
   end
 end

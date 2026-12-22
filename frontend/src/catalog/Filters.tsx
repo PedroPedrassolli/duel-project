@@ -13,6 +13,7 @@ import {
 import { EraTabs } from "../eras/EraTabs.tsx";
 import { Choices } from "./Choices.tsx";
 import { Field } from "./Field.tsx";
+import { PackField } from "./PackField.tsx";
 
 const numbers = (from: number, to: number) =>
   Object.fromEntries(Array.from({ length: to - from + 1 }, (_, i) => [from + i, String(from + i)]));
@@ -152,13 +153,7 @@ export function CatalogFilters(props: Props) {
               onChange={(value) => onChange({ [key]: value })}
             />
           ))}
-          <Field
-            id="pack"
-            title="Pacote"
-            value={props.pack}
-            options={Object.fromEntries(props.packs.map((item) => [item.id, item.name]))}
-            onChange={props.onPack}
-          />
+          <PackField packs={props.packs} value={props.pack} onChange={props.onPack} />
           <Field
             id="sort"
             title="Ordenar por"

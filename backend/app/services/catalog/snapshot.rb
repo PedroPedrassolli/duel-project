@@ -76,7 +76,7 @@ module Catalog
       @by_id[id]&.merge(@extras[id])
     end
 
-    def details = @extras
+    def details(era = nil) = era ? @extras.select { |id, _extra| @by_id[id][:era] == era } : @extras
 
     private
 
@@ -112,9 +112,9 @@ module Catalog
 
     def pack_row(pack)
       cover = cover(pack.id)
-      { id: pack.id, name: pack.name, position: pack.position, price: pack.price, cards_per_pack: pack.cards_per_pack,
+      { id: pack.id, name: pack.name, era: (pack.era if @shown[:upcoming].last), position: pack.position, price: pack.price, cards_per_pack: pack.cards_per_pack,
         card_count: pack_rarities(pack.id).size, cover:, cover_image: cover && @by_id[cover][:image],
-        card_ids: pack_rarities(pack.id).keys.sort }
+        card_ids: pack_rarities(pack.id).keys.sort }.compact
     end
 
     def cover(pack_id)

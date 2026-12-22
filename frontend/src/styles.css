@@ -1869,6 +1869,12 @@ button[aria-busy="true"] {
     font-weight: 600;
     cursor: pointer;
   }
+
+  h3 {
+    margin: 1rem 0 0.5rem;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+  }
 }
 
 .pack-progress {

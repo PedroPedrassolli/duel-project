@@ -222,7 +222,7 @@ export const ERA_DATA = {
     })),
     meta: {
       total: { owned: 1204, cards: 8408, percent: 14.3 },
-      packs: [],
+      packs: ERA_PACKS.map((pack) => ({ id: pack.id, owned: 12, cards: 64, percent: 18.8 })),
       eras: [
         progress("gx", 1100, 3597),
         progress("5ds", 80, 1452),

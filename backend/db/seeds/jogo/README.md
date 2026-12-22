@@ -17,7 +17,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um; escondidos até a chave do admin abrir (escrito à mão; ADRs 0026 e 0027) | — |
-| `traducoes.yml` | nossa tradução para o português dos 1.006 textos sem tradução oficial que possa aparecer, com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
+| `traducoes.yml` | nossa tradução para o português dos 1.874 textos sem tradução oficial que possa aparecer (1.006 do jogo e 868 das novas eras), com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
 | `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V, escondidas até a chave do admin abrir (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
@@ -58,7 +58,9 @@ não estão no ar, das cartas do pool e das fichas que elas criam.
 - Os pacotes saem do `temas_dos_pacotes.yml`: mudou um tema, rode
   `bin/rails "dados:novos_pacotes[/caminho/yaml-yugi/data/cards]"`. A raridade segue a impressa na
   primeira coleção japonesa, com 10% de Ultra raras, 13% de Super raras e 18% de Raras em cada um.
-- 868 ainda não têm texto em português. O `translations_test.rb` não deixa esse número subir.
+- 868 nunca tiveram texto em português: são tradução nossa, no `traducoes.yml`. O
+  `translations_test.rb` não deixa nenhuma carta ficar sem texto e compara os números de cada
+  tradução com os do inglês.
 
 ## Conferências (14/12/2026)
 

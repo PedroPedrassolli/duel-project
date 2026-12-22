@@ -4,7 +4,7 @@ import { request } from "../api.ts";
 import { readStored, writeStored } from "./stored.ts";
 import { noteCatalogVersion } from "../report/journal.ts";
 import { queryKeys } from "../queryKeys.ts";
-import { hasEras } from "../eras/eras.ts";
+import { ERAS, hasEras } from "../eras/eras.ts";
 
 export type CardSummary = {
   id: number;
@@ -41,6 +41,7 @@ export type CardDetail = CardSummary & {
 export type Pack = {
   id: number;
   name: string;
+  era?: string;
   position: number;
   card_count: number;
   cover?: number;
@@ -55,14 +56,15 @@ async function data<T>(path: string, priority?: RequestPriority): Promise<T> {
 }
 
 const STORED_CATALOG = "/dados/catalogo.json";
-const STORED_DETAILS = "/dados/detalhes.json";
+const storedDetails = (era = "") => `/dados/detalhes${era && `-${era}`}.json`;
 
 function buildCatalog(cards: CardSummary[], packs: Pack[]) {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const byCode = new Map<number, CardSummary>();
   for (const card of cards) if (card.code !== undefined) byCode.set(card.code, card);
   const packNames = new Map(packs.map((pack) => [pack.id, pack.name]));
-  return { cards, packs, byId, byCode, packNames, eras: hasEras(cards) };
+  const eras = hasEras(cards);
+  return { cards, packs, byId, byCode, packNames, eras, firstEra: eras ? ERAS[0].id : undefined };
 }
 
 export const catalogQuery = queryOptions({
@@ -94,11 +96,12 @@ export function useCatalog({ prefetchDetails = true } = {}) {
   }, [client]);
   const catalog = useQuery(catalogQuery);
   const ready = prefetchDetails && catalog.isSuccess;
+  const firstEra = catalog.data?.firstEra;
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(() => void client.prefetchQuery(detailsQuery), 1000);
+    const timer = setTimeout(() => void client.prefetchQuery(detailsQuery(firstEra)), 1000);
     return () => clearTimeout(timer);
-  }, [client, ready]);
+  }, [client, ready, firstEra]);
   return catalog;
 }
 
@@ -123,20 +126,22 @@ function buildDetails(extras: Record<string, CardExtra>) {
   return new Map(Object.entries(extras).map(([id, extra]) => [Number(id), extra]));
 }
 
-const detailsQuery = queryOptions({
-  queryKey: queryKeys.cardDetails,
-  queryFn: async () => {
-    const extras = await data<Record<string, CardExtra>>("/api/cards/details", "low");
-    writeStored(STORED_DETAILS, extras);
-    return buildDetails(extras);
-  },
-  staleTime: HOUR,
-  gcTime: Infinity,
-  retry: 3,
-});
+const detailsQuery = (era?: string) =>
+  queryOptions({
+    queryKey: queryKeys.cardDetails(era),
+    queryFn: async () => {
+      const path = `/api/cards/details${era ? `?era=${era}` : ""}`;
+      const extras = await data<Record<string, CardExtra>>(path, "low");
+      writeStored(storedDetails(era), extras);
+      return buildDetails(extras);
+    },
+    staleTime: HOUR,
+    gcTime: Infinity,
+    retry: 3,
+  });
 
 let catalogRestore: Promise<void> | undefined;
-let detailsRestore: Promise<void> | undefined;
+const detailsRestores = new Map<string | undefined, Promise<void>>();
 
 export function restoreCatalog(client: QueryClient) {
   catalogRestore ??= readStored<{ cards: CardSummary[]; packs: Pack[]; version?: string }>(
@@ -151,12 +156,14 @@ export function restoreCatalog(client: QueryClient) {
   return catalogRestore;
 }
 
-function restoreDetails(client: QueryClient) {
-  detailsRestore ??= readStored<Record<string, CardExtra>>(STORED_DETAILS).then((details) => {
-    if (!details || client.getQueryData(detailsQuery.queryKey)) return;
-    client.setQueryData(detailsQuery.queryKey, buildDetails(details), { updatedAt: 0 });
+function restoreDetails(client: QueryClient, era?: string) {
+  if (detailsRestores.has(era)) return;
+  const { queryKey } = detailsQuery(era);
+  const restore = readStored<Record<string, CardExtra>>(storedDetails(era)).then((details) => {
+    if (!details || client.getQueryData(queryKey)) return;
+    client.setQueryData(queryKey, buildDetails(details), { updatedAt: 0 });
   });
-  return detailsRestore;
+  detailsRestores.set(era, restore);
 }
 
 const cardDetailQuery = (id: number) =>
@@ -171,10 +178,12 @@ export function useCardDetail(id: number) {
   const client = useQueryClient();
   useEffect(() => {
     void restoreCatalog(client);
-    void restoreDetails(client);
   }, [client]);
-  const summary = useQuery(catalogQuery).data?.byId.get(id);
-  const all = useQuery(detailsQuery);
+  const catalog = useQuery(catalogQuery);
+  const summary = catalog.data?.byId.get(id);
+  const era = summary?.era ?? catalog.data?.firstEra;
+  useEffect(() => restoreDetails(client, era), [client, era]);
+  const all = useQuery({ ...detailsQuery(era), enabled: !catalog.isPending });
   const extra = all.data?.get(id);
   const single = useQuery({ ...cardDetailQuery(id), enabled: id > 0 && !(summary && extra) });
   const data: CardDetail | undefined = summary && extra ? { ...summary, ...extra } : single.data;

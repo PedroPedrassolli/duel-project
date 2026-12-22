@@ -4,7 +4,7 @@ export const queryKeys = {
   dpHistory: ["profile", "dp"],
   catalog: ["catalog"],
   packs: ["packs"],
-  cardDetails: ["card-details"],
+  cardDetails: (era = "") => ["card-details", era],
   card: (id: number) => ["card", id],
   pack: (pack: string) => ["pack", pack],
   collection: ["collection"],

@@ -23,7 +23,7 @@ test("ao entrar ou sair da conta, só fica no cache o que é igual para todo mun
     queryKeys.session,
     queryKeys.catalog,
     queryKeys.packs,
-    queryKeys.cardDetails,
+    queryKeys.cardDetails("arcv"),
     queryKeys.card(5),
     queryKeys.pack("LOB"),
   ];

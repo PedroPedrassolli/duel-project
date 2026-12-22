@@ -19,6 +19,16 @@ class Api::PacksControllerTest < ActionDispatch::IntegrationTest
       _(response.headers["Cache-Control"]).must_equal "max-age=300, public"
     end
 
+    it "diz a época de cada pacote só com as novas eras abertas" do
+      get api_packs_path
+      _(response.parsed_body["data"].flat_map(&:keys)).wont_include "era"
+
+      GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+      Current.reset
+      get api_packs_path
+      _(response.parsed_body["data"].pluck("era").uniq).must_equal [ "gx" ]
+    end
+
     it "cada pacote tem a capa da loja: a carta mais rara que tem imagem, sem repetir a de outro" do
       ids = Card.where(name: [ "Night Assailant", "Trap Hole", "Ancient Gear" ]).where.not(image_code: nil).pluck(:name, :id).to_h
       Card.find_by!(name: "Clear Wall").update!(image_code: nil)

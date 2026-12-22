@@ -103,6 +103,19 @@ class Api::CardsControllerTest < ActionDispatch::IntegrationTest
       _(response.parsed_body.dig("meta", "version")).must_equal Catalog::Snapshot.current.version
     end
 
+    it "traz só os de uma época quando o pedido diz qual, com as novas eras abertas" do
+      GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+      Card.find(card_id(110)).update!(era: "arcv")
+      Catalog::Snapshot.reset!
+
+      get details_api_cards_path(era: "arcv")
+      _(data.keys).must_equal [ card_id(110).to_s ]
+      get details_api_cards_path(era: "gx")
+      _(data.size).must_equal Card.count - 1
+      get details_api_cards_path(era: "outra")
+      _(data).must_be_empty
+    end
+
     it "fica 5 minutos no navegador como o catálogo e responde 304 quando nada mudou" do
       get details_api_cards_path
       etag = response.headers["ETag"]

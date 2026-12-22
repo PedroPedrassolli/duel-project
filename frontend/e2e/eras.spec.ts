@@ -42,6 +42,42 @@ test("as abas de época separam as cartas, e os filtros ganham Classe, escala e 
   await expectAccessible(page);
 });
 
+test("com 125 pacotes, o filtro e a coleção separam os pacotes por época", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/cartas");
+  await page.getByRole("button", { name: "Filtros", exact: true }).click();
+  const groups = page.getByLabel("Pacote").locator("optgroup");
+  await expect(groups).toHaveCount(4);
+  await expect(groups.nth(1)).toHaveAttribute("label", "5D's");
+  await expect(groups.nth(1).locator("option")).toHaveCount(3);
+
+  await page.goto("/colecao");
+  await page.getByText("Por pacote").click();
+  const packs = page.locator("details");
+  await expect(packs.getByRole("heading")).toHaveText(["DM e GX", "5D's", "ZEXAL", "Arc-V"]);
+  await expect(packs.getByRole("list").nth(2).getByRole("listitem")).toHaveCount(2);
+  await expectAccessible(page);
+});
+
+test("os textos chegam por época: os do começo antes do toque, os da época nova no toque", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === "/api/cards/details") asked.push(url.search);
+  });
+  await page.goto("/cartas");
+  await expect.poll(() => asked).toEqual(["?era=gx"]);
+
+  await page.getByRole("button", { name: /Dragão Pêndulo/ }).click();
+  await expect(page.locator("article.detail")).toContainText("Uma vez por turno");
+  expect(asked).toEqual(["?era=gx", "?era=arcv"]);
+});
+
 test("a carta Pêndulo mostra a escala, a época e os dois textos; a Xyz mostra Classe", async ({
   page,
 }) => {

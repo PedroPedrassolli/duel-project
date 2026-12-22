@@ -9,7 +9,7 @@ class Api::CardsController < Api::BaseController
     render json: { data: cards, meta: { total: cards.size, version: snapshot.version } }
   end
 
-  def details = render_catalog(snapshot.details)
+  def details = render_catalog(snapshot.details(params[:era]))
 
   def show
     card = snapshot.card(params[:id]) or raise ActiveRecord::RecordNotFound

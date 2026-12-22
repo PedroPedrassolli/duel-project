@@ -40,6 +40,10 @@ mesmo domínio e no mesmo repositório.
    `/api/cards/details` traz o detalhe de todas as cartas, pelo id, sem o que a lista já
    tem (GXP-121): o front baixa em segundo plano logo depois da lista, e o texto de qualquer
    carta aparece na hora; o detalhe de uma carta sozinha fica como plano B.
+   Com as novas eras abertas são 8.408 cartas: os textos passam de 385 KB para 1.082 KB com
+   gzip, e por isso saem por época (`?era=arcv`). O front adianta só os de DM e GX (406 KB); os
+   das outras épocas chegam quando a primeira carta delas é aberta, e o texto dessa carta vem
+   sozinho enquanto isso (GXP-335).
 5. **Cache:** `Cache-Control: public, max-age=300` e ETag pela versão dos dados (um resumo
    do conteúdo) junto com os parâmetros. Pedido com `If-None-Match` igual recebe 304.
    No Cloud Run não há CDN na frente (ADR 0025): o cabeçalho chega inteiro ao navegador.

@@ -16,6 +16,16 @@ export const isEra = (value: string | null | undefined): value is EraId =>
 
 export const hasEras = (cards: CardSummary[]) => cards.some((card) => card.era !== undefined);
 
+export function groupByEra<T>(items: T[], eraOf: (item: T) => string | undefined) {
+  const groups = ERAS.map(({ id, name }) => ({
+    id: String(id),
+    name: String(name),
+    items: items.filter((item) => eraOf(item) === id),
+  }));
+  const others = { id: "", name: "", items: items.filter((item) => !isEra(eraOf(item))) };
+  return [others, ...groups].filter((group) => group.items.length > 0);
+}
+
 export const eraName = (id: string | undefined) => ERAS.find((era) => era.id === id)?.name;
 
 const eraIndex = (id: string | undefined) => ERAS.findIndex((era) => era.id === id);

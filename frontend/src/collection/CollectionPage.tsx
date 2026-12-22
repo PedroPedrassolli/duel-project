@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Fragment, startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSession } from "../account/api.ts";
 import {
   EMPTY_FILTERS,
@@ -17,7 +17,7 @@ import { CardTile } from "../catalog/CardTile.tsx";
 import { OwnedCopies } from "../catalog/OwnedCopies.tsx";
 import { useCollection, useMarkSeen, type Progress } from "./api.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
-import { eraName } from "../eras/eras.ts";
+import { eraName, groupByEra } from "../eras/eras.ts";
 
 const PAGE = 60;
 const percent = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
@@ -63,6 +63,7 @@ export function CollectionPage() {
     [catalog.data, owned, all, deferred, pack, rarities, language],
   );
   const packNames = catalog.data?.packNames ?? NO_PACKS;
+  const packEras = new Map(catalog.data?.packs.map((item) => [item.id, item.era]));
   useEffect(
     () => replaceQuery({ ...filtersQuery(deferred), pacote: pack, ver: all ? "todas" : "" }),
     [deferred, pack, all],
@@ -114,24 +115,29 @@ export function CollectionPage() {
       {meta && meta.packs.length > 0 && (
         <details className="pack-progress-box">
           <summary>Por pacote</summary>
-          <ul className="pack-progress">
-            {meta.packs.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-pressed={pack === String(item.id)}
-                  onClick={() => {
-                    setPack(pack === String(item.id) ? "" : String(item.id));
-                    setAll(true);
-                    setShown(PAGE);
-                  }}
-                >
-                  <span>{packNames.get(item.id)}</span> <span>{progressText(item)}</span>
-                  <progress value={item.owned} max={item.cards} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          {groupByEra(meta.packs, (item) => packEras.get(item.id)).map(({ id, name, items }) => (
+            <Fragment key={id}>
+              {name && <h3>{name}</h3>}
+              <ul className="pack-progress">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      aria-pressed={pack === String(item.id)}
+                      onClick={() => {
+                        setPack(pack === String(item.id) ? "" : String(item.id));
+                        setAll(true);
+                        setShown(PAGE);
+                      }}
+                    >
+                      <span>{packNames.get(item.id)}</span> <span>{progressText(item)}</span>
+                      <progress value={item.owned} max={item.cards} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Fragment>
+          ))}
         </details>
       )}
 

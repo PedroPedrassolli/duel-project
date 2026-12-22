@@ -31,3 +31,6 @@ oficial quebrado (frases sem sentido).
 - As traduções derivam dos textos da Yugipedia: seguem a CC BY-SA, como o resto da pasta.
 - Uma tradução nossa pode errar um detalhe de regra. O texto em inglês continua a um toque, na
   troca de idioma do catálogo.
+- **Novas eras (22/12/2026):** as 868 cartas que nunca saíram em português ganharam tradução nossa,
+  com os mesmos termos. Um teste compara os números de cada tradução (ATK, DEF, PV e dano) com os do
+  inglês.

@@ -301,6 +301,23 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_empty kept.call
   end
 
+  it "os efeitos em vigor acompanham o monstro que troca de zona, saem um por vez e não entram no histórico (GXP-342)" do
+    match = empty_match
+    game = Matches::Game.new(match)
+    place = ->(controller, location, sequence) { { controller:, location:, sequence:, position: 0x1 } }
+    note = ->(at, value, added: true) { { type: "note", **at, value:, added: } }
+    kept = -> { match.save! && match.reload.hints.map { |hint| hint.values_at("controller", "location", "sequence", "kind", "value") } }
+
+    game.send(:log, [ note.call(place.call(0, 4, 1), 3206), note.call(place.call(0, 4, 1), 3206), note.call({ controller: 1 }, 9) ])
+    game.send(:log, [ note.call(place.call(0, 4, 1), 3206, added: false), note.call({ controller: 0 }, 9, added: false),
+                      { type: "move", code: 7, from: place.call(0, 4, 1), to: place.call(1, 4, 3), reason: 0x40 } ])
+    assert_equal [ [ 1, 4, 3, "note", 3206 ], [ 1, nil, nil, "note", 9 ] ], kept.call
+    assert_equal [ "move" ], match.events.pluck("type")
+
+    game.send(:log, [ { type: "move", code: 7, from: place.call(1, 4, 3), to: place.call(0, 16, 0), reason: 0x1 } ])
+    assert_equal [ [ 1, nil, nil, "note", 9 ] ], kept.call
+  end
+
   it "a contagem zero fica na carta que tem total de turnos, para mostrar 0 de 3 (GXP-321)" do
     match = empty_match
     game = Matches::Game.new(match)

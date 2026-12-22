@@ -5,7 +5,7 @@ import type { Props } from "./boardTypes.ts";
 import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
-import { materialCount, materialLabel } from "./overlay.ts";
+import { levelLabel, materialCount, materialLabel } from "./overlay.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -54,6 +54,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     typeof monster?.def === "number" && `DEF ${monster.def}`,
     field.base_atk !== undefined && `ATK original ${field.base_atk}`,
     field.base_def !== undefined && `DEF original ${field.base_def}`,
+    field.level !== undefined && data && levelLabel(field.level, data),
     field.counters && (field.counters === 1 ? "1 marcador" : `${field.counters} marcadores`),
     materials !== undefined && materialLabel(field.overlay, props),
     field.scale !== undefined && `escala de Pêndulo ${field.scale}`,
@@ -119,6 +120,11 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
       {materials !== undefined && (
         <span className="card-materials" aria-hidden="true">
           {materials}
+        </span>
+      )}
+      {field.level !== undefined && (
+        <span className="card-level" aria-hidden="true">
+          ★{field.level}
         </span>
       )}
       {field.scale !== undefined && (

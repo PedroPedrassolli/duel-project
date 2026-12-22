@@ -29,6 +29,7 @@ export type FieldCard = {
   def?: number;
   base_atk?: number;
   base_def?: number;
+  level?: number;
   counters?: number;
   overlay?: number[];
   scale?: number;
@@ -37,6 +38,7 @@ export type FieldCard = {
   links?: CardLink[];
   hint?: CardHint;
   control?: ControlNote;
+  notes?: string[];
 };
 
 export type HandCard = { code?: number; hidden?: boolean; public?: boolean; up?: boolean };
@@ -55,6 +57,7 @@ export type Side = {
   banished: HandCard[];
   extra_cards?: HandCard[];
   extra_up?: HandCard[];
+  notes?: string[];
 };
 
 export type Prompt = { type: string; player: number } & Record<string, unknown>;

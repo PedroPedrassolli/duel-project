@@ -149,6 +149,8 @@ export function boxProblems(page: Page) {
         found.add(`janela mais larga que a tela: ${name(scope)}`);
       if (box.top < -1 || box.bottom > innerHeight + 1)
         found.add(`janela mais alta que a tela: ${name(scope)}`);
+      if (scope.scrollWidth > scope.clientWidth + 1)
+        found.add(`janela rola para o lado: ${name(scope)}`);
     }
 
     const items: { element: Element; boxes: DOMRect[] }[] = [];

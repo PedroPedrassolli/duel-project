@@ -4,13 +4,14 @@ import { CardImage } from "../catalog/CardImage.tsx";
 import { CardPanel } from "../catalog/CardPanel.tsx";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { engineDetail } from "./engineCards.ts";
-import { materialNames } from "./overlay.ts";
+import type { FieldCard } from "./api.ts";
+import { levelLabel, materialNames } from "./overlay.ts";
 
 export function DuelDetail(props: {
   code: number | null;
   cards: Map<number, CardSummary>;
   packs: Map<number, string>;
-  materials: number[];
+  field: FieldCard[];
   language: Language;
   lastPlay?: { code: number; who: string; text: string } | null;
   onCard?: (code: number) => void;
@@ -19,6 +20,28 @@ export function DuelDetail(props: {
   const wide = useMediaQuery("(width >= 72rem)");
   const card = props.code === null ? undefined : props.cards.get(props.code);
   if (card) {
+    const materials = props.field.flatMap((copy) => copy.overlay ?? []);
+    const levels = new Set(props.field.flatMap((copy) => copy.level ?? []));
+    const notes = new Set(props.field.flatMap((copy) => copy.notes ?? []));
+    const now = (materials.length > 0 || levels.size > 0 || notes.size > 0) && (
+      <div className="detail-now">
+        {materials.length > 0 && (
+          <p>
+            <strong>Matérias:</strong> {materialNames(materials, props)}
+          </p>
+        )}
+        {[...levels].map((level) => (
+          <p key={level}>
+            <strong>{levelLabel(level, card)}</strong>
+          </p>
+        ))}
+        {notes.size > 0 && (
+          <p>
+            <strong>Em vigor:</strong> {[...notes].join(" ")}
+          </p>
+        )}
+      </div>
+    );
     return (
       <CardPanel
         cardId={card.id}
@@ -28,13 +51,8 @@ export function DuelDetail(props: {
         wide={wide}
         onClose={props.onClose}
         className="duel-detail"
-      >
-        {props.materials.length > 0 && (
-          <p className="detail-materials">
-            <strong>Matérias:</strong> {materialNames(props.materials, props)}
-          </p>
-        )}
-      </CardPanel>
+        now={now}
+      />
     );
   }
   const play = props.lastPlay;

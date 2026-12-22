@@ -13,6 +13,8 @@ module Duel
     CODE = 0x1
     POSITION = 0x2
     TYPE = 0x8
+    LEVEL = 0x10
+    RANK = 0x20
     ATTACK = 0x100
     DEFENSE = 0x200
     BASE_ATTACK = 0x400
@@ -26,7 +28,7 @@ module Duel
     IS_PUBLIC = 0x100000
     SCALE = 0x200000
     LAST = 0x80000000
-    CARD_FLAGS = CODE | POSITION | TYPE | ATTACK | DEFENSE | BASE_ATTACK | BASE_DEFENSE | EQUIP_CARD | TARGET_CARD |
+    CARD_FLAGS = CODE | POSITION | TYPE | LEVEL | RANK | ATTACK | DEFENSE | BASE_ATTACK | BASE_DEFENSE | EQUIP_CARD | TARGET_CARD |
                  OVERLAY_CARD | COUNTERS | OWNER | STATUS | IS_PUBLIC | SCALE
     DISABLED = 0x1
     PLACE = "CCL<L<"
@@ -56,6 +58,7 @@ module Duel
         when CODE then card[:code] = value.unpack1("L<")
         when POSITION then card[:position] = value.unpack1("L<")
         when TYPE then card[:type] = value.unpack1("L<")
+        when LEVEL, RANK then card[:level] = [ card[:level].to_i, value.unpack1("L<") ].max
         when ATTACK then card[:atk] = value.unpack1("l<")
         when DEFENSE then card[:def] = value.unpack1("l<")
         when BASE_ATTACK then card[:base_atk] = value.unpack1("l<")

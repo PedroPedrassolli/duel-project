@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CardImage } from "./CardImage.tsx";
 import type { CardDetail } from "./api.ts";
 import {
@@ -21,12 +22,14 @@ export function Detail({
   language,
   packs,
   onLanguage,
+  now,
 }: {
   card: CardDetail;
   pending?: "loading" | "failed";
   language: Language;
   packs: Map<number, string>;
   onLanguage?: (language: Language) => void;
+  now?: ReactNode;
 }) {
   const name = displayName(card, language);
   const other = language === "pt" ? card.name : card.name_pt;
@@ -83,6 +86,7 @@ export function Detail({
           </ul>
         )}
       </div>
+      {now}
       {scaleText && (
         <>
           <h3 className="text-title">Efeito de Pêndulo</h3>

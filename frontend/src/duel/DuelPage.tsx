@@ -28,7 +28,7 @@ import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
 import { lastCombat } from "./combatSummary.ts";
-import { attachedTo } from "./overlay.ts";
+import { fieldCards } from "./overlay.ts";
 import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
 import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
@@ -321,7 +321,7 @@ export function DuelPage() {
         code={selected}
         cards={cards}
         packs={packs}
-        materials={attachedTo(selected, state.view.sides)}
+        field={fieldCards(selected, state.view.sides)}
         language={language}
         lastPlay={
           play && {

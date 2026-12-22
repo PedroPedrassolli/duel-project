@@ -289,7 +289,14 @@ export const ERA_MATCH = {
       {
         ...MATCH.view.sides[0],
         hand: [{ code: MAGICIAN }, { code: ODD_EYES }],
-        monsters: [null, null, field(UTOPIA, { overlay }), field(STARDUST), null],
+        notes: ["Não pode Invocar por Invocação-Especial nesta rodada."],
+        monsters: [
+          null,
+          null,
+          field(UTOPIA, { overlay, level: 5, disabled: true }),
+          field(STARDUST, { level: 6, counters: 2, notes: ["Não pode ser destruída em batalha."] }),
+          null,
+        ],
         spells: [
           field(ODD_EYES, { scale: 4 }),
           null,
@@ -303,7 +310,8 @@ export const ERA_MATCH = {
         ...MATCH.view.sides[1],
         extra: 11,
         extra_up: [{ code: ODD_EYES, up: true }],
-        monsters: [field(ODD_EYES, { defense: true }), null, field(UTOPIA), null, null],
+        notes: ["Não pode ativar Armadilhas.", "Todo dano recebido vira 0."],
+        monsters: [field(ODD_EYES, { defense: true, level: 12 }), null, field(UTOPIA), null, null],
         spells: [field(ODD_EYES, { scale: 1 }), null, null, null, null],
       },
     ],
@@ -357,6 +365,24 @@ export const ERA_STATES: OpenState[] = [
         .first()
         .click();
       await expect(page.getByRole("dialog", { name: /^Extra à vista/ })).toBeVisible();
+    },
+  },
+  {
+    name: "Duelo com a carta aberta",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATCH },
+    open: async (page) => {
+      await page.getByRole("button", { name: /^Dragão da Poeira Estelar.*Nível 6/ }).click();
+      await expect(page.getByText("Nível 6 agora", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "Duelo com o que está em vigor aberto",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATCH },
+    open: async (page) => {
+      await page.getByRole("button", { name: /^Em vigor para .*2 efeitos$/ }).click();
+      await expect(page.getByRole("dialog", { name: /^Em vigor para/ })).toBeVisible();
     },
   },
   {

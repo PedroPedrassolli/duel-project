@@ -51,7 +51,7 @@ class Duel::StatsTest < ActiveSupport::TestCase
     assert_equal [ true, 200, 4500 ], stats.team(0).values_at("reversal", "recovered", "max_lp_deficit")
     assert_equal [ false, 3500, 3000 ], stats.team(1).values_at("reversal", "max_turn_damage", "max_hit")
 
-    stats.update([ Duel::MessageParser::Message.new(type: Duel::Stats::LP_UPDATE, payload: [ 1, 100 ].pack("CL<")) ])
+    stats.update([ Duel::MessageParser::Message.new(type: 94, payload: [ 1, 100 ].pack("CL<")) ])
     assert_equal 3600, stats.team(1)["max_lp_deficit"]
   end
 

@@ -156,6 +156,10 @@ for (const state of [...STATES, ...ERA_STATES]) {
       await expectLoaded(page, missing);
       await state.open(page);
       expect(await layoutProblems(page), `${state.name} em ${width}px`).toEqual([]);
+      const scrolled = await page
+        .locator("dialog[open]")
+        .evaluateAll((dialogs) => dialogs.map((dialog) => dialog.scrollTop).filter(Boolean));
+      expect(scrolled, `${state.name} em ${width}px abre rolada`).toEqual([]);
     }
   });
 }

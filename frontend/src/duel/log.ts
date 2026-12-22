@@ -141,7 +141,7 @@ export function describe(event: DuelEvent, ctx: Context): string | null {
     case "lp": {
       const amount = Number(event.amount).toLocaleString("pt-BR");
       const verb =
-        { damage: "perdeu", recover: "ganhou", cost: "pagou" }[String(event.kind)] ?? "mudou";
+        { damage: "perdeu", recover: "ganhou", cost: "pagou" }[String(event.kind)] ?? "ficou com";
       return `${who(team, ctx)} ${verb} ${amount} PV.`;
     }
     case "target":

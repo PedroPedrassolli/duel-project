@@ -15,6 +15,7 @@ type Props = {
   wide: boolean;
   onClose: () => void;
   className?: string;
+  now?: ReactNode;
   children?: ReactNode;
 };
 
@@ -30,6 +31,7 @@ export function CardPanel(props: Props) {
       language={props.language}
       packs={props.packs}
       onLanguage={props.onLanguage}
+      now={props.now}
     />
   ) : (
     <h2 id="detail-title">{detail.isError ? "Carta não encontrada." : "Carregando a carta…"}</h2>
@@ -63,8 +65,12 @@ export function CardPanel(props: Props) {
 
 function CardDialog(props: { onClose: () => void; footer?: ReactNode; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!dialog.current || dialog.current.open) return;
+    dialog.current.showModal();
+    close.current?.focus();
+    dialog.current.scrollTop = 0;
   }, []);
   return (
     <dialog
@@ -78,7 +84,7 @@ function CardDialog(props: { onClose: () => void; footer?: ReactNode; children: 
       <div className="dialog-footer">
         {props.footer}
         <form method="dialog">
-          <button type="submit" autoFocus>
+          <button type="submit" ref={close}>
             Fechar
           </button>
         </form>

@@ -59,6 +59,7 @@ module Duel
         field_spell: field_card(spells[5], mine, [ team, Query::SPELLS, 5 ], monster: false),
         grave: @engine.query_location(team, Query::GRAVE).map { |card| { code: card[:code] } },
         banished: @engine.query_location(team, Query::BANISHED).map { |card| card[:public] || mine ? { code: card[:code] } : { hidden: true } },
+        notes: note_texts([ team, nil, nil ]),
         **extra_deck(team, mine)
       }.compact
     end
@@ -91,12 +92,15 @@ module Duel
       shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def], **details(card, spot.first, monster))
       hint = hint_at(spot)
       shown = shown.merge(hint: with_limit(hint, card[:code])) if hint
+      notes = note_texts(spot)
+      shown = shown.merge(notes:) if notes
       control = control_at(spot) if card[:owner] && card[:owner] != spot.first
       control ? shown.merge(control:) : shown
     end
 
     def details(card, team, monster)
       {
+        level: (card[:level] if monster && changed_level?(card)),
         base_atk: (card[:base_atk] if monster && card[:base_atk] != card[:atk]),
         base_def: (card[:base_def] if monster && card[:base_def] != card[:def]),
         overlay: card[:overlay].presence,
@@ -108,6 +112,12 @@ module Duel
       }.compact
     end
 
+    def changed_level?(card)
+      return false unless card[:level].to_i.positive? && card[:position].anybits?(Events::FACE_UP)
+
+      card[:level] != Engine.cards.find(card[:code])&.level
+    end
+
     def links(card)
       [ card[:equip], *card[:targets] ].compact.filter_map do |place|
         zone = ZONES[place[:location]]
@@ -116,7 +126,7 @@ module Duel
     end
 
     def hint_at(spot)
-      notes_at(spot).find { |hint| hint[:kind] != "control" }&.slice(:kind, :value)
+      notes_at(spot).find { |hint| %w[control note].exclude?(hint[:kind]) }&.slice(:kind, :value)
     end
 
     def with_limit(hint, code)
@@ -127,6 +137,10 @@ module Duel
     def control_at(spot)
       note = notes_at(spot).find { |hint| hint[:kind] == "control" }
       { source: note[:value], until: note[:until] } if note
+    end
+
+    def note_texts(spot)
+      notes_at(spot).select { |hint| hint[:kind] == "note" }.filter_map { |note| text(note[:value]) }.uniq.presence
     end
 
     def notes_at(spot) = @hints.to_a.select { |hint| hint.values_at(:controller, :location, :sequence) == spot }
@@ -156,7 +170,9 @@ module Duel
       return "Usar o Saque do Destino?" if description == Engine::DESTINY_DRAW_QUESTION
 
       code = description >> 20
-      phrase = Engine.cards.strings(code)[description & 0xFFFFF].presence if code.positive?
+      return LastingEffects::TEXTS[description] if code.zero?
+
+      phrase = Engine.cards.strings(code)[description & 0xFFFFF].presence
       Portuguese.phrase(phrase) if phrase
     end
 

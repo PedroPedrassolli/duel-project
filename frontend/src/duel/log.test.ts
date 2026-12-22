@@ -84,6 +84,10 @@ test("corrente, ataque, PV e o fim", () => {
     "Syrus perdeu 2.500 PV.",
   );
   assert.equal(line({ type: "lp", kind: "cost", team: 0, amount: 800 }), "Você pagou 800 PV.");
+  assert.equal(
+    line({ type: "lp", kind: "set", team: 1, amount: 4000 }),
+    "Syrus ficou com 4.000 PV.",
+  );
   assert.equal(line({ type: "win", player: 1, reason: 0 }), "Syrus venceu.");
   assert.equal(line({ type: "win", player: 2, reason: 0 }), "Empate.");
 });

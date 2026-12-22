@@ -19,7 +19,12 @@ module GameData
       exception["codigo"] unless exception["motivo"] == "tirar_do_pool"
     end
 
-    def codes(seeds) = each_code(seeds) { |card, exceptions| engine_code(card, exceptions) }
+    def codes(seeds) = each_code(seeds) { |card, exceptions| engine_code(card, exceptions) } + new_cards(seeds).map { |card| card["passcode"] }
+
+    def new_cards(seeds)
+      file = File.join(seeds, "novas_eras.yml")
+      File.exist?(file) ? YAML.safe_load_file(file) : []
+    end
 
     def image_code(card, exceptions)
       exception = exceptions[key(card)]

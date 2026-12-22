@@ -3,6 +3,7 @@ require "sqlite3"
 module Duel
   class CardDatabase
     TYPE_NORMAL = 0x10
+    TYPE_PENDULUM = 0x1000000
     TYPE_LINK = 0x4000000
     DEFAULT_FILES = %w[cards.cdb cards-unofficial.cdb].freeze
     QUERY = "SELECT id, alias, setcode, type, atk, def, level, race, attribute FROM datas WHERE id = ?".freeze

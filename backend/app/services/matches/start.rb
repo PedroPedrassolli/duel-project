@@ -44,7 +44,7 @@ module Matches
         deck.mark_used!
       end
       @room.update!(status: "dueling", hands: {}, last_hands: nil, chooser_seat: nil)
-      Game.new(match).start!
+      match.start!
       match
     end
 

@@ -1,11 +1,13 @@
 module Catalog
   class Snapshot
     CHECK_EVERY = 30.seconds
-    SOURCE = "https://yugipedia.com/index.php?oldid=%d".freeze
+    REVISION = "https://yugipedia.com/index.php?oldid=%d".freeze
+    PAGE = "https://yugipedia.com/index.php?curid=%d".freeze
     SORTS = { "name" => :name, "atk" => :atk, "def" => :def, "level" => :level, "type" => :card_type }.freeze
     RARITY_ORDER = %w[ultra_rare super_rare rare common].freeze
-    COLUMNS = %i[id engine_code name name_pt card_type property card_attribute race monster_types level attack defense
-                 image_code passcode name_in_game text text_pt text_pt_unofficial source_revision].freeze
+    COLUMNS = %i[id engine_code name name_pt era card_type property card_attribute race monster_types level scale attack defense
+                 image_code passcode name_in_game text text_pt text_pt_unofficial pendulum_text pendulum_text_pt
+                 source_revision source_page].freeze
     LOCK = Mutex.new
 
     attr_reader :version, :stamp, :packs, :banlists, :codes
@@ -93,17 +95,20 @@ module Catalog
     end
 
     def summary(card)
-      { id: card[:id], code: card[:engine_code], name: card[:name], name_pt: card[:name_pt], card_type: card[:card_type],
+      { id: card[:id], code: card[:engine_code], name: card[:name], name_pt: card[:name_pt],
+        era: (card[:era] if @shown[:upcoming].last), card_type: card[:card_type],
         property: card[:property], attribute: card[:card_attribute], race: card[:race], monster_types: card[:monster_types].presence,
-        level: card[:level], atk: card[:attack], def: card[:defense], banlist: @statuses[card[:id]], image: card[:image_code] }.compact
+        level: card[:level], scale: card[:scale], atk: card[:attack], def: card[:defense], banlist: @statuses[card[:id]], image: card[:image_code] }.compact
     end
 
     def extra(card)
       packs = @pack_cards.fetch(card[:id], []).map { |_card, pack_id, rarity| { id: pack_id, rarity: } }
       { passcode: card[:passcode], name_in_game: card[:name_in_game], text: card[:text], text_pt: card[:text_pt],
-        text_pt_unofficial: (true if card[:text_pt_unofficial]), packs: packs.presence,
-        source: format(SOURCE, card[:source_revision]) }.compact
+        text_pt_unofficial: (true if card[:text_pt_unofficial]), pendulum_text: card[:pendulum_text],
+        pendulum_text_pt: card[:pendulum_text_pt], packs: packs.presence, source: source(card) }.compact
     end
+
+    def source(card) = card[:source_page] ? format(PAGE, card[:source_page]) : format(REVISION, card[:source_revision])
 
     def pack_row(pack)
       cover = cover(pack.id)

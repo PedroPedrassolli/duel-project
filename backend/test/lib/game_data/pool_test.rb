@@ -7,6 +7,13 @@ describe GameData::Pool do
     _(GameData::Pool.codes(seeds)).must_equal [ 110, 200, 900, 500, 700 ]
   end
 
+  it "lê o pool inteiro sem o Rails, porque o bin/prune-scripts roda assim ao montar a imagem" do
+    command = [ RbConfig.ruby, "-r", Rails.root.join("lib/game_data/pool").to_s, "-e", "puts GameData::Pool.codes(ARGV.first).size", Rails.root.join("db/seeds/jogo").to_s ]
+    size = Bundler.with_unbundled_env { IO.popen(command, &:read) }
+
+    _(size.to_i).must_equal GameData::Pool.codes(Rails.root.join("db/seeds/jogo")).size
+  end
+
   it "dá a imagem de cada carta: a do passcode ou a da impressão; carta do anime sem impressão fica sem" do
     _(GameData::Pool.image_codes(seeds)).must_equal [ 200, 500, 700 ]
   end

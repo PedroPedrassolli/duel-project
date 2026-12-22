@@ -12,7 +12,7 @@ module Matches
       @match = match
       decks = match.players.map { |player| player.deck.deep_symbolize_keys }
       @session = Duel::Session.new(id: "match-#{match.id}", seed: match.seed, decks:, cache:,
-                                   responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw)
+                                   responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw, pendulum: match.pendulum)
     end
 
     class NotYourTurn < StandardError; end

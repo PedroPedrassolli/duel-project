@@ -11,6 +11,11 @@ class Match < ApplicationRecord
 
   def self.against_character(user) = joins(:players).find_by(status: "dueling", room_id: nil, match_players: { user_id: user.id })
 
+  def start!
+    update!(pendulum: Duel::Engine.pendulum?(players.flat_map { |player| player.deck.values_at("main", "extra").flatten.compact }))
+    Matches::Game.new(self).start!
+  end
+
   def dueling? = status == "dueling"
 
   def bot = players.find { |player| player.character.present? }

@@ -15,6 +15,24 @@ describe Catalog::Importer do
     _(card(900).slice(:passcode, :internal_number, :source_revision)).must_equal({ "passcode" => nil, "internal_number" => 3, "source_revision" => 3 })
   end
 
+  it "com o novas_eras.yml, grava as cartas novas escondidas, com a era, a escala, os textos do Pêndulo e a página" do
+    Dir.mktmpdir do |directory|
+      FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), directory)
+      File.write(File.join(directory, "novas_eras.yml"), [
+        { "nome" => "Odd-Eyes", "era" => "arcv", "passcode" => 990, "tipo" => "Monster", "atributo" => "DARK", "raca" => "Dragon", "tipos" => %w[Pendulum Effect], "nivel" => 7,
+          "escala" => 4, "atk" => 2500, "def" => 2000, "texto" => "Text.", "texto_pt" => "Texto.", "texto_pendulo" => "Scale.", "texto_pendulo_pt" => "Escala.", "pagina" => 33 }
+      ].to_yaml)
+      Catalog::Importer.new(directory).run
+
+      _(GameData::Pool.codes(directory)).must_equal [ 110, 200, 900, 500, 700, 990 ]
+    end
+
+    _(Card.where(upcoming: true).pluck(:engine_code)).must_equal [ 990 ]
+    _(card(990).slice(:era, :level, :scale, :pendulum_text, :pendulum_text_pt, :text_pt, :source_page, :source_revision, :image_code).values)
+      .must_equal [ "arcv", 7, 4, "Scale.", "Escala.", "Texto.", 33, nil, nil ]
+    _(card(110).slice(:era, :scale, :source_page).values).must_equal [ "gx", nil, nil ]
+  end
+
   it "grava o que o jogador vê de cada carta" do
     importer.run
 

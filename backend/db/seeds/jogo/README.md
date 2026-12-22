@@ -16,6 +16,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `traducoes.yml` | nossa tradução para o português dos 1.006 textos sem tradução oficial que possa aparecer, com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
+| `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V, escondidas até a chave do admin abrir (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
 
 Os itens 9 (Destiny Draw) e 10 (PV do Tag) estão no ADR 0001.
@@ -36,6 +37,21 @@ não estão no ar, das cartas do pool e das fichas que elas criam.
   colaboradores da Yugipedia. **Estes arquivos seguem a CC BY-SA, não a AGPL do código.**
 - Para atualizar, rode `bin/rails dados:jogo` (uns 3 minutos: pede de 50 em 50 páginas, com
   pausa entre os pedidos). Ele regrava os arquivos gerados e mostra as conferências abaixo.
+
+## Novas eras (22/12/2026)
+
+- Os dados vêm do [yaml-yugi](https://github.com/DawnbrandBots/yaml-yugi), que organiza os da
+  Yugipedia (CC BY-SA) com os números da Konami. Clone o repositório e rode
+  `bin/rails "dados:novas_eras[/caminho/yaml-yugi/data/cards]"`.
+- A era sai do número da carta na Konami: até 7.935 é do tempo do jogo, até 9.574 é 5D's, até
+  11.209 é ZEXAL e até 13.033 é Arc-V. Todo monstro Pêndulo é do Arc-V. As 4 cartas Cyberse que
+  saíram no fim dele já são do VRAINS e ficam fora.
+- Os tipos do monstro (Regulador, Efeito...) vêm da engine, porque a linha impressa nem sempre traz
+  todos. As 3.418 cartas que os dois arquivos têm em comum batem em tipo, atributo, raça, nível, ATK
+  e DEF.
+- Carta com o nome de uma do anime que já está no pool não entra de novo. Todas usam o script
+  oficial de hoje, sem pré-errata.
+- 868 ainda não têm texto em português. O `translations_test.rb` não deixa esse número subir.
 
 ## Conferências (14/12/2026)
 

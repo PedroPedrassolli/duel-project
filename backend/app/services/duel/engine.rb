@@ -2,6 +2,7 @@ module Duel
   class Engine
     class Error < StandardError; end
     MODE_MR1 = 853_760
+    PENDULUM_CORNERS = 0x800
     STATUS_END = 0
     STATUS_CONTINUE = 2
     LOCATION_DECK = 0x01
@@ -21,6 +22,8 @@ module Duel
       def without_script(codes)
         codes.reject { |code| scripts.read("c#{code}.lua") || cards.find(code)&.type.to_i.anybits?(CardDatabase::TYPE_NORMAL) }
       end
+
+      def pendulum?(codes) = codes.uniq.any? { |code| cards.find(code)&.type.to_i.anybits?(CardDatabase::TYPE_PENDULUM) }
 
       def load_errors(codes)
         half = codes.size / 2
@@ -56,12 +59,12 @@ module Duel
 
     attr_reader :status, :errors, :deck_reversed
 
-    def initialize(seed:, decks:, flags: MODE_MR1, starting_lp: 8000, destiny_draw: true)
+    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false)
       raise ArgumentError, "são 2 decks (1x1) ou 4 (Tag), não #{decks.size}" unless [ 2, 4 ].include?(decks.size)
 
       @seed = seed
       @decks = decks
-      @flags = flags
+      @flags = pendulum ? MODE_MR1 | PENDULUM_CORNERS : MODE_MR1
       @starting_lp = starting_lp
       @destiny_draw = destiny_draw
       @errors = []

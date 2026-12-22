@@ -6,7 +6,8 @@ module Collections
       @packs = Pack.shown_to(user)
     end
 
-    def total = counts(owned: @cards.where(id: @owned_ids).count, cards: @cards.count)
+    def total = progress(@cards)
+    def first_pool = progress(Card.where(upcoming: false))
 
     def packs
       cards = PackCard.group(:pack_id).count
@@ -15,6 +16,8 @@ module Collections
     end
 
     private
+
+    def progress(cards) = counts(owned: cards.where(id: @owned_ids).count, cards: cards.count)
 
     def counts(owned:, cards:)
       { owned:, cards:, percent: cards.zero? ? 0.0 : (owned * 100.0 / cards).round(1) }

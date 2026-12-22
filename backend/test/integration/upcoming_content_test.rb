@@ -3,7 +3,7 @@ require "test_helper"
 class UpcomingContentTest < ActionDispatch::IntegrationTest
   include CatalogFixture
 
-  SECRET = /Escondid|99000[123]/
+  SECRET = /Escondid|99000[1-4]|"era"/
   CODE = 990_001
   OWN_DUELS = %w[matches#show matches#replay rooms#show].freeze
   PAGES = {
@@ -25,7 +25,7 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
   let(:deck) { player.decks.create!(name: "Heróis") }
   let(:card) do
     Card.create!(id: 990_002, engine_code: CODE, name: "Escondida Dragon", name_pt: "Carta Escondida", text: "Escondida", card_type: "Monster",
-                 image_code: CODE, source_revision: 1, upcoming: true)
+                 image_code: CODE, source_page: 990_004, era: "arcv", scale: 4, pendulum_text: "Escala escondida", upcoming: true)
   end
   let(:pack) { Pack.create!(id: 990_003, name: "Pacote Escondido", position: 99, price: 1, cards_per_pack: 5, availability: { "regra" => "sempre" }, source_revision: 1, upcoming: true) }
   let(:old_card) { Card.find_by!(name: "Trap Hole") }
@@ -91,6 +91,26 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
     assert_equal SHOWN_WHEN_OPEN, pages_with_secrets
     get api_cards_path
     assert_match(/private/, response.headers["Cache-Control"])
+  end
+
+  it "a carta nova sai com a era, a escala, o texto do Pêndulo e a página de origem; a do jogo, com a era só quando a chave deixa" do
+    open_to("everyone")
+    get api_card_path(card)
+    assert_equal [ "arcv", 4, "Escala escondida", "https://yugipedia.com/index.php?curid=990004" ],
+                 response.parsed_body["data"].values_at("era", "scale", "pendulum_text", "source")
+    get api_card_path(old_card)
+    assert_equal [ "gx", "https://yugipedia.com/index.php?oldid=2" ], response.parsed_body["data"].values_at("era", "source")
+  end
+
+  it "o pacote que abre com uma parte de todas as cartas conta só as do jogo, mesmo com as novas à vista" do
+    before = Collections::Progress.new(player).total
+    open_to("everyone")
+
+    assert_equal before, Collections::Progress.new(player).first_pool
+    assert_equal before[:cards] + 1, Collections::Progress.new(player).total[:cards]
+    rule = { "regra" => "porcentagem_do_total", "porcentagem" => 100 }
+    CollectionCard.add!(player, Card.where(upcoming: false).ids.index_with(1))
+    assert Shop::Availability.for(player).call(rule)[:available]
   end
 
   it "aberto para todos, o jogador vê; fechado de novo, some de tudo menos da cópia dos dados dele, e o que ganhou continua guardado" do

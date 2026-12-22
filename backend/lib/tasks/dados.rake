@@ -8,6 +8,15 @@ namespace :dados do
     puts export.checks
   end
 
+  desc "Monta o novas_eras.yml com as cartas do yaml-yugi (a pasta data/cards de um clone dele)"
+  task :novas_eras, [ :pasta ] => :environment do |_task, arguments|
+    directory = Rails.root.join("db/seeds/jogo")
+    cards = GameData::NewEras.new(source: GameData::NewEras.read(arguments.fetch(:pasta)), pool: YAML.safe_load_file(directory.join("cartas.yml")),
+                                  engine_types: GameData::Coverage.engine_database.reject { |row| row[:unofficial] }.to_h { |row| row.values_at(:id, :type) })
+    File.write(directory.join("novas_eras.yml"), cards.file)
+    puts cards.summary
+  end
+
   desc "Cruza o pool com os scripts e o BabelCDB da engine, as imagens do YGOPRODeck e as errata da Yugipedia"
   task cobertura: :environment do
     cards = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/cartas.yml"))

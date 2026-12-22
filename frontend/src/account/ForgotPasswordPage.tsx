@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { TextField } from "./TextField.tsx";
-import { SPAM_HINT } from "./spamHint.ts";
+import { SpamHint } from "./SpamHint.tsx";
 import { errorMessage } from "./errorMessage.ts";
 import { askPasswordReset } from "./api.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -21,7 +21,7 @@ export function ForgotPasswordPage() {
       {ask.isSuccess ? (
         <p role="status">
           Se <strong>{email}</strong> tiver conta, mandamos um link para criar uma senha nova. Ele
-          vale por 1 hora. {SPAM_HINT}
+          vale por 1 hora. <SpamHint />
         </p>
       ) : (
         <form className="form" onSubmit={submit} noValidate>

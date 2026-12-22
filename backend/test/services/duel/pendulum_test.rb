@@ -4,6 +4,7 @@ class Duel::PendulumTest < ActiveSupport::TestCase
   STARGAZER = 94_415_058
   TIMEGAZER = 20_409_757
   GEMINI_ELF = 69_140_098
+  RAIGEKI = 12_580_477
   HAND = Duel::Query::HAND
   SZONE = Duel::Query::SPELLS
   MZONE = Duel::Query::MONSTERS
@@ -30,6 +31,9 @@ class Duel::PendulumTest < ActiveSupport::TestCase
     end
     idle = duel.next_prompt
     assert_equal [ STARGAZER, TIMEGAZER ].sort, duel.query_location(0, SZONE).values_at(0, 4).pluck(:code).sort
+    scales = Duel::View.new(duel, 1).sides.first[:spells].values_at(0, 4).to_h { |card| card.values_at(:code, :scale) }
+    assert_equal({ STARGAZER => 1, TIMEGAZER => 8 }, scales)
+    assert Duel::View.new(duel, 1).to_h(turn: 1, turn_team: 0, phase: 0x04, prompt: nil, prompt_team: 0)[:pendulum]
 
     duel.choose(idle, command: "spsummon", index: idle[:spsummonable].index { |card| card[:location] == SZONE })
     prompt = duel.next_prompt
@@ -41,10 +45,23 @@ class Duel::PendulumTest < ActiveSupport::TestCase
     assert_equal 2, duel.query_location(0, MZONE).compact.count { |card| card[:code] == GEMINI_ELF }
   end
 
+  it "a carta Pêndulo destruída no campo vai para o Extra com a face para cima, e os dois lados veem" do
+    puzzle = DuelPuzzle.new([ [ 0, STARGAZER, MZONE, 0, DuelPuzzle::FACE_UP_ATTACK ], [ 0, RAIGEKI, HAND, 0, DOWN ], [ 1, STARGAZER, MZONE, 0, DuelPuzzle::FACE_UP_ATTACK ] ], pendulum: true).start
+    idle, index = idle_with(RAIGEKI, :activatable, puzzle)
+    puzzle.choose(idle, command: "activate", index:)
+    puzzle.next_prompt
+
+    mine, theirs = Duel::View.new(puzzle, 0).sides
+    assert_equal [ { code: STARGAZER, up: true } ], theirs[:extra_up]
+    assert_equal [ [], nil ], mine.values_at(:extra_cards, :extra_up)
+    assert_equal [ { code: STARGAZER, up: true } ], Duel::View.new(puzzle, 1).sides.last[:extra_cards]
+  end
+
   it "sem a regra ligada, a carta Pêndulo não vira escala: os duelos de hoje não mudam" do
     _idle, index = idle_with(STARGAZER, :activatable, puzzle)
 
     assert_nil index
+    assert_not Duel::View.new(puzzle, 0).to_h(turn: 1, turn_team: 0, phase: 0x04, prompt: nil, prompt_team: 0).key?(:pendulum)
   end
 
   it "reconhece pelo deck se o duelo precisa da regra" do

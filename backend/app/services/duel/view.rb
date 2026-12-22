@@ -6,7 +6,8 @@ module Duel
     BATTLE = 0x08 | 0x10 | 0x20 | 0x40 | 0x80
     PROMPT_LISTS = %i[summonable spsummonable repositionable msetable ssetable activatable attackable
                       cards must selectable unselectable chains].freeze
-    CODE_KEYS = %i[code codes deck_top].freeze
+    CODE_KEYS = %i[code codes deck_top overlay].freeze
+    PENDULUM = 0x1000000
     ZONES = { Query::MONSTERS => "monsters", Query::SPELLS => "spells" }.freeze
 
     def initialize(engine, viewer)
@@ -16,7 +17,7 @@ module Duel
 
     def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [], hints: [])
       @hints = hints
-      view = { you: @viewer, turn:, turn_team:, phase: phase_name(phase), sides:, waiting_for: prompt_team,
+      view = { you: @viewer, pendulum: (true if @engine.pendulum?), turn:, turn_team:, phase: phase_name(phase), sides:, waiting_for: prompt_team,
                prompt: (mask(prompt) if prompt && prompt_team == @viewer),
                events: events.map { |event| Events.mask(event, @viewer) }, chain: chain.map { |link| with_text(link) } }.compact
       cards = engine_cards(view)
@@ -58,8 +59,14 @@ module Duel
         field_spell: field_card(spells[5], mine, [ team, Query::SPELLS, 5 ], monster: false),
         grave: @engine.query_location(team, Query::GRAVE).map { |card| { code: card[:code] } },
         banished: @engine.query_location(team, Query::BANISHED).map { |card| card[:public] || mine ? { code: card[:code] } : { hidden: true } },
-        extra_cards: (@engine.query_location(team, Query::EXTRA).map { |card| { code: card[:code] } } if mine)
+        **extra_deck(team, mine)
       }.compact
+    end
+
+    def extra_deck(team, mine)
+      cards = @engine.query_location(team, Query::EXTRA)
+      shown = cards.map { |card| { code: card[:code], up: (true if card[:position].to_i.anybits?(Events::FACE_UP)) }.compact }
+      mine ? { extra_cards: shown } : { extra_up: shown.select { |card| card[:up] }.presence }
     end
 
     def deck_top(team) = (@engine.query_location(team, Query::DECK).last&.dig(:code) if @engine.deck_reversed)
@@ -92,6 +99,8 @@ module Duel
       {
         base_atk: (card[:base_atk] if monster && card[:base_atk] != card[:atk]),
         base_def: (card[:base_def] if monster && card[:base_def] != card[:def]),
+        overlay: card[:overlay].presence,
+        scale: (card[:scale] if !monster && card[:type].to_i.anybits?(PENDULUM)),
         counters: (card[:counters] if card[:counters].to_i.positive?),
         owner: (card[:owner] if card[:owner] && card[:owner] != team),
         disabled: (true if card[:disabled]),
@@ -151,7 +160,7 @@ module Duel
     end
 
     def hidden?(card)
-      return false if card[:controller] == @viewer
+      return false if card[:controller] == @viewer || card[:location].anybits?(Query::OVERLAY)
       return true if [ Query::DECK, Query::HAND, Query::EXTRA ].include?(card[:location])
 
       card[:position].to_i.anybits?(FACE_DOWN)

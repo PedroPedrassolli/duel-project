@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible, mockSession } from "./support.ts";
 import { mockApi } from "./layoutMocks.ts";
-import { ERA_DATA } from "./eraMocks.ts";
+import { ERA_DATA, ERA_MATCH, ERA_MATERIALS } from "./eraMocks.ts";
 
 test("com a chave fechada, nenhuma tela de cartas fala das novas eras", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
@@ -81,4 +81,84 @@ test("a coleção conta cada época, e o deck diz a época mais nova e separa o 
   await expect(page.getByRole("heading", { name: /^Sincro/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^Xyz/ })).toBeVisible();
   await expectAccessible(page);
+});
+
+test("na mesa, as escalas, as matérias do Xyz e o Extra à vista aparecem para os dois lados", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_MATCH });
+  await page.goto("/duelo/5");
+
+  const mine = page.getByRole("region", { name: /^Lado de/ }).last();
+  const theirs = page.getByRole("region", { name: /^Lado de/ }).first();
+  await expect(mine.getByRole("button", { name: /escala de Pêndulo 4$/ })).toBeVisible();
+  await expect(
+    mine.getByRole("button", { name: /escala de Pêndulo 12$/ }),
+  ).not.toHaveAccessibleName(/ATK/);
+  await expect(
+    mine.getByRole("button", {
+      name: /^Número 39: Utopia.*2 matérias Xyz: Mago Negro e Dragão da Poeira Estelar$/,
+    }),
+  ).toBeVisible();
+  await expect(theirs.getByRole("button", { name: /Utopia.*sem matéria Xyz$/ })).toBeVisible();
+  await expect(page.locator(".zone[data-scale]")).toHaveCount(4);
+  await expectAccessible(page);
+
+  await mine.getByRole("button", { name: /^Número 39: Utopia/ }).click();
+  await expect(page.getByText("Matérias: Mago Negro e Dragão da Poeira Estelar")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await theirs
+    .getByRole("button", { name: /^Extra/ })
+    .first()
+    .click();
+  const pile = page.getByRole("dialog", { name: /^Extra à vista de/ });
+  await expect(pile.getByText("com a face para cima")).toBeVisible();
+  await expect(pile.getByRole("group", { name: "Suas pilhas" })).toContainText("Extra 2");
+  await expectAccessible(page);
+});
+
+test("a carta Pêndulo da mão vai para a zona dela, e a escala faz a Invocação-Pêndulo", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_MATCH });
+  await page.goto("/duelo/5");
+
+  const name = /^Dragão Pêndulo de Olhos Anômalos/;
+  await page.getByRole("list", { name: "Sua mão" }).getByRole("button", { name }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Colocar na Zona de Pêndulo" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+
+  await page.locator('[data-place="0-8-0"] button.card').click();
+  await expect(dialog.getByRole("button", { name: "Fazer a Invocação-Pêndulo" })).toBeVisible();
+});
+
+test("ao desanexar, a pergunta mostra cada matéria e de qual zona ela sai", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_MATERIALS });
+  await page.goto("/duelo/5");
+
+  const dialog = page.getByRole("dialog", { name: "Escolha a Matéria Xyz para desanexar" });
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expect(dialog).toContainText("Mago Negro (matéria na sua zona de monstro, 3ª da esquerda)");
+});
+
+test("com as novas eras abertas, o site inteiro se chama Duel Project", async ({ page }) => {
+  await mockSession(page, { loggedIn: false, new_eras: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/");
+
+  await expect(page).toHaveTitle("Duel Project");
+  await expect(page.getByRole("heading", { level: 1, name: "Duel Project" })).toBeVisible();
+  await expect(page.locator("body")).toContainText("do primeiro anime até o Arc-V");
+  for (const path of ["/", "/termos", "/privacidade", "/cadastro"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Duel Project" }),
+    ).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("GX Project");
+  }
 });

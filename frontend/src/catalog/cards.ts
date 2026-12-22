@@ -15,7 +15,7 @@ export function cardText(card: CardDetail, language: Language): { text?: string;
     return { text: card.text, note: "Sem texto em português: este é o texto em inglês." };
   }
   if (card.text_pt_unofficial) {
-    return { text: card.text_pt, note: "Tradução não oficial, feita pelo GX Project." };
+    return { text: card.text_pt, note: "Tradução não oficial, feita pelo projeto." };
   }
   return { text: card.text_pt };
 }

@@ -30,6 +30,8 @@ export type FieldCard = {
   base_atk?: number;
   base_def?: number;
   counters?: number;
+  overlay?: number[];
+  scale?: number;
   owner?: number;
   disabled?: boolean;
   links?: CardLink[];
@@ -37,7 +39,7 @@ export type FieldCard = {
   control?: ControlNote;
 };
 
-export type HandCard = { code?: number; hidden?: boolean; public?: boolean };
+export type HandCard = { code?: number; hidden?: boolean; public?: boolean; up?: boolean };
 
 export type Side = {
   team: number;
@@ -52,6 +54,7 @@ export type Side = {
   grave: HandCard[];
   banished: HandCard[];
   extra_cards?: HandCard[];
+  extra_up?: HandCard[];
 };
 
 export type Prompt = { type: string; player: number } & Record<string, unknown>;
@@ -78,6 +81,7 @@ export type EngineCard = Omit<CardDetail, "id"> & { code: number };
 
 export type View = {
   you: number;
+  pendulum?: boolean;
   turn: number;
   turn_team: number;
   phase?: "draw" | "standby" | "main1" | "battle" | "main2" | "end";

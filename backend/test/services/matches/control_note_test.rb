@@ -65,6 +65,7 @@ class Matches::ControlNoteTest < ActiveSupport::TestCase
                                                 { code: DARK_MAGICIAN, position: 0x1, atk: 2500, def: 2100, owner: 0 } ] }
     fake = Object.new
     fake.define_singleton_method(:deck_reversed) { false }
+    fake.define_singleton_method(:pendulum?) { false }
     fake.define_singleton_method(:query_field) { [ { lp: 8000, deck: 30, extra: 0 }, { lp: 8000, deck: 30, extra: 0 } ] }
     fake.define_singleton_method(:query_location) { |team, location| cards.fetch([ team, location ], []) }
     hints = [ { controller: 0, location: 4, sequence: 0, kind: "control", value: CHANGE_OF_HEART, until: "end_phase" },

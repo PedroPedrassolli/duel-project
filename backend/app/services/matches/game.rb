@@ -244,10 +244,17 @@ module Matches
     end
 
     def chosen_code(engine, card, later)
-      spot = card.slice(:controller, :location, :sequence)
+      attached = card[:location].anybits?(Duel::Query::OVERLAY)
+      spot = card.slice(*SPOT, *(:position if attached))
       moved = later.find { |event| event[:type] == "move" && event[:from].slice(*spot.keys) == spot }
-      code = moved ? moved[:code] : engine.query_location(card[:controller], card[:location])[card[:sequence]]&.dig(:code)
+      code = moved ? moved[:code] : code_at(engine, card, attached)
       code ? card.merge(code:) : card
+    end
+
+    def code_at(engine, card, attached)
+      return engine.query_location(card[:controller], card[:location])[card[:sequence]]&.dig(:code) unless attached
+
+      engine.query_location(card[:controller], Duel::Query::MONSTERS)[card[:sequence]]&.dig(:overlay, card[:position])
     end
 
     def face_up_code(engine, place)

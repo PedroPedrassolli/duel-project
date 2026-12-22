@@ -7,7 +7,7 @@ import { useSignUp } from "./api.ts";
 import { TextField } from "./TextField.tsx";
 import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { sentence } from "../format.ts";
-import { SPAM_HINT } from "./spamHint.ts";
+import { SpamHint } from "./SpamHint.tsx";
 import { BusyButton } from "../BusyButton.tsx";
 import { AuthCall } from "./AuthCall.tsx";
 import "./auth.css";
@@ -36,7 +36,7 @@ export function SignUpPage() {
         <h1>Conta criada!</h1>
         <p role="status">
           Mandamos um link para <strong>{form.email}</strong>. Abra para confirmar seu e-mail.{" "}
-          {SPAM_HINT}
+          <SpamHint />
         </p>
         <p>
           <Link className="cta" to="/cartas">

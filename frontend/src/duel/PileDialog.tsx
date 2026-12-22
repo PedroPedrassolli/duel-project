@@ -59,7 +59,8 @@ function pileTabs(props: Props): Tab[] {
       tab("Cemitério", mine ? "Seu cemitério" : `Cemitério de ${name}`, side.grave, 16),
       tab("Banidas", mine ? "Suas cartas banidas" : `Cartas banidas de ${name}`, side.banished, 32),
     ];
-    if (mine && side.extra_cards) tabs.push(tab("Extra", "Seu Extra", side.extra_cards, 64));
+    if (side.extra_cards) tabs.push(tab("Extra", "Seu Extra", side.extra_cards, 64));
+    if (side.extra_up) tabs.push(tab("Extra", `Extra à vista de ${name}`, side.extra_up, 64));
     return tabs;
   });
 }
@@ -114,9 +115,9 @@ function PileTabs(props: Props & { pile: Pile; onShow: (place: string, code: num
         <ul className="pile-list">
           {current.cards.map(({ card, place }) => {
             const [team, location] = place.split("-").map(Number);
-            const note = card.code
-              ? notes.get(pileKey(team ?? 0, location ?? 0, card.code))
-              : undefined;
+            const note = card.up
+              ? "com a face para cima"
+              : notes.get(pileKey(team ?? 0, location ?? 0, card.code ?? 0));
             return (
               <li
                 key={place}

@@ -249,6 +249,16 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal [ { "controller" => 0, "location" => 4, "sequence" => 2 } ], match.chain.last["targets"]
   end
 
+  it "a matéria escolhida ganha o código dela, mesmo com outra embaixo do mesmo Xyz" do
+    xyz = { code: 5, position: 0x1, overlay: [ 11, 22, 33 ] }
+    engine = Struct.new(:xyz) { def query_location(_team, location) = location == 0x4 ? [ xyz ] : [] }.new(xyz)
+    game = Matches::Game.new(empty_match)
+    material = ->(position) { { controller: 0, location: 0x84, sequence: 0, position: } }
+    moved = [ { type: "move", code: 33, from: material.call(2), to: { controller: 0, location: 0x10, sequence: 0, position: 1 } } ]
+
+    assert_equal [ 22, 33 ], [ 1, 2 ].map { |position| game.send(:chosen_code, engine, material.call(position), moved)[:code] }
+  end
+
   it "a escolha logo depois de uma revelação guarda as cartas que quem responde viu (GXP-236)" do
     match = empty_match
     confirm = engine_message(31, [ 0, 1, 9, 1, 1, 27 ].pack("CL<L<CCL<"))

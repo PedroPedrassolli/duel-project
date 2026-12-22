@@ -70,6 +70,13 @@ class Duel::QueryTest < ActiveSupport::TestCase
       assert_equal({ equip: nil, disabled: false, counters: 0, targets: [] }, other)
     end
 
+    it "lê o tipo, a escala e as cartas embaixo do monstro Xyz" do
+      body = field(Duel::Query::TYPE, [ 0x1000002 ].pack("L<")) + field(Duel::Query::OVERLAY_CARD, [ 2, 11, 22 ].pack("L<*")) +
+             field(Duel::Query::SCALE, [ 8 ].pack("L<")) + last
+
+      assert_equal [ { type: 0x1000002, overlay: [ 11, 22 ], scale: 8 } ], Duel::Query.cards([ body.bytesize ].pack("L<") + body)
+    end
+
     it "buffer cortado no meio dá erro" do
       body = field(Duel::Query::CODE, [ 1 ].pack("L<"))
 

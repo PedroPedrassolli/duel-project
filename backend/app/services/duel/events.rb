@@ -31,6 +31,7 @@ module Duel
     GRAVE = 0x10
     BANISHED = 0x20
     EXTRA = 0x40
+    OVERLAY = 0x80
     FACE_UP = 0x1 | 0x4
 
     module_function
@@ -148,7 +149,7 @@ module Duel
 
     def public?(place)
       location = place[:location]
-      return true if location == GRAVE
+      return true if location == GRAVE || location.anybits?(OVERLAY)
       return place[:position].anybits?(FACE_UP) if FIELD.include?(location) || [ BANISHED, EXTRA ].include?(location)
 
       false

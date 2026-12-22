@@ -32,6 +32,7 @@ export function SideArea(
         .map((card, index) => ({ card, place: `${team}-${location}-${index}` }))
         .reverse(),
     });
+  const openExtraUp = open(`Extra à vista de ${name}`, side.extra_up ?? [], 64);
   const field = (
     <div className="field-grid">
       <div
@@ -71,6 +72,7 @@ export function SideArea(
             key={index}
             className="zone"
             data-place={`${team}-8-${index}`}
+            data-scale={(props.view.pendulum && (index === 0 || index === 4)) || undefined}
             data-fresh={props.freshPlace === `${team}-8-${index}` || undefined}
             data-actionable={lit(`8-${index}`)}
             data-target={aimed(`8-${index}`)}
@@ -118,6 +120,18 @@ export function SideArea(
           hideTop
           onOpen={open("Seu Extra", side.extra_cards, 64)}
         />
+      ) : side.extra_up ? (
+        <button
+          type="button"
+          className="zone pile pile-extra"
+          aria-label={`Extra de ${name}, ${count(side.extra)}, ${side.extra_up.length} com a face para cima`}
+          onClick={openExtraUp}
+        >
+          <TopCard {...props} code={side.extra_up.at(-1)?.code ?? 0} />
+          <span className="pile-count" aria-hidden="true">
+            {side.extra}
+          </span>
+        </button>
       ) : (
         <div
           className="zone pile pile-extra"
@@ -183,6 +197,10 @@ export function SideArea(
               onClick={open("Seu Extra", side.extra_cards, 64)}
             >
               Extra {side.extra_cards.length}
+            </button>
+          ) : side.extra_up ? (
+            <button type="button" className="side-extra" onClick={openExtraUp}>
+              Extra {side.extra} ({side.extra_up.length} à vista)
             </button>
           ) : (
             <span>Extra {side.extra}</span>

@@ -5,6 +5,7 @@ import type { Props } from "./boardTypes.ts";
 import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
+import { materialCount, materialLabel } from "./overlay.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -33,9 +34,12 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const revealed = "public" in card && card.public;
   const token = data?.monster_types?.includes("Token") ?? false;
   const hint = "hint" in card ? card.hint : undefined;
-  const monster =
-    "atk" in card && card.atk !== undefined && data?.card_type === "Monster" ? card : null;
   const field: Partial<FieldCard> = card;
+  const monster =
+    field.atk !== undefined && field.scale === undefined && data?.card_type === "Monster"
+      ? field
+      : null;
+  const materials = monster ? materialCount(field, data) : undefined;
   const shown = defense ? monster?.def : monster?.atk;
   const base = defense ? field.base_def : field.base_atk;
   const change = shown === undefined || base === undefined ? "" : shown > base ? " up" : " down";
@@ -51,6 +55,8 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     field.base_atk !== undefined && `ATK original ${field.base_atk}`,
     field.base_def !== undefined && `DEF original ${field.base_def}`,
     field.counters && (field.counters === 1 ? "1 marcador" : `${field.counters} marcadores`),
+    materials !== undefined && materialLabel(field.overlay, props),
+    field.scale !== undefined && `escala de Pêndulo ${field.scale}`,
     owner && `carta de ${owner}`,
     owner && field.control && controlLabel(field.control, owner, props),
     field.disabled && "efeito negado",
@@ -110,6 +116,16 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           {field.counters}
         </span>
       ) : null}
+      {materials !== undefined && (
+        <span className="card-materials" aria-hidden="true">
+          {materials}
+        </span>
+      )}
+      {field.scale !== undefined && (
+        <span className="card-scale" aria-hidden="true">
+          {field.scale}
+        </span>
+      )}
       {field.disabled && (
         <span className="card-negated" aria-hidden="true">
           Negada

@@ -7,23 +7,27 @@ module Duel
     GRAVE = 0x10
     BANISHED = 0x20
     EXTRA = 0x40
+    OVERLAY = 0x80
     MONSTER_AND_SPELL_ZONES = 7 + 8
 
     CODE = 0x1
     POSITION = 0x2
+    TYPE = 0x8
     ATTACK = 0x100
     DEFENSE = 0x200
     BASE_ATTACK = 0x400
     BASE_DEFENSE = 0x800
     EQUIP_CARD = 0x4000
     TARGET_CARD = 0x8000
+    OVERLAY_CARD = 0x10000
     COUNTERS = 0x20000
     OWNER = 0x40000
     STATUS = 0x80000
     IS_PUBLIC = 0x100000
+    SCALE = 0x200000
     LAST = 0x80000000
-    CARD_FLAGS = CODE | POSITION | ATTACK | DEFENSE | BASE_ATTACK | BASE_DEFENSE | EQUIP_CARD | TARGET_CARD |
-                 COUNTERS | OWNER | STATUS | IS_PUBLIC
+    CARD_FLAGS = CODE | POSITION | TYPE | ATTACK | DEFENSE | BASE_ATTACK | BASE_DEFENSE | EQUIP_CARD | TARGET_CARD |
+                 OVERLAY_CARD | COUNTERS | OWNER | STATUS | IS_PUBLIC | SCALE
     DISABLED = 0x1
     PLACE = "CCL<L<"
     PLACE_SIZE = 10
@@ -51,15 +55,18 @@ module Duel
         case field
         when CODE then card[:code] = value.unpack1("L<")
         when POSITION then card[:position] = value.unpack1("L<")
+        when TYPE then card[:type] = value.unpack1("L<")
         when ATTACK then card[:atk] = value.unpack1("l<")
         when DEFENSE then card[:def] = value.unpack1("l<")
         when BASE_ATTACK then card[:base_atk] = value.unpack1("l<")
         when BASE_DEFENSE then card[:base_def] = value.unpack1("l<")
         when EQUIP_CARD then card[:equip] = place(value)
         when TARGET_CARD then card[:targets] = places(value)
+        when OVERLAY_CARD then card[:overlay] = value.byteslice(4..).unpack("L<*")
         when COUNTERS then card[:counters] = counters(value)
         when OWNER then card[:owner] = value.getbyte(0)
         when STATUS then card[:disabled] = value.unpack1("L<").anybits?(DISABLED)
+        when SCALE then card[:scale] = value.unpack1("L<")
         when IS_PUBLIC then card[:public] = value.getbyte(0) == 1
         end
         size = reader.u16

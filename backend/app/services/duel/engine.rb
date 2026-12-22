@@ -71,6 +71,8 @@ module Duel
       @deck_reversed = false
     end
 
+    def pendulum? = @flags.anybits?(PENDULUM_CORNERS)
+
     def start
       handle = FFI::MemoryPointer.new(:pointer)
       result = Native.create_duel(handle, options)

@@ -2589,6 +2589,14 @@ input[type="file"]::file-selector-button {
   justify-content: space-between;
 }
 
+.challenges-panel h3 {
+  margin: 1.25rem 0 0;
+}
+
+.challenges-panel h3 + .challenges {
+  margin-top: 0.5rem;
+}
+
 .challenges {
   margin-bottom: 0;
   padding-left: 2.25rem;

@@ -26,9 +26,32 @@ class Economy::DailyMissionsTest < ActiveSupport::TestCase
     assert_equal week.first, Economy::DailyMissions.of_day(DAY).pluck("id")
     assert_operator week.uniq.size, :>, 1
     goals = Economy::DailyMissions.all.map { |item| item["objetivo"].keys.sole }
-    assert_empty goals - %w[duelos vitorias vitorias_contra_personagens] - Economy::Challenges::COUNTS.map(&:first)
+    assert_empty goals - %w[duelos vitorias vitorias_contra_personagens vitorias_contra_epoca_mais_nova extra_summons] - Economy::Challenges::COUNTS.map(&:first)
     assert_equal [ 100, 250, 500 ], Economy::DailyMissions.all.group_by { |item| item["dificuldade"] }.values.map { |items| items.pluck("dp").uniq.sole }
     assert(Economy::DailyMissions.all.all? { |item| item["nome"].scan("%s").one? && item["nome"].count("0-9").zero? })
+  end
+
+  it "as de época só entram no sorteio com as novas eras abertas" do
+    ids = ->(**options) { (0..60).flat_map { |offset| Economy::DailyMissions.of_day(DAY + offset, **options).pluck("id") }.uniq }
+    new_ones = %w[extra_em_campo_3 rival_do_futuro_1]
+    shown = -> { (0..60).flat_map { |offset| Economy::DailyMissions.new(user, DAY + offset).progress.pluck(:id) } & new_ones }
+
+    assert_empty ids.call & new_ones
+    assert_empty shown.call
+    assert_empty new_ones - ids.call(eras: true)
+    GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+    Current.reset
+    assert_equal new_ones, shown.call.sort
+  end
+
+  it "vencer um personagem de uma época mais nova que o deck conta; o de uma mais velha, não" do
+    Economy::DailyMissions.stubs(:of_day).returns([ mission("rival_do_futuro_1") ])
+
+    assert_empty award(played(character: true))
+    match = played
+    match.players.create!(team: 1, seat: 1, deck: {}, character: "yuya")
+    assert_equal [ [ "Missão de hoje: Vencer 1 duelista de uma época mais nova que o seu deck", 500 ] ],
+                 award(match).map { |line| line.values_at(:label, :dp) }
   end
 
   it "conta só os duelos do dia que não são curtos e paga cada missão uma vez, com o DP contando para o nível" do

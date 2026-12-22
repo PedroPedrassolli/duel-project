@@ -19,6 +19,8 @@ module Duel
     TRAP = 0x4
     FUSION = 0x40
     RITUAL = 0x80
+    SYNCHRO = 0x2000
+    XYZ = 0x800000
     UNION = 0x400
     TOKEN = 0x4000
     QUICK_PLAY = 0x10000
@@ -74,6 +76,7 @@ module Duel
       by = @state["resolving"] || (1 - owner)
       count_material(by, owner, reason)
       count_destroyed(by, owner, from, reason)
+      count_extra_summon(to[:controller], event[:code]) if from[:location] == Events::EXTRA && to[:location] == MONSTER_ZONE
       count_banished(by, owner, from) if to[:location] == Events::BANISHED && reason.anybits?(EFFECT) && reason.nobits?(COST)
       count_resolving(owner, from, to, reason) if @state["resolving"]
     end
@@ -267,6 +270,13 @@ module Duel
       add(team, "unions") if type.anybits?(UNION)
       add(team, "fusion_summons") if type.anybits?(FUSION) && @state["fused"][team]
       add(team, "ritual_summons") if type.anybits?(RITUAL) && @state["ritual"][team]
+    end
+
+    def count_extra_summon(team, code)
+      type = @types.call(code)
+      add(team, "extra_summons")
+      add(team, "synchro_summons") if type.anybits?(SYNCHRO)
+      add(team, "xyz_summons") if type.anybits?(XYZ)
     end
 
     def count_activation(team, code)

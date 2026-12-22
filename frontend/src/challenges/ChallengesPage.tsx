@@ -3,8 +3,10 @@ import { useSession } from "../account/api.ts";
 import { formatNumber } from "../format.ts";
 import { LoadError } from "../LoadError.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
-import { useChallenges, useDailyMissions, useMissions } from "./api.ts";
+import { useChallenges, useDailyMissions, useMissions, type Challenges } from "./api.ts";
+import { ChallengeList } from "./ChallengeList.tsx";
 import { MissionRow } from "./MissionRow.tsx";
+import { MissionSection } from "./MissionSection.tsx";
 
 export function ChallengesPage() {
   const session = useSession();
@@ -24,7 +26,9 @@ export function ChallengesPage() {
     );
   }
   const data = challenges.data;
-  const list = data?.challenges.filter((challenge) => !onlyMissing || !challenge.done) ?? [];
+  const eraMissions = missions.data?.list.filter((mission) => mission.eras) ?? [];
+  const shown = (list: Challenges) =>
+    list.challenges.filter((challenge) => !onlyMissing || !challenge.done);
 
   return (
     <main className="page challenges-page">
@@ -69,27 +73,21 @@ export function ChallengesPage() {
           <p className="hint">{daily.data.hint}</p>
         </section>
       )}
+      {!loading && eraMissions.length > 0 && (
+        <MissionSection
+          id="era-missions-title"
+          title="Fora de época"
+          missions={eraMissions}
+          hint="A época do deck é a da carta mais nova dele, no Main ou no Extra."
+        />
+      )}
       {!loading && missions.data && (
-        <section aria-labelledby="missions-title">
-          <h2 id="missions-title">Missões</h2>
-          <ul className="missions">
-            {missions.data.list.map((mission) => (
-              <MissionRow
-                key={mission.id}
-                id={mission.id}
-                name={mission.name}
-                detail={`${mission.goal}. ${mission.reward}.`}
-                progress={mission.progress}
-                target={mission.target}
-                done={mission.done}
-                doneText={
-                  mission.repeats ? "Concluída nesta semana; volta na segunda-feira" : "Concluída"
-                }
-              />
-            ))}
-          </ul>
-          <p className="hint">{missions.data.hint}</p>
-        </section>
+        <MissionSection
+          id="missions-title"
+          title="Missões"
+          missions={missions.data.list.filter((mission) => !mission.eras)}
+          hint={missions.data.hint}
+        />
       )}
       {!loading && data && (
         <section aria-labelledby="progress-title" className="challenges-panel">
@@ -109,30 +107,19 @@ export function ChallengesPage() {
             Cada desafio concluído paga 2 DP no fim de todo duelo. Os de vencer só contam quando o
             duelo vai até o fim: desistência e tempo esgotado não valem.
           </p>
-          <ol className="challenges">
-            {list.map((challenge) => (
-              <li
-                key={challenge.number}
-                value={challenge.number}
-                className={challenge.done ? "done" : undefined}
-              >
-                <div className="challenge-row">
-                  <span>{challenge.label}</span>
-                  <span className="challenge-state">
-                    {challenge.done ? (
-                      <>
-                        <span aria-hidden="true">✓ </span>Concluído
-                      </>
-                    ) : challenge.possible ? (
-                      ""
-                    ) : (
-                      "Em breve"
-                    )}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ol>
+          {data.eras && (
+            <>
+              <h3>
+                Das épocas novas{" "}
+                <span className="hint">
+                  {data.eras.done} de {data.eras.total}
+                </span>
+              </h3>
+              <ChallengeList challenges={shown(data.eras)} />
+              <h3>Do começo</h3>
+            </>
+          )}
+          <ChallengeList challenges={shown(data)} />
         </section>
       )}
     </main>

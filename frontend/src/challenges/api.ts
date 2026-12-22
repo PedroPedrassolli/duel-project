@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { request } from "../api.ts";
 import { queryKeys } from "../queryKeys.ts";
 
-type Challenge = { number: number; label: string; done: boolean; possible: boolean };
-type Challenges = { done: number; total: number; challenges: Challenge[] };
+export type Challenge = { number: number; label: string; done: boolean; possible: boolean };
+export type Challenges = { done: number; total: number; challenges: Challenge[] };
 
-type Mission = {
+export type Mission = {
   id: string;
   name: string;
   goal: string;
@@ -14,6 +14,7 @@ type Mission = {
   target: number;
   done: boolean;
   repeats: boolean;
+  eras?: boolean;
 };
 
 type DailyMission = {
@@ -30,7 +31,8 @@ type DailyMission = {
 export function useChallenges(enabled: boolean) {
   return useQuery({
     queryKey: queryKeys.challenges,
-    queryFn: async () => (await request<{ data: Challenges }>("GET", "/api/challenges")).data,
+    queryFn: async () =>
+      (await request<{ data: Challenges & { eras?: Challenges } }>("GET", "/api/challenges")).data,
     enabled,
   });
 }

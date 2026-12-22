@@ -11,6 +11,7 @@ import { moment } from "../dates.ts";
 import { chances, RARITIES } from "../shop/chances.ts";
 import { SETTINGS } from "./format.ts";
 import { ExternalLink } from "../ExternalLink.tsx";
+import { Choices } from "../catalog/Choices.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
 
@@ -25,6 +26,12 @@ const ANTI_FARM: Record<string, string> = {
 };
 
 const SWITCHES = ["shop", "characters", "rooms", "sign_up"];
+
+const NEW_ERAS: Record<string, string> = {
+  off: "Ninguém",
+  admins: "Admins",
+  everyone: "Todos",
+};
 
 const BANLIST: Record<string, string> = {
   forbidden: "Proibidas",
@@ -54,7 +61,7 @@ function GameSettings() {
       <AdminNav />
       <LoadError what="os valores do jogo" query={settings} />
       {settings.data &&
-        ["rarity_weights", "anti_farm", ...SWITCHES].map((key) => {
+        ["rarity_weights", "anti_farm", ...SWITCHES, "new_eras"].map((key) => {
           const item = find(key);
           return (
             item && (
@@ -207,6 +214,18 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
           />
         </div>
       </>
+    );
+  }
+
+  if (item.key === "new_eras") {
+    return (
+      <Choices
+        name={item.key}
+        title="Quem vê as cartas, os pacotes e os personagens novos"
+        value={String(values.access)}
+        options={NEW_ERAS}
+        onChange={(access) => set("access", access)}
+      />
     );
   }
 

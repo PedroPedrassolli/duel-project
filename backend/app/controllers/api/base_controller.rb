@@ -67,13 +67,15 @@ class Api::BaseController < ApplicationController
   end
 
   def catalog_stale?
-    expires_in 5.minutes, public: true
-    stale?(etag: [ snapshot.version, request.query_string ], public: true)
+    expires_in 5.minutes, public: !admin_preview?
+    stale?(etag: [ snapshot.version, request.query_string ], public: !admin_preview?)
   end
 
   def render_catalog(data)
     render json: { data:, meta: { version: snapshot.version } } if catalog_stale?
   end
 
-  def snapshot = Catalog::Snapshot.current
+  def snapshot = @snapshot ||= Catalog::Snapshot.current(upcoming: NewEras.open? || admin_preview?)
+
+  def admin_preview? = NewEras.for_admins? && NewEras.open_to?(current_user)
 end

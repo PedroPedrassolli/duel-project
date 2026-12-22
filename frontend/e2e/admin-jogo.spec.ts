@@ -3,12 +3,19 @@ import { expectAccessible, mockSession, apiError } from "./support.ts";
 
 const SWITCH = { enabled: true, message: "" };
 const WEIGHTS = { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 };
+const NEW_ERAS = { access: "off" };
 const FARM = { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 };
+
+const VALUES: Record<string, object> = {
+  rarity_weights: WEIGHTS,
+  anti_farm: FARM,
+  new_eras: NEW_ERAS,
+};
 
 const setting = (key: string, value: object, extra: object = {}) => ({
   key,
   value,
-  default: key === "rarity_weights" ? WEIGHTS : key === "anti_farm" ? FARM : SWITCH,
+  default: VALUES[key] ?? SWITCH,
   version: 0,
   changed_by: null,
   changed_at: null,
@@ -19,6 +26,7 @@ const DEFAULTS = [
   setting("rarity_weights", WEIGHTS),
   setting("anti_farm", FARM),
   ...["shop", "characters", "rooms", "sign_up"].map((key) => setting(key, SWITCH)),
+  setting("new_eras", NEW_ERAS),
 ];
 
 const CHANGED = { version: 1, changed_by: "Crowler", changed_at: "2026-11-28T15:00:00Z" };
@@ -139,6 +147,32 @@ test("desligar a loja manda o interruptor com a mensagem", async ({ page }) => {
     "href",
     /banlist\.yml$/,
   );
+});
+
+test("a chave das novas eras tem três posições, nasce desligada e manda a escolhida com o motivo", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, admin: true });
+  const sent = await mockSettings(page, () => ({
+    list: [...DEFAULTS.slice(0, -1), setting("new_eras", { access: "admins" }, CHANGED)],
+  }));
+  await page.goto("/admin/jogo");
+
+  const eras = page.getByRole("region", { name: "Novas eras (até o Arc-V)" });
+  await expect(eras.getByRole("radio")).toHaveCount(3);
+  await expect(eras.getByRole("radio", { name: "Ninguém" })).toBeChecked();
+  await eras.getByRole("radio", { name: "Admins" }).check();
+  await eras.getByLabel("Motivo").fill("Ensaio geral");
+  await expectAccessible(page);
+  await eras.getByRole("button", { name: "Salvar" }).click();
+
+  await expect(eras).toContainText("Mudado por Crowler em");
+  await expect(eras.getByRole("radio", { name: "Admins" })).toBeChecked();
+  expect(sent.find((item) => item.method === "PUT")).toEqual({
+    method: "PUT",
+    path: "/api/admin/settings/new_eras",
+    body: { value: { access: "admins" }, reason: "Ensaio geral", version: 0 },
+  });
 });
 
 test("com o interruptor desligado, a loja, os personagens e o cadastro mostram a manutenção", async ({

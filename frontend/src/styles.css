@@ -3388,6 +3388,14 @@ button.danger {
     width: min(100%, 28rem);
   }
 
+  fieldset.field {
+    display: block;
+  }
+
+  legend {
+    padding: 0;
+  }
+
   .actions {
     margin: 0;
   }

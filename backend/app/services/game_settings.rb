@@ -7,7 +7,8 @@ module GameSettings
   DEFAULTS = {
     "rarity_weights" => { "common" => 75, "rare" => 18, "super_rare" => 5, "ultra_rare" => 2 }.freeze,
     "anti_farm" => { "short_turns" => 3, "short_minutes" => 1, "short_dp" => 10, "daily_cap" => 50_000 }.freeze,
-    **SWITCHES.index_with(SWITCH_ON)
+    **SWITCHES.index_with(SWITCH_ON),
+    "new_eras" => { "access" => "off" }.freeze
   }.freeze
   LIMITS = { "short_turns" => 0..20, "short_minutes" => 0..30, "short_dp" => 0..1000, "daily_cap" => 100..1_000_000 }.freeze
   LABELS = { "common" => "Comum", "rare" => "Rara", "super_rare" => "Super rara", "ultra_rare" => "Ultra rara",
@@ -87,6 +88,7 @@ module GameSettings
     case key
     when "rarity_weights" then weights(value)
     when "anti_farm" then LIMITS.to_h { |name, range| [ name, integer(value, name, range) ] }
+    when "new_eras" then access(value)
     else switch(value)
     end
   end
@@ -97,6 +99,12 @@ module GameSettings
     raise Invalid, "Alguma raridade além da comum precisa ter peso." if numbers.except("common").values.sum.zero?
 
     numbers
+  end
+
+  def access(value)
+    raise Invalid, "Escolha quem vê as novas eras." unless NewEras::ACCESS.include?(value["access"])
+
+    value.slice("access")
   end
 
   def switch(value)

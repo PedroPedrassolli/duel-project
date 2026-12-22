@@ -30,6 +30,17 @@ class Characters::VictoryTest < ActiveSupport::TestCase
     assert_equal 2, user.character_wins.find_by!(character: "chumley").wins
   end
 
+  it "enquanto as novas eras estão escondidas, vencer quem vem antes delas não anuncia o próximo" do
+    load_character_cards("chumley")
+    syrus = Characters::Roster.find("syrus")
+    roster = Characters::Roster.all.map { |character| character == syrus ? syrus.with(upcoming: true) : character }
+    Characters::Roster.stubs(:all).returns(roster)
+    match = finished("chumley")
+    Characters::Victory.new(match).call
+
+    assert_equal [ "Master of Oz", nil ], [ rewards(match).dig("card", "name"), rewards(match)["unlocked"] ]
+  end
+
   it "o último personagem não libera ninguém" do
     load_character_cards("yugi")
     match = finished("yugi")

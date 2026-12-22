@@ -113,7 +113,7 @@ class Decks::ValidatorStarterDeckTest < ActiveSupport::TestCase
   describe "vários decks de uma vez" do
     include StarterDeckCards
 
-    it "valida a lista de decks com 3 consultas no total, cada deck com os próprios erros" do
+    it "valida a lista de decks com 4 consultas no total, cada deck com os próprios erros" do
       load_starter_deck_cards
       user = User.create!(email: "jaden@example.com", password: "duelista123", nickname: "JadenYuki", age_group: "13-17")
       Decks::StarterDeck.give_to(user)
@@ -121,7 +121,7 @@ class Decks::ValidatorStarterDeckTest < ActiveSupport::TestCase
       draft.deck_cards.create!(card: Card.first, section: "main", quantity: 1)
       decks = user.decks.includes(:deck_cards).order(:id).to_a
 
-      validators = assert_queries_count(3) { Decks::Validator.for_decks(user, decks) }
+      validators = assert_queries_count(4) { Decks::Validator.for_decks(user, decks) }
 
       _(validators.keys).must_equal decks.map(&:id)
       _(validators.values.map(&:valid?)).must_equal [ true, false ]

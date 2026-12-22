@@ -22,9 +22,10 @@ module Accounts
 
     def characters
       won = @user.character_wins.pluck(:character).to_set
-      beaten = Characters::Roster.all.select { |character| won.include?(character.id) }
+      roster = Characters::Roster.shown_to(@user)
+      beaten = roster.select { |character| won.include?(character.id) }
       images = Card.where(name: beaten.map(&:signature)).pluck(:name, :image_code).to_h
-      { beaten: beaten.size, total: Characters::Roster.all.size,
+      { beaten: beaten.size, total: roster.size,
         cards: beaten.map { |character| { name: character.signature, image: images[character.signature] } } }
     end
   end

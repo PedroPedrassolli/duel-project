@@ -6,13 +6,14 @@ class Api::CharactersController < Api::BaseController
 
   def index
     progress = Characters::Progress.new(current_user)
-    signatures = Card.where(name: Characters::Roster.all.map(&:signature)).index_by(&:name)
-    characters = Characters::Roster.all.map { |character| character_json(character, progress, signatures[character.signature]) }
+    roster = Characters::Roster.shown_to(current_user)
+    signatures = Card.where(name: roster.map(&:signature)).index_by(&:name)
+    characters = roster.map { |character| character_json(character, progress, signatures[character.signature]) }
     render json: { data: { characters: } }
   end
 
   def duel
-    character = Characters::Roster.find(params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
+    character = Characters::Roster.find_for(current_user, params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
     deck = current_user.decks.find(params.expect(:deck_id))
     match = Characters::Challenge.new(current_user, character, deck, replace: replace?).call
     render json: { data: { match_id: match.id } }, status: :created

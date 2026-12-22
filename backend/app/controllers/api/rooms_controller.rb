@@ -70,7 +70,7 @@ class Api::RoomsController < Api::BaseController
     return render_error(:unprocessable_content, "Escolha um deck.") unless deck_id
 
     deck = current_user.decks.find(deck_id.to_s)
-    validator = Decks::Validator.for(deck, banlist: @room.banlist)
+    validator = Decks::Validator.for(deck, banlist: @room.banlist, everyone: true)
     return render_error(:unprocessable_content, "Este deck não vale nesta sala.", { deck: validator.errors }) unless validator.valid?
 
     player.update!(deck:, ready: true)

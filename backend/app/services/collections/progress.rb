@@ -2,14 +2,16 @@ module Collections
   class Progress
     def initialize(user)
       @owned_ids = user.collection_cards.select(:card_id)
+      @cards = Card.shown_to(user)
+      @packs = Pack.shown_to(user)
     end
 
-    def total = counts(owned: Card.where(id: @owned_ids).count, cards: Card.count)
+    def total = counts(owned: @cards.where(id: @owned_ids).count, cards: @cards.count)
 
     def packs
       cards = PackCard.group(:pack_id).count
       owned = PackCard.where(card_id: @owned_ids).group(:pack_id).count
-      Pack.order(:position).ids.map { |id| { id:, **counts(owned: owned.fetch(id, 0), cards: cards.fetch(id, 0)) } }
+      @packs.order(:position).ids.map { |id| { id:, **counts(owned: owned.fetch(id, 0), cards: cards.fetch(id, 0)) } }
     end
 
     private

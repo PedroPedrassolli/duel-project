@@ -45,6 +45,19 @@ class Shop::ConverterTest < ActiveSupport::TestCase
     assert_equal({ trap_hole.id.to_s => 5, assailant.id.to_s => 5 }, conversion.spent)
   end
 
+  it "carta das novas eras ainda escondida não sai no sorteio nem conta como repetida" do
+    group = ConverterGroup.find_by!(amount: 10)
+    group.group_cards.where.not(card: [ trap_hole, clear_wall ]).delete_all
+    [ trap_hole, clear_wall ].each { |card| group.cards << card unless group.cards.include?(card) }
+    seed = (1..).find { |number| [ trap_hole, clear_wall ].minmax_by(&:id).sample(random: Random.new(number)) == clear_wall }
+    SecureRandom.stubs(:random_number).returns(seed)
+    clear_wall.update!(upcoming: true)
+    CollectionCard.add!(user, { clear_wall.id => 3 })
+
+    assert_equal [ trap_hole.id, assailant.id ].sort, Shop::Converter.spare(user).keys.sort
+    assert_equal trap_hole.id, convert({ trap_hole.id => 5, assailant.id => 5 }).card_id
+  end
+
   it "recusa fora de 10 a 99 e cópia que não é repetida" do
     error = assert_raises(Shop::Converter::Invalid) { convert({ trap_hole.id => 7 }) }
     assert_equal "Escolha de 10 a 99 cartas.", error.message

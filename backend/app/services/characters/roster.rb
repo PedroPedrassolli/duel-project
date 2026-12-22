@@ -7,7 +7,7 @@ module Characters
     Deck = Data.define(:name, :level, :source, :swaps, :main, :extra) do
       def card_names = (main.keys + extra.keys).uniq
     end
-    Character = Data.define(:id, :position, :name, :group, :description, :signature, :deck) do
+    Character = Data.define(:id, :position, :name, :group, :description, :signature, :upcoming, :deck) do
       def skill = group.skill
       def victory_bonus = position * (FIRST_MULTIPLIER + position - 1)
     end
@@ -16,7 +16,11 @@ module Characters
 
     def all = @all ||= load
 
+    def shown_to(user) = NewEras.open_to?(user) ? all : all.reject(&:upcoming)
+
     def find(id) = all.find { |character| character.id == id }
+
+    def find_for(user, id) = shown_to(user).find { |character| character.id == id }
 
     def name_of(id) = find(id)&.name || id
 
@@ -29,7 +33,8 @@ module Characters
       groups = data["grupos"].to_h { |group| [ group["id"], Group.new(id: group["id"], name: group["nome"], short: group["curto"], skill: group["computador"]) ] }
       data["personagens"].each_with_index.map do |character, index|
         Character.new(id: character["id"], position: index + 1, name: character["nome"], group: groups.fetch(character["grupo"]),
-                      description: character["descricao"], signature: character["carta_simbolo"], deck: deck(character["deck"]))
+                      description: character["descricao"], signature: character["carta_simbolo"],
+                      upcoming: character["novo"] == true, deck: deck(character["deck"]))
       end.freeze
     end
 

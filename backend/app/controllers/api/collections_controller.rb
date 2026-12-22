@@ -4,7 +4,7 @@ class Api::CollectionsController < Api::BaseController
   MAX_SEEN = 5_000
 
   def show
-    cards = current_user.collection_cards.order(:obtained_at, :card_id).pluck(:card_id, :quantity, :obtained_at, :seen_at)
+    cards = current_user.collection_cards.joins(:card).merge(Card.shown_to(current_user)).order(:obtained_at, :card_id).pluck(:card_id, :quantity, :obtained_at, :seen_at)
     data = cards.map { |card_id, quantity, obtained_at, seen_at| { card_id:, quantity:, obtained_at:, new: seen_at.nil? } }
     progress = Collections::Progress.new(current_user)
     render json: { data:, meta: { total: progress.total, packs: progress.packs } }

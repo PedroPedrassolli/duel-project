@@ -35,17 +35,17 @@ module Accounts
 
     def list
       beaten = @user.character_wins.pluck(:character).to_set
-      images = Card.where(name: Characters::Roster.all.map(&:signature)).pluck(:name, :image_code).to_h
+      roster = Characters::Roster.shown_to(@user)
+      images = Card.where(name: roster.map(&:signature)).pluck(:name, :image_code).to_h
       dorms = DORMS.map { |key, label| { key:, label:, unlocked: true } }
-      dorms + Characters::Roster.all.map do |character|
+      dorms + roster.map do |character|
         { key: "#{CHARACTER}#{character.id}", label: character.name, image: images[character.signature], unlocked: beaten.include?(character.id) }
       end
     end
 
     def choose!(key)
-      raise Refused, "Escolha um avatar da lista." unless key.is_a?(String) && (DORMS.key?(key) || self.class.character_for(key))
-
       character = self.class.character_for(key)
+      raise Refused, "Escolha um avatar da lista." unless DORMS.key?(key) || Characters::Roster.shown_to(@user).include?(character)
       raise Refused, "Vença #{character.name} para usar esta carta." if character && !@user.character_wins.exists?(character: character.id)
 
       @user.update!(avatar: key)

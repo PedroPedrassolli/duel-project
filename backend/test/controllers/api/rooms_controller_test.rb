@@ -249,6 +249,20 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ 0, false, nil ], [ Match.count, room.players.reload.last.ready, room.reload.chooser_seat ]
     end
 
+    it "carta das novas eras ainda em teste não entra na sala nem com o dono admin, e tira do duelo quem já estava pronto" do
+      room = ready_room
+      jaden.update!(role: "admin")
+      jaden.decks.sole.deck_cards.where(section: "main").first.card.update!(upcoming: true)
+      GameSettings.update!("new_eras", { "access" => "admins" }, admin: jaden, reason: "Teste", version: 0)
+
+      assert Decks::Validator.for(jaden.decks.sole, banlist: false).valid?
+      assert_nil Matches::Start.new(room).call
+      assert_equal [ false, false ], room.players.reload.map(&:ready)
+      session = session_for(jaden)
+      session.post ready_api_room_path(room.code), params: { ready: true }, as: :json
+      assert_equal [ 422, "Este deck não vale nesta sala." ], [ session.response.status, session.response.parsed_body.dig("error", "message") ]
+    end
+
     it "a revanche fica pronta com o deck de antes; sem deck nenhum, pede um" do
       room = room_for(jaden)
       session = session_for(jaden)

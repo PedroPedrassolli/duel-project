@@ -1,0 +1,34 @@
+# ADR 0026: Novas eras (até o Arc-V) atrás de uma chave
+
+- **Data:** 22/12/2026
+- **Situação:** aceita (GXP-327). A demo das telas está no GXP-326.
+
+## Contexto
+
+As cartas do 5D's, do Zexal e do Arc-V entram todas juntas, e só quando tudo estiver testado. A
+construção leva meses e muitos PRs. Uma branch separada por tanto tempo traria um merge enorme no
+fim, e o jogo continua no ar enquanto isso.
+
+## Decisão
+
+1. **Tudo entra na `main`, escondido.** Cartas e pacotes novos nascem com `upcoming` ligado no
+   banco; personagens, com `novo: true` no `personagens.yml`.
+2. **Uma chave só, no admin** (`game_settings`, `new_eras`), com três posições: ninguém (o
+   padrão), admins e todos. Abrir é um clique, e voltar atrás é outro.
+3. **Quem esconde é a API**, não a tela. Toda consulta que mostra conteúdo ao jogador passa por
+   `shown_to(user)`: o catálogo, a loja, o conversor, a coleção, os personagens, as receitas, o
+   avatar, a importação e a validação de deck. O catálogo fica em duas versões na memória, e a do
+   teste dos admins sai como `private`, para nenhum cache servir a outra pessoa.
+4. **Sala é para todos:** a carta nova só vale numa sala quando a chave está em todos, porque o
+   outro jogador também a veria na mesa.
+5. **Rota nova não escapa:** o `upcoming_content_test.rb` abre todas as rotas de leitura do jogador
+   com uma carta, um pacote e um personagem escondidos, e falha se algo aparecer ou se uma rota
+   nova não estiver na lista dele.
+
+## Consequências
+
+- Fechar de novo não apaga nada: o que o jogador ganhou some das telas e volta quando abrir.
+- O código e os nomes das cartas ficam à vista no GitHub, porque o repositório é público. A chave
+  esconde o conteúdo no jogo, não o fato de que ele vem aí.
+- Um deck com carta escondida continua salvo, mas não vale até a chave abrir.
+- Depois da abertura e de um tempo sem precisar voltar, a chave, a coluna e o `novo: true` saem.

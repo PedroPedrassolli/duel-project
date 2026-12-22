@@ -20,7 +20,7 @@ module Characters
     def first_win(player, character)
       card = Card.find_by!(name: character.signature)
       CollectionCard.add!(player.user, { card.id => 1 })
-      after = Roster.after(character)
+      after = Roster.shown_to(player.user).find { |other| other == Roster.after(character) }
       { card: card.summary,
         unlocked: ({ id: after.id, name: after.name } if after) }.compact
     end

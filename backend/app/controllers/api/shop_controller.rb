@@ -39,7 +39,7 @@ class Api::ShopController < Api::BaseController
       return render_error(:unprocessable_content, "Compre 1 ou 10 pacotes.")
     end
 
-    openings = Shop::Purchase.new(current_user, Pack.find(params.expect(:pack_id)), count:, key:).call
+    openings = Shop::Purchase.new(current_user, Pack.shown_to(current_user).find(params.expect(:pack_id)), count:, key:).call
     render json: { data: { balance: Economy::Ledger.balance(current_user), openings: openings.map(&:cards) } }, status: :created
   end
 
@@ -57,7 +57,7 @@ class Api::ShopController < Api::BaseController
 
   def converter_group
     group = ConverterGroup.find_by!(amount: params.expect(:amount).to_i)
-    render json: { data: { amount: group.amount, cards: group.cards.order(:id).ids } }
+    render json: { data: { amount: group.amount, cards: group.cards.shown_to(current_user).order(:id).ids } }
   end
 
   def conversion
@@ -88,6 +88,6 @@ class Api::ShopController < Api::BaseController
 
   def shelf
     availability = Shop::Availability.for(current_user)
-    Pack.order(:position).map { |pack| [ pack, availability.call(pack.availability) ] }
+    Pack.shown_to(current_user).order(:position).map { |pack| [ pack, availability.call(pack.availability) ] }
   end
 end

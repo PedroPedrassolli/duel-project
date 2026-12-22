@@ -61,6 +61,18 @@ class GameSettingsTest < ActiveSupport::TestCase
     assert_raises(GameSettings::Invalid) { change("tema", {}) }
   end
 
+  it "as novas eras nascem desligadas e só aceitam uma das três posições" do
+    assert_equal [ "off", false, false ], [ NewEras.access, NewEras.open?, NewEras.open_to?(admin) ]
+    error = assert_raises(GameSettings::Invalid) { change("new_eras", { "access" => "testers" }) }
+    assert_equal "Escolha quem vê as novas eras.", error.message
+
+    change("new_eras", { "access" => "admins", "message" => "não entra" })
+    assert_equal({ "access" => "admins" }, GameSetting.sole.value)
+    assert_equal [ false, false, false, true ], [ NewEras.open?, NewEras.open_to?(nil), NewEras.open_to?(User.new), NewEras.open_to?(admin) ]
+    change("new_eras", { "access" => "everyone" }, version: 1)
+    assert_equal [ true, true ], [ NewEras.open?, NewEras.open_to?(nil) ]
+  end
+
   it "quem editou uma versão velha recebe o conflito, e voltar ao padrão apaga a mudança e audita" do
     change("anti_farm", { "short_turns" => 4, "short_minutes" => 2, "short_dp" => 10, "daily_cap" => 15_000 })
     conflict = assert_raises(GameSettings::Conflict) { change("anti_farm", { "short_turns" => 5, "short_minutes" => 2, "short_dp" => 10, "daily_cap" => 15_000 }) }

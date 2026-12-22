@@ -60,6 +60,10 @@ Descartados na conferência:
    workflow também publica as fichas e as cartas citadas nos scripts do pool (68 a mais,
    lidas dos submódulos da engine por `bin/image-codes`). A imagem que já está no ar vem do
    próprio site na próxima execução: o YGOPRODeck só recebe pedido de imagem nova.
+   As 4.921 cartas das novas eras passariam dos 20 mil arquivos, então ficam num segundo projeto,
+   `duel-project-imagens`, na mesma conta grátis (GXP-336): o mesmo workflow o publica quando
+   roda com `cartas: novas`. O número da imagem dessas cartas é o passcode mais 1 bilhão, no banco
+   e no nome do arquivo, e é só por ele que o front sabe em qual site a imagem está.
    As imagens não entram no repositório (ADR 0003). O Vercel Blob não serve aqui: 2 mil
    uploads por mês não sobem 3 tamanhos de milhares de cartas, e 10 GB de transferência
    acabariam rápido.

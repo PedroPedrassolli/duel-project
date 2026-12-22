@@ -3,6 +3,7 @@ require "yaml"
 module GameData
   module Pool
     FROM_YUGIPEDIA = %w[yugipedia tela epoca].freeze
+    NEW_IMAGES = 1_000_000_000
 
     module_function
 
@@ -43,6 +44,9 @@ module GameData
     def image_codes(seeds)
       each_code(seeds) { |card, exceptions| image_code(card, exceptions) unless yugipedia?(card, exceptions) }
     end
+
+    def new_image_code(card) = NEW_IMAGES + card["passcode"]
+    def new_image_codes(seeds) = new_cards(seeds).map { |card| new_image_code(card) }
 
     def yugipedia_cards(seeds)
       each_code(seeds) do |card, exceptions|

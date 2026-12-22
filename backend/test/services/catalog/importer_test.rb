@@ -29,7 +29,7 @@ describe Catalog::Importer do
 
     _(Card.where(upcoming: true).pluck(:engine_code)).must_equal [ 990 ]
     _(card(990).slice(:era, :level, :scale, :pendulum_text, :pendulum_text_pt, :text_pt, :source_page, :source_revision, :image_code).values)
-      .must_equal [ "arcv", 7, 4, "Scale.", "Escala.", "Texto.", 33, nil, nil ]
+      .must_equal [ "arcv", 7, 4, "Scale.", "Escala.", "Texto.", 33, nil, 1_000_000_990 ]
     _(card(110).slice(:era, :scale, :source_page).values).must_equal [ "gx", nil, nil ]
   end
 

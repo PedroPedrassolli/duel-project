@@ -5,7 +5,7 @@ import type { Character } from "./api.ts";
 
 export function DeckPrize({ deck, character }: { deck: DeckSummary; character: Character }) {
   const behind = erasBehind(deck.era, character.era);
-  const prize = character.bonus + eraBonus(character.bonus, behind);
+  const prize = character.bonus + eraBonus(character.bonus, behind, character.era_bonus);
   return (
     <span className={behind > 0 ? "deck-prize older" : "deck-prize"}>
       {eraName(deck.era) ?? eraName("gx")} · +{formatNumber(prize)} DP

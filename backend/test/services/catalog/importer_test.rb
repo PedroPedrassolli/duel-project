@@ -127,6 +127,20 @@ describe Catalog::Importer do
     _(ConverterGroup.find_by!(amount: 11).cards.pluck(:engine_code)).must_equal [ 110 ]
   end
 
+  it "a banlist junta as cartas das novas eras, e o personagem novo que usa mais cópias também afrouxa a dele" do
+    Dir.mktmpdir do |dir|
+      FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), dir)
+      cards = %w[Utopia Raigeki].each_with_index.map { |nome, index| { "nome" => nome, "era" => "zexal", "passcode" => 990 + index, "tipo" => "Monster", "pagina" => 33 + index } }
+      deck = { "principal" => [ { "nome" => "Raigeki", "quantidade" => 2 } ], "extra" => [] }
+      { "novas_eras" => cards, "banlist_novas_eras" => { "cartas" => [ { "nome" => "Utopia", "status" => "proibida" }, { "nome" => "Raigeki", "status" => "limitada" } ] },
+        "novos_personagens" => { "personagens" => [ { "deck" => deck } ] } }.each { |name, data| File.write("#{dir}/#{name}.yml", data.to_yaml) }
+      Catalog::Importer.new(dir).run
+    end
+
+    _(Banlist.find_by!(name: "Padrão do jogo").entries.map { |entry| [ entry.card.name, entry.status ] })
+      .must_equal [ [ "Trap Hole", "limited" ], %w[Utopia forbidden], %w[Raigeki semi_limited] ]
+  end
+
   it "a banlist deixa cada carta com as cópias que o personagem que mais a usa tem no deck" do
     Dir.mktmpdir do |dir|
       FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), dir)

@@ -2,7 +2,7 @@
 
 Cartas, pacotes, deck inicial, conversor, desafios e banlist do jogo de referência, tirados da
 Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`. O `disponibilidade.yml`, o
-`personagens.yml`, o `novos_personagens.yml`, o `temas_dos_pacotes.yml` e o `traducoes.yml` são escritos
+`personagens.yml`, o `novos_personagens.yml`, o `banlist_novas_eras.yml`, o `temas_dos_pacotes.yml` e o `traducoes.yml` são escritos
 à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
 
 | Arquivo | O que tem | Anexo B |
@@ -13,7 +13,8 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `deck_inicial.yml` | deck principal, side e as 3 cartas marcadas como Destiny | 4 |
 | `conversor.yml` | grupos de 10 a 99 cartas | 5 |
 | `desafios.yml` | os 104 desafios, com o texto original em inglês | 6 |
-| `banlist.yml` | banlist padrão do jogo (na importação, cada carta passa a permitir as cópias que o personagem que mais a usa tem no `personagens.yml`) | 8 |
+| `banlist.yml` | banlist padrão do jogo (na importação, cada carta passa a permitir as cópias que o personagem que mais a usa tem no `personagens.yml` ou no `novos_personagens.yml`) | 8 |
+| `banlist_novas_eras.yml` | as 77 cartas das novas eras que estão na lista oficial (TCG) de março de 2017; entra na banlist padrão, que só as salas usam, com a mesma folga para os decks dos personagens (escrito à mão a partir da Yugipedia) | — |
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um; escondidos até a chave do admin abrir (escrito à mão; ADRs 0026 e 0027) | — |

@@ -36,10 +36,16 @@ fim, e o jogo continua no ar enquanto isso.
    `brand.ts` no front e `NewEras.brand` nos e-mails. O que é fixo no HTML (`index.html` e o
    manifesto) troca num PR no dia da abertura.
 9. **Quatro trilhas de personagens**, uma por época, todas abertas desde o começo. Vencer com um deck
-   mais antigo que o do personagem paga 50% a mais por época de diferença.
+   mais antigo que o do personagem paga 50% a mais por época de diferença; o admin muda essa parte,
+   de 0 a 200%, junto da chave.
 10. **Os pacotes novos saem de um arquivo de temas** (`temas_dos_pacotes.yml`), escrito à mão: cada
    carta fica no primeiro pacote em que a família dela cabe. A raridade segue a impressa, com as
    mesmas partes dos pacotes do jogo, para o sorteio e a garantia de Ultra rara valerem igual.
+11. **A banlist padrão ganha as cartas novas que estão na lista oficial (TCG) de março de 2017**
+   (`banlist_novas_eras.yml`), a última antes das cartas Link. As de hoje não mudam. Como sempre, ela
+   só vale nas salas com banlist, e afrouxa para o deck de cada personagem caber nela.
+12. **Robôs duelam toda noite** (*Robôs da noite*, `robos.yml`): 1.000 duelos com cartas sorteadas de
+   todas as épocas. A chave só abre para todos depois de 7 noites seguidas sem trava.
 
 ## Consequências
 

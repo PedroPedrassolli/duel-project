@@ -6,6 +6,7 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
   CARDS = YAML.safe_load_file(SEEDS.join("cartas.yml")).index_by { |card| card["nome"] }
   NEW_CARDS = GameData::Pool.new_cards(SEEDS).to_h { |card| [ card["nome"], card["passcode"] ] }
   EXCEPTIONS = GameData::Pool.exceptions(SEEDS)
+  ALL_CARDS = GameData::Pool.new_cards(SEEDS) + CARDS.values.select { |card| GameData::Pool.engine_code(card, EXCEPTIONS) }
   STARTER = YAML.safe_load_file(Decks::StarterDeck::FILE)["principal"].flat_map { |row| [ row["passcode"] ] * (row["copias"] || 1) }
 
   before { Duel::Engine.any_instance.expects(:record_error).never }
@@ -18,14 +19,21 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
 
   def engine_code(name) = NEW_CARDS[name] || GameData::Pool.engine_code(CARDS.fetch(name), EXCEPTIONS)
 
-  def play(seed, character:, bot_team:)
-    random = Random.new(seed)
+  def starter_deck(random) = { main: STARTER.shuffle(random:), extra: [], destiny: [] }
+
+  def mixed_deck(random)
+    extra, main = ALL_CARDS.partition { |card| card["tipos"].to_a.intersect?(Decks::Validator::EXTRA_DECK_TYPES) }
+    codes = ->(cards, size) { cards.sample(size, random:).map { |card| engine_code(card["nome"]) } }
+    { main: codes.call(main, 40), extra: codes.call(extra, 15), destiny: [] }
+  end
+
+  def play(seed, character:, bot_team:, random: Random.new(seed), bot_deck: character_deck(character, random), deck: starter_deck(random))
     match = Match.create!(mode: "1x1", banlist: false, destiny_draw: false, seed: Array.new(4) { random.rand(2**63) }, started_at: Time.current)
-    match.players.create!(team: bot_team, seat: bot_team, character:, deck: character_deck(character, random))
-    match.players.create!(team: 1 - bot_team, seat: 1 - bot_team, deck: { main: STARTER.shuffle(random:), extra: [], destiny: [] })
-    robot = DuelRobot.new(random, STARTER)
+    match.players.create!(team: bot_team, seat: bot_team, character:, deck: bot_deck)
+    match.players.create!(team: 1 - bot_team, seat: 1 - bot_team, deck:)
+    robot = DuelRobot.new(random, deck[:main])
+    match.start!
     game = Matches::Game.new(match)
-    game.start!
     MAX_RESPONSES.times do
       break unless match.dueling?
 
@@ -61,6 +69,23 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
     Characters::Roster.all.each_with_index do |character, index|
       play(100 + index, character: character.id, bot_team: index % 2)
     end
+  end
+
+  it "robôs com cartas sorteadas de todas as épocas terminam o duelo, contra os personagens e contra outro sorteio" do
+    Bots::Rehearsal.any_instance.stubs(:late?).returns(true)
+    first = Integer(ENV.fetch("SEMENTE", 1))
+    problems = Array.new(Integer(ENV.fetch("DUELOS", 4))) { |index| first + index }.filter_map do |seed|
+      random = Random.new(seed)
+      character = Characters::Roster.all.sample(random:).id
+      deck = mixed_deck(random)
+      bot_deck = seed % 4 < 2 ? mixed_deck(random) : character_deck(character, random)
+      play(seed, character:, bot_team: seed % 2, random:, deck:, bot_deck:)
+      nil
+    rescue Minitest::Assertion, StandardError => error
+      "semente #{seed} (#{character}): #{error.class}: #{error.message.first(300)} #{error.backtrace.grep(%r{/app/}).first}"
+    end
+
+    assert_empty problems
   end
 
   it "o replay refaz o duelo contra o computador até o fim, com os mesmos pontos de vida" do

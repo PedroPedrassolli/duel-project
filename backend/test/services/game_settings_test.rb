@@ -67,10 +67,20 @@ class GameSettingsTest < ActiveSupport::TestCase
     assert_equal "Escolha quem vê as novas eras.", error.message
 
     change("new_eras", { "access" => "admins", "message" => "não entra" })
-    assert_equal({ "access" => "admins" }, GameSetting.sole.value)
+    assert_equal({ "access" => "admins", "bonus_percent" => 50 }, GameSetting.sole.value)
     assert_equal [ false, false, false, true ], [ NewEras.open?, NewEras.open_to?(nil), NewEras.open_to?(User.new), NewEras.open_to?(admin) ]
     change("new_eras", { "access" => "everyone" }, version: 1)
     assert_equal [ true, true ], [ NewEras.open?, NewEras.open_to?(nil) ]
+  end
+
+  it "o prêmio por época nasce em 50%, aceita de 0 a 200, e a chave salva antes dele fica com o padrão" do
+    GameSetting.create!(key: "new_eras", value: { access: "admins" }, version: 1)
+    assert_equal [ 50, { "access" => "admins", "bonus_percent" => 50 } ], [ NewEras.bonus_percent, GameSettings.listing.last[:value] ]
+
+    error = assert_raises(GameSettings::Invalid) { change("new_eras", { "access" => "admins", "bonus_percent" => 201 }, version: 1) }
+    assert_equal "Prêmio por época: use um número inteiro de 0 a 200.", error.message
+    change("new_eras", { "access" => "admins", "bonus_percent" => "80" }, version: 1)
+    assert_equal 80, NewEras.bonus_percent
   end
 
   it "quem editou uma versão velha recebe o conflito, e voltar ao padrão apaga a mudança e audita" do

@@ -314,7 +314,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
         setting("rarity_weights", { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 }),
         setting("anti_farm", { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 }),
         ...["shop", "characters", "rooms", "sign_up"].map((key) => setting(key, SWITCH)),
-        setting("new_eras", { access: "off" }),
+        setting("new_eras", { access: "off", bonus_percent: 50 }),
       ],
       "/api/admin/bug_reports/12": {
         ...REPORT,

@@ -3,7 +3,7 @@ import { expectAccessible, mockSession, apiError } from "./support.ts";
 
 const SWITCH = { enabled: true, message: "" };
 const WEIGHTS = { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 };
-const NEW_ERAS = { access: "off" };
+const NEW_ERAS = { access: "off", bonus_percent: 50 };
 const FARM = { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 };
 
 const VALUES: Record<string, object> = {
@@ -149,12 +149,15 @@ test("desligar a loja manda o interruptor com a mensagem", async ({ page }) => {
   );
 });
 
-test("a chave das novas eras tem três posições, nasce desligada e manda a escolhida com o motivo", async ({
+test("a chave das novas eras tem três posições, nasce desligada e manda a escolhida e o prêmio por época", async ({
   page,
 }) => {
   await mockSession(page, { loggedIn: true, admin: true });
   const sent = await mockSettings(page, () => ({
-    list: [...DEFAULTS.slice(0, -1), setting("new_eras", { access: "admins" }, CHANGED)],
+    list: [
+      ...DEFAULTS.slice(0, -1),
+      setting("new_eras", { access: "admins", bonus_percent: 40 }, CHANGED),
+    ],
   }));
   await page.goto("/admin/jogo");
 
@@ -162,6 +165,7 @@ test("a chave das novas eras tem três posições, nasce desligada e manda a esc
   await expect(eras.getByRole("radio")).toHaveCount(3);
   await expect(eras.getByRole("radio", { name: "Ninguém" })).toBeChecked();
   await eras.getByRole("radio", { name: "Admins" }).check();
+  await eras.getByLabel("Prêmio a mais por época de diferença (%)").fill("40");
   await eras.getByLabel("Motivo").fill("Ensaio geral");
   await expectAccessible(page);
   await eras.getByRole("button", { name: "Salvar" }).click();
@@ -171,7 +175,7 @@ test("a chave das novas eras tem três posições, nasce desligada e manda a esc
   expect(sent.find((item) => item.method === "PUT")).toEqual({
     method: "PUT",
     path: "/api/admin/settings/new_eras",
-    body: { value: { access: "admins" }, reason: "Ensaio geral", version: 0 },
+    body: { value: { access: "admins", bonus_percent: 40 }, reason: "Ensaio geral", version: 0 },
   });
 });
 

@@ -136,20 +136,26 @@ module Catalog
       Banlist.upsert({ name: DEFAULT_BANLIST, source_revision: banlist["fonte"] }, unique_by: :name, record_timestamps: true)
       banlist_id = Banlist.find_by!(name: DEFAULT_BANLIST).id
       used = character_copies
-      rows = banlist["cartas"].filter_map do |item|
+      rows = (banlist["cartas"] + new_banlist).filter_map do |item|
         status = status_for_characters(item["status"], used[item["nome"]])
-        id = status && card_id(item)
+        id = status && (card_id(item) || new_card_ids[item["nome"]])
         id && { banlist_id:, card_id: id, status: STATUSES.fetch(status) }
       end
       insert(BanlistEntry, rows.uniq { |row| row[:card_id] })
     end
 
-    def character_copies
-      file = @directory.join("personagens.yml")
-      copies = Hash.new(0)
-      return copies unless file.exist?
+    def new_banlist
+      file = @directory.join("banlist_novas_eras.yml")
+      file.exist? ? YAML.safe_load_file(file)["cartas"] : []
+    end
 
-      YAML.safe_load_file(file)["personagens"].each do |character|
+    def new_card_ids = @new_card_ids ||= new_cards.to_h { |card| [ card["nome"], @card_ids.fetch(card["passcode"]) ] }
+
+    def character_copies
+      files = @directory.glob("{,novos_}personagens.yml")
+      copies = Hash.new(0)
+
+      files.flat_map { |file| YAML.safe_load_file(file)["personagens"] }.each do |character|
         deck = character["deck"]
         counts = (deck["principal"].to_a + deck["extra"].to_a).each_with_object(Hash.new(0)) { |row, total| total[row["nome"]] += row["quantidade"] }
         counts.each { |name, count| copies[name] = [ copies[name], count ].max }

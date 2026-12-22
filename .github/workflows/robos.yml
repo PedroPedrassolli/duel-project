@@ -1,0 +1,104 @@
+name: Robôs da noite
+
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+    inputs:
+      semente:
+        description: "Primeira semente, para repetir um duelo (vazio: a do dia)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robos
+  cancel-in-progress: false
+
+jobs:
+  duelos:
+    name: Duelos sorteados (${{ matrix.parte }}/4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/gx_test
+      DUELOS: 250
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: backend
+          bundler-cache: true
+
+      - uses: ./.github/actions/engine
+
+      - name: Banco de teste
+        run: bin/rails db:prepare
+
+      - name: Duelar com cartas de todas as épocas
+        env:
+          PEDIDA: ${{ inputs.semente }}
+          PARTE: ${{ matrix.parte }}
+        run: |
+          if [[ -n "$PEDIDA" && ! "$PEDIDA" =~ ^[0-9]{1,12}$ ]]; then
+            echo "::error::A semente tem só números."
+            exit 1
+          fi
+          SEMENTE=$((${PEDIDA:-$(date +%y%m%d)0000} + (PARTE - 1) * DUELOS))
+          export SEMENTE
+          echo "::notice title=Robôs::$DUELOS duelos, da semente $SEMENTE em diante"
+          if ! bin/rails test test/services/matches/bot_duel_test.rb -i "/sorteadas/" > robos.log 2>&1; then
+            grep -o "semente [0-9]* ([^\"]*" robos.log | cut -c1-900 | head -n 9 | while IFS= read -r line; do echo "::error title=Duelo com erro::$line"; done
+            tail -n 5 robos.log
+            exit 1
+          fi
+
+  avisar:
+    needs: duelos
+    if: always() && needs.duelos.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Abrir, atualizar ou fechar a issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.duelos.result }}
+          DETAILS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh issue list --label robos --state open --json number --jq '.[0].number')
+          if [ "$RESULT" = success ]; then
+            [ -z "$issue" ] || gh issue close "$issue" --comment "Os 1.000 duelos desta noite terminaram sem erro: $DETAILS"
+            exit 0
+          fi
+          gh label create robos --color B60205 --description "Duelo de robô com erro" 2> /dev/null || true
+          body="$(printf 'Algum duelo dos robôs travou ou deu erro. As sementes estão nas anotações: %s' "$DETAILS")"
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --label robos --title "Duelo de robô com erro" --body "$body"
+          fi

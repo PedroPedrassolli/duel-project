@@ -39,44 +39,6 @@ describe GameData::Yugipedia do
     _(pages["alkana Knight Joker"].title).must_equal "Arcana Knight Joker"
   end
 
-  it "acha a imagem principal pelo título, seguindo o redirecionamento, e pela revisão" do
-    by_title = { "query" => {
-      "redirects" => [ { "from" => "Ulevo", "to" => "Ulevo (Game)" } ],
-      "pages" => [ { "title" => "Ulevo (Game)", "original" => { "source" => "https://img/Ulevo.png" } }, { "title" => "Sem Imagem" } ]
-    } }
-    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("titles=Ulevo%7CSem+Imagem") }.returns(answer(by_title))
-
-    _(client.images_by_title([ "Ulevo", "Sem Imagem" ])).must_equal({ "Ulevo" => "https://img/Ulevo.png" })
-
-    by_revision = { "query" => { "pages" => [
-      { "title" => "Ulevo (Game)", "original" => { "source" => "https://img/tela.png" }, "revisions" => [ { "revid" => 5 } ] },
-      { "title" => "Sem Imagem", "revisions" => [ { "revid" => 6 } ] }
-    ] } }
-    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("revids=5%7C6") }.returns(answer(by_revision))
-
-    _(client.images_by_revision([ 5, 6, 5 ])).must_equal({ 5 => "https://img/tela.png" })
-  end
-
-  it "busca páginas pela revisão" do
-    body = { "query" => { "pages" => [ page(4, "Card Errata:Sangan", "texto antigo") ] } }
-    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("revids=40") }.returns(answer(body))
-
-    _(client.pages_by_revision([ 40, 40 ]).transform_values(&:title)).must_equal({ 40 => "Card Errata:Sangan" })
-  end
-
-  it "lista os arquivos da galeria da carta e acha o endereço de cada um" do
-    gallery = { "query" => { "pages" => [ { "title" => "Card Gallery:Sangan", "images" => [ { "title" => "File:Sangan-LOB-EN-C-UE.png" } ] } ] } }
-    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("Card+Gallery%3ASangan") }.returns(answer(gallery))
-
-    _(client.gallery_files("Sangan")).must_equal [ "File:Sangan-LOB-EN-C-UE.png" ]
-
-    urls = { "query" => { "pages" => [ { "title" => "File:Sangan-LOB-EN-C-UE.png", "imageinfo" => [ { "url" => "https://img/Sangan.png" } ] },
-                                       { "title" => "File:Sem.png", "missing" => true } ] } }
-    Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("iiprop=url") }.returns(answer(urls))
-
-    _(client.file_urls([ "File:Sangan-LOB-EN-C-UE.png", "File:Sem.png" ])).must_equal({ "File:Sangan-LOB-EN-C-UE.png" => "https://img/Sangan.png" })
-  end
-
   it "lista os títulos de uma categoria" do
     body = { "query" => { "categorymembers" => [ { "title" => "Pacote A" }, { "title" => "Pacote B" } ] } }
     Net::HTTP.expects(:get_response).with { |uri, _headers| uri.query.include?("cmpageid=7") }.returns(answer(body))

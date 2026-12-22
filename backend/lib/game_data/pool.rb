@@ -1,10 +1,8 @@
 require "yaml"
+require_relative "pictures"
 
 module GameData
   module Pool
-    FROM_YUGIPEDIA = %w[yugipedia tela epoca].freeze
-    NEW_IMAGES = 1_000_000_000
-
     module_function
 
     def exceptions(seeds)
@@ -33,32 +31,30 @@ module GameData
     def image_code(card, exceptions)
       exception = exceptions[key(card)]
       return card["passcode"] unless exception
+      return Pictures::REDONE + exception["codigo"] if exception["imagem"] == "epoca"
 
-      case exception["imagem"]
-      when Integer then exception["imagem"]
-      when *FROM_YUGIPEDIA then exception["codigo"]
-      when true then exception["motivo"] == "usar_oficial" ? exception["codigo"] : card["passcode"]
-      end
+      source = image_source(card, exception)
+      source && Pictures.code(source)
     end
 
-    def image_codes(seeds)
-      each_code(seeds) { |card, exceptions| image_code(card, exceptions) unless yugipedia?(card, exceptions) }
+    def image_source(card, exception)
+      return exception["imagem"] if exception["imagem"].is_a?(Integer)
+      return unless exception["imagem"]
+
+      exception["motivo"] == "usar_oficial" ? exception["codigo"] : card["passcode"]
     end
 
-    def new_image_code(card) = NEW_IMAGES + card["passcode"]
-    def new_image_codes(seeds) = new_cards(seeds).map { |card| new_image_code(card) }
-
-    def yugipedia_cards(seeds)
+    def pictures(seeds)
+      prints = YAML.safe_load_file(File.join(seeds, "imagens_da_epoca.yml"))
       each_code(seeds) do |card, exceptions|
-        exception = exceptions[key(card)]
-        next unless yugipedia?(card, exceptions)
-
-        { code: exception["codigo"], name: card["nome"], source: card["fonte"], kind: exception["imagem"],
-          errata: exception["fonte_texto"], text: exception["texto"] }.compact
+        exception = exceptions[key(card)] || { "imagem" => true }
+        source = exception["imagem"] == "epoca" ? prints.fetch(card["nome"]) : image_source(card, exception)
+        source && [ image_code(card, exceptions), Pictures.url(source) ]
       end
     end
 
-    def yugipedia?(card, exceptions) = FROM_YUGIPEDIA.include?(exceptions.dig(key(card), "imagem"))
+    def new_image_code(card) = Pictures::NEW + card["passcode"]
+    def new_pictures(seeds) = new_cards(seeds).map { |card| [ new_image_code(card), Pictures.url(card["passcode"]) ] }
 
     def each_code(seeds)
       exceptions = exceptions(seeds)

@@ -73,11 +73,9 @@ module GameData
         "#   usar_oficial: carta do anime sem script; usa a carta impressa depois, de mesmo nome;",
         "#   tirar_do_pool: carta do anime sem script nenhum; fica fora até ganhar um script;",
         "#   sem_script: carta oficial sem script na engine.",
-        "# imagem: a carta mostra o mesmo texto da descrição. true (a do YGOPRODeck), false (nenhuma),",
-        "#   o código da impressão oficial (a mesma carta), \"epoca\" (a impressão em inglês do set",
-        "#   do texto da época), \"tela\" (a carta como aparece no jogo de referência; a impressão",
-        "#   de mesmo nome tem outro texto) ou \"yugipedia\" (a impressão promocional ou a tela).",
-        "#   O workflow das imagens busca e recorta as três últimas na Yugipedia.",
+        "# imagem: true (a do YGOPRODeck pelo passcode), false (nenhuma), o código da imagem no",
+        "#   YGOPRODeck (na carta do anime, a impressão de mesmo nome, se houver, ou a dela) ou",
+        "#   \"epoca\" (a impressão que diz o mesmo que o texto da época: imagens_da_epoca.yml).",
         "# Gerado por `bin/rails dados:cobertura`: não edite à mão.",
         "resumo: #{flow(summary)}", "excecoes:", *exceptions.map { |entry| "  - #{flow(with_era_text(entry))}" } ].join("\n") + "\n"
     end
@@ -110,7 +108,7 @@ module GameData
     def anime(card)
       name = card["nome"]
       row = [ "#{name} (VG)", name, "#{name} (Anime)" ].lazy.filter_map { |candidate| unofficial(candidate) }.first
-      return entry(card, row[:id], "anime", image: anime_image(name), script: row[:name]) if row
+      return entry(card, row[:id], "anime", image: printed_image(name) || row[:id], script: row[:name]) if row
 
       printed = printed_code(card)
       return entry(card, printed, "usar_oficial", image: @images.include?(printed)) if printed
@@ -118,10 +116,7 @@ module GameData
       entry(card, nil, "tirar_do_pool", image: false)
     end
 
-    def anime_image(name)
-      printed = @by_name[[ false, name.downcase ]]&.any? { |row| @images.include?(row[:id]) }
-      printed ? "tela" : "yugipedia"
-    end
+    def printed_image(name) = @by_name[[ false, name.downcase ]]&.pluck(:id)&.find { |id| @images.include?(id) }
 
     def printed_code(card)
       code = card["passcode_oficial"]

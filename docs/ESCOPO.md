@@ -98,7 +98,7 @@
 ### 3.2 Cartas e coleção
 - O pool é exatamente o do jogo de referência, com cartas originais do anime e Sincro (sem Sincro Sombrio).
 - O texto de cada carta é o da época (pré-errata) quando existir. Em português, vale a tradução oficial; sem ela, a nossa, com o aviso de que não é oficial (ADR 0014). A interface é em português.
-- Imagens: YGOPRODeck, baixadas uma vez e hospedadas por nós, em WebP com 3 tamanhos. Toda carta tem imagem (GXP-142): a imagem traz sempre o mesmo texto da descrição (GXP-240): a carta pré-errata usa a impressão da época e a do anime usa a impressão promocional ou a carta recortada da tela do jogo de referência, nunca uma impressão oficial de mesmo nome com outro texto. Enquanto a imagem chega, ou se o pedido falha, aparece o verso da carta, nunca um quadro vazio. O verso é a imagem real do verso das cartas, baixada uma vez da Yugipedia e hospedada junto com as imagens, em WebP com 3 tamanhos (GXP-276).
+- Imagens: YGOPRODeck, baixadas uma vez e hospedadas por nós, em WebP com 3 tamanhos. Toda carta tem imagem (GXP-142): a carta pré-errata usa a melhor impressão em inglês que diz o mesmo que o texto da época, e a do anime usa a impressão de mesmo nome, se houver, ou a carta montada que o YGOPRODeck tem (GXP-340). A tela do jogo de referência não é mais usada; a descrição na tela é sempre a do efeito que roda. Enquanto a imagem chega, ou se o pedido falha, aparece o verso da carta, nunca um quadro vazio. O verso é a imagem real do verso das cartas, baixada uma vez da Yugipedia e hospedada junto com as imagens, em WebP com 3 tamanhos (GXP-276).
 - Coleção: quantidade por carta, % total e por pacote (essa % é condição de desbloqueio na loja).
 - Conta nova recebe o **deck inicial do jogo de referência**.
 

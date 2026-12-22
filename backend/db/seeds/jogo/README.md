@@ -27,6 +27,8 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
+| `imagens_da_epoca.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata mostra (escrito à mão) | — |
+| `correcoes_do_portugues.yml` | o que é acertado no texto oficial em português: termo em inglês, grafia antiga e erro de digitação (escrito à mão) | — |
 
 Os itens 9 (Destiny Draw) e 10 (PV do Tag) estão no ADR 0001.
 
@@ -107,8 +109,8 @@ não tem script) e a imagem do YGOPRODeck. Em 14/12/2026:
   5 não têm script e usam a carta que o OCG imprimiu depois (`passcode_oficial` no
   `cartas.yml`), e o jogador vê os dados dela (`impressao`); **12 ficam fora do pool** até
   alguém escrever o script.
-- As cartas do anime não têm imagem no YGOPRODeck: mostram só o texto (escopo, 3.2). As 5
-  que usam a carta impressa depois mostram a imagem dela.
+- Toda carta tem imagem: a do anime usa a da impressão de mesmo nome ou a que o YGOPRODeck
+  montou, e a pré-errata, a impressão de `imagens_da_epoca.yml` (ADR 0006, item 9).
 
 ## O que não veio da fonte (respostas do Pedro ao Anexo C, 07/11/2026)
 

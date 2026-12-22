@@ -2,14 +2,25 @@ require "test_helper"
 require "open3"
 
 describe "bin/image-codes" do
-  it "lê o texto da época fora do Rails, como no workflow das imagens" do
-    script = <<~RUBY
-      require_relative "lib/game_data/wikitext"
-      print GameData::Wikitext.errata_versions("== English ==\\n| lore1 = Old text.\\n| cap1 = [[MRD-069]]\\n").first[:texto]
-    RUBY
-    output, status = Open3.capture2e("ruby", "-e", script, chdir: Rails.root.to_s)
+  def list(*options) = Open3.capture2e("bundle", "exec", "bin/image-codes", *options, chdir: Rails.root.to_s)
+
+  it "lista, fora do Rails, o número e o endereço da imagem de cada carta, ficha e carta citada, sem repetir" do
+    output, status = list
+    codes = output.lines.map { |line| line.split("\t").first.to_i }
 
     _(status.success?).must_equal true, output
-    _(output).must_equal "Old text."
+    _(output.lines.reject { |line| line.match?(%r{\A\d+\thttps://(images\.ygoprodeck|img\.yugipedia)\.com/\S+\.(jpg|png)\n\z}) }).must_be_empty
+    _(codes.uniq.size).must_equal codes.size
+    _(codes).must_include 73915052
+    _(codes.max).must_be :<, GameData::Pictures::NEW
+  end
+
+  it "lista à parte as imagens das cartas novas, que ficam no outro site" do
+    output, status = list("--novas")
+    codes = output.lines.map { |line| line.split("\t").first.to_i }
+
+    _(status.success?).must_equal true, output
+    _(codes.size).must_equal GameData::Pool.new_cards(Rails.root.join("db/seeds/jogo")).size
+    _(codes.min).must_be :>, GameData::Pictures::NEW
   end
 end

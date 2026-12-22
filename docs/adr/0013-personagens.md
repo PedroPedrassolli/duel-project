@@ -83,7 +83,10 @@ aqui deve ser possível vencer."
    `character` preenchido. Depois de cada resposta, o jogo responde sozinho tudo o que é do
    computador até a pergunta voltar para o jogador. Se a engine recusar a jogada dele, ele
    tenta ao acaso (até 50 vezes); se nada valer, desiste e o jogador vence (não deveria
-   acontecer; fica no log).
+   acontecer; fica no log). O mesmo vale se ele der 500 respostas num pedido só (GXP-341; o
+   máximo visto nos robôs foi 28), para uma jogada repetida nunca prender o servidor. Cada
+   monstro dele tenta atacar até 5 vezes por turno: o ataque com custo recusado volta a ser
+   oferecido, e ele repetia para sempre.
 9. **Começar o duelo** (`POST /api/characters/:id/duels`, com um deck do jogador): só com o
    personagem liberado, sem outro duelo em andamento e fora de sala (quem duela contra
    personagem também não entra em sala). Quem começa é sorteado. **Sem relógio**: contra o

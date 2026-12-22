@@ -11,6 +11,7 @@ module Duel
     LOG_ERROR = 0
     MAX_ERRORS = 20
 
+    GROUP_SEARCH_SCRIPT = File.binread(File.join(__dir__, "group_search.lua")).freeze
     DESTINY_DRAW_SCRIPT = File.binread(File.join(__dir__, "destiny_draw.lua")).freeze
     DESTINY_DRAW_LP = 4000
     SHUFFLE_DECKS = "for team = 0, 1 do pcall(Duel.ShuffleDeck, team) end".freeze
@@ -83,6 +84,7 @@ module Duel
       ObjectSpace.define_finalizer(self, self.class.finalizer(@handle))
       as_current do
         %w[constant.lua utility.lua].each { |name| load_base_script(name) }
+        load_script(GROUP_SEARCH_SCRIPT, "group_search.lua")
         add_cards
         load_destiny_draw if @destiny_draw
         Native.start_duel(@handle)

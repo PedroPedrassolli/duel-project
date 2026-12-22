@@ -163,6 +163,18 @@ class Bots::PlayerTest < ActiveSupport::TestCase
     end
   end
 
+  it "deixa de insistir no ataque que não sai, passa para o próximo atacante e zera a conta no turno seguinte" do
+    player = bot
+    mine = side(0, monsters: [ monster(DARK_MAGICIAN, atk: 2500), monster(MYSTIC_TOMATO, atk: 1400) ])
+    attackers = [ card(DARK_MAGICIAN, location: 0x04), card(MYSTIC_TOMATO, location: 0x04, sequence: 1) ]
+    choose = ->(turn) { player.choose(table(battle(attackable: attackers), mine:, phase: "battle", turn:)) }
+
+    attacks = Array.new(Bots::Player::MAX_ATTACKS * 2) { choose.call(1) }
+    _(attacks.pluck(:index).tally).must_equal({ 0 => 5, 1 => 5 })
+    _(choose.call(1)).must_equal({ command: "main2" })
+    _(choose.call(3)).must_equal({ command: "attack", index: 0 })
+  end
+
   describe "nas escolhas de carta" do
     let(:mine) { side(0, monsters: [ monster(GEMINI_ELF, atk: 1900), monster(STONE, atk: 1300) ]) }
     let(:theirs) { side(1, monsters: [ monster(DARK_MAGICIAN, atk: 2500), { face_down: true, defense: true } ]) }

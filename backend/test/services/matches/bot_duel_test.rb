@@ -19,6 +19,12 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
 
   def engine_code(name) = NEW_CARDS[name] || GameData::Pool.engine_code(CARDS.fetch(name), EXCEPTIONS)
 
+  def fill_catalog
+    rows = ALL_CARDS.map { |card| { engine_code: engine_code(card["nome"]), name: card["nome"], card_type: "Monster", source_page: 1 } }
+    Card.insert_all!(rows.uniq { |row| row[:engine_code] })
+    Catalog::Snapshot.reset!
+  end
+
   def starter_deck(random) = { main: STARTER.shuffle(random:), extra: [], destiny: [] }
 
   def mixed_deck(random)
@@ -71,8 +77,15 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
     end
   end
 
+  it "termina o duelo mesmo com um monstro que cobra um tributo a cada ataque" do
+    bot_deck = { main: [ engine_code("Panther Warrior") ] * 40, extra: [], destiny: [] }
+
+    play(7, character: "yugi", bot_team: 0, bot_deck:)
+  end
+
   it "robôs com cartas sorteadas de todas as épocas terminam o duelo, contra os personagens e contra outro sorteio" do
     Bots::Rehearsal.any_instance.stubs(:late?).returns(true)
+    fill_catalog
     first = Integer(ENV.fetch("SEMENTE", 1))
     problems = Array.new(Integer(ENV.fetch("DUELOS", 4))) { |index| first + index }.filter_map do |seed|
       random = Random.new(seed)
@@ -86,6 +99,8 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
     end
 
     assert_empty problems
+  ensure
+    Catalog::Snapshot.reset!
   end
 
   it "o replay refaz o duelo contra o computador até o fim, com os mesmos pontos de vida" do

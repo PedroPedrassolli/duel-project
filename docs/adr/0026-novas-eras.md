@@ -45,7 +45,9 @@ fim, e o jogo continua no ar enquanto isso.
    (`banlist_novas_eras.yml`), a última antes das cartas Link. As de hoje não mudam. Como sempre, ela
    só vale nas salas com banlist, e afrouxa para o deck de cada personagem caber nela.
 12. **Robôs duelam toda noite** (*Robôs da noite*, `robos.yml`): 1.000 duelos com cartas sorteadas de
-   todas as épocas. A chave só abre para todos depois de 7 noites seguidas sem trava.
+   todas as épocas. A chave só abre para todos depois de 7 noites seguidas sem trava. A primeira rodada
+   (22/12/2026) achou 3 duelos com problema, corrigidos no GXP-341: um ataque repetido sem fim, a
+   pergunta de declarar carta sem opção no catálogo e a procura de grupos lenta da engine (ADR 0001).
 
 ## Consequências
 

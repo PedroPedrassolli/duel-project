@@ -112,4 +112,22 @@ class Duel::EngineTest < ActiveSupport::TestCase
   it "carrega as cartas na engine de uma vez e devolve os erros dos scripts" do
     assert_equal [], Duel::Engine.load_errors(DECK)
   end
+
+  it "um passo demorado da engine não segura os outros pedidos do servidor" do
+    slow = <<~LUA
+      local effect = Effect.GlobalEffect()
+      effect:SetType(EFFECT_TYPE_FIELD + EFFECT_TYPE_CONTINUOUS)
+      effect:SetCode(EVENT_PHASE_START + PHASE_DRAW)
+      effect:SetOperation(function() for _ = 1, 40000000 do end end)
+      Duel.RegisterEffect(effect, 0)
+    LUA
+    duel = DuelPuzzle.new([]).start
+    duel.send(:as_current) { duel.send(:load_script, slow, "slow.lua") }
+    turns = 0
+    other = Thread.new { loop { sleep 0.001; turns += 1 } }
+    duel.next_prompt
+    other.kill
+
+    assert_operator turns, :>, 10
+  end
 end

@@ -3,6 +3,7 @@ module Bots
     MISTAKES = { 1 => 0.2, 2 => 0.07, 3 => 0.0 }.freeze
     RESPONDS = { 1 => 0.6, 2 => 0.9, 3 => 1.0 }.freeze
     MAX_ACTIONS = 15
+    MAX_ATTACKS = 5
 
     MONSTER = 0x1
     TRAP = 0x4
@@ -63,6 +64,7 @@ module Bots
       @random = random
       @guesser = RandomPlayer.new(random, codes)
       @activated = Hash.new(0)
+      @attacks = Hash.new(0)
     end
 
     def choose(view)
@@ -85,6 +87,7 @@ module Bots
       @turn = turn
       @actions = 0
       @activated.clear
+      @attacks.clear
     end
 
     def select_idlecmd(prompt)
@@ -176,6 +179,7 @@ module Bots
       attack = prompt[:attackable].each_index.filter_map { |i| plan_attack(prompt[:attackable][i], i) }.max_by(&:last)
       if attack
         @target = attack[1]
+        @attacks[prompt[:attackable][attack.first][:sequence]] += 1
         return { command: "attack", index: attack.first }
       end
       return { command: "main2" } if prompt[:to_m2]
@@ -185,6 +189,8 @@ module Bots
     end
 
     def plan_attack(attacker, index)
+      return if @attacks[attacker[:sequence]] >= MAX_ATTACKS
+
       power = mine[:monsters][attacker[:sequence]]&.dig(:atk).to_i
       targets = theirs[:monsters].each_with_index.filter_map { |card, sequence| [ sequence, card ] if card }
       return [ index, nil, power ] if targets.empty?

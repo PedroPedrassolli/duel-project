@@ -64,7 +64,7 @@ module Duel
     attach_function :destroy_duel, :OCG_DestroyDuel, [ :pointer ], :void
     attach_function :new_card, :OCG_DuelNewCard, [ :pointer, NewCardInfo.by_ref ], :void
     attach_function :start_duel, :OCG_StartDuel, [ :pointer ], :void
-    attach_function :process, :OCG_DuelProcess, [ :pointer ], :int
+    attach_function :process, :OCG_DuelProcess, [ :pointer ], :int, blocking: true
     attach_function :get_message, :OCG_DuelGetMessage, [ :pointer, :pointer ], :pointer
     attach_function :set_response, :OCG_DuelSetResponse, [ :pointer, :buffer_in, :uint32 ], :void
     attach_function :load_script, :OCG_LoadScript, [ :pointer, :buffer_in, :uint32, :string ], :int

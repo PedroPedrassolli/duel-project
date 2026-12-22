@@ -24,6 +24,7 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert(match.responses.all? { |response| response.bytes == Matches::Game::PASS })
   end
 
+  PANTHER_WARRIOR = 42_035_044
   CHAMBERLAIN = 44_430_454
 
   it "com 'sempre perguntar', a corrente sem opção vira pergunta para aquele jogador" do
@@ -401,9 +402,9 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal first[:sides][0][:hand].size, second[:sides][0][:hand].count { |card| card[:hidden] }
   end
 
-  def bot_match
+  def bot_match(character: "chumley", deck: [ CHAMBERLAIN ] * 40)
     match = Match.create!(mode: "1x1", banlist: false, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current)
-    match.players.create!(team: 0, seat: 0, character: "chumley", deck: { main: [ CHAMBERLAIN ] * 40, extra: [] })
+    match.players.create!(team: 0, seat: 0, character:, deck: { main: deck, extra: [] })
     match.players.create!(team: 1, seat: 1, deck: { main: [ CHAMBERLAIN ] * 40, extra: [] })
     match
   end
@@ -467,5 +468,17 @@ class Matches::GameTest < ActiveSupport::TestCase
     Matches::Game.new(match).start!
 
     assert_equal [ "finished", 1, "surrender", nil ], [ match.status, match.winner_team, match.finish_reason, match.prompt ]
+  end
+
+  it "o computador que repete a mesma jogada sem fim desiste, e o pedido do jogador não fica preso" do
+    stub_const(Matches::Game, :BOT_ANSWERS, 60) do
+      Bots::Player.any_instance.stubs(:plan_attack).returns([ 0, nil, 1 ])
+      match = bot_match(character: "yugi", deck: [ PANTHER_WARRIOR ] * 40)
+      game = Matches::Game.new(match)
+      game.start!
+      game.respond!(1, { command: "end" })
+
+      assert_equal [ "finished", 1, "surrender" ], [ match.status, match.winner_team, match.finish_reason ]
+    end
   end
 end

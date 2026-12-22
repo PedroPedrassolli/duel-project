@@ -8,7 +8,7 @@ module Decks
       { era: newest(deck.deck_cards.map { |row| row.card.era }) }
     end
 
-    def of_codes(codes) = newest(Card.where(engine_code: codes).distinct.pluck(:era)) || Card::ERAS.first
+    def of_codes(codes) = newest(Card.eras(codes).values) || Card::ERAS.first
 
     def newest(eras) = eras.max_by { |era| Card::ERAS.index(era) }
 

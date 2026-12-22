@@ -9,6 +9,8 @@ class Card < ApplicationRecord
   has_many :banlist_entries, dependent: :destroy
   has_many :converter_group_cards, dependent: :destroy
 
+  def self.eras(codes) = where(engine_code: codes.uniq).pluck(:engine_code, :era).to_h
+
   def title = name_pt || name
   def summary = { id:, name:, name_pt:, image: image_code }.compact
 end

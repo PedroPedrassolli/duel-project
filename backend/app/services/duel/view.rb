@@ -10,9 +10,10 @@ module Duel
     PENDULUM = 0x1000000
     ZONES = { Query::MONSTERS => "monsters", Query::SPELLS => "spells" }.freeze
 
-    def initialize(engine, viewer)
+    def initialize(engine, viewer, catalog: Catalog::Snapshot.current)
       @engine = engine
       @viewer = viewer
+      @catalog = catalog
     end
 
     def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [], hints: [])
@@ -36,8 +37,7 @@ module Duel
     def engine_cards(view)
       codes = Set.new
       collect_codes(view, codes)
-      known = Catalog::Snapshot.current.codes
-      codes.reject { |code| code.zero? || known.include?(code) }.filter_map { |code| CardSummary.call(code) }
+      codes.reject { |code| code.zero? || @catalog.codes.include?(code) }.filter_map { |code| CardSummary.call(code) }
            .index_by { |card| card[:code] }
     end
 

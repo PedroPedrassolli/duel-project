@@ -78,7 +78,7 @@ module Economy
     def deck_era(player, character)
       return character.era if character.era == Card::ERAS.first
 
-      Decks::Era.of_codes(player.deck.values_at("main", "extra").flatten.compact)
+      Decks::Era.of_codes(player.codes)
     end
 
     def today = Time.current.in_time_zone(ZONE).all_day

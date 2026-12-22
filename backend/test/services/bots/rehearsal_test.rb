@@ -25,6 +25,19 @@ class Bots::RehearsalTest < ActiveSupport::TestCase
     assert_empty rehearsal.best_steps(deadline: later(-1))
   end
 
+  it "de vários ensaios, fica com o que deixou a mesa melhor" do
+    results = [ 3, 9, 5 ].map { |score| Bots::Rehearsal::Result.new(score:, steps: [ score ]) }
+    session.stubs(:rehearse).returns(*results)
+
+    assert_equal [ 9 ], rehearsal.best_steps(deadline: later(60))
+  end
+
+  it "jogada que não melhora a mesa não vale a pena: melhor ficar como está" do
+    Bots::TableScore.stubs(:call).returns(1000)
+
+    assert_empty rehearsal.best_steps(deadline: later(60))
+  end
+
   it "para o ensaio quando a engine não aceita nenhuma resposta" do
     Bots::EagerPlayer.any_instance.stubs(:choose).returns({ command: "voar" })
 

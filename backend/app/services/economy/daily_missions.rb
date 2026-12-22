@@ -51,10 +51,12 @@ module Economy
       when "duelos" then duels.size
       when "vitorias" then duels.count { |duel| duel[:win] }
       when "vitorias_contra_personagens" then duels.count { |duel| duel[:win] && duel[:character] }
-      when "vitorias_contra_epoca_mais_nova" then duels.count { |duel| duel[:win] && EraWin.of(duel[:player].match, duel[:player]).newer_rival? }
+      when "vitorias_contra_epoca_mais_nova" then duels.count { |duel| duel[:win] && EraWin.of(duel[:player], eras:).newer_rival? }
       else duels.sum { |duel| duel[:counters][goal].to_i }
       end
     end
+
+    def eras = @eras ||= Card.eras(duels.flat_map { |duel| duel[:player].codes })
 
     def duels
       @duels ||= MatchPlayer.where(user_id: @user.id).joins(:match).includes(match: :players)

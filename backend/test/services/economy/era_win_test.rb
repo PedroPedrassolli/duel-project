@@ -32,7 +32,7 @@ class Economy::EraWinTest < ActiveSupport::TestCase
     Card.create!(engine_code: 2, name: "New", source_revision: 1, era: "zexal")
     match = Match.create!(mode: "1x1", banlist: false, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current, turn: 4)
     match.players.create!(team: 1, seat: 1, deck: {}, character: "yuya")
-    copies = ->(deck) { Economy::EraWin.of(match, match.players.create!(team: 0, seat: 0, deck:)) }
+    copies = ->(deck) { Economy::EraWin.of(match.players.create!(team: 0, seat: 0, deck:)) }
 
     mixed = copies.call({ main: [ 1, 1, 2, 2, 2 ], extra: [ 2 ] })
     assert_equal [ "zexal", true ], [ mixed.deck_era, mixed.newer_rival? ]

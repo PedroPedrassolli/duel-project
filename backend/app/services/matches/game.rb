@@ -74,10 +74,14 @@ module Matches
     def view(team)
       state = @match.slice(:turn, :turn_team, :phase, :prompt_team).symbolize_keys
       state.merge!(prompt: @match.prompt&.deep_symbolize_keys, events: events, chain: chain, hints: hints)
-      @session.with_engine { |engine| Duel::View.new(engine, team).to_h(**state) }
+      @session.with_engine { |engine| duel_view(engine, team).to_h(**state) }
     end
 
     private
+
+    def duel_view(engine, team) = Duel::View.new(engine, team, catalog:)
+
+    def catalog = @catalog ||= Catalog::Snapshot.current(upcoming: @match.new_eras?)
 
     def settle(messages)
       frames = Frames.new if @match.bot
@@ -184,7 +188,7 @@ module Matches
     def frame(team, step, count)
       state = @match.slice(:turn, :turn_team, :phase).symbolize_keys
       view = @session.with_engine do |engine|
-        Duel::View.new(engine, team).to_h(**state, prompt: nil, prompt_team: nil, events: events.last(count), chain:, hints:)
+        duel_view(engine, team).to_h(**state, prompt: nil, prompt_team: nil, events: events.last(count), chain:, hints:)
       end
       { step:, view: }
     end

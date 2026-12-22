@@ -576,6 +576,10 @@ button.pile {
   pointer-events: none;
 }
 
+.token ~ .card-level {
+  top: -0.3rem;
+}
+
 .detail-now {
   display: grid;
   gap: 0.35rem;

@@ -42,7 +42,7 @@ module Economy
       ruled = missions.select { |mission| mission["regra"] }
       return if ruled.empty?
 
-      win = EraWin.of(match, match.players.find { |player| player.user_id == @user.id })
+      win = EraWin.of(match.players.find { |player| player.user_id == @user.id })
       reached = ruled.select { |mission| win.fits?(mission["regra"]) }.pluck("id")
       record.update!(mission_counts: record.mission_counts.merge(reached.index_with { |id| rule_count(id) + 1 }))
     end

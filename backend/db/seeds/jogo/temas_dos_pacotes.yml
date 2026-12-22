@@ -1,0 +1,75 @@
+# Os temas dos pacotes que entram depois do jogo de referência (ADR 0026). Escrito à mão.
+# A ordem importa: cada carta fica no primeiro pacote em que cabe.
+#   era       a aba da loja;
+#   faixa     basico (sempre aberto), tema (abre com 50% de um pacote anterior) ou topo (abre
+#             vencendo o dono). A faixa e a era dão o preço (GameData::NewPacks);
+#   temas     as famílias de cartas (o campo series do yaml-yugi);
+#   racas     os Tipos dos monstros que não são de família nenhuma;
+#   tipo      nos básicos, só monstros (Monster), magias (Spell) ou armadilhas (Trap);
+#   eras      de quais épocas vêm as cartas, quando não é só a do pacote;
+#   partes    em quantos pacotes dividir, por ordem de lançamento da carta;
+#   dono      o personagem (o id do novos_personagens.yml) que abre um pacote do topo.
+# Mudou alguma coisa? Rode `bin/rails "dados:novos_pacotes[/caminho/yaml-yugi/data/cards]"`.
+- { nome: "Lendas de Volta", era: "arcv", faixa: "tema", eras: ["5ds", "zexal", "arcv"], temas: ["Blue-Eyes", "with Eyes of Blue", "Red-Eyes", "Dark Magician", "Magician Girl", "Toon", "Magnet Warrior", "Magnet", "Kuriboh", "Harpie", "Exodia", "Exodius", "Gaia", "Buster Blader", "Destruction Sword", "Dragon Slayer"] }
+- { nome: "Heróis sem Fim", era: "arcv", faixa: "tema", eras: ["5ds", "zexal", "arcv"], temas: ["HERO", "Neos", "Neo-Spacian", "Cyber", "Ancient Gear"] }
+- { nome: "Reunião da Academia", era: "5ds", faixa: "tema", eras: ["5ds", "zexal", "arcv"], partes: 2, temas: ["Gladiator Beast", "Gladiator", "Six Samurai", "Shien", "Ojama", "Dark World", "Gravekeeper's", "Lightsworn", "Crystal Beast", "Amazoness", "Alien", "Machina", "D.D.", "Fortune Lady", "Cloudian", "Volcanic", "Batteryman", "Vampire", "Goblin", "Penguin", "Frog"] }
+- { nome: "Sucata e Estrelas", era: "5ds", faixa: "topo", dono: "yusei", temas: ["Junk", "Synchron", "Stardust", "Majestic", "Signer Dragon", "Synchro", "/Assault Mode", "Duel Dragon", "Warrior", "Turbo"] }
+- { nome: "Trono Escarlate", era: "5ds", faixa: "topo", dono: "jack", temas: ["Red Dragon Archfiend", "Resonator", "Archfiend", "King", "Malefic", "Chaos"], racas: ["Fiend"] }
+- { nome: "Penas Negras", era: "5ds", faixa: "topo", dono: "crow", temas: ["Blackwing", "Mist Valley", "Cyclone"], racas: ["Winged Beast"] }
+- { nome: "Jardim de Espinhos", era: "5ds", faixa: "topo", dono: "akiza", temas: ["Rose", "Fleur", "Tiki"], racas: ["Plant", "Fairy"] }
+- { nome: "Imortais da Terra", era: "5ds", faixa: "topo", dono: "kalin", temas: ["Earthbound", "Inca", "Infernity", "Reptilianne", "Spider", "Underworld"] }
+- { nome: "Imperadores de Aço", era: "5ds", faixa: "tema", temas: ["Meklord", "T.G.", "Genex", "Reactor"] }
+- { nome: "Deuses do Norte", era: "5ds", faixa: "tema", temas: ["Nordic", "Aesir", "Fabled", "Darklord"] }
+- { nome: "Voz da Floresta", era: "5ds", faixa: "tema", temas: ["Naturia", "Ape", "Unicorn"], racas: ["Insect", "Beast"] }
+- { nome: "Curto-Circuito", era: "5ds", faixa: "tema", temas: ["Watt", "Karakuri", "Morphtronic", "Symphonic Warrior"], racas: ["Thunder"] }
+- { nome: "Núcleo de Pedra", era: "5ds", faixa: "tema", temas: ["Koa'ki Meiru", "Gem-", "Legendary Planet"], racas: ["Rock"] }
+- { nome: "Barreira de Gelo", era: "5ds", faixa: "tema", temas: ["Ice Barrier", "Gishki", "Gusto", "Aquamirror", "Shark"], racas: ["Aqua", "Sea Serpent", "Fish"] }
+- { nome: "Lâminas Cruzadas", era: "5ds", faixa: "tema", temas: ["Saber", "Scrap", "Ninja"], racas: ["Beast-Warrior", "Warrior"] }
+- { nome: "Asas e Presas", era: "5ds", faixa: "tema", temas: ["Dragunity", "Jurrac", "Flamvell", "Laval"], racas: ["Dinosaur", "Pyro"] }
+- { nome: "Invasão dos Vermes", era: "5ds", faixa: "tema", temas: ["Worm", "Ally of Justice", "Vylon", "lswarm", "Infestation"], racas: ["Reptile"] }
+- { nome: "Mentes e Magia", era: "5ds", faixa: "tema", temas: ["Endymion", "Prophecy"], racas: ["Spellcaster", "Psychic", "Zombie"] }
+- { nome: "Primeira Marcha", era: "5ds", faixa: "basico", partes: 2, tipo: "Monster" }
+- { nome: "Magias da Cidade", era: "5ds", faixa: "basico", partes: 2, tipo: "Spell" }
+- { nome: "Armadilhas da Cidade", era: "5ds", faixa: "basico", partes: 2, tipo: "Trap" }
+- { nome: "Números da Esperança", era: "zexal", faixa: "topo", dono: "yuma", temas: ["Utopia", "Utopic", "ZW -", "Gagaga", "Gogogo", "Dododo", "Zubaba", "Rank-Up-Magic", "Overlay"] }
+- { nome: "Olhos da Galáxia", era: "zexal", faixa: "topo", dono: "kite", temas: ["Galaxy", "Photon", "Tachyon", "Lightray"] }
+- { nome: "Mar Fundo", era: "zexal", faixa: "topo", dono: "shark", temas: ["Shark", "Mermail", "Atlantean", "Void Sea", "Number C10X", "Number 10X"], racas: ["Sea Serpent"] }
+- { nome: "Fios de Marionete", era: "zexal", faixa: "topo", dono: "quattro", temas: ["Puppet", "Heraldic", "Heraldry", "Chronomaly"] }
+- { nome: "Fim dos Números", era: "zexal", faixa: "tema", temas: ["Number"] }
+- { nome: "Evolução", era: "zexal", faixa: "tema", temas: ["Evol", "Evo-", "Hieratic", "Dragon Ruler"], racas: ["Dinosaur"] }
+- { nome: "Fogo de Artes", era: "zexal", faixa: "tema", temas: ["Fire Fist", "Fire Formation", "Hazy", "Fire King", "Laval"], racas: ["Beast-Warrior", "Pyro"] }
+- { nome: "Casa Mal-Assombrada", era: "zexal", faixa: "tema", temas: ["Ghostrick", "Archfiend", "Umbral Horror", "Malicevorous"], racas: ["Zombie", "Fiend"] }
+- { nome: "Livros da Profecia", era: "zexal", faixa: "tema", temas: ["Prophecy", "Spellbook", "Madolche"], racas: ["Spellcaster"] }
+- { nome: "Corda e Engrenagem", era: "zexal", faixa: "tema", temas: ["Wind-Up", "Geargia", "Train", "Bounzer", "Phantom Beast"], racas: ["Machine"] }
+- { nome: "Estrelas do Oriente", era: "zexal", faixa: "tema", temas: ["Bujin", "Constellar", "Star Seraph"], racas: ["Fairy"] }
+- { nome: "Enxame Sombrio", era: "zexal", faixa: "tema", temas: ["lswarm", "Inzektor", "Infestation"], racas: ["Insect", "Reptile"] }
+- { nome: "Bosque e Correnteza", era: "zexal", faixa: "tema", temas: ["Sylvan", "Sparrow Family", "Snow"], racas: ["Plant", "Beast", "Winged Beast", "Fish", "Aqua"] }
+- { nome: "Ringue de Cavaleiros", era: "zexal", faixa: "tema", temas: ["Noble Knight", "Noble Arms", "Battlin' Boxer", "Heroic"], racas: ["Warrior"] }
+- { nome: "Guerra dos Terminais", era: "zexal", faixa: "tema", temas: ["Gishki", "Gusto", "Gem-", "Vylon", "Artifact", "Ninja", "Ninjitsu Art"] }
+- { nome: "Além da Classe", era: "zexal", faixa: "tema", temas: ["CXyz", "Xyz", "Duel Dragon"], racas: ["Dragon"] }
+- { nome: "Primeiras Classes", era: "zexal", faixa: "basico", partes: 3, tipo: "Monster" }
+- { nome: "Magias de Heartland", era: "zexal", faixa: "basico", partes: 2, tipo: "Spell" }
+- { nome: "Armadilhas de Heartland", era: "zexal", faixa: "basico", partes: 2, tipo: "Trap" }
+- { nome: "Cartas Perdidas", era: "gx", faixa: "basico", partes: 2 }
+- { nome: "Que Comece o Show", era: "arcv", faixa: "topo", dono: "yuya", partes: 2, temas: ["Performapal", "Odd-Eyes", "Performage", "Pendulum Dragon", "Magician"] }
+- { nome: "Contratos Sombrios", era: "arcv", faixa: "topo", dono: "declan", temas: ["D/D", "Dark Contract", "Abyss Actor", "Abyss Script"] }
+- { nome: "Falcões em Formação", era: "arcv", faixa: "topo", dono: "shay", temas: ["Raidraptor", "Phantom Knights"] }
+- { nome: "Vento Veloz", era: "arcv", faixa: "topo", dono: "yugo", temas: ["Speedroid", "roid", "Windwitch", "Superheavy Samurai"] }
+- { nome: "Fusão Voraz", era: "arcv", faixa: "topo", dono: "yuri", temas: ["Predap", "Frightfur", "Fluffal", "Edge Imp", "Lunalight", "Melodious"] }
+- { nome: "Quatro Dimensões", era: "arcv", faixa: "topo", dono: "leo_akaba", temas: ["Supreme King", "Four Dimensional Dragons", "Resonator", "Archfiend", "Assault Blackwing", "Blackwing", "Stardust", "Synchro", "Cipher", "Galaxy", "Utopic"] }
+- { nome: "Estrelas Vivas", era: "arcv", faixa: "tema", temas: ["tellarknight", "Zefra", "Star Seraph", "Constellar"] }
+- { nome: "Abismo em Chamas", era: "arcv", faixa: "tema", temas: ["Burning Abyss", "Infernoid", "Void", "Darklord"], racas: ["Fiend", "Fairy", "Pyro"] }
+- { nome: "Sombras e Espelhos", era: "arcv", faixa: "tema", temas: ["Shaddoll", "Nekroz", "Prediction Princess", "Prophecy", "Spellbook", "Invoked"], racas: ["Spellcaster"] }
+- { nome: "Lendas do Oriente", era: "arcv", faixa: "tema", temas: ["Yang Zing", "Yosenju", "Shiranui", "Shinobird", "Ninja"], racas: ["Wyrm"] }
+- { nome: "Pêndulo do Tempo", era: "arcv", faixa: "tema", temas: ["Igknight", "Majespecter", "Dinomist", "Dracoslayer", "Vassal", "Amorphage"] }
+- { nome: "Alquimia de Cristal", era: "arcv", faixa: "tema", temas: ["Metalfoes", "Crystron", "Digital Bug", "Graydle", "Aroma"], racas: ["Insect", "Plant", "Reptile", "Aqua", "Fish"] }
+- { nome: "Rito das Feras", era: "arcv", faixa: "tema", temas: ["Ritual Beast", "Zoodiac", "Fire King", "Chemicritter", "Fire Fist"], racas: ["Beast", "Beast-Warrior", "Winged Beast"] }
+- { nome: "Máquinas do Infinito", era: "arcv", faixa: "tema", temas: ["Qli", "PSY-Frame", "Deskbot", "Super Quant"], racas: ["Machine", "Psychic", "Thunder"] }
+- { nome: "Espaço Profundo", era: "arcv", faixa: "tema", temas: ["Kozmo", "Kaiju", "Phantasm Spiral", "Risebell"], racas: ["Dinosaur", "Sea Serpent"] }
+- { nome: "Ruínas Vivas", era: "arcv", faixa: "tema", temas: ["Subterror", "Paleozoic", "Triamid", "Trap Monster"], racas: ["Rock", "Zombie"] }
+- { nome: "Reis e Dragões", era: "arcv", faixa: "tema", temas: ["True Draco", "Monarch", "-Eyes Dragon"], racas: ["Dragon"] }
+- { nome: "Agentes em Campo", era: "arcv", faixa: "tema", temas: ["SPYRAL", "U.A.", "Flower Cardian", "Noble Knight"], racas: ["Warrior"] }
+- { nome: "Cubo do Juízo", era: "arcv", faixa: "tema", temas: ["Cubic", "Number", "Evolving Numbers", "Signature move"] }
+- { nome: "Escalas Abertas", era: "arcv", faixa: "basico", partes: 3, tipo: "Monster" }
+- { nome: "Magias de Maiami", era: "arcv", faixa: "basico", partes: 2, tipo: "Spell" }
+- { nome: "Armadilhas de Maiami", era: "arcv", faixa: "basico", partes: 2, tipo: "Trap" }

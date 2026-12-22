@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -324,11 +324,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_200000) do
     t.integer "price", null: false
     t.integer "cards_per_pack", null: false
     t.jsonb "availability", default: {}, null: false
-    t.integer "source_revision", null: false
+    t.integer "source_revision"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "upcoming", default: false, null: false
+    t.string "era", default: "gx", null: false
     t.index ["name"], name: "index_packs_on_name", unique: true
+    t.check_constraint "era::text = ANY (ARRAY['gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying]::text[])", name: "packs_era_check"
   end
 
   create_table "player_records", force: :cascade do |t|

@@ -1,10 +1,10 @@
-import { ERAS } from "./eras.ts";
+import { ERAS, type EraId } from "./eras.ts";
 
-const ALL = { id: "", name: "Todas", short: "Todas" };
+const ALL = { id: "", name: "Todas", short: "Todas" } as const;
 
 type Props = {
   value: string;
-  onChange: (era: string) => void;
+  onChange: (era: EraId | "") => void;
   notes?: Record<string, string>;
 };
 

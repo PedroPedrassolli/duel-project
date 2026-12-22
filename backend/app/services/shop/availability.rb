@@ -4,20 +4,26 @@ module Shop
     ON_DAY = { "domingo" => "num domingo", "segunda" => "numa segunda", "terca" => "numa terça", "quarta" => "numa quarta",
                "quinta" => "numa quinta", "sexta" => "numa sexta", "sabado" => "num sábado" }.freeze
 
+    ALL_CARDS = "de todas as cartas do jogo".freeze
+    OLD_CARDS = "de todas as cartas de DM e GX".freeze
+
     def self.for(user)
       progress = Collections::Progress.new(user)
       names = Pack.pluck(:id, :name).to_h
       new(level: user.level, day: DAYS[Time.current.wday], total: progress.first_pool,
           packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] },
-          challenges: user.user_challenges.where(number: Economy::Challenges::POSSIBLE).count,
+          pool: NewEras.open_to?(user) ? OLD_CARDS : ALL_CARDS,
+          characters: user.character_wins.pluck(:character), challenges: user.user_challenges.where(number: Economy::Challenges::POSSIBLE).count,
           missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code))
     end
 
-    def initialize(level:, day:, total:, packs:, challenges: 0, missions: [], codes: [])
+    def initialize(level:, day:, total:, packs:, pool: ALL_CARDS, challenges: 0, characters: [], missions: [], codes: [])
       @level = level
       @day = day
       @total = total
       @packs = packs
+      @pool = pool
+      @characters = characters
       @challenges = challenges
       @missions = missions
       @codes = codes
@@ -40,8 +46,9 @@ module Shop
       when "dia" then by_day(rule["dia"], rule["nivel_libera"])
       when "nivel" then by_level(rule["nivel"])
       when "porcentagem_de_pacote" then percent(@packs.fetch(rule["pacote"]), rule["porcentagem"], "das cartas de #{rule['pacote']}")
-      when "porcentagem_do_total" then percent(@total, rule["porcentagem"], "de todas as cartas do jogo")
+      when "porcentagem_do_total" then percent(@total, rule["porcentagem"], @pool)
       when "todos_os_desafios" then all_challenges
+      when "vitoria" then { available: @characters.include?(rule["personagem"]), hint: "vença #{Characters::Roster.name_of(rule['personagem'])}" }
       when "missao" then { available: @missions.include?(rule["missao"]), hint: "conclua a missão #{Economy::Missions.name_of(rule['missao'])}" }
       else { available: @codes.include?(Code.unlock_key(rule["codigo"])), hint: "digite o código secreto na loja" }
       end

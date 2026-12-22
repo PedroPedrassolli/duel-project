@@ -518,6 +518,12 @@
   color: var(--color-muted);
 }
 
+.pack-era {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
 .pack-price {
   color: var(--color-accent);
   font-family: var(--font-title);

@@ -17,9 +17,11 @@ class Api::ShopController < Api::BaseController
     progress = Collections::Progress.new(current_user).packs.index_by { |item| item[:id] }
     ultra = ultra_left
     chances = pack_chances
+    fields = %i[id name price cards_per_pack]
+    fields << :era if NewEras.open_to?(current_user)
     packs = shelf.map do |pack, state|
       counts = progress.fetch(pack.id)
-      pack.slice(:id, :name, :price, :cards_per_pack)
+      pack.slice(*fields)
           .merge(state, new: state[:available] && !seen.include?(pack.id), card_count: counts[:cards], missing: counts[:cards] - counts[:owned],
                         ultra_left: ultra[pack.id], chances: chances.fetch(pack.id, {}))
     end

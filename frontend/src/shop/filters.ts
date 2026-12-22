@@ -1,5 +1,6 @@
 import type { CardSummary, Pack } from "../catalog/api.ts";
 import { displayName, hasName, plain, type Language } from "../catalog/cards.ts";
+import { isEra, type EraId } from "../eras/eras.ts";
 import type { ShopPack } from "./api.ts";
 
 export const PACK_STATUSES = {
@@ -15,9 +16,11 @@ export const PACK_SORTS = {
   faltam: "Mais cartas faltando",
 };
 export const MIN_CARD_SEARCH = 2;
+const ALPHABET = new Intl.Collator("pt-BR");
 
 export type PackFilters = {
   q: string;
+  era: EraId | "";
   status: keyof typeof PACK_STATUSES;
   missing: boolean;
   sort: keyof typeof PACK_SORTS;
@@ -27,19 +30,28 @@ const option = <T extends object>(options: T, value: string | null) =>
   (value !== null && value in options ? value : "") as keyof T;
 
 export function packFilters(params: URLSearchParams): PackFilters {
+  const era = params.get("epoca");
   return {
     q: params.get("busca") ?? "",
+    era: isEra(era) ? era : "",
     status: option(PACK_STATUSES, params.get("situacao")),
     missing: params.get("faltam") === "1",
     sort: option(PACK_SORTS, params.get("ordem")),
   };
 }
 
-export const NO_PACK_FILTERS: PackFilters = { q: "", status: "", missing: false, sort: "" };
+export const NO_PACK_FILTERS: PackFilters = {
+  q: "",
+  era: "",
+  status: "",
+  missing: false,
+  sort: "",
+};
 
 export function packQuery(filters: PackFilters): Record<string, string> {
   return {
     busca: filters.q,
+    epoca: filters.era,
     situacao: filters.status,
     faltam: filters.missing ? "1" : "",
     ordem: filters.sort,
@@ -54,18 +66,14 @@ export function cardsByPack(
 ) {
   const found = new Map<number, string[]>();
   if (plain(typed.trim()).length < MIN_CARD_SEARCH) return found;
-  const names = new Map(
-    cards
-      .filter((card) => hasName(card, typed.trim()))
-      .map((card) => [card.id, displayName(card, language)]),
-  );
+  const matches = cards
+    .filter((card) => hasName(card, typed.trim()))
+    .map((card) => ({ id: card.id, name: displayName(card, language) }))
+    .sort((one, other) => ALPHABET.compare(one.name, other.name));
   for (const pack of packs) {
-    const inPack = (pack.card_ids ?? []).flatMap((id) => names.get(id) ?? []);
-    if (inPack.length > 0)
-      found.set(
-        pack.id,
-        inPack.sort((one, other) => one.localeCompare(other, "pt-BR")),
-      );
+    const inPack = new Set(pack.card_ids);
+    const names = matches.filter((card) => inPack.has(card.id)).map((card) => card.name);
+    if (names.length > 0) found.set(pack.id, names);
   }
   return found;
 }
@@ -94,6 +102,7 @@ export function shownPacks(
   const shown = packs.filter(
     (pack) =>
       (name === "" || plain(pack.name).includes(name) || byCard.has(pack.id)) &&
+      (filters.era === "" || pack.era === undefined || pack.era === filters.era) &&
       SITUATIONS[filters.status](pack, balance) &&
       (!filters.missing || pack.missing > 0),
   );

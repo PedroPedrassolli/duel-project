@@ -92,17 +92,26 @@ module Catalog
 
     def import_packs
       availability = load("disponibilidade.yml")
-      rows = packs.map do |pack|
-        { name: pack["nome"], position: pack["ordem"], price: pack["preco"], cards_per_pack: pack["cartas_por_pacote"],
-          availability: availability.fetch(pack["nome"]), source_revision: pack["fonte"] }
-      end
+      rows = packs.map { |pack| pack_row(pack, availability.fetch(pack["nome"])) } +
+             new_packs.map { |pack| pack_row(pack, pack["regra"]).merge(era: pack["era"], upcoming: true) }
       Pack.upsert_all(rows, unique_by: :name, record_timestamps: true)
       Pack.where.not(name: rows.pluck(:name)).destroy_all
       pack_ids = Pack.pluck(:name, :id).to_h
-      insert(PackCard, packs.flat_map { |pack| pack_card_rows(pack, pack_ids.fetch(pack["nome"])) })
+      insert(PackCard, packs.flat_map { |pack| pack_card_rows(pack, pack_ids.fetch(pack["nome"])) } +
+                       new_packs.flat_map { |pack| new_pack_card_rows(pack, pack_ids.fetch(pack["nome"])) })
     end
 
     def packs = @packs ||= load("pacotes.yml")
+    def new_packs = @new_packs ||= GameData::Pool.new_packs(@directory)
+
+    def pack_row(pack, availability)
+      { name: pack["nome"], position: pack["ordem"], price: pack["preco"], cards_per_pack: pack["cartas_por_pacote"], availability:,
+        source_revision: pack["fonte"], era: "gx", upcoming: false }
+    end
+
+    def new_pack_card_rows(pack, pack_id)
+      pack["cartas"].map { |item| { pack_id:, card_id: @card_ids.fetch(item["passcode"]), rarity: RARITIES.fetch(item["raridade"]) } }
+    end
 
     def pack_card_rows(pack, pack_id)
       contents(pack).filter_map { |item| [ card_id(item), item["raridade"] ] }

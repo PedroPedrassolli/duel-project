@@ -3,6 +3,7 @@ require "test_helper"
 class FixedValuesTest < ActiveSupport::TestCase
   CHECKED = {
     [ "cards", "era" ] => Card::ERAS,
+    [ "packs", "era" ] => Card::ERAS,
     [ "deck_cards", "section" ] => DeckCard::SECTIONS,
     [ "admin_actions", "kind" ] => AdminAction::KINDS,
     [ "users", "age_group" ] => User::AGE_GROUPS,

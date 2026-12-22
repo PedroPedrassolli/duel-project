@@ -6,7 +6,9 @@ import {
   filtersChanged,
   frame,
   imageUrl,
+  levelText,
   matches,
+  pendulumText,
   plain,
   sortCards,
   typeLine,
@@ -199,4 +201,42 @@ test("os filtros vão para o endereço só quando mudam, e voltam iguais", () =>
 test("ordem desconhecida no endereço volta para o padrão", () => {
   const filters = filtersFromQuery(new URLSearchParams("ordem=preco&sentido=para-cima&nivel=4"));
   assert.deepEqual(filters, { ...EMPTY_FILTERS, level: "4" });
+});
+
+const oddEyes: CardSummary = {
+  id: 9,
+  name: "Odd-Eyes Pendulum Dragon",
+  card_type: "Monster",
+  race: "Dragon",
+  monster_types: ["Pendulum", "Effect"],
+  level: 7,
+  scale: 4,
+  era: "arcv",
+};
+const utopia: CardSummary = { ...oddEyes, id: 10, monster_types: ["Xyz", "Effect"], level: 4 };
+
+test("filtra pela época e pela escala de Pêndulo, e as duas ficam no endereço", () => {
+  const filters = { ...EMPTY_FILTERS, era: "arcv", scale: "4" };
+  assert.equal(matches(oddEyes, filters), true);
+  assert.equal(matches({ ...oddEyes, era: "5ds" }, filters), false);
+  assert.equal(matches({ ...oddEyes, scale: 1 }, filters), false);
+  const query = filtersQuery(filters);
+  assert.deepEqual([query.epoca, query.escala], ["arcv", "4"]);
+  assert.deepEqual(filtersFromQuery(new URLSearchParams(query)), filters);
+});
+
+test("Xyz tem Classe, os outros têm Nível; os tipos novos saem em português", () => {
+  assert.equal(levelText(oddEyes), "Nível 7");
+  assert.equal(levelText(utopia), "Classe 4");
+  assert.equal(levelText({ id: 1, name: "Pot of Greed" }), undefined);
+  assert.equal(typeLine(oddEyes), "Dragão / Pêndulo / Efeito");
+  assert.equal(typeLine({ ...utopia, race: "Wyrm" }), "Wyrm / Xyz / Efeito");
+  assert.equal(frame(utopia), "xyz");
+});
+
+test("o texto do Pêndulo segue o idioma, e sem tradução fica o inglês", () => {
+  const detail = { ...oddEyes, pendulum_text: "Scale", pendulum_text_pt: "Escala" };
+  assert.equal(pendulumText(detail, "pt"), "Escala");
+  assert.equal(pendulumText(detail, "en"), "Scale");
+  assert.equal(pendulumText({ ...oddEyes, pendulum_text: "Scale" }, "pt"), "Scale");
 });

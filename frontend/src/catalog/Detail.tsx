@@ -1,6 +1,16 @@
 import { CardImage } from "./CardImage.tsx";
 import type { CardDetail } from "./api.ts";
-import { type Language, cardText, frame, displayName, IMAGE_WIDTHS, typeLine } from "./cards.ts";
+import {
+  type Language,
+  cardText,
+  frame,
+  displayName,
+  IMAGE_WIDTHS,
+  levelText,
+  pendulumText,
+  typeLine,
+} from "./cards.ts";
+import { eraName } from "../eras/eras.ts";
 import { label, ATTRIBUTES, BANLIST, RARITIES } from "./labels.ts";
 import { ExternalLink } from "../ExternalLink.tsx";
 import { Choices } from "./Choices.tsx";
@@ -28,8 +38,10 @@ export function Detail({
         {label(ATTRIBUTES, card.attribute)}
       </li>
     ),
-    monster && card.level !== undefined && <li key="level">★ Nível {card.level}</li>,
+    monster && card.level !== undefined && <li key="level">★ {levelText(card)}</li>,
+    card.scale !== undefined && <li key="scale">◆ Escala {card.scale}</li>,
     type && <li key="type">{type}</li>,
+    card.era && <li key="era">{eraName(card.era)}</li>,
     card.banlist && (
       <li key="banlist" className="detail-banlist">
         {label(BANLIST, card.banlist)}
@@ -39,6 +51,7 @@ export function Detail({
   const { text, note } = pending
     ? { text: pending === "failed" ? "Não deu para carregar o texto." : "Carregando o texto…" }
     : cardText(card, language);
+  const scaleText = pending ? undefined : pendulumText(card, language);
   return (
     <article className={`detail frame-${frame(card)}`}>
       <div key={card.id} className="detail-image-box">
@@ -70,6 +83,13 @@ export function Detail({
           </ul>
         )}
       </div>
+      {scaleText && (
+        <>
+          <h3 className="text-title">Efeito de Pêndulo</h3>
+          <p className="text">{scaleText}</p>
+          <h3 className="text-title">Efeito do monstro</h3>
+        </>
+      )}
       <p className="text">{text}</p>
       {note && <p className="muted">{note}</p>}
       {monster && (

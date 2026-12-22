@@ -3,7 +3,7 @@ module Decks
     SIZES = { "main" => 40..60, "extra" => 0..15 }.freeze
     SECTION_NAMES = { "main" => "Main Deck", "extra" => "Extra Deck" }.freeze
     MAX_COPIES = 3
-    EXTRA_DECK_TYPES = %w[Fusion Synchro].freeze
+    EXTRA_DECK_TYPES = %w[Fusion Synchro Xyz].freeze
 
     def initialize(entries:, cards:, banlist:, collection:)
       @entries = entries

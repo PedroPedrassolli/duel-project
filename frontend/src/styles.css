@@ -22,6 +22,7 @@
   --frame-fusion: #a77be0;
   --frame-ritual: #5b95e8;
   --frame-synchro: #e6e6ee;
+  --frame-xyz: #6f7196;
   --frame-spell: #35b892;
   --frame-trap: #d85a97;
   --frame-token: #a9b0c0;
@@ -1045,6 +1046,10 @@ button[aria-busy="true"] {
 
 .frame-synchro {
   --frame: var(--frame-synchro);
+}
+
+.frame-xyz {
+  --frame: var(--frame-xyz);
 }
 
 .frame-spell {
@@ -4325,4 +4330,80 @@ button.danger {
   font-size: 1.75rem;
   font-weight: 400;
   line-height: 1.1;
+}
+
+@media (width < 40rem) {
+  .catalog-page > .segmented {
+    max-width: none;
+  }
+}
+
+.era-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: none;
+  margin: 0;
+
+  button {
+    padding: 0.35rem 0.25rem;
+    font-family: var(--font-title);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .era-name {
+    display: none;
+  }
+
+  @media (width >= 40rem) {
+    justify-self: start;
+    grid-template-columns: repeat(5, auto);
+    width: fit-content;
+
+    button {
+      padding-inline: 1.1rem;
+    }
+  }
+}
+
+@media (width >= 40rem) {
+  .catalog-page .era-tabs {
+    .era-name {
+      display: inline;
+    }
+
+    .era-short {
+      display: none;
+    }
+  }
+}
+
+.era-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  span {
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  progress {
+    width: 100%;
+  }
+}
+
+.text-title {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }

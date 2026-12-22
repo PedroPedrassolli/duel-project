@@ -7,6 +7,8 @@ const NAMES: [keyof Filters, string][] = [
   ["race", "raca"],
   ["monsterType", "categoria"],
   ["level", "nivel"],
+  ["scale", "escala"],
+  ["era", "epoca"],
   ["atkMin", "atk-min"],
   ["atkMax", "atk-max"],
   ["defMin", "def-min"],

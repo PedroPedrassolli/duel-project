@@ -150,8 +150,10 @@ module Bots
 
     def announce_card(prompt)
       rule = Duel::Declarable.new(prompt[:opcodes])
-      { code: allowed(rule, @codes) || allowed(rule, Catalog::Snapshot.current(upcoming: false).codes.to_a) }
+      { code: allowed(rule, @codes) || allowed(rule, catalog) || allowed(rule, catalog(upcoming: true)) }
     end
+
+    def catalog(upcoming: NewEras.open?) = Catalog::Snapshot.current(upcoming:).codes.to_a
 
     def allowed(rule, codes) = codes.shuffle(random: @random).find { |code| rule.allows?(Duel::Engine.cards.find(code)) }
 

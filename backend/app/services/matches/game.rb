@@ -6,6 +6,7 @@ module Matches
     OPTIONAL_TRIGGERS = ChainRules::OPTIONAL_TRIGGERS
     MAX_EVENTS = 50
     BOT_TRIES = 50
+    BOT_ANSWERS = 500
     SPOT = %i[controller location sequence].freeze
 
     def initialize(match, cache: Duel::Session::CACHE)
@@ -79,6 +80,7 @@ module Matches
     def settle(messages)
       frames = Frames.new if @match.bot
       @bot_moved = false
+      @bot_answers = 0
       loop do
         before = @match.events_count
         prompt = record(messages)
@@ -315,6 +317,8 @@ module Matches
 
     def bot_reply(prompt)
       team = prompt[:player]
+      return bot_gives_up(team, prompt) if (@bot_answers += 1) > BOT_ANSWERS
+
       table = view(team)
       choice = bot(team).choose(table)
       @bot_moved = true

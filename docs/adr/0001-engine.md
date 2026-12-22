@@ -16,15 +16,9 @@ partir do Rails.
 1. **Engine:** `ygopro-core` do edo9300 (a usada pelo EDOPro/Project Ignis), AGPL-3.0, com os
    scripts de carta do **CardScripts** (Project Ignis, AGPL-3.0). É o mesmo ecossistema que já
    tem as versões pré-errata e as cartas do anime.
-2. **Como entra no projeto:** submódulos fixados num commit, em `backend/vendor/engine/`:
-
-   | Submódulo | Commit fixado |
-   | --- | --- |
-   | `ygopro-core` (com a Lua como submódulo dele) | `c2e0b697e031d3560c077c9cd2cc76474969dedf` |
-   | `CardScripts` | `915c6ff63518a04e18d16ee45962d75a8c8be264` |
-   | `BabelCDB` | `5b6b23d9fed8d11983dc8272bff7a21a12cfbf5e` |
-
-   Atualizar é sempre um PR à parte (o Dependabot abre um por mês), que só entra com os
+2. **Como entra no projeto:** três submódulos fixados num commit, em `backend/vendor/engine/`:
+   `ygopro-core` (com a Lua como submódulo dele), `CardScripts` e `BabelCDB`. O commit de cada um
+   é o que `git submodule status` mostra. Atualizar é sempre um PR à parte (o Dependabot abre um por mês), que só entra com os
    testes de contrato passando.
 3. **BabelCDB sem licença:** o repositório do BabelCDB não declara licença, então os dados
    ficam com todos os direitos reservados ao autor. Por isso ele entra **só como submódulo**:
@@ -88,6 +82,18 @@ partir do Rails.
     fica no histórico e o sorteio usa o gerador da engine, então o replay sai igual
     (conferido em teste). Confirmado pelo Pedro em 07/11/2026: regra do jogo de referência,
     ligado por padrão e PV da dupla no Tag de 8000, configurável.
+13. **Procura de grupos (GXP-341, 22/12/2026):** para saber se um efeito que pede várias cartas
+    pode ser ativado, os scripts testam as cartas em todas as **ordens** (`SelectUnselectGroup` do
+    `utility.lua`). A Deskbot Base pede 9 nomes diferentes: com 8 nomes no Cemitério são milhões de
+    ordens, e um passo da engine levava segundos. O nosso `app/services/duel/group_search.lua`, carregado
+    logo depois do `utility.lua`, faz a mesma procura lembrando os grupos já testados, nega na hora quando
+    faltam nomes diferentes e desiste depois de 20 mil tentativas (aí o efeito não aparece). O duelo que
+    levava 17 s leva 0,06 s. Conferido contra o original em 20.579 procuras e 3.804 listas de opções,
+    em duelos com 230 cartas que usam a função: nenhuma diferença. Os scripts das cartas não mudam.
+14. **Um passo demorado não segura o servidor (GXP-341):** a chamada `OCG_DuelProcess` libera a trava do
+    Ruby (`blocking: true` no FFI), e os outros pedidos andam enquanto a engine pensa. Cada duelo tem a
+    sua engine, que sai do cache enquanto está em uso, e os leitores de carta e de script já têm trava
+    própria. O tempo das ações não mudou.
 
 ## Números do GXP-3 (07/11/2026)
 

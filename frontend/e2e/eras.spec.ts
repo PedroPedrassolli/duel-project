@@ -108,6 +108,9 @@ test("a coleção conta cada época, e o deck diz a época mais nova e separa o 
   const progress = page.locator(".era-progress li");
   await expect(progress).toHaveCount(4);
   await expect(progress.last()).toHaveText("Arc-V0,2%");
+  const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+  const summary = await page.locator(".progress").boundingBox();
+  expect(Math.abs((title?.y ?? 0) - (summary?.y ?? 99))).toBeLessThan(12);
   await expectAccessible(page);
 
   await page.goto("/decks");

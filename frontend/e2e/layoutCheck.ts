@@ -22,6 +22,11 @@ export function pageProblems(page: Page) {
       ),
     );
     if (rows.size > 1) found.push("menu do topo em mais de uma linha");
+    const chips = [...document.querySelectorAll(".filter-chips .choice")].map((chip) =>
+      chip.getBoundingClientRect(),
+    );
+    if (chips.some((chip) => chips.some((row) => row.top > chip.top && row.top - chip.bottom < 4)))
+      found.push("filtros de uma linha colados nos da outra");
     const brand = document.querySelector(".topbar .brand")?.getBoundingClientRect();
     const account = document.querySelector(".topbar .account")?.getBoundingClientRect();
     if (brand && account && Math.abs(brand.top - account.top) < 8 && brand.right > account.left)

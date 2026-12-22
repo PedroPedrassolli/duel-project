@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   EMPTY_FILTERS,
   cardText,
@@ -172,6 +173,16 @@ test("a imagem vem do site das imagens, no tamanho pedido; a de carta nova, do s
     imageUrl(1016178681, "m"),
     "https://duel-project-imagens.pages.dev/cards/m/1016178681.webp",
   );
+});
+
+test("a política de segurança libera os dois sites das imagens, no Caddy e na prévia", () => {
+  for (const file of ["../../cabecalhos.json", "../../../deploy/oracle/Caddyfile"]) {
+    const allowed = readFileSync(new URL(file, import.meta.url), "utf8").match(
+      /img-src [^;]*/,
+    )?.[0];
+    for (const code of [46986414, 1016178681])
+      assert.ok(allowed?.includes(new URL(imageUrl(code, "p")).origin), file);
+  }
 });
 
 test("só há o que limpar com algum filtro ou pacote fora do padrão", () => {

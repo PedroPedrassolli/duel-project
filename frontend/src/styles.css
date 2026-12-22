@@ -783,8 +783,14 @@ progress::-moz-progress-bar {
   white-space: nowrap;
 }
 
+.filter-chips .field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .filter-chips .choice {
-  margin-bottom: 0;
+  margin: 0;
 }
 
 .filter-sheet:modal {
@@ -1835,6 +1841,10 @@ button[aria-busy="true"] {
   gap: 0.75rem 1.5rem;
   align-items: end;
   justify-content: space-between;
+
+  &:has(.era-progress) {
+    align-items: start;
+  }
 
   h1 {
     margin-bottom: 0;

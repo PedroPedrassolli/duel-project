@@ -197,6 +197,11 @@ const CHALLENGES = {
 
 export const ERA_DATA = {
   "/api/missions": MISSIONS,
+  "/api/shop/converter": {
+    min: 10,
+    max: 99,
+    cards: ERA_CARDS.map((card) => ({ card_id: card.id, quantity: 6, kept: 1 })),
+  },
   "/api/challenges": CHALLENGES,
   "/api/packs": ERA_PACKS,
   "/api/shop": {
@@ -251,6 +256,7 @@ export const ERA_PAGES: [string, string][] = [
   ["/jogar", "Jogar"],
   ["/loja", "Loja"],
   ["/desafios", "Missões e desafios"],
+  ["/loja/conversor", "Conversor de cartas"],
   ["/cartas?carta=4", "Cartas"],
   ["/colecao?carta=4", "Coleção"],
   ["/decks", "Decks"],

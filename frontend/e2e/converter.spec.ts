@@ -19,7 +19,7 @@ async function mockConverter(
   await page.route("**/api/shop/converter", (route) =>
     route.fulfill({ json: { data: { min: 10, max: 99, cards: spare } } }),
   );
-  await page.route("**/api/shop/converter/groups/10", (route) =>
+  await page.route("**/api/shop/converter/groups/10?*", (route) =>
     route.fulfill({ json: { data: { amount: 10, cards: [3, 1] } } }),
   );
   const sent: unknown[] = [];
@@ -57,6 +57,7 @@ test("escolhe as repetidas, vê o grupo da quantidade e converte", async ({ page
   await expect(page.getByText("Nova")).toBeVisible();
   expect(sent).toHaveLength(1);
   expect(sent[0]).toMatchObject({
+    era: "gx",
     cards: [
       { id: 1, quantity: 7 },
       { id: 2, quantity: 3 },
@@ -148,6 +149,7 @@ test("escolher sozinho junta N repetidas, começando pelas que mais sobram, e co
   await page.getByRole("button", { name: "Converter 10 cartas" }).click();
   await expect(page.getByRole("heading", { name: "Você trocou 10 cartas por:" })).toBeVisible();
   expect(sent[0]).toMatchObject({
+    era: "gx",
     cards: [
       { id: 1, quantity: 7 },
       { id: 2, quantity: 3 },

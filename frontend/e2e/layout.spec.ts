@@ -106,7 +106,7 @@ for (const [path, name, account] of PAGES) {
 
 for (const [path, name] of ERA_PAGES) {
   test(`com as novas eras, ${name} fica inteira em todas as larguras`, async ({ page }) => {
-    await mockSession(page, { loggedIn: true });
+    await mockSession(page, { loggedIn: true, new_eras: true });
     const missing = await mockApi(page, 0, ERA_DATA);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });

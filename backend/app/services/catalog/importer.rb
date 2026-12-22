@@ -5,6 +5,7 @@ module Catalog
     STATUSES = { "proibida" => "forbidden", "limitada" => "limited",
                  "semi_limitada" => "semi_limited" }.freeze
     COPIES = { "proibida" => 0, "limitada" => 1, "semi_limitada" => 2 }.freeze
+    MIX = 4
     DEFAULT_BANLIST = "Padrão do jogo".freeze
 
     def initialize(directory = Rails.root.join("db/seeds/jogo"))
@@ -35,7 +36,7 @@ module Catalog
     end
 
     def cards = @cards ||= load("cartas.yml")
-    def new_cards = GameData::Pool.new_cards(@directory)
+    def new_cards = @new_cards ||= GameData::Pool.new_cards(@directory)
 
     def card_row(card)
       code = engine_code(card)
@@ -166,8 +167,20 @@ module Catalog
       rows = groups.flat_map do |amount, names|
         names.filter_map { |name| card_id("nome" => name) }.uniq.map { |id| { converter_group_id: group_ids.fetch(amount), card_id: id } }
       end
-      insert(ConverterGroupCard, rows)
+      insert(ConverterGroupCard, rows + new_converter_rows(group_ids))
     end
+
+    def new_converter_rows(group_ids)
+      amounts = group_ids.keys.sort
+      eras = new_cards.to_h { |card| card.values_at("passcode", "era") }
+      new_packs.flat_map { |pack| pack["cartas"] }.group_by { |item| eras.fetch(item["passcode"]) }.values.flat_map do |items|
+        items.sort_by { |item| converter_rank(item) }.each_with_index.map do |item, index|
+          { converter_group_id: group_ids.fetch(amounts[index * amounts.size / items.size]), card_id: @card_ids.fetch(item["passcode"]) }
+        end
+      end
+    end
+
+    def converter_rank(item) = RARITIES.keys.index(item["raridade"]) + (MIX * (item["passcode"] % 997) / 997.0)
 
     def insert(model, rows)
       model.insert_all!(rows, record_timestamps: true) if rows.any?

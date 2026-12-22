@@ -207,6 +207,17 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
       assert_response :not_found
     end
 
+    it "com as novas eras abertas, a época do pedido vale na lista e na troca; a que não existe vira a primeira" do
+      GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+      utopia = Card.create!(engine_code: 990, name: "Utopia", source_revision: 1, era: "zexal", upcoming: true)
+      ConverterGroup.find_by!(amount: 10).cards << utopia
+      group = ->(era) { get(converter_group_api_shop_path(10, era:)) && response.parsed_body.dig("data", "cards") }
+
+      assert_equal [ [ utopia.id ], 2, 2 ], [ group.call("zexal"), group.call("gx").size, group.call("vrains").size ]
+      post conversions_api_shop_path, params: { cards: [ { id: trap_hole.id, quantity: 5 }, { id: assailant.id, quantity: 5 } ], key: "conversao-0001", era: "zexal" }, as: :json
+      assert_equal [ utopia.id, true ], response.parsed_body["data"].values_at("card_id", "new")
+    end
+
     it "converte: 201 com a carta, e a mesma chave devolve a mesma carta" do
       convert([ { id: trap_hole.id, quantity: 6 }, { id: assailant.id, quantity: 3 }, { id: assailant.id, quantity: 2 } ])
 

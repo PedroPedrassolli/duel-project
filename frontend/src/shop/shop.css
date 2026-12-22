@@ -56,6 +56,14 @@
   }
 }
 
+.converter-era {
+  margin-bottom: 1rem;
+
+  .hint {
+    margin: 0 0 0.375rem;
+  }
+}
+
 .converter-group {
   margin-bottom: 1rem;
 }

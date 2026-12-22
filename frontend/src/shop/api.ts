@@ -58,20 +58,25 @@ export function useConverter(enabled: boolean) {
   });
 }
 
-export function useConverterGroup(amount: number, enabled: boolean) {
+export function useConverterGroup(amount: number, era: EraId, enabled: boolean) {
   return useQuery({
-    queryKey: queryKeys.converterGroup(amount),
+    queryKey: queryKeys.converterGroup(amount, era),
     queryFn: async () =>
-      (await request<{ data: { cards: number[] } }>("GET", `/api/shop/converter/groups/${amount}`))
-        .data.cards,
+      (
+        await request<{ data: { cards: number[] } }>(
+          "GET",
+          `/api/shop/converter/groups/${amount}?era=${era}`,
+        )
+      ).data.cards,
     enabled,
     staleTime: Infinity,
   });
 }
 
-export async function convertCards(cards: Record<number, number>, key: string) {
+export async function convertCards(cards: Record<number, number>, era: EraId, key: string) {
   const body = {
     cards: Object.entries(cards).map(([id, quantity]) => ({ id: Number(id), quantity })),
+    era,
     key,
   };
   const response = await request<{ data: { card_id: number; amount: number; new: boolean } }>(

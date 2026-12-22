@@ -6,6 +6,9 @@ import { displayName, plain } from "../catalog/cards.ts";
 import { CardTile } from "../catalog/CardTile.tsx";
 import { useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
+import { useNewEras } from "../brand.ts";
+import { EraTabs } from "../eras/EraTabs.tsx";
+import type { EraId } from "../eras/eras.ts";
 import { LoadError } from "../LoadError.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { convertCards, useConverter, useConverterGroup, useRetryKey } from "./api.ts";
@@ -36,10 +39,12 @@ export function ConverterPage() {
   const [byName, setByName] = useState(false);
   const [amount, setAmount] = useState("");
   const [pickNote, setPickNote] = useState("");
+  const newEras = useNewEras();
+  const [era, setEra] = useState<EraId>("gx");
   const conversionKey = useRetryKey();
   const convert = useMutation({
     mutationFn: (cards: Record<number, number>) =>
-      convertCards(cards, conversionKey.take(JSON.stringify(cards))),
+      convertCards(cards, era, conversionKey.take(JSON.stringify([era, cards]))),
     onError: (error) => conversionKey.keepOnlyIfOffline(error),
     onSuccess: () => {
       conversionKey.done();
@@ -157,7 +162,18 @@ export function ConverterPage() {
               </button>
             </p>
           </div>
-          {ready && <Group amount={total} language={language} />}
+          {newEras && (
+            <div className="converter-era">
+              <p className="hint">Época da carta que sai</p>
+              <EraTabs
+                value={era}
+                onChange={(id) => setEra(id || "gx")}
+                label="Época da carta que sai"
+                all={false}
+              />
+            </div>
+          )}
+          {ready && <Group amount={total} era={era} language={language} />}
           {convert.error && (
             <p role="alert" className="form-error">
               {convert.error.message}
@@ -290,9 +306,10 @@ export function ConverterPage() {
   );
 }
 
-function Group({ amount, language }: { amount: number; language: "pt" | "en" }) {
+function Group(props: { amount: number; era: EraId; language: "pt" | "en" }) {
+  const { amount, era, language } = props;
   const [open, setOpen] = useState(false);
-  const group = useConverterGroup(amount, open);
+  const group = useConverterGroup(amount, era, open);
   const catalog = useCatalog({ prefetchDetails: false });
   const names = (group.data ?? [])
     .map((id) => catalog.data?.byId.get(id))

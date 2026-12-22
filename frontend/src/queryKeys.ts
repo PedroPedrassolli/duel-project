@@ -20,7 +20,7 @@ export const queryKeys = {
   replay: (id: string, turn: number, side: string | null) => ["replay", id, turn, side],
   shop: ["shop"],
   converter: ["converter"],
-  converterGroup: (amount: number) => ["converter-group", amount],
+  converterGroup: (amount: number, era: string) => ["converter-group", amount, era],
   challenges: ["challenges"],
   missions: ["missions"],
   dailyMissions: ["daily-missions"],

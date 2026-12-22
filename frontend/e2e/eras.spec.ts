@@ -258,3 +258,39 @@ test("com a chave fechada, as missões e os desafios são só os de hoje", async
   await expect(page.getByRole("region", { name: "Fora de época" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Do começo" })).toHaveCount(0);
 });
+
+test("no conversor, a época escolhida muda as cartas que podem sair e vai no pedido", async ({
+  page,
+}) => {
+  const sent: unknown[] = [];
+  await mockSession(page, { loggedIn: true, new_eras: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.route("**/api/shop/converter/groups/10?*", (route) => {
+    const zexal = route.request().url().endsWith("era=zexal");
+    return route.fulfill({ json: { data: { amount: 10, cards: [zexal ? 3 : 1] } } });
+  });
+  await page.route("**/api/shop/conversions", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, json: { data: { card_id: 3, amount: 10, new: true } } });
+  });
+  await page.goto("/loja/conversor");
+
+  await page.getByRole("button", { name: "Escolher", exact: true }).click();
+  await page.getByText("Ver as cartas que podem sair com 10").click();
+  await expect(page.locator(".converter-group li")).toHaveText(["Mago Negro"]);
+  const eras = page.getByRole("group", { name: "Época da carta que sai" });
+  await expect(eras.getByRole("button")).toHaveCount(4);
+  const [group, last] = await Promise.all([
+    eras.boundingBox(),
+    eras.getByRole("button", { name: "Arc-V" }).boundingBox(),
+  ]);
+  const gap = (group?.x ?? 0) + (group?.width ?? 0) - (last?.x ?? 0) - (last?.width ?? 0);
+  expect(gap, "as abas vão até o fim da barra").toBeLessThan(5);
+  await eras.getByRole("button", { name: "ZEXAL" }).click();
+  await expect(page.locator(".converter-group li")).toHaveText(["Número 39: Utopia"]);
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Converter 10 cartas" }).click();
+  await expect(page.getByRole("heading", { name: "Você trocou 10 cartas por:" })).toBeVisible();
+  expect(sent).toEqual([expect.objectContaining({ era: "zexal" })]);
+});

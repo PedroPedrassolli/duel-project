@@ -416,6 +416,16 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal 1, Matches::Game.new(match).view(1)[:sides][0][:monsters].compact.size
   end
 
+  it "o personagem de um grupo que ensaia o turno joga com o computador que ensaia" do
+    character = Characters::Roster.find("chumley")
+    Characters::Roster.stubs(:find).with("chumley").returns(character.with(group: character.group.with(rehearses: true)))
+    Bots::Planner.any_instance.expects(:choose).at_least_once.returns({ command: "end" })
+
+    match = bot_match
+    Matches::Game.new(match).start!
+    assert_equal [ 1, 2 ], [ match.prompt_team, match.turn ]
+  end
+
   it "contra o computador, cada ação dele que muda a mesa vira um quadro da mesa do jogador, sem a pergunta" do
     duel = bot_match
     Matches::Game.new(duel).start!

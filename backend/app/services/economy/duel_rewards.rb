@@ -47,7 +47,7 @@ module Economy
       result = if @match.winner_team.nil? then :draw elsif @match.winner_team == player.team then :win else :loss end
       { result:, turns: @match.turn, level: user.level, opponent_level: opponent&.level || 1,
         engine_win: @match.finish_reason == "duel", win_reason: @match.win_reason, lp: side[:lp], deck: side[:deck],
-        opponent_turn: @match.turn_team != player.team, duel:, character: character, **card_names(duel) }
+        opponent_turn: @match.turn_team != player.team, duel:, character: character(player), **card_names(duel) }
     end
 
     def missions(player, user, result)
@@ -68,9 +68,15 @@ module Economy
 
     def short? = AntiFarm.short?(@match)
 
-    def character
+    def character(player)
       character = Characters::Roster.find(@match.bot&.character)
-      { name: character.name, bonus: character.victory_bonus } if character
+      { name: character.name, bonus: character.victory_bonus, era: character.era, deck_era: deck_era(player, character) } if character
+    end
+
+    def deck_era(player, character)
+      return character.era if character.era == Card::ERAS.first
+
+      Decks::Era.of_codes(player.deck.values_at("main", "extra").flatten.compact)
     end
 
     def today = Time.current.in_time_zone(ZONE).all_day

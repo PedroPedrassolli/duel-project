@@ -1,0 +1,1274 @@
+# Personagens das novas eras (ADR 0026), escondidos até a chave do admin abrir. Cada era é uma
+# trilha, na ordem em que os personagens são liberados, e o primeiro de cada uma já vem aberto.
+# Decks montados à mão com as cartas que cada um usa no anime; o formato é o do personagens.yml.
+# grupos: era é a trilha; ensaia diz se o computador ensaia o turno antes de jogar (ADR 0027).
+# premio: DP de cada vitória contra o personagem.
+grupos:
+  - { id: satelite, nome: "Satélite e Neo Domino", curto: "Satélite", computador: 2, era: "5ds", ensaia: true }
+  - { id: marcados, nome: "Os marcados pelo dragão", curto: "Marcados", computador: 3, era: "5ds", ensaia: true }
+  - { id: heartland, nome: "Cidade de Heartland", curto: "Heartland", computador: 2, era: "zexal", ensaia: true }
+  - { id: cacadores, nome: "Caçadores de Números", curto: "Caçadores", computador: 3, era: "zexal", ensaia: true }
+  - { id: maiami, nome: "Escolas de Maiami", curto: "Maiami", computador: 2, era: "arcv", ensaia: true }
+  - { id: dimensoes, nome: "As quatro dimensões", curto: "Dimensões", computador: 3, era: "arcv", ensaia: true }
+personagens:
+  - id: trudge
+    nome: "Trudge"
+    grupo: satelite
+    descricao: "Segurança do Setor. Guardiões que prendem os seus monstros."
+    carta_simbolo: "Goyo Guardian"
+    premio: 700
+    deck:
+      nome: "Setor de Segurança"
+      nivel: 4
+      principal:
+        - { nome: "Search Striker", quantidade: 3 }
+        - { nome: "Assault Dog", quantidade: 3 }
+        - { nome: "Gonogo", quantidade: 3 }
+        - { nome: "Pursuit Chaser", quantidade: 2 }
+        - { nome: "Jutte Fighter", quantidade: 3 }
+        - { nome: "Torapart", quantidade: 3 }
+        - { nome: "Samurai Sword Baron", quantidade: 2 }
+        - { nome: "Handcuffs Dragon", quantidade: 2 }
+        - { nome: "Montage Dragon", quantidade: 1 }
+        - { nome: "Gate Blocker", quantidade: 2 }
+        - { nome: "Marauding Captain", quantidade: 2 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Shrink", quantidade: 2 }
+        - { nome: "Sakuretsu Armor", quantidade: 2 }
+        - { nome: "Broken Blocker", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+      extra:
+        - { nome: "Goyo Guardian", quantidade: 2 }
+        - { nome: "Goyo Predator", quantidade: 1 }
+        - { nome: "Magical Android", quantidade: 1 }
+        - { nome: "Gaia Knight, the Force of Earth", quantidade: 1 }
+        - { nome: "Armory Arm", quantidade: 1 }
+  - id: luna
+    nome: "Luna"
+    grupo: satelite
+    descricao: "Fadas que gastam os seus ataques sem perder a calma."
+    carta_simbolo: "Ancient Fairy Dragon"
+    premio: 800
+    deck:
+      nome: "Mundo dos Espíritos"
+      nivel: 4
+      principal:
+        - { nome: "Sunny Pixie", quantidade: 3 }
+        - { nome: "Kuribon", quantidade: 3 }
+        - { nome: "Bird of Roses", quantidade: 3 }
+        - { nome: "Regulus", quantidade: 2 }
+        - { nome: "Fairy Archer", quantidade: 2 }
+        - { nome: "Sunlight Unicorn", quantidade: 3 }
+        - { nome: "Oracle of the Sun", quantidade: 2 }
+        - { nome: "Spirit of the Breeze", quantidade: 2 }
+        - { nome: "Dancing Fairy", quantidade: 2 }
+        - { nome: "Marshmallon", quantidade: 2 }
+        - { nome: "Hanewata", quantidade: 2 }
+        - { nome: "Ancient Forest", quantidade: 3 }
+        - { nome: "Terraforming", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Fairy Wind", quantidade: 2 }
+        - { nome: "Pixie Ring", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Gravity Bind", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 2 }
+      extra:
+        - { nome: "Ancient Fairy Dragon", quantidade: 2 }
+        - { nome: "Thunder Unicorn", quantidade: 1 }
+        - { nome: "Ancient Sacred Wyvern", quantidade: 1 }
+        - { nome: "Magical Android", quantidade: 1 }
+        - { nome: "Avenging Knight Parshath", quantidade: 1 }
+  - id: leo
+    nome: "Leo"
+    grupo: satelite
+    descricao: "Aparelhos que fazem outra coisa a cada posição de batalha."
+    carta_simbolo: "Power Tool Dragon"
+    premio: 900
+    deck:
+      nome: "Morphtronic"
+      nivel: 5
+      principal:
+        - { nome: "Morphtronic Celfon", quantidade: 3 }
+        - { nome: "Morphtronic Boomboxen", quantidade: 3 }
+        - { nome: "Morphtronic Magnen", quantidade: 3 }
+        - { nome: "Morphtronic Datatron", quantidade: 2 }
+        - { nome: "Morphtronic Scopen", quantidade: 2 }
+        - { nome: "Morphtronic Radion", quantidade: 3 }
+        - { nome: "Morphtronic Remoten", quantidade: 2 }
+        - { nome: "Morphtronic Slingen", quantidade: 2 }
+        - { nome: "Morphtronic Cameran", quantidade: 2 }
+        - { nome: "Gadget Hauler", quantidade: 2 }
+        - { nome: "Factory of 100 Machines", quantidade: 2 }
+        - { nome: "Junk Box", quantidade: 2 }
+        - { nome: "Double Tool C&D", quantidade: 2 }
+        - { nome: "Morphtronic Accelerator", quantidade: 2 }
+        - { nome: "Limiter Removal", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Morphtronic Bind", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Morphtronic Map", quantidade: 1 }
+      extra:
+        - { nome: "Power Tool Dragon", quantidade: 2 }
+        - { nome: "Life Stream Dragon", quantidade: 1 }
+        - { nome: "Scrap Dragon", quantidade: 1 }
+        - { nome: "Magical Android", quantidade: 1 }
+  - id: misty
+    nome: "Misty"
+    grupo: satelite
+    descricao: "Répteis que deixam os seus monstros com 0 de ATK."
+    carta_simbolo: "Reptilianne Vaskii"
+    premio: 1050
+    deck:
+      nome: "Reptilianne"
+      nivel: 5
+      principal:
+        - { nome: "Reptilianne Gorgon", quantidade: 3 }
+        - { nome: "Reptilianne Medusa", quantidade: 3 }
+        - { nome: "Reptilianne Scylla", quantidade: 3 }
+        - { nome: "Reptilianne Viper", quantidade: 3 }
+        - { nome: "Reptilianne Servant", quantidade: 3 }
+        - { nome: "Reptilianne Vaskii", quantidade: 3 }
+        - { nome: "Reptilianne Gardna", quantidade: 2 }
+        - { nome: "Alien Shocktrooper", quantidade: 2 }
+        - { nome: "Attack Gainer", quantidade: 2 }
+        - { nome: "Reptilianne Spawn", quantidade: 3 }
+        - { nome: "Reptilianne Poison", quantidade: 2 }
+        - { nome: "Reptilianne Rage", quantidade: 2 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Molting Escape", quantidade: 1 }
+        - { nome: "Snake Rain", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+      extra:
+        - { nome: "Reptilianne Hydra", quantidade: 2 }
+        - { nome: "Black Rose Dragon", quantidade: 1 }
+        - { nome: "Goyo Guardian", quantidade: 1 }
+  - id: kalin
+    nome: "Kalin"
+    grupo: satelite
+    descricao: "Quanto menos cartas na mão, mais fortes os demônios."
+    carta_simbolo: "Infernity Doom Dragon"
+    premio: 1150
+    deck:
+      nome: "Infernity"
+      nivel: 6
+      principal:
+        - { nome: "Infernity Archfiend", quantidade: 3 }
+        - { nome: "Infernity Necromancer", quantidade: 3 }
+        - { nome: "Infernity Beetle", quantidade: 3 }
+        - { nome: "Infernity Knight", quantidade: 3 }
+        - { nome: "Infernity Destroyer", quantidade: 2 }
+        - { nome: "Infernity Guardian", quantidade: 2 }
+        - { nome: "Infernity Dwarf", quantidade: 2 }
+        - { nome: "Infernity Avenger", quantidade: 1 }
+        - { nome: "Infernity Mirage", quantidade: 2 }
+        - { nome: "Stygian Street Patrol", quantidade: 1 }
+        - { nome: "Plaguespreader Zombie", quantidade: 1 }
+        - { nome: "Infernity Launcher", quantidade: 3 }
+        - { nome: "Infernity Barrier", quantidade: 2 }
+        - { nome: "Infernity Inferno", quantidade: 2 }
+        - { nome: "Infernity Break", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Infernity Randomizer", quantidade: 2 }
+      extra:
+        - { nome: "Infernity Doom Dragon", quantidade: 2 }
+        - { nome: "Hundred Eyes Dragon", quantidade: 1 }
+        - { nome: "Stygian Sergeants", quantidade: 1 }
+        - { nome: "Blackwing Armor Master", quantidade: 1 }
+        - { nome: "Goyo Guardian", quantidade: 1 }
+  - id: sherry
+    nome: "Sherry"
+    grupo: satelite
+    descricao: "Uma cavaleira que corta a sua magia na hora certa."
+    carta_simbolo: "Chevalier de Fleur"
+    premio: 1250
+    deck:
+      nome: "Z-ONE em segredo"
+      nivel: 6
+      principal:
+        - { nome: "Fleur Synchron", quantidade: 3 }
+        - { nome: "Noble Knight Joan", quantidade: 3 }
+        - { nome: "Freed the Matchless General", quantidade: 2 }
+        - { nome: "Reinforced Human Psychic Borg", quantidade: 3 }
+        - { nome: "Command Knight", quantidade: 2 }
+        - { nome: "Marauding Captain", quantidade: 3 }
+        - { nome: "Quillbolt Hedgehog", quantidade: 3 }
+        - { nome: "The Fabled Cerburrel", quantidade: 2 }
+        - { nome: "Honest", quantidade: 2 }
+        - { nome: "Summoner Monk", quantidade: 2 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
+        - { nome: "One for One", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Necro Defender", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Liberty at Last!", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Bottomless Trap Hole", quantidade: 2 }
+        - { nome: "Solemn Judgment", quantidade: 1 }
+        - { nome: "Book of Moon", quantidade: 1 }
+      extra:
+        - { nome: "Chevalier de Fleur", quantidade: 2 }
+        - { nome: "Stardust Dragon", quantidade: 1 }
+        - { nome: "Colossal Fighter", quantidade: 1 }
+        - { nome: "Magical Android", quantidade: 1 }
+        - { nome: "Avenging Knight Parshath", quantidade: 1 }
+  - id: akiza
+    nome: "Akiza"
+    grupo: marcados
+    descricao: "Plantas e uma rosa que limpa a mesa inteira."
+    carta_simbolo: "Black Rose Dragon"
+    premio: 1350
+    deck:
+      nome: "Rosa Negra"
+      nivel: 7
+      principal:
+        - { nome: "Twilight Rose Knight", quantidade: 3 }
+        - { nome: "Rose, Warrior of Revenge", quantidade: 2 }
+        - { nome: "Lonefire Blossom", quantidade: 3 }
+        - { nome: "Tytannial, Princess of Camellias", quantidade: 2 }
+        - { nome: "Gigaplant", quantidade: 2 }
+        - { nome: "Violet Witch", quantidade: 3 }
+        - { nome: "Dandylion", quantidade: 1 }
+        - { nome: "Copy Plant", quantidade: 2 }
+        - { nome: "Rose Tentacles", quantidade: 2 }
+        - { nome: "Botanical Lion", quantidade: 2 }
+        - { nome: "Witch of the Black Rose", quantidade: 1 }
+        - { nome: "Glow-Up Bulb", quantidade: 1 }
+        - { nome: "Spore", quantidade: 1 }
+        - { nome: "Black Garden", quantidade: 2 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Supervise", quantidade: 2 }
+        - { nome: "Miracle Fertilizer", quantidade: 1 }
+        - { nome: "Heavy Storm", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "One for One", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Ivy Shackles", quantidade: 1 }
+      extra:
+        - { nome: "Black Rose Dragon", quantidade: 2 }
+        - { nome: "Splendid Rose", quantidade: 1 }
+        - { nome: "Queen of Thorns", quantidade: 1 }
+        - { nome: "Stardust Dragon", quantidade: 1 }
+  - id: crow
+    nome: "Crow"
+    grupo: marcados
+    descricao: "Um bando de Blackwing que enche o campo num turno só."
+    carta_simbolo: "Black-Winged Dragon"
+    premio: 1500
+    deck:
+      nome: "Blackwing"
+      nivel: 7
+      principal:
+        - { nome: "Blackwing - Bora the Spear", quantidade: 3 }
+        - { nome: "Blackwing - Gale the Whirlwind", quantidade: 3 }
+        - { nome: "Blackwing - Shura the Blue Flame", quantidade: 3 }
+        - { nome: "Blackwing - Sirocco the Dawn", quantidade: 2 }
+        - { nome: "Blackwing - Blizzard the Far North", quantidade: 2 }
+        - { nome: "Blackwing - Kalut the Moon Shadow", quantidade: 3 }
+        - { nome: "Blackwing - Elphin the Raven", quantidade: 2 }
+        - { nome: "Blackwing - Vayu the Emblem of Honor", quantidade: 1 }
+        - { nome: "Blackwing - Breeze the Zephyr", quantidade: 1 }
+        - { nome: "Blackwing - Mistral the Silver Shield", quantidade: 1 }
+        - { nome: "Black Whirlwind", quantidade: 3 }
+        - { nome: "Cards for Black Feathers", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Allure of Darkness", quantidade: 1 }
+        - { nome: "Icarus Attack", quantidade: 2 }
+        - { nome: "Delta Crow - Anti Reverse", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Solemn Judgment", quantidade: 1 }
+        - { nome: "Bottomless Trap Hole", quantidade: 2 }
+        - { nome: "Trap Stun", quantidade: 1 }
+      extra:
+        - { nome: "Black-Winged Dragon", quantidade: 2 }
+        - { nome: "Blackwing Armor Master", quantidade: 2 }
+        - { nome: "Blackwing Armed Wing", quantidade: 1 }
+        - { nome: "Blackwing - Silverwind the Ascendant", quantidade: 1 }
+        - { nome: "Blackwing Tamer - Obsidian Hawk Joe", quantidade: 1 }
+  - id: jack
+    nome: "Jack"
+    grupo: marcados
+    descricao: "Ressonadores que chamam o dragão mais orgulhoso da pista."
+    carta_simbolo: "Red Dragon Archfiend"
+    premio: 1600
+    deck:
+      nome: "Rei da Pista"
+      nivel: 8
+      principal:
+        - { nome: "Dark Resonator", quantidade: 3 }
+        - { nome: "Red Resonator", quantidade: 3 }
+        - { nome: "Force Resonator", quantidade: 2 }
+        - { nome: "Creation Resonator", quantidade: 2 }
+        - { nome: "Flare Resonator", quantidade: 2 }
+        - { nome: "Red Sprinter", quantidade: 3 }
+        - { nome: "Twin-Sword Marauder", quantidade: 2 }
+        - { nome: "Vice Dragon", quantidade: 3 }
+        - { nome: "Strong Wind Dragon", quantidade: 2 }
+        - { nome: "Battle Fader", quantidade: 2 }
+        - { nome: "Red Gardna", quantidade: 2 }
+        - { nome: "Power Breaker", quantidade: 2 }
+        - { nome: "Resonator Call", quantidade: 2 }
+        - { nome: "Red Dragon Vase", quantidade: 2 }
+        - { nome: "Crimson Fire", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Fiendish Chain", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Red Screen", quantidade: 1 }
+      extra:
+        - { nome: "Red Dragon Archfiend", quantidade: 3 }
+        - { nome: "Red Nova Dragon", quantidade: 1 }
+        - { nome: "Scarlight Red Dragon Archfiend", quantidade: 1 }
+        - { nome: "Red Wyvern", quantidade: 1 }
+        - { nome: "Exploder Dragonwing", quantidade: 1 }
+        - { nome: "Crimson Blader", quantidade: 1 }
+  - id: yusei
+    nome: "Yusei"
+    grupo: marcados
+    descricao: "Sucata e poeira estelar: cada carta pequena abre a próxima."
+    carta_simbolo: "Stardust Dragon"
+    premio: 1700
+    deck:
+      nome: "Sucata Estelar"
+      nivel: 9
+      principal:
+        - { nome: "Junk Synchron", quantidade: 3 }
+        - { nome: "Quickdraw Synchron", quantidade: 2 }
+        - { nome: "Speed Warrior", quantidade: 3 }
+        - { nome: "Doppelwarrior", quantidade: 3 }
+        - { nome: "Quillbolt Hedgehog", quantidade: 2 }
+        - { nome: "Junk Forward", quantidade: 2 }
+        - { nome: "Level Eater", quantidade: 2 }
+        - { nome: "Tuningware", quantidade: 2 }
+        - { nome: "Turret Warrior", quantidade: 2 }
+        - { nome: "Debris Dragon", quantidade: 1 }
+        - { nome: "Dandylion", quantidade: 1 }
+        - { nome: "Effect Veiler", quantidade: 1 }
+        - { nome: "Jet Synchron", quantidade: 1 }
+        - { nome: "Synchron Explorer", quantidade: 1 }
+        - { nome: "Junk Servant", quantidade: 1 }
+        - { nome: "Tuning", quantidade: 2 }
+        - { nome: "One for One", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 1 }
+        - { nome: "Scrap-Iron Scarecrow", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Starlight Road", quantidade: 1 }
+        - { nome: "Limit Overdrive", quantidade: 1 }
+        - { nome: "Descending Lost Star", quantidade: 1 }
+      extra:
+        - { nome: "Stardust Dragon", quantidade: 2 }
+        - { nome: "Junk Warrior", quantidade: 1 }
+        - { nome: "Junk Destroyer", quantidade: 1 }
+        - { nome: "Junk Archer", quantidade: 1 }
+        - { nome: "Road Warrior", quantidade: 1 }
+        - { nome: "Nitro Warrior", quantidade: 1 }
+        - { nome: "Turbo Warrior", quantidade: 1 }
+        - { nome: "Formula Synchron", quantidade: 1 }
+        - { nome: "Shooting Star Dragon", quantidade: 1 }
+        - { nome: "Accel Synchron", quantidade: 1 }
+  - id: bronk
+    nome: "Bronk"
+    grupo: heartland
+    descricao: "Engrenagens de Classe 4 que chegam batendo."
+    carta_simbolo: "Gear Gigant X"
+    premio: 850
+    deck:
+      nome: "Motor de Heartland"
+      nivel: 4
+      principal:
+        - { nome: "Geargiaccelerator", quantidade: 3 }
+        - { nome: "Geargiarmor", quantidade: 3 }
+        - { nome: "Geargiarsenal", quantidade: 3 }
+        - { nome: "Geargiano", quantidade: 2 }
+        - { nome: "Geargiano Mk-II", quantidade: 2 }
+        - { nome: "Green Gadget", quantidade: 3 }
+        - { nome: "Red Gadget", quantidade: 3 }
+        - { nome: "Yellow Gadget", quantidade: 3 }
+        - { nome: "Tin Goldfish", quantidade: 3 }
+        - { nome: "Wind-Up Soldier", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Limiter Removal", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Geargiagear", quantidade: 2 }
+        - { nome: "Geargiattacker", quantidade: 1 }
+        - { nome: "Bottomless Trap Hole", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Double Summon", quantidade: 1 }
+      extra:
+        - { nome: "Gear Gigant X", quantidade: 2 }
+        - { nome: "Geargiagear Gigant XG", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+        - { nome: "Wind-Up Zenmaister", quantidade: 1 }
+        - { nome: "Number 30: Acid Golem of Destruction", quantidade: 1 }
+  - id: anna
+    nome: "Anna"
+    grupo: heartland
+    descricao: "Trens e um canhão que tira 2.000 PV de uma vez."
+    carta_simbolo: "Superdreadnought Rail Cannon Gustav Max"
+    premio: 1000
+    deck:
+      nome: "Trem-bala"
+      nivel: 5
+      principal:
+        - { nome: "Night Express Knight", quantidade: 3 }
+        - { nome: "Ruffian Railcar", quantidade: 3 }
+        - { nome: "Snow Plow Hustle Rustle", quantidade: 3 }
+        - { nome: "Construction Train Signal Red", quantidade: 3 }
+        - { nome: "Heavy Freight Train Derricrane", quantidade: 2 }
+        - { nome: "Tin Goldfish", quantidade: 3 }
+        - { nome: "Machina Fortress", quantidade: 2 }
+        - { nome: "Machina Gearframe", quantidade: 2 }
+        - { nome: "Kagetokage", quantidade: 2 }
+        - { nome: "Cardcar D", quantidade: 1 }
+        - { nome: "Rocket Arrow Express", quantidade: 2 }
+        - { nome: "Train Connection", quantidade: 1 }
+        - { nome: "Special Schedule", quantidade: 2 }
+        - { nome: "Revolving Switchyard", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Limiter Removal", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Express Train Trolley Olley", quantidade: 2 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Double Summon", quantidade: 1 }
+      extra:
+        - { nome: "Superdreadnought Rail Cannon Gustav Max", quantidade: 2 }
+        - { nome: "Number 81: Superdreadnought Rail Cannon Super Dora", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+        - { nome: "Number 35: Ravenous Tarantula", quantidade: 1 }
+  - id: trey
+    nome: "Trey"
+    grupo: heartland
+    descricao: "Relíquias antigas que aumentam o próprio ATK."
+    carta_simbolo: "Number 33: Chronomaly Machu Mech"
+    premio: 1100
+    deck:
+      nome: "Chronomaly"
+      nivel: 6
+      principal:
+        - { nome: "Chronomaly Golden Jet", quantidade: 3 }
+        - { nome: "Chronomaly Aztec Mask Golem", quantidade: 3 }
+        - { nome: "Chronomaly Cabrera Trebuchet", quantidade: 3 }
+        - { nome: "Chronomaly Crystal Bones", quantidade: 3 }
+        - { nome: "Chronomaly Crystal Skull", quantidade: 2 }
+        - { nome: "Chronomaly Moai", quantidade: 2 }
+        - { nome: "Chronomaly Mud Golem", quantidade: 3 }
+        - { nome: "Chronomaly Sol Monolith", quantidade: 2 }
+        - { nome: "Chronomaly Mayan Machine", quantidade: 2 }
+        - { nome: "Chronomaly Colossal Head", quantidade: 2 }
+        - { nome: "Chronomaly Nebra Disk", quantidade: 1 }
+        - { nome: "Chronomaly City Babylon", quantidade: 3 }
+        - { nome: "Chronomaly Technology", quantidade: 2 }
+        - { nome: "Chronomaly Pyramid Eye Tablet", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Chronomaly Gordian Knot", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Double Summon", quantidade: 1 }
+      extra:
+        - { nome: "Number 33: Chronomaly Machu Mech", quantidade: 2 }
+        - { nome: "Number 6: Chronomaly Atlandis", quantidade: 1 }
+        - { nome: "Number C6: Chronomaly Chaos Atlandis", quantidade: 1 }
+        - { nome: "Number 36: Chronomaly Chateau Huyuk", quantidade: 1 }
+        - { nome: "Chronomaly Crystal Chrononaut", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+  - id: quinton
+    nome: "Quinton"
+    grupo: heartland
+    descricao: "Planetas e uma máquina que não cai em batalha."
+    carta_simbolo: "Number 9: Dyson Sphere"
+    premio: 1250
+    deck:
+      nome: "Esfera de Dyson"
+      nivel: 6
+      principal:
+        - { nome: "Deep-Space Cruiser IX", quantidade: 2 }
+        - { nome: "Planet Pathfinder", quantidade: 2 }
+        - { nome: "Galactic Charity", quantidade: 2 }
+        - { nome: "Parsec, the Interstellar Dragon", quantidade: 3 }
+        - { nome: "Tasuke Knight", quantidade: 3 }
+        - { nome: "Schwarzschild Limit Dragon", quantidade: 3 }
+        - { nome: "Solar Wind Jammer", quantidade: 2 }
+        - { nome: "Hieratic Dragon of Eset", quantidade: 3 }
+        - { nome: "Hieratic Dragon of Tefnuit", quantidade: 2 }
+        - { nome: "Hieratic Dragon of Su", quantidade: 2 }
+        - { nome: "Galaxy Wizard", quantidade: 2 }
+        - { nome: "Galaxy Knight", quantidade: 2 }
+        - { nome: "Galaxy Soldier", quantidade: 1 }
+        - { nome: "Cosmo Queen", quantidade: 1 }
+        - { nome: "Galaxy Expedition", quantidade: 2 }
+        - { nome: "Galaxy Queen's Light", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Trade-In", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Photon Lead", quantidade: 1 }
+      extra:
+        - { nome: "Number 9: Dyson Sphere", quantidade: 2 }
+        - { nome: "Number 107: Galaxy-Eyes Tachyon Dragon", quantidade: 1 }
+        - { nome: "Hieratic Dragon King of Atum", quantidade: 1 }
+        - { nome: "Hieratic Sun Dragon Overlord of Heliopolis", quantidade: 1 }
+        - { nome: "Number 22: Zombiestein", quantidade: 1 }
+  - id: shark
+    nome: "Shark"
+    grupo: heartland
+    descricao: "Tubarões que abrem caminho por baixo."
+    carta_simbolo: "Black Ray Lancer"
+    premio: 1350
+    deck:
+      nome: "Fundo do Mar"
+      nivel: 7
+      principal:
+        - { nome: "Big Jaws", quantidade: 3 }
+        - { nome: "Hammer Shark", quantidade: 3 }
+        - { nome: "Double Shark", quantidade: 3 }
+        - { nome: "Double Fin Shark", quantidade: 3 }
+        - { nome: "Skull Kraken", quantidade: 2 }
+        - { nome: "Spear Shark", quantidade: 3 }
+        - { nome: "Panther Shark", quantidade: 2 }
+        - { nome: "Eagle Shark", quantidade: 2 }
+        - { nome: "Needle Sunfish", quantidade: 2 }
+        - { nome: "Starfish", quantidade: 2 }
+        - { nome: "Shark Stickers", quantidade: 2 }
+        - { nome: "Drill Barnacle", quantidade: 1 }
+        - { nome: "Aqua Jet", quantidade: 2 }
+        - { nome: "Gazer Shark", quantidade: 1 }
+        - { nome: "Surface", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Moray of Greed", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Torrential Reborn", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Poseidon Wave", quantidade: 1 }
+        - { nome: "Bubble Bringer", quantidade: 1 }
+      extra:
+        - { nome: "Black Ray Lancer", quantidade: 2 }
+        - { nome: "Submersible Carrier Aero Shark", quantidade: 1 }
+        - { nome: "Shark Fortress", quantidade: 1 }
+        - { nome: "Number 32: Shark Drake", quantidade: 1 }
+        - { nome: "Number C32: Shark Drake Veiss", quantidade: 1 }
+        - { nome: "Number 101: Silent Honor ARK", quantidade: 1 }
+        - { nome: "Bahamut Shark", quantidade: 1 }
+        - { nome: "Full Armored Black Ray Lancer", quantidade: 1 }
+  - id: quattro
+    nome: "Quattro"
+    grupo: cacadores
+    descricao: "Marionetes que transformam os seus monstros em dano."
+    carta_simbolo: "Number 15: Gimmick Puppet Giant Grinder"
+    premio: 1500
+    deck:
+      nome: "Gimmick Puppet"
+      nivel: 7
+      principal:
+        - { nome: "Gimmick Puppet Egg Head", quantidade: 3 }
+        - { nome: "Gimmick Puppet Gear Changer", quantidade: 3 }
+        - { nome: "Gimmick Puppet Magnet Doll", quantidade: 3 }
+        - { nome: "Gimmick Puppet Dreary Doll", quantidade: 3 }
+        - { nome: "Gimmick Puppet Des Troy", quantidade: 3 }
+        - { nome: "Gimmick Puppet Nightmare", quantidade: 3 }
+        - { nome: "Gimmick Puppet Scissor Arms", quantidade: 2 }
+        - { nome: "Gimmick Puppet Humpty Dumpty", quantidade: 2 }
+        - { nome: "Gimmick Puppet Shadow Feeler", quantidade: 1 }
+        - { nome: "Gimmick Puppet Twilight Joker", quantidade: 1 }
+        - { nome: "Junk Puppet", quantidade: 3 }
+        - { nome: "Puppet Ritual", quantidade: 2 }
+        - { nome: "Performance of Sword", quantidade: 1 }
+        - { nome: "Trade-In", quantidade: 1 }
+        - { nome: "Allure of Darkness", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Fiendish Chain", quantidade: 1 }
+      extra:
+        - { nome: "Number 15: Gimmick Puppet Giant Grinder", quantidade: 2 }
+        - { nome: "Number 40: Gimmick Puppet of Strings", quantidade: 1 }
+        - { nome: "Number 88: Gimmick Puppet of Leo", quantidade: 1 }
+        - { nome: "Number C15: Gimmick Puppet Giant Hunter", quantidade: 1 }
+        - { nome: "Number 107: Galaxy-Eyes Tachyon Dragon", quantidade: 1 }
+        - { nome: "Number 22: Zombiestein", quantidade: 1 }
+  - id: vetrix
+    nome: "Vetrix"
+    grupo: cacadores
+    descricao: "Brasões que copiam o que você tem de melhor."
+    carta_simbolo: "Number 69: Heraldry Crest"
+    premio: 1600
+    deck:
+      nome: "Heraldic Beast"
+      nivel: 8
+      principal:
+        - { nome: "Heraldic Beast Leo", quantidade: 3 }
+        - { nome: "Heraldic Beast Aberconway", quantidade: 3 }
+        - { nome: "Heraldic Beast Twin-Headed Eagle", quantidade: 3 }
+        - { nome: "Heraldic Beast Berners Falcon", quantidade: 3 }
+        - { nome: "Heraldic Beast Eale", quantidade: 2 }
+        - { nome: "Heraldic Beast Basilisk", quantidade: 2 }
+        - { nome: "Heraldic Beast Unicorn", quantidade: 2 }
+        - { nome: "Heraldic Beast Amphisbaena", quantidade: 2 }
+        - { nome: "Advanced Heraldry Art", quantidade: 3 }
+        - { nome: "Heraldry Reborn", quantidade: 2 }
+        - { nome: "Heraldry Change", quantidade: 1 }
+        - { nome: "Augmented Heraldry", quantidade: 2 }
+        - { nome: "Charge of the Light Brigade", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Kagetokage", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Bottomless Trap Hole", quantidade: 1 }
+        - { nome: "Soul Charge", quantidade: 1 }
+      extra:
+        - { nome: "Number 69: Heraldry Crest", quantidade: 2 }
+        - { nome: "Number 8: Heraldic King Genom-Heritage", quantidade: 1 }
+        - { nome: "Number 18: Heraldry Patriarch", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+        - { nome: "Number 101: Silent Honor ARK", quantidade: 1 }
+        - { nome: "Diamond Dire Wolf", quantidade: 1 }
+  - id: kite
+    nome: "Kite"
+    grupo: cacadores
+    descricao: "Fótons e um dragão que apaga as matérias do rival."
+    carta_simbolo: "Galaxy-Eyes Photon Dragon"
+    premio: 1750
+    deck:
+      nome: "Olhos da Galáxia"
+      nivel: 9
+      principal:
+        - { nome: "Galaxy-Eyes Photon Dragon", quantidade: 3 }
+        - { nome: "Photon Thrasher", quantidade: 3 }
+        - { nome: "Photon Crusher", quantidade: 3 }
+        - { nome: "Galaxy Wizard", quantidade: 2 }
+        - { nome: "Galaxy Knight", quantidade: 2 }
+        - { nome: "Galaxy Soldier", quantidade: 2 }
+        - { nome: "Photon Lizard", quantidade: 2 }
+        - { nome: "Daybreaker", quantidade: 2 }
+        - { nome: "Kuriphoton", quantidade: 2 }
+        - { nome: "Photon Lead", quantidade: 2 }
+        - { nome: "Photon Sanctuary", quantidade: 3 }
+        - { nome: "Galaxy Expedition", quantidade: 2 }
+        - { nome: "Galaxy Zero", quantidade: 1 }
+        - { nome: "Trade-In", quantidade: 2 }
+        - { nome: "Accellight", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Photon Veil", quantidade: 1 }
+        - { nome: "Photon Slasher", quantidade: 2 }
+      extra:
+        - { nome: "Neo Galaxy-Eyes Photon Dragon", quantidade: 1 }
+        - { nome: "Number 62: Galaxy-Eyes Prime Photon Dragon", quantidade: 1 }
+        - { nome: "Number 107: Galaxy-Eyes Tachyon Dragon", quantidade: 1 }
+        - { nome: "Galaxy-Eyes Full Armor Photon Dragon", quantidade: 1 }
+        - { nome: "Starliege Lord Galaxion", quantidade: 2 }
+        - { nome: "Starliege Paladynamo", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+        - { nome: "Number 10: Illumiknight", quantidade: 1 }
+  - id: yuma
+    nome: "Yuma"
+    grupo: cacadores
+    descricao: "Classe 4 de todo jeito, sempre com a Utopia no fim."
+    carta_simbolo: "Number 39: Utopia"
+    premio: 1850
+    deck:
+      nome: "Kattobing"
+      nivel: 9
+      principal:
+        - { nome: "Goblindbergh", quantidade: 3 }
+        - { nome: "Gagaga Magician", quantidade: 3 }
+        - { nome: "Gagaga Girl", quantidade: 2 }
+        - { nome: "Gogogo Golem", quantidade: 2 }
+        - { nome: "Gogogo Giant", quantidade: 1 }
+        - { nome: "Zubaba Knight", quantidade: 3 }
+        - { nome: "Dododo Warrior", quantidade: 2 }
+        - { nome: "Dododo Driver", quantidade: 1 }
+        - { nome: "Kagetokage", quantidade: 2 }
+        - { nome: "Tin Goldfish", quantidade: 2 }
+        - { nome: "ZW - Tornado Bringer", quantidade: 2 }
+        - { nome: "ZW - Lightning Blade", quantidade: 1 }
+        - { nome: "ZW - Unicorn Spear", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 3 }
+        - { nome: "Xyz Reborn", quantidade: 1 }
+        - { nome: "Gagagabolt", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Double or Nothing!", quantidade: 1 }
+        - { nome: "Half Unbreak", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Gagagaguard", quantidade: 1 }
+        - { nome: "Photon Thrasher", quantidade: 2 }
+      extra:
+        - { nome: "Number 39: Utopia", quantidade: 2 }
+        - { nome: "Number C39: Utopia Ray", quantidade: 1 }
+        - { nome: "Number S39: Utopia the Lightning", quantidade: 1 }
+        - { nome: "Number C39: Utopia Ray Victory", quantidade: 1 }
+        - { nome: "Number 17: Leviathan Dragon", quantidade: 1 }
+        - { nome: "Gagaga Cowboy", quantidade: 1 }
+        - { nome: "Gagaga Samurai", quantidade: 1 }
+        - { nome: "Number 50: Blackship of Corn", quantidade: 1 }
+        - { nome: "Number 101: Silent Honor ARK", quantidade: 1 }
+  - id: astral
+    nome: "Astral"
+    grupo: cacadores
+    descricao: "Os Números de verdade, um por turno."
+    carta_simbolo: "Number 99: Utopic Dragon"
+    premio: 2000
+    deck:
+      nome: "Os Números"
+      nivel: 10
+      principal:
+        - { nome: "Photon Thrasher", quantidade: 3 }
+        - { nome: "Goblindbergh", quantidade: 3 }
+        - { nome: "Tin Goldfish", quantidade: 3 }
+        - { nome: "Kagetokage", quantidade: 3 }
+        - { nome: "Summoner Monk", quantidade: 2 }
+        - { nome: "Tour Guide From the Underworld", quantidade: 3 }
+        - { nome: "Sangan", quantidade: 2 }
+        - { nome: "Armageddon Knight", quantidade: 2 }
+        - { nome: "Gagaga Magician", quantidade: 2 }
+        - { nome: "Black Luster Soldier - Envoy of the Beginning", quantidade: 1 }
+        - { nome: "Plaguespreader Zombie", quantidade: 1 }
+        - { nome: "Rank-Up-Magic Astral Force", quantidade: 3 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
+        - { nome: "Xyz Reborn", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Soul Charge", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Bottomless Trap Hole", quantidade: 1 }
+        - { nome: "Solemn Warning", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+      extra:
+        - { nome: "Number 99: Utopic Dragon", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 2 }
+        - { nome: "Number S39: Utopia the Lightning", quantidade: 1 }
+        - { nome: "Number 101: Silent Honor ARK", quantidade: 1 }
+        - { nome: "Number 103: Ragnazero", quantidade: 1 }
+        - { nome: "Number 17: Leviathan Dragon", quantidade: 1 }
+        - { nome: "Number 61: Volcasaurus", quantidade: 1 }
+        - { nome: "Number 11: Big Eye", quantidade: 1 }
+        - { nome: "Number 85: Crazy Box", quantidade: 1 }
+        - { nome: "Number 106: Giant Hand", quantidade: 1 }
+        - { nome: "Number 80: Rhapsody in Berserk", quantidade: 1 }
+        - { nome: "Number 66: Master Key Beetle", quantidade: 1 }
+  - id: gong
+    nome: "Gong"
+    grupo: maiami
+    descricao: "Samurais pesados e nenhuma magia no deck."
+    carta_simbolo: "Superheavy Samurai Warlord Susanowo"
+    premio: 1000
+    deck:
+      nome: "Superheavy Samurai"
+      nivel: 5
+      principal:
+        - { nome: "Superheavy Samurai Scales", quantidade: 3 }
+        - { nome: "Superheavy Samurai Big Benkei", quantidade: 3 }
+        - { nome: "Superheavy Samurai Trumpeter", quantidade: 3 }
+        - { nome: "Superheavy Samurai Blue Brawler", quantidade: 3 }
+        - { nome: "Superheavy Samurai Swordsman", quantidade: 2 }
+        - { nome: "Superheavy Samurai Kabuto", quantidade: 2 }
+        - { nome: "Superheavy Samurai Magnet", quantidade: 2 }
+        - { nome: "Superheavy Samurai Flutist", quantidade: 2 }
+        - { nome: "Superheavy Samurai Transporter", quantidade: 2 }
+        - { nome: "Superheavy Samurai Battleball", quantidade: 2 }
+        - { nome: "Superheavy Samurai Blowtorch", quantidade: 2 }
+        - { nome: "Superheavy Samurai Soulpeacemaker", quantidade: 3 }
+        - { nome: "Superheavy Samurai Soulfire Suit", quantidade: 2 }
+        - { nome: "Superheavy Samurai Soulshield Wall", quantidade: 2 }
+        - { nome: "Superheavy Samurai Soulbreaker Armor", quantidade: 2 }
+        - { nome: "Superheavy Samurai Thief", quantidade: 2 }
+        - { nome: "Superheavy Samurai General Coral", quantidade: 2 }
+        - { nome: "Superheavy Samurai Soulclaw", quantidade: 2 }
+      extra:
+        - { nome: "Superheavy Samurai Warlord Susanowo", quantidade: 2 }
+        - { nome: "Superheavy Samurai Ogre Shutendoji", quantidade: 2 }
+        - { nome: "Superheavy Samurai Stealth Ninja", quantidade: 1 }
+        - { nome: "Superheavy Samurai Beast Kyubi", quantidade: 1 }
+        - { nome: "Superheavy Samurai Swordmaster Musashi", quantidade: 1 }
+  - id: zuzu
+    nome: "Zuzu"
+    grupo: maiami
+    descricao: "Melodias que se fundem no meio do refrão."
+    carta_simbolo: "Bloom Diva the Melodious Choir"
+    premio: 1150
+    deck:
+      nome: "Melodious"
+      nivel: 6
+      principal:
+        - { nome: "Aria the Melodious Diva", quantidade: 3 }
+        - { nome: "Sonata the Melodious Diva", quantidade: 3 }
+        - { nome: "Serenade the Melodious Diva", quantidade: 3 }
+        - { nome: "Solo the Melodious Songstress", quantidade: 3 }
+        - { nome: "Elegy the Melodious Diva", quantidade: 3 }
+        - { nome: "Canon the Melodious Diva", quantidade: 2 }
+        - { nome: "Opera the Melodious Diva", quantidade: 2 }
+        - { nome: "Mozarta the Melodious Maestra", quantidade: 2 }
+        - { nome: "Shopina the Melodious Maestra", quantidade: 2 }
+        - { nome: "Tamtam the Melodious Diva", quantidade: 2 }
+        - { nome: "Soprano the Melodious Songstress", quantidade: 1 }
+        - { nome: "Ostinato", quantidade: 3 }
+        - { nome: "Polymerization", quantidade: 2 }
+        - { nome: "Fusion Substitute", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "1st Movement Solo", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Melodious Illusion", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Score the Melodious Diva", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+      extra:
+        - { nome: "Bloom Diva the Melodious Choir", quantidade: 2 }
+        - { nome: "Schuberta the Melodious Maestra", quantidade: 2 }
+        - { nome: "Bloom Prima the Melodious Choir", quantidade: 1 }
+  - id: sylvio
+    nome: "Sylvio"
+    grupo: maiami
+    descricao: "Um papel novo por turno, sempre no centro do palco."
+    carta_simbolo: "Abyss Actor - Superstar"
+    premio: 1250
+    deck:
+      nome: "Palco do Abismo"
+      nivel: 6
+      principal:
+        - { nome: "Abyss Actor - Superstar", quantidade: 3 }
+        - { nome: "Abyss Actor - Leading Lady", quantidade: 3 }
+        - { nome: "Abyss Actor - Sassy Rookie", quantidade: 3 }
+        - { nome: "Abyss Actor - Funky Comedian", quantidade: 3 }
+        - { nome: "Abyss Actor - Extras", quantidade: 2 }
+        - { nome: "Abyss Actor - Wild Hope", quantidade: 2 }
+        - { nome: "Abyss Actor - Evil Heel", quantidade: 2 }
+        - { nome: "Abyss Actor - Trendy Understudy", quantidade: 2 }
+        - { nome: "Abyss Script - Opening Ceremony", quantidade: 3 }
+        - { nome: "Abyss Script - Rise of the Abyss King", quantidade: 2 }
+        - { nome: "Abyss Script - Fantasy Magic", quantidade: 2 }
+        - { nome: "Abyss Script - Fire Dragon's Lair", quantidade: 1 }
+        - { nome: "Abyss Prop - Wild Wagon", quantidade: 1 }
+        - { nome: "Abyss Actor - Twinkle Little Star", quantidade: 2 }
+        - { nome: "Abyss Actors Back Stage", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 2 }
+        - { nome: "Allure of Darkness", quantidade: 1 }
+      extra:
+        - { nome: "Evilswarm Exciton Knight", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+        - { nome: "Dark Rebellion Xyz Dragon", quantidade: 1 }
+  - id: dennis
+    nome: "Dennis"
+    grupo: maiami
+    descricao: "Trapezistas que atacam duas vezes e saem rindo."
+    carta_simbolo: "Performage Trapeze Magician"
+    premio: 1400
+    deck:
+      nome: "Trapézio"
+      nivel: 6
+      principal:
+        - { nome: "Performage Trick Clown", quantidade: 3 }
+        - { nome: "Performage Damage Juggler", quantidade: 3 }
+        - { nome: "Performage Flame Eater", quantidade: 3 }
+        - { nome: "Performage Hat Tricker", quantidade: 3 }
+        - { nome: "Performage Stilts Launcher", quantidade: 3 }
+        - { nome: "Performage Plushfire", quantidade: 2 }
+        - { nome: "Performage Mirror Conductor", quantidade: 2 }
+        - { nome: "Goblindbergh", quantidade: 2 }
+        - { nome: "Tin Goldfish", quantidade: 3 }
+        - { nome: "Photon Thrasher", quantidade: 2 }
+        - { nome: "Kagetokage", quantidade: 2 }
+        - { nome: "Xyz Reborn", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Allure of Darkness", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
+        - { nome: "Bubble Barrier", quantidade: 1 }
+      extra:
+        - { nome: "Performage Trapeze Magician", quantidade: 2 }
+        - { nome: "Daigusto Emeral", quantidade: 1 }
+        - { nome: "Number 101: Silent Honor ARK", quantidade: 1 }
+        - { nome: "Number 39: Utopia", quantidade: 1 }
+        - { nome: "Evilswarm Exciton Knight", quantidade: 1 }
+  - id: celina
+    nome: "Celina"
+    grupo: maiami
+    descricao: "Fusões da lua que batem na sua mesa inteira."
+    carta_simbolo: "Lunalight Cat Dancer"
+    premio: 1500
+    deck:
+      nome: "Lunalight"
+      nivel: 7
+      principal:
+        - { nome: "Lunalight Black Sheep", quantidade: 3 }
+        - { nome: "Lunalight White Rabbit", quantidade: 3 }
+        - { nome: "Lunalight Blue Cat", quantidade: 3 }
+        - { nome: "Lunalight Purple Butterfly", quantidade: 3 }
+        - { nome: "Lunalight Wolf", quantidade: 3 }
+        - { nome: "Lunalight Tiger", quantidade: 2 }
+        - { nome: "Lunalight Kaleido Chick", quantidade: 2 }
+        - { nome: "Lunalight Crimson Fox", quantidade: 2 }
+        - { nome: "Luna Light Perfume", quantidade: 3 }
+        - { nome: "Polymerization", quantidade: 3 }
+        - { nome: "Fusion Recovery", quantidade: 2 }
+        - { nome: "Fusion Sage", quantidade: 1 }
+        - { nome: "Fire Formation - Tenki", quantidade: 2 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Lunalight Reincarnation Dance", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Fusion Substitute", quantidade: 1 }
+      extra:
+        - { nome: "Lunalight Cat Dancer", quantidade: 3 }
+        - { nome: "Lunalight Panther Dancer", quantidade: 2 }
+        - { nome: "Lunalight Leo Dancer", quantidade: 1 }
+  - id: shay
+    nome: "Shay"
+    grupo: maiami
+    descricao: "Falcões de aço que sobem de Classe em pleno voo."
+    carta_simbolo: "Raidraptor - Revolution Falcon"
+    premio: 1650
+    deck:
+      nome: "Raidraptor"
+      nivel: 8
+      principal:
+        - { nome: "Raidraptor - Vanishing Lanius", quantidade: 3 }
+        - { nome: "Raidraptor - Tribute Lanius", quantidade: 3 }
+        - { nome: "Raidraptor - Mimicry Lanius", quantidade: 3 }
+        - { nome: "Raidraptor - Fuzzy Lanius", quantidade: 2 }
+        - { nome: "Raidraptor - Singing Lanius", quantidade: 2 }
+        - { nome: "Raidraptor - Necro Vulture", quantidade: 2 }
+        - { nome: "Raidraptor - Pain Lanius", quantidade: 2 }
+        - { nome: "Raidraptor - Last Strix", quantidade: 1 }
+        - { nome: "Raidraptor - Sharp Lanius", quantidade: 1 }
+        - { nome: "Raidraptor - Nest", quantidade: 3 }
+        - { nome: "Raidraptor - Call", quantidade: 2 }
+        - { nome: "Rank-Up-Magic Raptor's Force", quantidade: 3 }
+        - { nome: "Rank-Up-Magic Revolution Force", quantidade: 2 }
+        - { nome: "Rank-Up-Magic Doom Double Force", quantidade: 1 }
+        - { nome: "Rank-Up-Magic Skip Force", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Raidraptor - Readiness", quantidade: 2 }
+        - { nome: "Raptor's Gust", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+      extra:
+        - { nome: "Raidraptor - Force Strix", quantidade: 2 }
+        - { nome: "Raidraptor - Rise Falcon", quantidade: 2 }
+        - { nome: "Raidraptor - Blaze Falcon", quantidade: 1 }
+        - { nome: "Raidraptor - Revolution Falcon", quantidade: 2 }
+        - { nome: "Raidraptor - Satellite Cannon Falcon", quantidade: 1 }
+        - { nome: "Raidraptor - Ultimate Falcon", quantidade: 1 }
+        - { nome: "Raidraptor - Stranger Falcon", quantidade: 1 }
+  - id: yugo
+    nome: "Yugo"
+    grupo: dimensoes
+    descricao: "Speedroids e um dragão que devolve o efeito ao dono."
+    carta_simbolo: "Clear Wing Synchro Dragon"
+    premio: 1750
+    deck:
+      nome: "Speedroid"
+      nivel: 8
+      principal:
+        - { nome: "Speedroid Terrortop", quantidade: 3 }
+        - { nome: "Speedroid Taketomborg", quantidade: 3 }
+        - { nome: "Speedroid Red-Eyed Dice", quantidade: 3 }
+        - { nome: "Speedroid Double Yoyo", quantidade: 3 }
+        - { nome: "Speedroid Tri-Eyed Dice", quantidade: 2 }
+        - { nome: "Speedroid Den-Den Daiko Duke", quantidade: 2 }
+        - { nome: "Speedroid Menko", quantidade: 2 }
+        - { nome: "Speedroid Passinglider", quantidade: 2 }
+        - { nome: "Speedroid Ohajikid", quantidade: 2 }
+        - { nome: "Speedroid Pachingo-Kart", quantidade: 2 }
+        - { nome: "Speedroid Rubberband Plane", quantidade: 2 }
+        - { nome: "Speedroid Horse Stilts", quantidade: 1 }
+        - { nome: "Speedroid Gum Prize", quantidade: 1 }
+        - { nome: "Speed Recovery", quantidade: 3 }
+        - { nome: "Speedroid Razorang", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "One for One", quantidade: 1 }
+        - { nome: "Limiter Removal", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Dice Roll Battle", quantidade: 1 }
+      extra:
+        - { nome: "Clear Wing Synchro Dragon", quantidade: 2 }
+        - { nome: "Crystal Wing Synchro Dragon", quantidade: 1 }
+        - { nome: "Hi-Speedroid Chanbara", quantidade: 1 }
+        - { nome: "Hi-Speedroid Puzzle", quantidade: 1 }
+        - { nome: "Hi-Speedroid Kendama", quantidade: 1 }
+        - { nome: "Hi-Speedroid Hagoita", quantidade: 1 }
+        - { nome: "Black Rose Dragon", quantidade: 1 }
+        - { nome: "Stardust Dragon", quantidade: 1 }
+  - id: yuto
+    nome: "Yuto"
+    grupo: dimensoes
+    descricao: "Cavaleiros fantasmas que nunca ficam no cemitério."
+    carta_simbolo: "Dark Rebellion Xyz Dragon"
+    premio: 1900
+    deck:
+      nome: "The Phantom Knights"
+      nivel: 8
+      principal:
+        - { nome: "The Phantom Knights of Ancient Cloak", quantidade: 3 }
+        - { nome: "The Phantom Knights of Silent Boots", quantidade: 3 }
+        - { nome: "The Phantom Knights of Ragged Gloves", quantidade: 3 }
+        - { nome: "The Phantom Knights of Cloven Helm", quantidade: 3 }
+        - { nome: "The Phantom Knights of Fragile Armor", quantidade: 2 }
+        - { nome: "The Phantom Knights of Shadow Veil", quantidade: 2 }
+        - { nome: "The Phantom Knights of Dark Gauntlets", quantidade: 2 }
+        - { nome: "Phantom Knights' Fog Blade", quantidade: 3 }
+        - { nome: "Phantom Knights' Sword", quantidade: 2 }
+        - { nome: "Phantom Knights' Wing", quantidade: 2 }
+        - { nome: "The Phantom Knights of Shade Brigandine", quantidade: 1 }
+        - { nome: "The Phantom Knights of Lost Vambrace", quantidade: 2 }
+        - { nome: "Phantom Knights' Spear", quantidade: 1 }
+        - { nome: "Armageddon Knight", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 1 }
+        - { nome: "Allure of Darkness", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Kagemucha Knight", quantidade: 1 }
+        - { nome: "Twilight Ninja Shingetsu", quantidade: 2 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+      extra:
+        - { nome: "Dark Rebellion Xyz Dragon", quantidade: 3 }
+        - { nome: "Dark Requiem Xyz Dragon", quantidade: 1 }
+        - { nome: "The Phantom Knights of Break Sword", quantidade: 2 }
+        - { nome: "The Phantom Knights of Cursed Javelin", quantidade: 1 }
+        - { nome: "Leviair the Sea Dragon", quantidade: 1 }
+  - id: yuri
+    nome: "Yuri"
+    grupo: dimensoes
+    descricao: "Plantas famintas que comem o que você invocar."
+    carta_simbolo: "Starving Venom Fusion Dragon"
+    premio: 2000
+    deck:
+      nome: "Predaplant"
+      nivel: 9
+      principal:
+        - { nome: "Predaplant Ophrys Scorpio", quantidade: 3 }
+        - { nome: "Predaplant Darlingtonia Cobra", quantidade: 3 }
+        - { nome: "Predaplant Flytrap", quantidade: 3 }
+        - { nome: "Predaplant Sarraceniant", quantidade: 2 }
+        - { nome: "Predaplant Moray Nepenthes", quantidade: 2 }
+        - { nome: "Predaplant Squid Drosera", quantidade: 2 }
+        - { nome: "Predaplant Cordyceps", quantidade: 2 }
+        - { nome: "Predaplant Pterapenthes", quantidade: 2 }
+        - { nome: "Predaplant Drosophyllum Hydra", quantidade: 1 }
+        - { nome: "Predaplant Spinodionaea", quantidade: 1 }
+        - { nome: "Predaplant Chlamydosundew", quantidade: 2 }
+        - { nome: "Predapruning", quantidade: 2 }
+        - { nome: "Super Polymerization", quantidade: 2 }
+        - { nome: "Polymerization", quantidade: 2 }
+        - { nome: "Fusion Substitute", quantidade: 2 }
+        - { nome: "Predaplast", quantidade: 1 }
+        - { nome: "Predaponics", quantidade: 1 }
+        - { nome: "Lonefire Blossom", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Allure of Darkness", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Instant Fusion", quantidade: 1 }
+      extra:
+        - { nome: "Starving Venom Fusion Dragon", quantidade: 3 }
+        - { nome: "Predaplant Chimerafflesia", quantidade: 2 }
+        - { nome: "Predaplant Dragostapelia", quantidade: 1 }
+        - { nome: "Greedy Venom Fusion Dragon", quantidade: 1 }
+  - id: declan
+    nome: "Declan"
+    grupo: dimensoes
+    descricao: "Contratos com demônios e três jeitos de invocar."
+    carta_simbolo: "D/D/D Dragonbane King Beowulf"
+    premio: 2150
+    deck:
+      nome: "D/D/D"
+      nivel: 9
+      principal:
+        - { nome: "D/D Swirl Slime", quantidade: 3 }
+        - { nome: "D/D Necro Slime", quantidade: 3 }
+        - { nome: "D/D Lilith", quantidade: 2 }
+        - { nome: "D/D Berfomet", quantidade: 2 }
+        - { nome: "D/D Nighthowl", quantidade: 2 }
+        - { nome: "D/D Cerberus", quantidade: 2 }
+        - { nome: "D/D Savant Kepler", quantidade: 2 }
+        - { nome: "D/D Savant Galilei", quantidade: 2 }
+        - { nome: "D/D Savant Copernicus", quantidade: 1 }
+        - { nome: "D/D Lamia", quantidade: 2 }
+        - { nome: "D/D Proud Ogre", quantidade: 1 }
+        - { nome: "D/D Proud Chevalier", quantidade: 1 }
+        - { nome: "D/D Ghost", quantidade: 1 }
+        - { nome: "D/D/D Rebel King Leonidas", quantidade: 2 }
+        - { nome: "D/D/D Doom King Armageddon", quantidade: 1 }
+        - { nome: "Dark Contract with the Gate", quantidade: 2 }
+        - { nome: "Dark Contract with the Swamp King", quantidade: 2 }
+        - { nome: "Dark Contract with the Witch", quantidade: 2 }
+        - { nome: "Dark Contract with Errors", quantidade: 1 }
+        - { nome: "Allure of Darkness", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Forbidden Chalice", quantidade: 1 }
+        - { nome: "D/D/D Human Resources", quantidade: 1 }
+      extra:
+        - { nome: "D/D/D Dragonbane King Beowulf", quantidade: 1 }
+        - { nome: "D/D/D Flame King Genghis", quantidade: 2 }
+        - { nome: "D/D/D Oracle King d'Arc", quantidade: 1 }
+        - { nome: "D/D/D Flame High King Genghis", quantidade: 1 }
+        - { nome: "D/D/D Gust King Alexander", quantidade: 1 }
+        - { nome: "D/D/D Cursed King Siegfried", quantidade: 1 }
+        - { nome: "D/D/D Wave King Caesar", quantidade: 1 }
+        - { nome: "D/D/D Duo-Dawn King Kali Yuga", quantidade: 1 }
+        - { nome: "D/D/D Stone King Darius", quantidade: 1 }
+  - id: yuya
+    nome: "Yuya"
+    grupo: dimensoes
+    descricao: "Escalas de Pêndulo que trazem a mão inteira de uma vez."
+    carta_simbolo: "Odd-Eyes Pendulum Dragon"
+    premio: 2250
+    deck:
+      nome: "Performapal Odd-Eyes"
+      nivel: 10
+      principal:
+        - { nome: "Odd-Eyes Pendulum Dragon", quantidade: 3 }
+        - { nome: "Performapal Skullcrobat Joker", quantidade: 3 }
+        - { nome: "Performapal Monkeyboard", quantidade: 3 }
+        - { nome: "Performapal Guitartle", quantidade: 3 }
+        - { nome: "Performapal Lizardraw", quantidade: 3 }
+        - { nome: "Performapal Pendulum Sorcerer", quantidade: 2 }
+        - { nome: "Performapal Partnaga", quantidade: 2 }
+        - { nome: "Performapal Whip Snake", quantidade: 2 }
+        - { nome: "Performapal Trump Witch", quantidade: 2 }
+        - { nome: "Performapal Silver Claw", quantidade: 2 }
+        - { nome: "Performapal Kaleidoscorp", quantidade: 1 }
+        - { nome: "Stargazer Magician", quantidade: 1 }
+        - { nome: "Timegazer Magician", quantidade: 1 }
+        - { nome: "Xiangke Magician", quantidade: 1 }
+        - { nome: "Xiangsheng Magician", quantidade: 1 }
+        - { nome: "Odd-Eyes Phantom Dragon", quantidade: 1 }
+        - { nome: "Pendulum Call", quantidade: 2 }
+        - { nome: "Sky Iris", quantidade: 2 }
+        - { nome: "Duelist Alliance", quantidade: 1 }
+        - { nome: "Smile World", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Performapal Pinch Helper", quantidade: 1 }
+      extra:
+        - { nome: "Rune-Eyes Pendulum Dragon", quantidade: 1 }
+        - { nome: "Beast-Eyes Pendulum Dragon", quantidade: 1 }
+        - { nome: "Odd-Eyes Rebellion Dragon", quantidade: 1 }
+        - { nome: "Odd-Eyes Meteorburst Dragon", quantidade: 1 }
+        - { nome: "Odd-Eyes Absolute Dragon", quantidade: 1 }
+        - { nome: "Odd-Eyes Vortex Dragon", quantidade: 1 }
+        - { nome: "Nirvana High Paladin", quantidade: 1 }
+        - { nome: "Performapal Gatlinghoul", quantidade: 1 }
+        - { nome: "Dark Rebellion Xyz Dragon", quantidade: 1 }
+        - { nome: "Clear Wing Synchro Dragon", quantidade: 1 }
+  - id: leo_akaba
+    nome: "Leo Akaba"
+    grupo: dimensoes
+    descricao: "O último duelo: quatro dimensões contra o seu deck."
+    carta_simbolo: "Spirit of the Fall Wind"
+    premio: 2400
+    deck:
+      nome: "Projeto Arc"
+      nivel: 10
+      principal:
+        - { nome: "Speedroid Terrortop", quantidade: 3 }
+        - { nome: "Speedroid Taketomborg", quantidade: 3 }
+        - { nome: "Speedroid Red-Eyed Dice", quantidade: 3 }
+        - { nome: "Predaplant Ophrys Scorpio", quantidade: 3 }
+        - { nome: "Predaplant Darlingtonia Cobra", quantidade: 3 }
+        - { nome: "The Phantom Knights of Ancient Cloak", quantidade: 2 }
+        - { nome: "The Phantom Knights of Silent Boots", quantidade: 2 }
+        - { nome: "The Phantom Knights of Ragged Gloves", quantidade: 2 }
+        - { nome: "Spirit of the Fall Wind", quantidade: 1 }
+        - { nome: "Lonefire Blossom", quantidade: 2 }
+        - { nome: "Photon Thrasher", quantidade: 1 }
+        - { nome: "Armageddon Knight", quantidade: 1 }
+        - { nome: "Predaponics", quantidade: 3 }
+        - { nome: "Super Polymerization", quantidade: 2 }
+        - { nome: "Fusion Substitute", quantidade: 1 }
+        - { nome: "Polymerization", quantidade: 1 }
+        - { nome: "Instant Fusion", quantidade: 1 }
+        - { nome: "Soul Charge", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 1 }
+        - { nome: "Phantom Knights' Fog Blade", quantidade: 1 }
+        - { nome: "Solemn Strike", quantidade: 1 }
+      extra:
+        - { nome: "Starving Venom Fusion Dragon", quantidade: 2 }
+        - { nome: "Predaplant Chimerafflesia", quantidade: 1 }
+        - { nome: "Clear Wing Synchro Dragon", quantidade: 1 }
+        - { nome: "Crystal Wing Synchro Dragon", quantidade: 1 }
+        - { nome: "Black Rose Dragon", quantidade: 1 }
+        - { nome: "Dark Rebellion Xyz Dragon", quantidade: 2 }
+        - { nome: "Dark Requiem Xyz Dragon", quantidade: 1 }
+        - { nome: "The Phantom Knights of Break Sword", quantidade: 1 }
+        - { nome: "Abyss Dweller", quantidade: 1 }
+        - { nome: "Odd-Eyes Vortex Dragon", quantidade: 1 }

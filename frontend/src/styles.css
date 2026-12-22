@@ -4378,6 +4378,47 @@ button.danger {
   }
 }
 
+.era-tabs.with-notes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0.75rem;
+
+  button {
+    display: grid;
+    gap: 0.1rem;
+    justify-items: center;
+    padding-block: 0.45rem;
+  }
+}
+
+.era-note {
+  color: var(--color-muted);
+  font-family: var(--font-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.era-tip {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-rare) 10%, var(--color-surface));
+  font-size: 0.9375rem;
+
+  strong {
+    color: var(--color-rare);
+  }
+}
+
+.deck-prize {
+  color: var(--color-muted);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.deck-prize.older {
+  color: var(--color-rare);
+  font-weight: 600;
+}
+
 .era-progress {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

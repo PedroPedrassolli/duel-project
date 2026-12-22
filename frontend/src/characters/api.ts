@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { ERAS, isEra } from "../eras/eras.ts";
 
 type CharacterStatus = "beaten" | "unlocked" | "locked";
 type SignatureCard = { id: number; name: string; name_pt?: string; image?: number };
@@ -9,6 +10,7 @@ export type Character = {
   position: number;
   name: string;
   description: string;
+  era?: string;
   group: { id: string; name: string; short: string };
   deck: string;
   level: number;
@@ -81,6 +83,22 @@ export function byGroup(characters: Character[]) {
     else groups.push({ ...character.group, characters: [character] });
   }
   return groups;
+}
+
+export function trailOf(characters: Character[], wanted: string | null | undefined) {
+  if (characters.every((character) => character.era === undefined)) return undefined;
+  if (isEra(wanted)) return wanted;
+  return nextCharacter(characters)?.era ?? ERAS[0].id;
+}
+
+export function beatenByEra(characters: Character[]) {
+  return Object.fromEntries(
+    ERAS.map(({ id }) => {
+      const trail = characters.filter((character) => character.era === id);
+      const beaten = trail.filter((character) => character.status === "beaten");
+      return [id, `${beaten.length} de ${trail.length}`];
+    }),
+  );
 }
 
 export function pickGroup(groups: CharacterGroup[], wanted: (string | null | undefined)[]) {

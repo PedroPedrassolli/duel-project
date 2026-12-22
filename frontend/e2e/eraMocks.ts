@@ -90,6 +90,35 @@ const row = (card_id: number, section: string, quantity: number) => ({
   destiny: false,
 });
 
+const rival = (id: string, name: string, era: string, position: number, more: object) => ({
+  id,
+  position,
+  name,
+  era,
+  description: "Escalas de Pêndulo que trazem a mão inteira de uma vez, turno sim, turno também.",
+  group: { id: `grupo-${era}`, name: "As quatro dimensões", short: "Dimensões" },
+  deck: "Performapal Odd-Eyes",
+  level: 10,
+  bonus: 2250,
+  signature: ERA_CARDS[3],
+  wins: 0,
+  status: "unlocked",
+  ...more,
+});
+
+export const ERA_CHARACTERS = [
+  rival("yugi", "Yugi", "gx", 1, { bonus: 2070, signature: ERA_CARDS[0] }),
+  rival("trudge", "Trudge", "5ds", 1, { bonus: 700, wins: 2, status: "beaten" }),
+  rival("leo", "Leo", "5ds", 2, { bonus: 800, signature: ERA_CARDS[1] }),
+  rival("bronk", "Bronk", "zexal", 1, { bonus: 850, signature: ERA_CARDS[2] }),
+  rival("yuya", "Yuya", "arcv", 1, {}),
+  rival("leo_akaba", "Leo Akaba", "arcv", 2, {
+    bonus: 2400,
+    status: "locked",
+    unlock_hint: "Vença Yuya para liberar.",
+  }),
+];
+
 export const ERA_DATA = {
   "/api/cards": ERA_CARDS,
   "/api/cards/details": extras,
@@ -114,7 +143,18 @@ export const ERA_DATA = {
       ],
     },
   },
-  "/api/decks": [{ ...DECK, counts: { main: 40, extra: 2 }, valid: true, era: "arcv" }],
+  "/api/characters": { characters: ERA_CHARACTERS },
+  "/api/decks": [
+    { ...DECK, counts: { main: 40, extra: 2 }, valid: true, era: "arcv" },
+    {
+      ...DECK,
+      id: 8,
+      name: "Magos de sempre",
+      counts: { main: 40, extra: 0 },
+      valid: true,
+      era: "gx",
+    },
+  ],
   "/api/decks/7": {
     ...DECK,
     valid: true,
@@ -123,6 +163,9 @@ export const ERA_DATA = {
 };
 
 export const ERA_PAGES: [string, string][] = [
+  ["/personagens?epoca=arcv", "Personagens"],
+  ["/personagens?epoca=arcv&duelar=yuya", "Personagens com o deck"],
+  ["/jogar", "Jogar"],
   ["/cartas?carta=4", "Cartas"],
   ["/colecao?carta=4", "Coleção"],
   ["/decks", "Decks"],

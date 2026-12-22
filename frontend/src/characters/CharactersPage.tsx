@@ -9,7 +9,16 @@ import { SignInFirst } from "../SignInFirst.tsx";
 import { MaintenanceNotice } from "../Maintenance.tsx";
 import { useMaintenance } from "../useMaintenance.ts";
 import { LeaveRoomDialog } from "../rooms/LeaveRoomDialog.tsx";
-import { byGroup, nextCharacter, pickGroup, useCharacters, type Character } from "./api.ts";
+import { EraTabs } from "../eras/EraTabs.tsx";
+import {
+  beatenByEra,
+  byGroup,
+  nextCharacter,
+  pickGroup,
+  trailOf,
+  useCharacters,
+  type Character,
+} from "./api.ts";
 import { preloadDuelPage } from "../duel/preload.ts";
 import { CharacterItem } from "./CharacterItem.tsx";
 import { DeckDialog } from "./DeckDialog.tsx";
@@ -43,8 +52,11 @@ export function CharactersPage() {
   const chosen = data?.characters.find(
     (character) => character.id === params.get("duelar") && character.status !== "locked",
   );
-  const next = data && nextCharacter(data.characters);
-  const groups = data ? byGroup(data.characters) : [];
+  const all = data?.characters ?? [];
+  const era = trailOf(all, params.get("epoca") ?? chosen?.era);
+  const trail = era === undefined ? all : all.filter((character) => character.era === era);
+  const next = nextCharacter(trail);
+  const groups = byGroup(trail);
   const shown = pickGroup(groups, [params.get("grupo"), chosen?.group.id, next?.group.id]);
   const asking = Boolean(session.data?.room && !session.data.duel && !replace);
   const setParam = (name: string, value: string | null, replaceEntry = false) =>
@@ -66,12 +78,26 @@ export function CharactersPage() {
     <main className="page characters-page">
       <h1>Personagens</h1>
       <p className="lead">
-        Duele com os decks do anime. Vencer um libera o próximo, e a primeira vitória dá a carta
-        dele.
+        Duele com os decks do anime.{" "}
+        {era !== undefined && "Cada época tem a sua trilha, e todas já começam abertas. "}
+        Vencer um libera o próximo, e a primeira vitória dá a carta dele.
       </p>
       <LoadError what="os personagens" query={characters} />
       {shown && (
         <>
+          {era !== undefined && (
+            <EraTabs
+              value={era}
+              notes={beatenByEra(all)}
+              onChange={(value) => setParams({ epoca: value }, { replace: true })}
+            />
+          )}
+          {era !== undefined && era !== "gx" && (
+            <p className="era-tip">
+              <strong>Deck velho, prêmio maior.</strong> Cada época que o seu deck fica atrás do
+              rival soma 50% ao prêmio da vitória.
+            </p>
+          )}
           <div className="group-tabs" role="group" aria-label="Grupos de personagens">
             {groups.map((group) => {
               const beaten = group.characters.filter((item) => item.status === "beaten").length;

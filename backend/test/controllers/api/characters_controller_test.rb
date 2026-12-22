@@ -34,6 +34,19 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "locked", "Vença Syrus para liberar." ], hassleberry.values_at("status", "unlock_hint")
   end
 
+  it "com as novas eras abertas, são quatro trilhas, e a primeira de cada uma já vem liberada" do
+    log_in
+    get api_characters_path
+    assert(response.parsed_body.dig("data", "characters").none? { |character| character.key?("era") })
+
+    GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+    get api_characters_path
+    characters = response.parsed_body.dig("data", "characters")
+    open = characters.select { |character| character["status"] == "unlocked" }
+    assert_equal [ 62, %w[chumley trudge bronk gong], %w[gx 5ds zexal arcv] ], [ characters.size, open.pluck("id"), open.pluck("era") ]
+    assert_equal "Vença Trudge para liberar.", characters.find { |character| character["id"] == "luna" }["unlock_hint"]
+  end
+
   it "começa o duelo com um deck do jogador e a mesa mostra o personagem" do
     load_starter_deck_cards
     load_character_cards("chumley")

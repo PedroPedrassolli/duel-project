@@ -26,9 +26,19 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
   end
 
   it "contra o computador: sem vitória em rede, e o bônus do personagem no lugar do Duelista" do
-    assert_equal({ "level" => 2, "turns" => 12, "character" => 840 }, dp(character: { name: "Yugi", bonus: 840 }))
-    assert_includes labels(character: { name: "Yugi", bonus: 840 }), "Vitória contra Yugi"
-    assert_equal({ "level" => 2, "loss" => 10, "turns" => 6 }, dp(result: :loss, character: { name: "Yugi", bonus: 840 }))
+    assert_equal({ "level" => 2, "turns" => 12, "character" => 840 }, dp(character: { name: "Yugi", bonus: 840, era: "gx", deck_era: "gx" }))
+    assert_includes labels(character: { name: "Yugi", bonus: 840, era: "gx", deck_era: "gx" }), "Vitória contra Yugi"
+    assert_equal({ "level" => 2, "loss" => 10, "turns" => 6 }, dp(result: :loss, character: { name: "Yugi", bonus: 840, era: "gx", deck_era: "gx" }))
+  end
+
+  it "cada época que o deck fica atrás do personagem soma 50% do bônus; deck mais novo não perde nada" do
+    rival = ->(era, deck_era) { { name: "Yuya", bonus: 2250, era:, deck_era: } }
+
+    assert_equal 3375, dp(character: rival.call("arcv", "gx"))["era"]
+    assert_includes labels(character: rival.call("arcv", "gx")), "Deck do GX contra o Arc-V: 3 épocas de diferença"
+    assert_includes labels(character: rival.call("5ds", "gx")), "Deck do GX contra o 5D's: 1 época de diferença"
+    assert_not dp(character: rival.call("5ds", "arcv")).key?("era")
+    assert_not dp(result: :loss, character: rival.call("arcv", "gx")).key?("era")
   end
 
   it "derrota e empate: o próprio bônus e 1 por turno; 2 por desafio concluído" do

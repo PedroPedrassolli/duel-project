@@ -4,16 +4,19 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
   MAX_RESPONSES = 3000
   SEEDS = Rails.root.join("db/seeds/jogo")
   CARDS = YAML.safe_load_file(SEEDS.join("cartas.yml")).index_by { |card| card["nome"] }
+  NEW_CARDS = GameData::Pool.new_cards(SEEDS).to_h { |card| [ card["nome"], card["passcode"] ] }
   EXCEPTIONS = GameData::Pool.exceptions(SEEDS)
   STARTER = YAML.safe_load_file(Decks::StarterDeck::FILE)["principal"].flat_map { |row| [ row["passcode"] ] * (row["copias"] || 1) }
 
   before { Duel::Engine.any_instance.expects(:record_error).never }
 
   def character_deck(id, random)
-    codes = ->(cards) { cards.flat_map { |name, copies| [ GameData::Pool.engine_code(CARDS.fetch(name), EXCEPTIONS) ] * copies } }
+    codes = ->(cards) { cards.flat_map { |name, copies| [ engine_code(name) ] * copies } }
     deck = Characters::Roster.find(id).deck
     { main: codes.call(deck.main).shuffle(random:), extra: codes.call(deck.extra), destiny: [] }
   end
+
+  def engine_code(name) = NEW_CARDS[name] || GameData::Pool.engine_code(CARDS.fetch(name), EXCEPTIONS)
 
   def play(seed, character:, bot_team:)
     random = Random.new(seed)
@@ -53,7 +56,8 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
     assert_operator wins, :>=, 5, "o computador venceu só #{wins} de 6"
   end
 
-  it "termina o duelo com o deck de cada personagem, sem desistir" do
+  it "termina o duelo com o deck de cada personagem, sem desistir e com um ensaio só por turno" do
+    Bots::Rehearsal.any_instance.stubs(:late?).returns(true)
     Characters::Roster.all.each_with_index do |character, index|
       play(100 + index, character: character.id, bot_team: index % 2)
     end

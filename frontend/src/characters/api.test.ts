@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byGroup, nextCharacter, pickGroup, rematchCharacter, type Character } from "./api.ts";
+import {
+  beatenByEra,
+  byGroup,
+  nextCharacter,
+  pickGroup,
+  rematchCharacter,
+  trailOf,
+  type Character,
+} from "./api.ts";
 
 const character = (id: string, group: string, position: number): Character => ({
   id,
@@ -70,4 +78,28 @@ test("a aba aberta é a pedida no endereço; se não houver, a do próximo desaf
   assert.equal(pickGroup(groups, ["nao-existe", "chefes"])?.id, "chefes");
   assert.equal(pickGroup(groups, [null, undefined])?.id, "alunos");
   assert.equal(pickGroup([], ["alunos"]), undefined);
+});
+
+test("com as eras, a trilha aberta é a pedida ou a do próximo desafio; sem elas, não há trilha", () => {
+  const of = (id: string, era: string, status: Character["status"]) => ({
+    ...character(id, "alunos", 1),
+    era,
+    status,
+  });
+  const all = [
+    of("yugi", "gx", "beaten"),
+    of("trudge", "5ds", "unlocked"),
+    of("leo", "5ds", "locked"),
+  ];
+
+  assert.equal(trailOf(all, "arcv"), "arcv");
+  assert.equal(trailOf(all, "nao-existe"), "5ds");
+  assert.equal(trailOf([of("yugi", "gx", "beaten")], null), "gx");
+  assert.equal(trailOf([character("chumley", "alunos", 1)], "arcv"), undefined);
+  assert.deepEqual(beatenByEra(all), {
+    gx: "1 de 1",
+    "5ds": "0 de 2",
+    zexal: "0 de 0",
+    arcv: "0 de 0",
+  });
 });

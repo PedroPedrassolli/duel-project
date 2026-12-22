@@ -44,20 +44,30 @@ module Duel
       @cache.put(@id, version, engine) if engine
     end
 
+    def rehearse
+      engine, messages = replayed
+      engine.shuffle_decks
+      yield engine, messages
+    ensure
+      engine&.close
+    end
+
     private
 
     def version
       Digest::SHA256.digest(@responses.map { |response| [ response.bytesize ].pack("L<") + response }.join)
     end
 
-    def rebuild
+    def rebuild = replayed.first
+
+    def replayed
       engine = Engine.new(seed: @seed, decks: @decks, **@rules).start
+      messages = engine.advance
       @responses.each do |response|
-        engine.advance
         engine.respond(response)
+        messages = engine.advance
       end
-      engine.advance
-      engine
+      [ engine, messages ]
     end
 
     def keep(engine, messages)

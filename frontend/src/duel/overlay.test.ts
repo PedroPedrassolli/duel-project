@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { attachedTo, materialCount, materialLabel } from "./overlay.ts";
+import { fieldCards, levelLabel, materialCount, materialLabel } from "./overlay.ts";
 import type { Side } from "./api.ts";
 
 const card = (code: number, name: string, monster_types: string[] = []) => ({
@@ -29,9 +29,23 @@ test("o nome de cada matéria entra no texto da carta", () => {
   assert.equal(materialLabel(undefined, names), "sem matéria Xyz");
 });
 
-test("o detalhe junta as matérias da carta escolhida, dos dois lados da mesa", () => {
-  const side = (code: number, overlay?: number[]) =>
-    ({ monsters: [null, { code, overlay, face_down: false, defense: false }] }) as unknown as Side;
-  assert.deepEqual(attachedTo(1, [side(1, [2]), side(1, [3])]), [2, 3]);
-  assert.deepEqual(attachedTo(1, [side(2, [3]), side(1)]), []);
+test("o Xyz tem Classe e os outros monstros têm Nível", () => {
+  assert.equal(levelLabel(6, UTOPIA), "Classe 6 agora");
+  assert.equal(levelLabel(3, card(2, "Zubaba")), "Nível 3 agora");
+});
+
+test("o detalhe acha a carta escolhida nos dois lados da mesa, em qualquer zona", () => {
+  const side = (monster: number, spell: number, field?: number) =>
+    ({
+      monsters: [null, { code: monster }],
+      spells: [{ code: spell }, null],
+      field_spell: field && { code: field },
+    }) as unknown as Side;
+  assert.deepEqual(fieldCards(1, [side(1, 2), side(3, 1, 1)]), [
+    { code: 1 },
+    { code: 1 },
+    { code: 1 },
+  ]);
+  assert.deepEqual(fieldCards(9, [side(1, 2)]), []);
+  assert.deepEqual(fieldCards(null, [side(1, 2)]), []);
 });

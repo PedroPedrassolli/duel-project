@@ -43,6 +43,7 @@ class Duel::EventsTest < ActiveSupport::TestCase
       engine_message(91, [ 1, 500 ].pack("CL<")),
       engine_message(92, [ 0, 300 ].pack("CL<")),
       engine_message(100, [ 0, 800 ].pack("CL<")),
+      engine_message(94, [ 1, 4000 ].pack("CL<")),
       engine_message(31, [ 1, 1, 9, 0, 2, 0 ].pack("CL<L<CCL<")),
       engine_message(130, [ 0, 2, 1, 0 ].pack("CCCC")),
       engine_message(131, [ 1, 1, 4 ].pack("CCC")),
@@ -60,6 +61,7 @@ class Duel::EventsTest < ActiveSupport::TestCase
       { type: "lp", kind: "damage", team: 1, amount: 500 },
       { type: "lp", kind: "recover", team: 0, amount: 300 },
       { type: "lp", kind: "cost", team: 0, amount: 800 },
+      { type: "lp", kind: "set", team: 1, amount: 4000 },
       { type: "reveal", team: 1, cards: [ { code: 9, controller: 0, location: 2, sequence: 0 } ] },
       { type: "coin", team: 0, results: [ 1, 0 ] },
       { type: "dice", team: 1, results: [ 4 ] },
@@ -93,16 +95,25 @@ class Duel::EventsTest < ActiveSupport::TestCase
       { type: "reveal", team: 0, cards: [ { code: 9, controller: 0, location: 1, sequence: 39 } ], public: true },
       { type: "reveal", team: 1, cards: [ { code: 11, controller: 1, location: 64, sequence: 0 } ], public: true },
       { type: "hint", **at(0, 8, 0, 5), kind: "number", value: 3000 },
-      { type: "hint", **at(1, 8, 2, 5), kind: "card", value: 44_095_762 }
+      { type: "hint", **at(1, 8, 2, 5), kind: "card", value: 44_095_762 },
+      { type: "note", **at(0, 4, 1, 1), value: 9 << 20, added: true }
     ], events
+  end
+
+  it "lê os efeitos em vigor na carta e no jogador, quando entram e quando saem (GXP-342)" do
+    events = subject.from([
+      engine_message(160, loc(1, 4, 2, 1) + [ 7, 3206 ].pack("CQ<")),
+      engine_message(165, [ 1, 6, 9 << 20 ].pack("CCQ<"))
+    ])
+
+    assert_equal [ { type: "note", **at(1, 4, 2, 1), value: 3206, added: false }, { type: "note", controller: 1, value: 9 << 20, added: true } ], events
   end
 
   it "lê na carta o resultado da moeda que vale enquanto ela fica no campo (GXP-258)" do
     events = subject.from([
       engine_message(160, loc(0, 4, 1, 1) + [ 6, 62 ].pack("CQ<")),
       engine_message(160, loc(1, 4, 0, 1) + [ 6, 63 ].pack("CQ<")),
-      engine_message(160, loc(0, 4, 1, 1) + [ 7, 62 ].pack("CQ<")),
-      engine_message(160, loc(0, 4, 2, 1) + [ 7, 9 << 20 ].pack("CQ<"))
+      engine_message(160, loc(0, 4, 1, 1) + [ 7, 62 ].pack("CQ<"))
     ])
 
     assert_equal [

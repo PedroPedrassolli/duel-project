@@ -1,7 +1,6 @@
 module Duel
   class Stats
     EQUIP = 93
-    LP_UPDATE = 94
     ADD_COUNTER = 101
     REMOVE_COUNTER = 102
     BATTLE = 111
@@ -184,7 +183,6 @@ module Duel
       reader = ByteReader.new(message.payload)
       case message.type
       when EQUIP then { type: "equip", **reader.location }
-      when LP_UPDATE then { type: "lp", kind: "set", team: reader.u8, amount: reader.u32 }
       when ADD_COUNTER, REMOVE_COUNTER
         spell = (reader.u16 & COUNTER_MASK) == SPELL_COUNTER
         { type: "counter", added: message.type == ADD_COUNTER, spell:, controller: reader.u8, location: reader.u8, sequence: reader.u8,

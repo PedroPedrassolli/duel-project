@@ -8,6 +8,8 @@ module Matches
     BOT_TRIES = 50
     BOT_ANSWERS = 500
     SPOT = %i[controller location sequence].freeze
+    UNSEEN_EVENTS = %w[chain_solving note].freeze
+    KEPT_NOTES = %w[control note].freeze
 
     def initialize(match, cache: Duel::Session::CACHE)
       @match = match
@@ -201,7 +203,7 @@ module Matches
 
       coded = all_events.each_with_index.map { |event, index| with_codes(event, all_events.drop(index + 1)) }
       links, list = follow_table(coded)
-      new_events = coded.reject { |event| event[:type] == "chain_solving" }
+      new_events = coded.reject { |event| UNSEEN_EVENTS.include?(event[:type]) }
       first = @match.events_count
       numbered = new_events.each_with_index.map { |event, index| event.merge(id: first + index + 1) }
       @match.assign_attributes(events: (events + numbered).last(MAX_EVENTS), events_count: first + new_events.size,
@@ -277,14 +279,30 @@ module Matches
 
     def follow_hints(list, event)
       case event[:type]
-      when "hint" then without(list, event, keep: "control") + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
-      when "move" then without(list, event[:from])
+      when "hint" then without(list, event, keep: KEPT_NOTES) + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
+      when "note" then follow_note(list, event)
+      when "move" then moved_notes(list, event) + without(list, event[:from])
       else list
       end
     end
 
-    def without(list, place, keep: nil)
-      list.reject { |hint| hint[:kind] != keep && hint.values_at(*SPOT) == place.values_at(*SPOT) }
+    def follow_note(list, event)
+      note = { **event.slice(*SPOT), kind: "note", value: event[:value] }
+      return list + [ note ] if event[:added]
+
+      index = list.index(note)
+      index ? list.reject.with_index { |_note, position| position == index } : list
+    end
+
+    def moved_notes(list, event)
+      return [] unless [ event[:from], event[:to] ].all? { |place| place[:location] == Duel::Query::MONSTERS }
+
+      list.select { |hint| hint[:kind] == "note" && hint.values_at(*SPOT) == event[:from].values_at(*SPOT) }
+          .map { |hint| hint.merge(event[:to].slice(*SPOT)) }
+    end
+
+    def without(list, place, keep: [])
+      list.reject { |hint| keep.exclude?(hint[:kind]) && hint.values_at(*SPOT) == place.values_at(*SPOT) }
     end
 
     def lasting?(hint)

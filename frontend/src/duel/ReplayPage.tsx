@@ -12,7 +12,7 @@ import { useReplayTurn } from "./api.ts";
 import { Board } from "./Board.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
 import { DuelDetail } from "./DuelDetail.tsx";
-import { attachedTo } from "./overlay.ts";
+import { fieldCards } from "./overlay.ts";
 import { withEngineCards } from "./engineCards.ts";
 import { ChainStack } from "./ChainStack.tsx";
 import { DuelLog } from "./DuelLog.tsx";
@@ -168,7 +168,7 @@ export function ReplayPage() {
         code={selected}
         cards={cards}
         packs={packs}
-        materials={attachedTo(selected, current.view.sides)}
+        field={fieldCards(selected, current.view.sides)}
         language={language}
         onClose={() => setSelected(null)}
       />

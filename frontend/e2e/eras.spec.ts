@@ -137,7 +137,7 @@ test("na mesa, as escalas, as matérias do Xyz e o Extra à vista aparecem para 
   ).not.toHaveAccessibleName(/ATK/);
   await expect(
     mine.getByRole("button", {
-      name: /^Número 39: Utopia.*2 matérias Xyz: Mago Negro e Dragão da Poeira Estelar$/,
+      name: /^Número 39: Utopia.*2 matérias Xyz: Mago Negro e Dragão da Poeira Estelar, efeito negado$/,
     }),
   ).toBeVisible();
   await expect(theirs.getByRole("button", { name: /Utopia.*sem matéria Xyz$/ })).toBeVisible();
@@ -157,6 +157,69 @@ test("na mesa, as escalas, as matérias do Xyz e o Extra à vista aparecem para 
   await expect(pile.getByRole("group", { name: "Suas pilhas" })).toContainText("Extra 2");
   await expectAccessible(page);
 });
+
+for (const width of [360, 1280]) {
+  test(`em ${width}px, a mesa mostra o nível mudado e o que está em vigor sem um selo cobrir o outro`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await mockSession(page, { loggedIn: true });
+    await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_MATCH });
+    await page.goto("/duelo/5");
+
+    const mine = page.getByRole("region", { name: /^Lado de/ }).last();
+    const stardust = mine.getByRole("button", {
+      name: /^Dragão da Poeira Estelar.*Nível 6 agora, 2 marcadores$/,
+    });
+    await expect(mine.getByRole("button", { name: /Utopia.*Classe 5 agora/ })).toBeVisible();
+    await expect(mine.locator(".card-level")).toHaveText(["★5", "★6"]);
+    const covered = await page.evaluate(() => {
+      const marks = [
+        ".card-level",
+        ".card-materials",
+        ".card-counters",
+        ".card-stats",
+        ".card-hint",
+      ];
+      return [...document.querySelectorAll(".zone")].flatMap((zone) => {
+        const boxes = [...zone.querySelectorAll(marks.join())].map((mark) => ({
+          name: mark.className,
+          box: mark.getBoundingClientRect(),
+        }));
+        return boxes.flatMap((a, index) =>
+          boxes
+            .slice(index + 1)
+            .filter(
+              (b) =>
+                a.box.left < b.box.right &&
+                b.box.left < a.box.right &&
+                a.box.top < b.box.bottom &&
+                b.box.top < a.box.bottom,
+            )
+            .map((b) => `${a.name} x ${b.name}`),
+        );
+      });
+    });
+    expect(covered).toEqual([]);
+    await expectAccessible(page);
+
+    await stardust.click();
+    await expect(page.getByText("Nível 6 agora", { exact: true })).toBeVisible();
+    await expect(page.getByText("Em vigor: Não pode ser destruída em batalha.")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: /^Em vigor para .*2 efeitos$/ }).click();
+    const notes = page.getByRole("dialog", { name: /^Em vigor para/ });
+    await expect(notes.getByRole("listitem")).toHaveText([
+      "Não pode ativar Armadilhas.",
+      "Todo dano recebido vira 0.",
+    ]);
+    await expectAccessible(page);
+    await notes.getByRole("button", { name: "Fechar" }).click();
+    await expect(notes).toBeHidden();
+    await expect(mine.getByRole("button", { name: /^Em vigor para .*1 efeito$/ })).toBeVisible();
+  });
+}
 
 test("a carta Pêndulo da mão vai para a zona dela, e a escala faz a Invocação-Pêndulo", async ({
   page,

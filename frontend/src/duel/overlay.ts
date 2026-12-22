@@ -23,8 +23,12 @@ export function materialLabel(codes: number[] | undefined, names: Names) {
   return `${count}: ${materialNames(codes, names)}`;
 }
 
-export function attachedTo(code: number | null, sides: Side[]): number[] {
-  return sides.flatMap((side) =>
-    side.monsters.flatMap((card) => (card && card.code === code ? (card.overlay ?? []) : [])),
-  );
+export function levelLabel(level: number, data: CardSummary) {
+  return `${isXyz(data) ? "Classe" : "Nível"} ${level} agora`;
+}
+
+export function fieldCards(code: number | null, sides: Side[]): FieldCard[] {
+  return sides
+    .flatMap((side) => [...side.monsters, ...side.spells, side.field_spell])
+    .flatMap((card) => (card && card.code === code ? [card] : []));
 }

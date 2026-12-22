@@ -125,6 +125,16 @@ semente, os decks e a lista de respostas: a engine refaz o resto (ADR 0001).
     faixa mostra "Responder" para voltar. A corrente aparece compacta no lugar das fases, na
     mesma altura (a mesa não pula). O resultado abre num modal. No celular, histórico e opções
     ficam no "Mais" da barra; no computador, na coluna da direita, com a barra em cima dela.
+22. **O que está em vigor aparece na mesa** (GXP-342). O nível ou a classe que mudou vem da
+    consulta à engine e vira um selo na carta. O efeito que continua valendo depois de
+    resolver ("não pode Invocar por Invocação-Especial nesta rodada") a engine avisa por
+    `MSG_PLAYER_HINT` e `MSG_CARD_HINT`: a partida guarda cada aviso até a engine tirar, o do
+    monstro anda com ele de zona em zona, e o texto sai do servidor em português
+    (`Duel::LastingEffects` para as frases do sistema). O aviso do jogador é um número sobre o
+    retrato, que abre a lista; o da carta fica no detalhe dela, com as matérias. O PV que um
+    efeito fixa ("ficou com 4.000 PV") também entra no histórico. As regras de corrente,
+    momento e ordem têm teste contra a engine em `official_rules_test.rb`, escrito a partir das
+    regras oficiais.
 
 ## Consequências
 

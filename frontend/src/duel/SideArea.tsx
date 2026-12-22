@@ -8,6 +8,7 @@ import { CardView } from "./CardView.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
+import { SideNotes } from "./SideNotes.tsx";
 
 export function SideArea(
   props: Props & { side: Side; opponent?: boolean; onPile: (pile: Pile) => void },
@@ -161,7 +162,10 @@ export function SideArea(
   );
   const info = (
     <div className="side-info">
-      <Portrait name={name} image={props.portraits?.get(team)} />
+      <span className="side-player">
+        <Portrait name={name} image={props.portraits?.get(team)} />
+        {side.notes && <SideNotes team={team} name={name} notes={side.notes} />}
+      </span>
       <strong>{name}</strong>
       {props.emotes?.has(team) && (
         <span className="emote" role="status">

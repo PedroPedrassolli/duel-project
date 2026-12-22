@@ -15,11 +15,12 @@ module Duel
     CARD_SELECTED = 80
     BECOME_TARGET = 83
     DRAW = 90
-    LP = { 91 => "damage", 92 => "recover", 100 => "cost" }.freeze
+    LP = { 91 => "damage", 92 => "recover", 94 => "set", 100 => "cost" }.freeze
     ATTACK = 110
     TOSSES = { 130 => "coin", 131 => "dice" }.freeze
     HAND_RES = 133
     CARD_HINT = 160
+    PLAYER_HINT = 165
     HINTS = { 1 => "turn", 2 => "card", 3 => "race", 4 => "attribute", 5 => "number" }.freeze
     DESC_ADD = 6
     DESC_REMOVE = 7
@@ -82,6 +83,7 @@ module Duel
       when CONFIRM_CARDS then reveal_event(reader)
       when CONFIRM_DECKTOP, CONFIRM_EXTRATOP then reveal_event(reader).merge(public: true)
       when CARD_HINT then hint_event(reader)
+      when PLAYER_HINT then note_event({ controller: reader.u8 }, reader.u8, reader.u64)
       when *TOSSES.keys then { type: TOSSES.fetch(type), team: reader.u8, results: Array.new(reader.u8) { reader.u8 } }
       when HAND_RES then hands_event(reader.u8)
       when BECOME_TARGET then { type: "target", cards: reader.list { reader.location } }
@@ -104,15 +106,16 @@ module Duel
       place = reader.location
       type = reader.u8
       value = reader.u64
-      return coin_hint(place, type, value) if [ DESC_ADD, DESC_REMOVE ].include?(type)
+      return coin_hint(place, type, value) if COIN_EFFECTS.include?(value) && [ DESC_ADD, DESC_REMOVE ].include?(type)
+      return note_event(place, type, value) if [ DESC_ADD, DESC_REMOVE ].include?(type)
 
       kind = HINTS[type]
       { type: "hint", **place, kind:, value: } if kind
     end
 
-    def coin_hint(place, type, effect)
-      { type: "hint", **place, kind: "coin", value: type == DESC_ADD ? effect : 0 } if COIN_EFFECTS.include?(effect)
-    end
+    def coin_hint(place, type, effect) = { type: "hint", **place, kind: "coin", value: type == DESC_ADD ? effect : 0 }
+
+    def note_event(place, type, description) = { type: "note", **place, value: description, added: type == DESC_ADD }
 
     def hands_event(hands) = { type: "hands", hands: [ hands & 0b11, hands >> 2 ] }
 

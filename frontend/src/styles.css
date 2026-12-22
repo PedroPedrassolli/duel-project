@@ -2748,6 +2748,10 @@ button.danger {
   margin: 1rem 0 0;
 }
 
+dialog {
+  overflow-wrap: anywhere;
+}
+
 .duel-dialog {
   width: min(34rem, 100%);
   max-width: 100%;

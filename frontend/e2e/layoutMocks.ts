@@ -410,7 +410,9 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
       return route.fulfill({ json: { data: [DP_MOVEMENT], meta: { next: null } } });
     }
     if (path === "/api/missions") {
-      return route.fulfill({ json: { data: MISSIONS, meta: { hint: "Conta todo duelo." } } });
+      return route.fulfill({
+        json: { data: overrides[path] ?? MISSIONS, meta: { hint: "Conta todo duelo." } },
+      });
     }
     if (path === "/api/daily_missions") {
       return route.fulfill({

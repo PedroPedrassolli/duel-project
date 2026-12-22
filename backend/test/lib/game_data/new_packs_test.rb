@@ -32,10 +32,11 @@ describe GameData::NewPacks do
 
   it "abre o básico sempre, o de tema com 50% de um anterior e o do topo vencendo o dono, com o preço da era e da faixa" do
     themes = %w[A B C].map { |name| { nome: name, era: "5ds", faixa: "tema" } }
-    shop = packs({ nome: "Topo", era: "arcv", faixa: "topo", dono: "yuya" }, *themes, { nome: "Básico", era: "5ds", faixa: "basico", partes: 2 }).packs
+    shop = packs({ nome: "Topo", era: "arcv", faixa: "topo", dono: "yuya" }, { nome: "Da missão", era: "arcv", faixa: "missao", missao: "varrida" }, *themes, { nome: "Básico", era: "5ds", faixa: "basico", partes: 2 }).packs
 
     _(shop.map { |pack| [ pack[:name], pack[:price], pack[:rule].values.first(2).last ] }).must_equal [
-      [ "Básico 1", 100, "sempre" ], [ "Básico 2", 100, "sempre" ], [ "A", 150, "Básico 1" ], [ "B", 150, "Básico 2" ], [ "C", 150, "A" ], [ "Topo", 300, "yuya" ]
+      [ "Básico 1", 100, "sempre" ], [ "Básico 2", 100, "sempre" ], [ "A", 150, "Básico 1" ], [ "B", 150, "Básico 2" ], [ "C", 150, "A" ], [ "Da missão", 200, "varrida" ],
+      [ "Topo", 300, "yuya" ]
     ]
     _(shop.third[:rule]).must_equal({ "regra" => "porcentagem_de_pacote", "pacote" => "Básico 1", "porcentagem" => 50 })
   end

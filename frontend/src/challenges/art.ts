@@ -17,6 +17,12 @@ const ART: Record<string, number> = {
   campeonato_de_domingo: 89943723,
   carta_da_semana: 55144522,
   visitante_do_abismo: 78371393,
+  antes_da_estrada: 46986414,
+  fossil_vivo: 42009836,
+  varrida: 38033121,
+  de_ponta_a_ponta: 24094653,
+  extra_em_campo_3: 35809262,
+  rival_do_futuro_1: 71625222,
 };
 
 const FALLBACK = 57116033;

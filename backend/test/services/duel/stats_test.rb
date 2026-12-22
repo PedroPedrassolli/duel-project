@@ -13,7 +13,8 @@ class Duel::StatsTest < ActiveSupport::TestCase
   UNION = 30
   QUICK_SPELL = 40
   MONSTER = 50
-  TYPES = { TOON => 0x1 | Duel::Stats::TOON, TOKEN => 0x1 | Duel::Stats::TOKEN, UNION => 0x1 | Duel::Stats::UNION,
+  SYNCHRO = 60
+  TYPES = { TOON => 0x1 | Duel::Stats::TOON, TOKEN => 0x1 | Duel::Stats::TOKEN, SYNCHRO => 0x1 | Duel::Stats::SYNCHRO, UNION => 0x1 | Duel::Stats::UNION,
             QUICK_SPELL => Duel::Stats::SPELL | Duel::Stats::QUICK_PLAY }.freeze
 
   let(:stats) { Duel::Stats.new(types: ->(code) { TYPES.fetch(code, 0x1) }) }
@@ -85,6 +86,13 @@ class Duel::StatsTest < ActiveSupport::TestCase
 
     assert_equal [ 1, 2, 1, 1, nil, [ MONSTER, TOKEN, UNION ] ],
                  stats.team(0).values_at("flip_summons", "special_summons", "tokens", "unions", "fusion_summons", "summoned")
+  end
+
+  it "o que sai do Extra Deck para a mesa conta uma vez; o Sincro revivido não conta de novo" do
+    stats.apply([ move(SYNCHRO, at(0, Duel::Events::EXTRA), at(0, MZONE)), move(SYNCHRO, at(0, MZONE), at(0, GRAVE)), move(SYNCHRO, at(0, GRAVE), at(0, MZONE)),
+                  move(MONSTER, at(0, Duel::Events::EXTRA), at(0, MZONE, 1)), move(MONSTER, at(0, Duel::Events::EXTRA), at(0, GRAVE)) ])
+
+    assert_equal [ 2, 1, nil ], stats.team(0).values_at("extra_summons", "synchro_summons", "xyz_summons")
   end
 
   it "ataque negado e elo negado contam para quem negou, uma vez por elo" do

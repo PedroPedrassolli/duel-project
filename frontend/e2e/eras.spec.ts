@@ -225,3 +225,36 @@ test("a loja separa os pacotes por época, e o do topo diz quem vencer", async (
   await expect(status).toHaveText("2 de 7 pacotes");
   await expect(tiles.first()).toContainText("Tem Número 39: Utopia");
 });
+
+test("as missões Fora de época ficam num grupo só delas, e os desafios novos numa lista à parte", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/desafios");
+
+  const outOfTime = page.getByRole("region", { name: "Fora de época" });
+  await expect(outOfTime.getByRole("listitem")).toHaveCount(2);
+  await expect(outOfTime).toContainText("Dá uma Ultra rara do 5D's.");
+  await expect(page.getByRole("region", { name: "Missões", exact: true })).toContainText(
+    "Torneio Slifer Red",
+  );
+  const challenges = page.getByRole("region", { name: "Desafios" });
+  await expect(
+    challenges.getByRole("heading", { name: /^Das épocas novas 1 de 2$/ }),
+  ).toBeVisible();
+  await expect(challenges.getByRole("listitem")).toHaveCount(3);
+  await challenges.getByLabel("Só os que faltam").check();
+  await expect(challenges.getByRole("listitem")).toHaveCount(2);
+  await expectAccessible(page);
+});
+
+test("com a chave fechada, as missões e os desafios são só os de hoje", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page);
+  await page.goto("/desafios");
+
+  await expect(page.getByRole("region", { name: "Missões", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Fora de época" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Do começo" })).toHaveCount(0);
+});

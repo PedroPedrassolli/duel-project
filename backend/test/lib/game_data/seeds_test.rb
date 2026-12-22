@@ -9,6 +9,8 @@ describe "dados do jogo de referência" do
   let(:codes) { YAML.safe_load_file(Rails.root.join("db/seeds/codigos.yml")) }
   let(:rules) { %w[sempre dia nivel porcentagem_de_pacote porcentagem_do_total codigo todos_os_desafios qualquer missao] }
 
+  let(:rules_by_pack) { availability.merge(load("novos_pacotes.yml").to_h { |pack| pack.values_at("nome", "regra") }) }
+
   it "tem a regra de disponibilidade de cada pacote, e só deles" do
     _(availability.keys.sort).must_equal packs.pluck("nome").sort
   end
@@ -32,13 +34,13 @@ describe "dados do jogo de referência" do
     _((shop + packs).pluck("nome").uniq.size).must_equal shop.size + packs.size
     _(shop.pluck("ordem").uniq.size).must_equal shop.size
     _(shop.reject { |pack| pack["cartas"].pluck("raridade").uniq.size == 4 && pack["cartas"].size.between?(40, 90) }).must_be_empty
-    _(rules.keys.sort).must_equal %w[porcentagem_de_pacote sempre vitoria]
+    _(rules.keys.sort).must_equal %w[missao porcentagem_de_pacote sempre vitoria]
     _(rules["porcentagem_de_pacote"].map { |pack| pack.dig("regra", "pacote") } - shop.pluck("nome")).must_be_empty
     _(rules["vitoria"].reject { |pack| owners[pack.dig("regra", "personagem")] == pack["era"] }).must_be_empty
   end
 
   it "libera pela missão certa, e a missão cita pacotes e cartas que existem" do
-    by_mission = availability.select { |_pack, rule| rule["regra"] == "missao" }.group_by { |_pack, rule| rule["missao"] }
+    by_mission = rules_by_pack.select { |_pack, rule| rule["regra"] == "missao" }.group_by { |_pack, rule| rule["missao"] }
     names = load("cartas.yml").pluck("nome")
     prizes = missions.flat_map { |mission| mission.dig("premio", "carta_da_vez").to_a + mission.dig("premio", "carta_sorteada_entre").to_a }
 

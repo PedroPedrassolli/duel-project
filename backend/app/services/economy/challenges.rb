@@ -1,7 +1,7 @@
 module Economy
   module Challenges
     Facts = Struct.new(:won, :draw, :turns, :opponent_turn, :win_reason, :counts, :summoned, :used, :finisher, :main, :extra,
-                       :restricted, keyword_init: true) do
+                       :restricted, :era_win, keyword_init: true) do
       def count(name) = counts.fetch(name, 0)
       def monsters = main.select { |card| card.card_type == "Monster" }
       def deck = main + extra
@@ -136,14 +136,14 @@ module Economy
 
     module_function
 
-    def completed(duel)
-      LIST.filter_map do |challenge|
+    def completed(duel, list = LIST)
+      list.filter_map do |challenge|
         next if challenge[:check].nil? || (challenge[:scope] == :win && !duel.won)
 
         challenge[:number] if challenge[:check].call(duel)
       end
     end
 
-    def label(number) = LIST.fetch(number - 1)[:label]
+    def label(number) = (LIST + EraChallenges::LIST).find { |challenge| challenge[:number] == number }[:label]
   end
 end

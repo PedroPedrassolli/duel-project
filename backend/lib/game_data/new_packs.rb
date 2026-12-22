@@ -6,9 +6,9 @@ module GameData
       "gx" => { "basico" => 100 },
       "5ds" => { "basico" => 100, "tema" => 150, "topo" => 250 },
       "zexal" => { "basico" => 125, "tema" => 175, "topo" => 275 },
-      "arcv" => { "basico" => 150, "tema" => 200, "topo" => 300 }
+      "arcv" => { "basico" => 150, "tema" => 200, "missao" => 200, "topo" => 300 }
     }.freeze
-    TIERS = %w[basico tema topo].freeze
+    TIERS = %w[basico tema missao topo].freeze
     SHARES = { "ultra_rara" => 0.10, "super_rara" => 0.13, "rara" => 0.18 }.freeze
     PRINTED = { /Ultra|Secret|Ultimate|Gold/ => 3, /Super/ => 2, /\A(Kaiba Corporation |Millennium )?Rare|Rare Parallel Rare/ => 1 }.freeze
     PERCENT = 50
@@ -46,6 +46,7 @@ module GameData
       case pack[:tier]
       when "basico" then { "regra" => "sempre" }
       when "tema" then { "regra" => "porcentagem_de_pacote", "pacote" => previous[:name], "porcentagem" => PERCENT }
+      when "missao" then { "regra" => "missao", "missao" => pack[:mission] }
       else { "regra" => "vitoria", "personagem" => pack[:owner] }
       end
     end
@@ -74,7 +75,7 @@ module GameData
       parts = theme.fetch("partes", 1)
       in_order = cards.sort_by { |card| @source.fetch(card["passcode"])["konami_id"] }
       in_order.in_groups(parts, false).each_with_index.map do |part, index|
-        { name: parts == 1 ? theme["nome"] : "#{theme['nome']} #{index + 1}", era: theme["era"], tier: theme["faixa"], owner: theme["dono"],
+        { name: parts == 1 ? theme["nome"] : "#{theme['nome']} #{index + 1}", era: theme["era"], tier: theme["faixa"], owner: theme["dono"], mission: theme["missao"],
           price: PRICES.fetch(theme["era"]).fetch(theme["faixa"]), cards: with_rarity(part) }
       end
     end

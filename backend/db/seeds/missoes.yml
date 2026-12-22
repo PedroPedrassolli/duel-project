@@ -4,7 +4,9 @@
 # Os números são o padrão; o admin pode mudar (escopo, 3.5).
 #   objetivo.vitorias: vitórias somadas desde o cadastro (fila ou sala);
 #   objetivo.vitorias_no_mesmo_domingo / vitorias_na_semana: no fuso de São Paulo;
-#   objetivo.vitorias_seguidas: sem perder no meio.
+#   objetivo.vitorias_seguidas: sem perder no meio;
+#   objetivo.vitorias_na_regra: as que cumprem a regra da missão (Economy::EraWin).
+# epoca: só aparece com as novas eras abertas (ADR 0026), no grupo "Fora de época".
 # Escrito à mão; os nomes de pacote e de carta são os de backend/db/seeds/jogo.
 
 - id: torneio_slifer_red
@@ -62,3 +64,35 @@
       - "Raigeki"
       - "Pot of Greed"
       - "Monster Reborn"
+
+- id: antes_da_estrada
+  nome: "Antes da estrada"
+  descricao: "Vencer 3 duelistas do 5D's com um deck só com cartas de DM e GX"
+  epoca: true
+  objetivo: { vitorias_na_regra: 3 }
+  regra: { contra_era: "5ds", deck_ate: "gx" }
+  premio: { raridade: "ultra_rara", era: "5ds" }
+
+- id: fossil_vivo
+  nome: "Fóssil vivo"
+  descricao: "Vencer 3 duelistas do Arc-V com um deck só com cartas de DM e GX"
+  epoca: true
+  objetivo: { vitorias_na_regra: 3 }
+  regra: { contra_era: "arcv", deck_ate: "gx" }
+  premio: { raridade: "ultra_rara", era: "arcv" }
+
+- id: varrida
+  nome: "Varrida"
+  descricao: "Vencer o Yugi em até 5 turnos com um deck do Arc-V"
+  epoca: true
+  objetivo: { vitorias_na_regra: 1 }
+  regra: { contra: "yugi", deck_da_era: "arcv", turnos: 5 }
+  libera_pacotes: ["Lendas de Volta"]
+
+- id: de_ponta_a_ponta
+  nome: "De ponta a ponta"
+  descricao: "Vencer com 5 cartas de cada época no deck"
+  epoca: true
+  objetivo: { vitorias_na_regra: 1 }
+  regra: { cartas_de_cada_era: 5 }
+  premio: { raridade: "super_rara" }

@@ -6,9 +6,10 @@ module Economy
 
     def self.all = @all ||= YAML.safe_load_file(FILE)
 
-    def self.of_day(day)
+    def self.of_day(day, eras: false)
       random = Random.new(day.jd)
-      DIFFICULTIES.keys.flat_map { |difficulty| all.select { |mission| mission["dificuldade"] == difficulty }.sample(PER_DIFFICULTY, random:) }
+      pool = eras ? all : all.reject { |mission| mission["epoca"] }
+      DIFFICULTIES.keys.flat_map { |difficulty| pool.select { |mission| mission["dificuldade"] == difficulty }.sample(PER_DIFFICULTY, random:) }
     end
 
     def initialize(user, day = Date.current)
@@ -37,7 +38,7 @@ module Economy
 
     private
 
-    def missions = @missions ||= self.class.of_day(@day)
+    def missions = @missions ||= self.class.of_day(@day, eras: NewEras.open_to?(@user))
 
     def name(mission) = format(mission["nome"], mission["objetivo"].values.sole.to_fs(:delimited, delimiter: "."))
 
@@ -50,6 +51,7 @@ module Economy
       when "duelos" then duels.size
       when "vitorias" then duels.count { |duel| duel[:win] }
       when "vitorias_contra_personagens" then duels.count { |duel| duel[:win] && duel[:character] }
+      when "vitorias_contra_epoca_mais_nova" then duels.count { |duel| duel[:win] && EraWin.of(duel[:player].match, duel[:player]).newer_rival? }
       else duels.sum { |duel| duel[:counters][goal].to_i }
       end
     end
@@ -63,7 +65,7 @@ module Economy
 
     def duel(player)
       match = player.match
-      { win: match.winner_team == player.team, character: match.bot.present?, counters: match.stats.to_h.dig("teams", player.team).to_h }
+      { player:, win: match.winner_team == player.team, character: match.bot.present?, counters: match.stats.to_h.dig("teams", player.team).to_h }
     end
   end
 end

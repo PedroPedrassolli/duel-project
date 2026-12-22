@@ -24,7 +24,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
 
   it "o arquivo de missões só fala de cartas e pacotes que existem no jogo" do
     cards = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/cartas.yml")).pluck("nome")
-    packs = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/pacotes.yml")).pluck("nome")
+    packs = %w[pacotes.yml novos_pacotes.yml].flat_map { |file| YAML.safe_load_file(Rails.root.join("db/seeds/jogo", file)).pluck("nome") }
     all = Economy::Missions.all
 
     assert_empty all.flat_map { |mission| [ *mission.dig("premio", "carta_da_vez"), *mission.dig("premio", "carta_sorteada_entre") ] } - cards
@@ -106,5 +106,60 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     MissionCompletion.create!(user:, mission: "torneio_obelisk_blue", period: Economy::Missions::ONCE)
 
     assert_equal [ 60, 60, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
+  end
+
+  describe "Fora de época" do
+    let(:new_card) { Card.create!(engine_code: 90, name: "Stardust Dragon", source_revision: 1, era: "5ds", upcoming: true) }
+    let(:other_card) { Card.create!(engine_code: 91, name: "Junk Warrior", source_revision: 1, era: "5ds", upcoming: true) }
+
+    before do
+      pack = Pack.create!(name: "Sucata", position: 101, price: 250, cards_per_pack: 5, era: "5ds", upcoming: true)
+      [ new_card, other_card ].each { |card| pack.pack_cards.create!(card:, rarity: "ultra_rare") }
+    end
+
+    def open_eras = GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+
+    def beat(character, codes: [ 1 ], turn: 6)
+      match = played
+      match.update!(turn:)
+      match.players.create!(team: 1, seat: 1, deck: {}, character:)
+      match.players.first.update!(deck: { main: codes })
+      Economy::Missions.new(user).award(match.reload)
+    end
+
+    it "com a chave fechada, as missões não aparecem nem contam" do
+      3.times { assert_empty beat("trudge").pluck(:name) & [ "Antes da estrada" ] }
+
+      assert_nil state("antes_da_estrada")
+      assert_empty Economy::Missions.new(user).progress.select { |mission| mission[:eras] }
+      assert_equal({}, PlayerRecord.find_by!(user:).mission_counts)
+    end
+
+    it "3 vitórias com deck velho contra o 5D's dão uma Ultra rara que o jogador ainda não tem, uma vez só" do
+      open_eras
+      CollectionCard.add!(user, { new_card.id => 1 })
+      2.times { beat("trudge") }
+      beat("trudge", codes: [ 1, 90 ])
+      beat("yugi")
+
+      assert_equal({ progress: 2, target: 3, done: false, goal: "Vencer 3 duelistas do 5D's com um deck só com cartas de DM e GX",
+                     reward: "Dá uma Ultra rara do 5D's", eras: true },
+                   state("antes_da_estrada").slice(:progress, :target, :done, :goal, :reward, :eras))
+      assert_includes beat("leo"), { name: "Antes da estrada", card: "Junk Warrior", packs: [] }
+      assert_empty beat("leo").pluck(:name) & [ "Antes da estrada" ]
+      assert_equal [ 3, true ], state("antes_da_estrada").values_at(:progress, :done)
+    end
+
+    it "quem já tem todas ganha uma repetida; a de qualquer época diz isso; e a Varrida libera o pacote" do
+      open_eras
+      CollectionCard.add!(user, { new_card.id => 1, other_card.id => 1 })
+      3.times { beat("trudge") }
+      Card.create!(engine_code: 92, name: "Odd-Eyes", source_revision: 1, era: "arcv", upcoming: true)
+
+      assert_equal [ 1, 2 ], user.collection_cards.where(card: [ new_card, other_card ]).pluck(:quantity).sort
+      assert_equal "Dá uma Super rara das épocas novas", state("de_ponta_a_ponta")[:reward]
+      assert_empty beat("yugi", codes: [ 92 ], turn: 6).pluck(:name) & [ "Varrida" ]
+      assert_includes beat("yugi", codes: [ 92 ], turn: 5), { name: "Varrida", card: nil, packs: [ "Lendas de Volta" ] }
+    end
   end
 end

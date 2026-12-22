@@ -3950,93 +3950,12 @@
     - { nome: "Summon Gate", passcode: 29724053, raridade: "comum" }
     - { nome: "Unified Front", passcode: 31472884, raridade: "comum" }
     - { nome: "Wonder Xyz", passcode: 73860462, raridade: "comum" }
-- nome: "Lendas de Volta"
+- nome: "Heróis sem Fim"
   ordem: 156
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
   regra: { regra: "porcentagem_de_pacote", pacote: "Escalas Abertas 1", porcentagem: 50 }
-  cartas:
-    - { nome: "Apple Magician Girl", passcode: 56132807, raridade: "ultra_rara" }
-    - { nome: "Berry Magician Girl", passcode: 20747792, raridade: "ultra_rara" }
-    - { nome: "Berserkion the Electromagna Warrior", passcode: 42901635, raridade: "ultra_rara" }
-    - { nome: "Blue-Eyes Chaos MAX Dragon", passcode: 55410871, raridade: "ultra_rara" }
-    - { nome: "Blue-Eyes Spirit Dragon", passcode: 59822133, raridade: "ultra_rara" }
-    - { nome: "Buster Blader, the Destruction Swordmaster", passcode: 3428069, raridade: "ultra_rara" }
-    - { nome: "Buster Blader, the Dragon Destroyer Swordsman", passcode: 86240887, raridade: "ultra_rara" }
-    - { nome: "Dark Magician Girl the Dragon Knight", passcode: 43892408, raridade: "super_rara" }
-    - { nome: "Delta The Magnet Warrior", passcode: 12262393, raridade: "super_rara" }
-    - { nome: "Dragon Spirit of White", passcode: 45467446, raridade: "super_rara" }
-    - { nome: "Harpie Dancer", passcode: 68815132, raridade: "super_rara" }
-    - { nome: "Harpie Harpist", passcode: 56585883, raridade: "super_rara" }
-    - { nome: "Harpie Lady Phoenix Formation", passcode: 86308219, raridade: "super_rara" }
-    - { nome: "Harpie's Feather Storm", passcode: 87639778, raridade: "super_rara" }
-    - { nome: "Junkuriboh", passcode: 38491199, raridade: "super_rara" }
-    - { nome: "Kiwi Magician Girl", passcode: 82627406, raridade: "super_rara" }
-    - { nome: "Malefic Blue-Eyes White Dragon", passcode: 9433350, raridade: "super_rara" }
-    - { nome: "Malefic Red-Eyes Black Dragon", passcode: 55343236, raridade: "rara" }
-    - { nome: "Neo Blue-Eyes Ultimate Dragon", passcode: 56532353, raridade: "rara" }
-    - { nome: "Priestess with Eyes of Blue", passcode: 36734924, raridade: "rara" }
-    - { nome: "Red-Eyes Archfiend of Lightning", passcode: 39357122, raridade: "rara" }
-    - { nome: "Red-Eyes Black Flare Dragon", passcode: 30079770, raridade: "rara" }
-    - { nome: "Red-Eyes Flare Metal Dragon", passcode: 44405066, raridade: "rara" }
-    - { nome: "Red-Eyes Retro Dragon", passcode: 53485634, raridade: "rara" }
-    - { nome: "Sage with Eyes of Blue", passcode: 8240199, raridade: "rara" }
-    - { nome: "Beta The Electromagnet Warrior", passcode: 79418928, raridade: "rara" }
-    - { nome: "Maiden with Eyes of Blue", passcode: 88241506, raridade: "rara" }
-    - { nome: "Rainbow Kuriboh", passcode: 2830693, raridade: "rara" }
-    - { nome: "Alpha The Electromagnet Warrior", passcode: 42023223, raridade: "rara" }
-    - { nome: "Gamma The Electromagnet Warrior", passcode: 15502037, raridade: "rara" }
-    - { nome: "Magnet Force", passcode: 17841166, raridade: "comum" }
-    - { nome: "Blue-Eyes Alternative White Dragon", passcode: 38517737, raridade: "comum" }
-    - { nome: "Blue-Eyes Twin Burst Dragon", passcode: 2129638, raridade: "comum" }
-    - { nome: "Buster Whelp of the Destruction Swordsman", passcode: 49823708, raridade: "comum" }
-    - { nome: "Chocolate Magician Girl", passcode: 7198399, raridade: "comum" }
-    - { nome: "Harpie Channeler", passcode: 90238142, raridade: "comum" }
-    - { nome: "Red-Eyes Fusion", passcode: 6172122, raridade: "comum" }
-    - { nome: "Red-Eyes Insight", passcode: 92353449, raridade: "comum" }
-    - { nome: "Red-Eyes Spirit", passcode: 44397496, raridade: "comum" }
-    - { nome: "Red-Eyes Toon Dragon", passcode: 31733941, raridade: "comum" }
-    - { nome: "Relinkuriboh", passcode: 50185950, raridade: "comum" }
-    - { nome: "Sphere Kuriboh", passcode: 33245030, raridade: "comum" }
-    - { nome: "Toon Barrel Dragon", passcode: 28112535, raridade: "comum" }
-    - { nome: "Toon Buster Blader", passcode: 61190918, raridade: "comum" }
-    - { nome: "Toon Cyber Dragon", passcode: 83629030, raridade: "comum" }
-    - { nome: "Toon Dark Magician", passcode: 21296502, raridade: "comum" }
-    - { nome: "Magnet Reverse", passcode: 80352158, raridade: "comum" }
-    - { nome: "Toon Ancient Gear Golem", passcode: 7171149, raridade: "comum" }
-    - { nome: "Destruction Swordsman Fusion", passcode: 41940225, raridade: "comum" }
-    - { nome: "Harpie's Pet Phantasmal Dragon", passcode: 85909450, raridade: "comum" }
-    - { nome: "Clear Kuriboh", passcode: 46613515, raridade: "comum" }
-    - { nome: "Destruction Sword Memories", passcode: 32104431, raridade: "comum" }
-    - { nome: "Dragon Buster Destruction Sword", passcode: 76218313, raridade: "comum" }
-    - { nome: "Kuribohrn", passcode: 78355370, raridade: "comum" }
-    - { nome: "Lemon Magician Girl", passcode: 34318086, raridade: "comum" }
-    - { nome: "Majesty with Eyes of Blue", passcode: 2783661, raridade: "comum" }
-    - { nome: "Master with Eyes of Blue", passcode: 45644898, raridade: "comum" }
-    - { nome: "Protector with Eyes of Blue", passcode: 72855441, raridade: "comum" }
-    - { nome: "Red-Eyes Black Dragon Sword", passcode: 19747827, raridade: "comum" }
-    - { nome: "Red-Eyes Transmigration", passcode: 45410988, raridade: "comum" }
-    - { nome: "Return of the Red-Eyes", passcode: 39387565, raridade: "comum" }
-    - { nome: "Shadow Toon", passcode: 6958551, raridade: "comum" }
-    - { nome: "Toon Briefcase", passcode: 5832914, raridade: "comum" }
-    - { nome: "Toon Mask", passcode: 79447365, raridade: "comum" }
-    - { nome: "Destruction Sword Flash", passcode: 15155568, raridade: "comum" }
-    - { nome: "Magnetic Field", passcode: 4740489, raridade: "comum" }
-    - { nome: "Red-Eyes Burn", passcode: 71782404, raridade: "comum" }
-    - { nome: "Toon Rollback", passcode: 70560957, raridade: "comum" }
-    - { nome: "Magnet Conversion", passcode: 77133792, raridade: "comum" }
-    - { nome: "Meteor Dragon Red-Eyes Impact", passcode: 17871506, raridade: "comum" }
-    - { nome: "Karma of the Destruction Swordsman", passcode: 78348934, raridade: "comum" }
-    - { nome: "Prologue of the Destruction Swordsman", passcode: 33280639, raridade: "comum" }
-    - { nome: "Robot Buster Destruction Sword", passcode: 38601126, raridade: "comum" }
-    - { nome: "Wizard Buster Destruction Sword", passcode: 2602411, raridade: "comum" }
-- nome: "Heróis sem Fim"
-  ordem: 157
-  era: "arcv"
-  preco: 200
-  cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Escalas Abertas 2", porcentagem: 50 }
   cartas:
     - { nome: "Ancient Gear Gadget", passcode: 18486927, raridade: "ultra_rara" }
     - { nome: "Ancient Gear Golem - Ultimate Pound", passcode: 95735217, raridade: "ultra_rara" }
@@ -4111,11 +4030,11 @@
     - { nome: "Destiny HERO - Dynatag", passcode: 37780349, raridade: "comum" }
     - { nome: "Cyber Tutubon", passcode: 42600274, raridade: "comum" }
 - nome: "Estrelas Vivas"
-  ordem: 158
+  ordem: 157
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Escalas Abertas 3", porcentagem: 50 }
+  regra: { regra: "porcentagem_de_pacote", pacote: "Escalas Abertas 2", porcentagem: 50 }
   cartas:
     - { nome: "Darktellarknight Batlamyus", passcode: 64414267, raridade: "ultra_rara" }
     - { nome: "Stellarknight Constellar Diamond", passcode: 9272381, raridade: "ultra_rara" }
@@ -4159,11 +4078,11 @@
     - { nome: "Zefra War", passcode: 96073342, raridade: "comum" }
     - { nome: "Zefrasaber, Swordmaster of the Nekroz", passcode: 84388461, raridade: "comum" }
 - nome: "Abismo em Chamas"
-  ordem: 159
+  ordem: 158
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Magias de Maiami 1", porcentagem: 50 }
+  regra: { regra: "porcentagem_de_pacote", pacote: "Escalas Abertas 3", porcentagem: 50 }
   cartas:
     - { nome: "Amaterasu", passcode: 20073910, raridade: "ultra_rara" }
     - { nome: "Beatrice, Lady of the Eternal", passcode: 27552504, raridade: "ultra_rara" }
@@ -4239,11 +4158,11 @@
     - { nome: "Vennu, Bright Bird of Divinity", passcode: 10441498, raridade: "comum" }
     - { nome: "Watch Dog", passcode: 86889202, raridade: "comum" }
 - nome: "Sombras e Espelhos"
-  ordem: 160
+  ordem: 159
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Magias de Maiami 2", porcentagem: 50 }
+  regra: { regra: "porcentagem_de_pacote", pacote: "Magias de Maiami 1", porcentagem: 50 }
   cartas:
     - { nome: "Apprentice Illusion Magician", passcode: 30603688, raridade: "ultra_rara" }
     - { nome: "Astrograph Sorcerer", passcode: 76794549, raridade: "ultra_rara" }
@@ -4318,11 +4237,11 @@
     - { nome: "Magical Mid-Breaker Field", passcode: 71650854, raridade: "comum" }
     - { nome: "Purushaddoll Aeon", passcode: 78942513, raridade: "comum" }
 - nome: "Lendas do Oriente"
-  ordem: 161
+  ordem: 160
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Armadilhas de Maiami 1", porcentagem: 50 }
+  regra: { regra: "porcentagem_de_pacote", pacote: "Magias de Maiami 2", porcentagem: 50 }
   cartas:
     - { nome: "Baxia, Brightness of the Yang Zing", passcode: 83755611, raridade: "ultra_rara" }
     - { nome: "Chaofeng, Phantom of the Yang Zing", passcode: 19048328, raridade: "ultra_rara" }
@@ -4391,11 +4310,11 @@
     - { nome: "Yosenju Magat", passcode: 49249907, raridade: "comum" }
     - { nome: "Yosenju Tsujik", passcode: 25244515, raridade: "comum" }
 - nome: "Pêndulo do Tempo"
-  ordem: 162
+  ordem: 161
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Armadilhas de Maiami 2", porcentagem: 50 }
+  regra: { regra: "porcentagem_de_pacote", pacote: "Armadilhas de Maiami 1", porcentagem: 50 }
   cartas:
     - { nome: "Amorphage Goliath", passcode: 69072185, raridade: "ultra_rara" }
     - { nome: "Dinomist Rex", passcode: 63251695, raridade: "ultra_rara" }
@@ -4458,11 +4377,11 @@
     - { nome: "Majespecter Storm", passcode: 13972452, raridade: "comum" }
     - { nome: "Majespecter Tempest", passcode: 2572890, raridade: "comum" }
 - nome: "Alquimia de Cristal"
-  ordem: 163
+  ordem: 162
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
-  regra: { regra: "porcentagem_de_pacote", pacote: "Lendas de Volta", porcentagem: 50 }
+  regra: { regra: "porcentagem_de_pacote", pacote: "Armadilhas de Maiami 2", porcentagem: 50 }
   cartas:
     - { nome: "Aromage Jasmine", passcode: 96789758, raridade: "ultra_rara" }
     - { nome: "Aromaseraphy Rosemary", passcode: 38148100, raridade: "ultra_rara" }
@@ -4529,7 +4448,7 @@
     - { nome: "Graydle Split", passcode: 75361204, raridade: "comum" }
     - { nome: "Hebo, Lord of the River", passcode: 90365482, raridade: "comum" }
 - nome: "Rito das Feras"
-  ordem: 164
+  ordem: 163
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4585,7 +4504,7 @@
     - { nome: "Zoodiac Gathering", passcode: 98918572, raridade: "comum" }
     - { nome: "Zoodiac Hammerkong", passcode: 14970113, raridade: "comum" }
 - nome: "Máquinas do Infinito"
-  ordem: 165
+  ordem: 164
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4657,7 +4576,7 @@
     - { nome: "Super Quantal Alphan Spike", passcode: 72332074, raridade: "comum" }
     - { nome: "Super Quantal Mech Sword - Magnaslayer", passcode: 47819246, raridade: "comum" }
 - nome: "Espaço Profundo"
-  ordem: 166
+  ordem: 165
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4715,7 +4634,7 @@
     - { nome: "Phantasm Spiral Wave", passcode: 1197847, raridade: "comum" }
     - { nome: "Risebell the Summoner", passcode: 45103815, raridade: "comum" }
 - nome: "Ruínas Vivas"
-  ordem: 167
+  ordem: 166
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4782,7 +4701,7 @@
     - { nome: "Triamid Dancer", passcode: 69529337, raridade: "comum" }
     - { nome: "Triamid Fortress", passcode: 9989792, raridade: "comum" }
 - nome: "Reis e Dragões"
-  ordem: 168
+  ordem: 167
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4845,7 +4764,7 @@
     - { nome: "Keeper of the Shrine", passcode: 66752837, raridade: "comum" }
     - { nome: "Strike of the Monarchs", passcode: 5795980, raridade: "comum" }
 - nome: "Agentes em Campo"
-  ordem: 169
+  ordem: 168
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4912,7 +4831,7 @@
     - { nome: "U.A. Powered Jersey", passcode: 35884610, raridade: "comum" }
     - { nome: "U.A. Rival Rebounder", passcode: 17264592, raridade: "comum" }
 - nome: "Cubo do Juízo"
-  ordem: 170
+  ordem: 169
   era: "arcv"
   preco: 200
   cartas_por_pacote: 5
@@ -4965,6 +4884,87 @@
     - { nome: "Number 78: Number Archive", passcode: 29085954, raridade: "comum" }
     - { nome: "Scrap Fist", passcode: 8529136, raridade: "comum" }
     - { nome: "Rainbow Refraction", passcode: 40854824, raridade: "comum" }
+- nome: "Lendas de Volta"
+  ordem: 170
+  era: "arcv"
+  preco: 200
+  cartas_por_pacote: 5
+  regra: { regra: "missao", missao: "varrida" }
+  cartas:
+    - { nome: "Apple Magician Girl", passcode: 56132807, raridade: "ultra_rara" }
+    - { nome: "Berry Magician Girl", passcode: 20747792, raridade: "ultra_rara" }
+    - { nome: "Berserkion the Electromagna Warrior", passcode: 42901635, raridade: "ultra_rara" }
+    - { nome: "Blue-Eyes Chaos MAX Dragon", passcode: 55410871, raridade: "ultra_rara" }
+    - { nome: "Blue-Eyes Spirit Dragon", passcode: 59822133, raridade: "ultra_rara" }
+    - { nome: "Buster Blader, the Destruction Swordmaster", passcode: 3428069, raridade: "ultra_rara" }
+    - { nome: "Buster Blader, the Dragon Destroyer Swordsman", passcode: 86240887, raridade: "ultra_rara" }
+    - { nome: "Dark Magician Girl the Dragon Knight", passcode: 43892408, raridade: "super_rara" }
+    - { nome: "Delta The Magnet Warrior", passcode: 12262393, raridade: "super_rara" }
+    - { nome: "Dragon Spirit of White", passcode: 45467446, raridade: "super_rara" }
+    - { nome: "Harpie Dancer", passcode: 68815132, raridade: "super_rara" }
+    - { nome: "Harpie Harpist", passcode: 56585883, raridade: "super_rara" }
+    - { nome: "Harpie Lady Phoenix Formation", passcode: 86308219, raridade: "super_rara" }
+    - { nome: "Harpie's Feather Storm", passcode: 87639778, raridade: "super_rara" }
+    - { nome: "Junkuriboh", passcode: 38491199, raridade: "super_rara" }
+    - { nome: "Kiwi Magician Girl", passcode: 82627406, raridade: "super_rara" }
+    - { nome: "Malefic Blue-Eyes White Dragon", passcode: 9433350, raridade: "super_rara" }
+    - { nome: "Malefic Red-Eyes Black Dragon", passcode: 55343236, raridade: "rara" }
+    - { nome: "Neo Blue-Eyes Ultimate Dragon", passcode: 56532353, raridade: "rara" }
+    - { nome: "Priestess with Eyes of Blue", passcode: 36734924, raridade: "rara" }
+    - { nome: "Red-Eyes Archfiend of Lightning", passcode: 39357122, raridade: "rara" }
+    - { nome: "Red-Eyes Black Flare Dragon", passcode: 30079770, raridade: "rara" }
+    - { nome: "Red-Eyes Flare Metal Dragon", passcode: 44405066, raridade: "rara" }
+    - { nome: "Red-Eyes Retro Dragon", passcode: 53485634, raridade: "rara" }
+    - { nome: "Sage with Eyes of Blue", passcode: 8240199, raridade: "rara" }
+    - { nome: "Beta The Electromagnet Warrior", passcode: 79418928, raridade: "rara" }
+    - { nome: "Maiden with Eyes of Blue", passcode: 88241506, raridade: "rara" }
+    - { nome: "Rainbow Kuriboh", passcode: 2830693, raridade: "rara" }
+    - { nome: "Alpha The Electromagnet Warrior", passcode: 42023223, raridade: "rara" }
+    - { nome: "Gamma The Electromagnet Warrior", passcode: 15502037, raridade: "rara" }
+    - { nome: "Magnet Force", passcode: 17841166, raridade: "comum" }
+    - { nome: "Blue-Eyes Alternative White Dragon", passcode: 38517737, raridade: "comum" }
+    - { nome: "Blue-Eyes Twin Burst Dragon", passcode: 2129638, raridade: "comum" }
+    - { nome: "Buster Whelp of the Destruction Swordsman", passcode: 49823708, raridade: "comum" }
+    - { nome: "Chocolate Magician Girl", passcode: 7198399, raridade: "comum" }
+    - { nome: "Harpie Channeler", passcode: 90238142, raridade: "comum" }
+    - { nome: "Red-Eyes Fusion", passcode: 6172122, raridade: "comum" }
+    - { nome: "Red-Eyes Insight", passcode: 92353449, raridade: "comum" }
+    - { nome: "Red-Eyes Spirit", passcode: 44397496, raridade: "comum" }
+    - { nome: "Red-Eyes Toon Dragon", passcode: 31733941, raridade: "comum" }
+    - { nome: "Relinkuriboh", passcode: 50185950, raridade: "comum" }
+    - { nome: "Sphere Kuriboh", passcode: 33245030, raridade: "comum" }
+    - { nome: "Toon Barrel Dragon", passcode: 28112535, raridade: "comum" }
+    - { nome: "Toon Buster Blader", passcode: 61190918, raridade: "comum" }
+    - { nome: "Toon Cyber Dragon", passcode: 83629030, raridade: "comum" }
+    - { nome: "Toon Dark Magician", passcode: 21296502, raridade: "comum" }
+    - { nome: "Magnet Reverse", passcode: 80352158, raridade: "comum" }
+    - { nome: "Toon Ancient Gear Golem", passcode: 7171149, raridade: "comum" }
+    - { nome: "Destruction Swordsman Fusion", passcode: 41940225, raridade: "comum" }
+    - { nome: "Harpie's Pet Phantasmal Dragon", passcode: 85909450, raridade: "comum" }
+    - { nome: "Clear Kuriboh", passcode: 46613515, raridade: "comum" }
+    - { nome: "Destruction Sword Memories", passcode: 32104431, raridade: "comum" }
+    - { nome: "Dragon Buster Destruction Sword", passcode: 76218313, raridade: "comum" }
+    - { nome: "Kuribohrn", passcode: 78355370, raridade: "comum" }
+    - { nome: "Lemon Magician Girl", passcode: 34318086, raridade: "comum" }
+    - { nome: "Majesty with Eyes of Blue", passcode: 2783661, raridade: "comum" }
+    - { nome: "Master with Eyes of Blue", passcode: 45644898, raridade: "comum" }
+    - { nome: "Protector with Eyes of Blue", passcode: 72855441, raridade: "comum" }
+    - { nome: "Red-Eyes Black Dragon Sword", passcode: 19747827, raridade: "comum" }
+    - { nome: "Red-Eyes Transmigration", passcode: 45410988, raridade: "comum" }
+    - { nome: "Return of the Red-Eyes", passcode: 39387565, raridade: "comum" }
+    - { nome: "Shadow Toon", passcode: 6958551, raridade: "comum" }
+    - { nome: "Toon Briefcase", passcode: 5832914, raridade: "comum" }
+    - { nome: "Toon Mask", passcode: 79447365, raridade: "comum" }
+    - { nome: "Destruction Sword Flash", passcode: 15155568, raridade: "comum" }
+    - { nome: "Magnetic Field", passcode: 4740489, raridade: "comum" }
+    - { nome: "Red-Eyes Burn", passcode: 71782404, raridade: "comum" }
+    - { nome: "Toon Rollback", passcode: 70560957, raridade: "comum" }
+    - { nome: "Magnet Conversion", passcode: 77133792, raridade: "comum" }
+    - { nome: "Meteor Dragon Red-Eyes Impact", passcode: 17871506, raridade: "comum" }
+    - { nome: "Karma of the Destruction Swordsman", passcode: 78348934, raridade: "comum" }
+    - { nome: "Prologue of the Destruction Swordsman", passcode: 33280639, raridade: "comum" }
+    - { nome: "Robot Buster Destruction Sword", passcode: 38601126, raridade: "comum" }
+    - { nome: "Wizard Buster Destruction Sword", passcode: 2602411, raridade: "comum" }
 - nome: "Que Comece o Show 1"
   ordem: 171
   era: "arcv"

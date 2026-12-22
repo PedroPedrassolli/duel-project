@@ -139,7 +139,65 @@ export const ERA_PACKS = PACK_NAMES.map(([name, era, hint], index) => ({
   available: hint === null,
 }));
 
+const mission = (id: string, name: string, goal: string, reward: string, more: object = {}) => ({
+  id,
+  name,
+  goal,
+  reward,
+  progress: 1,
+  target: 3,
+  done: false,
+  repeats: false,
+  ...more,
+});
+
+const MISSIONS = [
+  mission(
+    "torneio_slifer_red",
+    "Torneio Slifer Red",
+    "Vencer 10 duelos",
+    "Libera Test of Luck e Power of the Heroes na loja",
+  ),
+  mission(
+    "antes_da_estrada",
+    "Antes da estrada",
+    "Vencer 3 duelistas do 5D's com um deck só com cartas de DM e GX",
+    "Dá uma Ultra rara do 5D's",
+    { eras: true },
+  ),
+  mission(
+    "varrida",
+    "Varrida",
+    "Vencer o Yugi em até 5 turnos com um deck do Arc-V",
+    "Libera Lendas de Volta na loja",
+    { eras: true, target: 1, done: true },
+  ),
+];
+
+const challenge = (number: number, label: string, done = false) => ({
+  number,
+  label,
+  done,
+  possible: true,
+});
+
+const CHALLENGES = {
+  done: 0,
+  total: 1,
+  challenges: [challenge(1, "Causar 10.000 ou mais de dano de batalha num duelo")],
+  eras: {
+    done: 1,
+    total: 2,
+    challenges: [
+      challenge(207, "Vencer um duelista do Arc-V com um deck só com cartas de DM e GX"),
+      challenge(212, "Vencer Leo Akaba", true),
+    ],
+  },
+};
+
 export const ERA_DATA = {
+  "/api/missions": MISSIONS,
+  "/api/challenges": CHALLENGES,
   "/api/packs": ERA_PACKS,
   "/api/shop": {
     ...SHOP,
@@ -192,6 +250,7 @@ export const ERA_PAGES: [string, string][] = [
   ["/personagens?epoca=arcv&duelar=yuya", "Personagens com o deck"],
   ["/jogar", "Jogar"],
   ["/loja", "Loja"],
+  ["/desafios", "Missões e desafios"],
   ["/cartas?carta=4", "Cartas"],
   ["/colecao?carta=4", "Coleção"],
   ["/decks", "Decks"],

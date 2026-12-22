@@ -34,6 +34,7 @@ class Duel::XyzTest < ActiveSupport::TestCase
     attached = Duel::Events.from(messages).map { |event| Duel::Events.mask(event, 1) }
                            .select { |event| event[:type] == "move" && event[:to][:location].anybits?(Duel::Query::OVERLAY) }
     assert_equal [ GEMINI_ELF, GEMINI_ELF ], attached.pluck(:code)
+    assert_equal [ 1, 1, nil ], Duel::Stats.new.update(messages).team(0).values_at("extra_summons", "xyz_summons", "synchro_summons")
   end
 
   it "na pergunta sobre a matéria do outro lado, a carta aparece em qualquer posição da pilha" do

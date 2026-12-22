@@ -7,7 +7,7 @@ module Accounts
     def as_json(*)
       { nickname: @user.nickname, avatar: Avatars.current(@user), member_since: @user.created_at, level: @user.level,
         dp: Economy::Ledger.balance(@user), next_level:, record: (@user.player_record || PlayerRecord.new).summary,
-        characters:, challenges: { done: @user.user_challenges.count, total: Economy::Challenges::SHOWN.size },
+        characters:, challenges: { done: @user.user_challenges.where(number: Economy::Challenges::SHOWN.pluck(:number)).count, total: Economy::Challenges::SHOWN.size },
         collection: Collections::Progress.new(@user).total, decks: @user.decks.count, avatars: Avatars.new(@user).list }
     end
 

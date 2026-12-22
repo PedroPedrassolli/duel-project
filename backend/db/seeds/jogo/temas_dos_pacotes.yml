@@ -1,16 +1,17 @@
 # Os temas dos pacotes que entram depois do jogo de referência (ADR 0026). Escrito à mão.
 # A ordem importa: cada carta fica no primeiro pacote em que cabe.
 #   era       a aba da loja;
-#   faixa     basico (sempre aberto), tema (abre com 50% de um pacote anterior) ou topo (abre
-#             vencendo o dono). A faixa e a era dão o preço (GameData::NewPacks);
+#   faixa     basico (sempre aberto), tema (abre com 50% de um pacote anterior), missao (abre
+#             com uma missão) ou topo (abre vencendo o dono). A faixa e a era dão o preço (GameData::NewPacks);
 #   temas     as famílias de cartas (o campo series do yaml-yugi);
 #   racas     os Tipos dos monstros que não são de família nenhuma;
 #   tipo      nos básicos, só monstros (Monster), magias (Spell) ou armadilhas (Trap);
 #   eras      de quais épocas vêm as cartas, quando não é só a do pacote;
 #   partes    em quantos pacotes dividir, por ordem de lançamento da carta;
-#   dono      o personagem (o id do novos_personagens.yml) que abre um pacote do topo.
+#   dono      o personagem (o id do novos_personagens.yml) que abre um pacote do topo;
+#   missao    a missão (o id do missoes.yml) que abre o pacote.
 # Mudou alguma coisa? Rode `bin/rails "dados:novos_pacotes[/caminho/yaml-yugi/data/cards]"`.
-- { nome: "Lendas de Volta", era: "arcv", faixa: "tema", eras: ["5ds", "zexal", "arcv"], temas: ["Blue-Eyes", "with Eyes of Blue", "Red-Eyes", "Dark Magician", "Magician Girl", "Toon", "Magnet Warrior", "Magnet", "Kuriboh", "Harpie", "Exodia", "Exodius", "Gaia", "Buster Blader", "Destruction Sword", "Dragon Slayer"] }
+- { nome: "Lendas de Volta", era: "arcv", faixa: "missao", missao: "varrida", eras: ["5ds", "zexal", "arcv"], temas: ["Blue-Eyes", "with Eyes of Blue", "Red-Eyes", "Dark Magician", "Magician Girl", "Toon", "Magnet Warrior", "Magnet", "Kuriboh", "Harpie", "Exodia", "Exodius", "Gaia", "Buster Blader", "Destruction Sword", "Dragon Slayer"] }
 - { nome: "Heróis sem Fim", era: "arcv", faixa: "tema", eras: ["5ds", "zexal", "arcv"], temas: ["HERO", "Neos", "Neo-Spacian", "Cyber", "Ancient Gear"] }
 - { nome: "Reunião da Academia", era: "5ds", faixa: "tema", eras: ["5ds", "zexal", "arcv"], partes: 2, temas: ["Gladiator Beast", "Gladiator", "Six Samurai", "Shien", "Ojama", "Dark World", "Gravekeeper's", "Lightsworn", "Crystal Beast", "Amazoness", "Alien", "Machina", "D.D.", "Fortune Lady", "Cloudian", "Volcanic", "Batteryman", "Vampire", "Goblin", "Penguin", "Frog"] }
 - { nome: "Sucata e Estrelas", era: "5ds", faixa: "topo", dono: "yusei", temas: ["Junk", "Synchron", "Stardust", "Majestic", "Signer Dragon", "Synchro", "/Assault Mode", "Duel Dragon", "Warrior", "Turbo"] }

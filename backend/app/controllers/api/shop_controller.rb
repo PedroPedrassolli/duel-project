@@ -58,21 +58,23 @@ class Api::ShopController < Api::BaseController
   end
 
   def converter_group
-    group = ConverterGroup.find_by!(amount: params.expect(:amount).to_i)
-    render json: { data: { amount: group.amount, cards: group.cards.shown_to(current_user).order(:id).ids } }
+    amount = params.expect(:amount).to_i
+    render json: { data: { amount:, cards: Shop::Converter.prizes(current_user, amount, era) } }
   end
 
   def conversion
     key = params[:key].to_s
     return render_error(:unprocessable_content, "Pedido inválido.") unless key.match?(/\A[\w-]{8,64}\z/)
 
-    rows = params.permit(:key, cards: %i[id quantity]).fetch(:cards, nil)
+    rows = params.permit(:key, :era, cards: %i[id quantity]).fetch(:cards, nil)
     cards = Array(rows).each_with_object(Hash.new(0)) { |row, sum| sum[row[:id].to_i] += row[:quantity].to_i }
-    conversion = Shop::Converter.new(current_user, cards, key:).call
+    conversion = Shop::Converter.new(current_user, cards, key:, era:).call
     render json: { data: { card_id: conversion.card_id, amount: conversion.amount, new: conversion.new_card } }, status: :created
   end
 
   private
+
+  def era = Card::ERAS.include?(params[:era]) ? params[:era] : Card::ERAS.first
 
   def ultra_left
     with_ultra = PackCard.where(rarity: Shop::Pity::ULTRA).distinct.pluck(:pack_id)

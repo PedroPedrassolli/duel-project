@@ -58,6 +58,21 @@ class Shop::ConverterTest < ActiveSupport::TestCase
     assert_equal trap_hole.id, convert({ trap_hole.id => 5, assailant.id => 5 }).card_id
   end
 
+  it "com as novas eras abertas, a época escolhida decide qual carta do grupo sai; sem carta dela, nada é gasto" do
+    new_card = Card.create!(engine_code: 990, name: "Utopia", source_revision: 1, era: "zexal", upcoming: true)
+    ConverterGroup.find_by!(amount: 10).cards << new_card
+    spent = { trap_hole.id => 5, assailant.id => 5 }
+    chosen = ->(era) { Shop::Converter.new(user, spent, key: "conversao-#{era}", era:).call }
+
+    assert_equal "Não há carta dessa época para sair com 10.", assert_raises(Shop::Converter::Invalid) { chosen.call("zexal") }.message
+    GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+    Current.reset
+    assert_raises(Shop::Converter::Invalid) { chosen.call("arcv") }
+    assert_equal 8, owned[trap_hole.id]
+    assert_equal new_card.id, chosen.call("zexal").card_id
+    assert_not_includes Shop::Converter.prizes(user, 10, "gx"), new_card.id
+  end
+
   it "recusa fora de 10 a 99 e cópia que não é repetida" do
     error = assert_raises(Shop::Converter::Invalid) { convert({ trap_hole.id => 7 }) }
     assert_equal "Escolha de 10 a 99 cartas.", error.message

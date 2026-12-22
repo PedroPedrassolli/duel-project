@@ -114,6 +114,7 @@ describe Catalog::Importer do
       { "name" => "Números", "position" => 101, "era" => "zexal", "price" => 275, "availability" => { "regra" => "vitoria", "personagem" => "yuma" }, "source_revision" => nil }
     ]
     _(pack("Números").pack_cards.map { |item| [ item.card.name, item.rarity ] }).must_equal [ %w[Utopia ultra_rare] ]
+    _(ConverterGroupCard.joins(:card, :converter_group).where(cards: { upcoming: true }).pluck("cards.name", "converter_groups.amount")).must_equal [ [ "Utopia", 10 ] ]
     _([ pack("Pack A").era, pack("Everything").cards.pluck(:name).include?("Utopia") ]).must_equal [ "gx", false ]
   end
 

@@ -6,16 +6,18 @@ type Props = {
   value: string;
   onChange: (era: EraId | "") => void;
   notes?: Record<string, string>;
+  label?: string;
+  all?: boolean;
 };
 
-export function EraTabs({ value, onChange, notes }: Props) {
+export function EraTabs({ value, onChange, notes, label = "Época", all = !notes }: Props) {
   return (
     <div
       className={notes ? "segmented era-tabs with-notes" : "segmented era-tabs"}
       role="group"
-      aria-label="Época"
+      aria-label={label}
     >
-      {(notes ? ERAS : [ALL, ...ERAS]).map((era) => (
+      {(all ? [ALL, ...ERAS] : ERAS).map((era) => (
         <button
           key={era.id}
           type="button"

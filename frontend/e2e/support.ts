@@ -25,12 +25,14 @@ export async function mockSession(
     room = null,
     admin = false,
     maintenance = {},
+    new_eras,
   }: {
     loggedIn?: boolean;
     duel?: Duel | null;
     room?: SessionRoom | null;
     admin?: boolean;
     maintenance?: Record<string, string>;
+    new_eras?: boolean;
   } = {},
 ) {
   const account = admin ? { ...PLAYER, role: "admin" } : PLAYER;
@@ -48,6 +50,7 @@ export async function mockSession(
           duel: user ? duel : null,
           room: user ? currentRoom : null,
           maintenance: currentMaintenance,
+          new_eras,
         },
       });
     }

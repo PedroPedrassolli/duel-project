@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { LegalVersion } from "./LegalVersion.tsx";
 import { ContactEmail } from "./ContactEmail.tsx";
+import { useBrand } from "../brand.ts";
 
 const STORED_DATA = [
   ["E-mail", "Entrar, confirmar a conta e trocar a senha"],
@@ -45,7 +46,7 @@ export function PrivacyPage() {
 
       <h2>Quem cuida dos seus dados</h2>
       <p>
-        Pedro Pedrassolli, mantenedor do GX Project, é o controlador dos dados (LGPD). Contato:{" "}
+        Pedro Pedrassolli, mantenedor do {useBrand()}, é o controlador dos dados (LGPD). Contato:{" "}
         <ContactEmail />.
       </p>
 

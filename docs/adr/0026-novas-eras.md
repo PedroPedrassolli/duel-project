@@ -32,7 +32,9 @@ fim, e o jogo continua no ar enquanto isso.
 7. **Uma regra só para a mesa toda**, a de 2008, com as escalas do Pêndulo nos dois cantos das
    magias. O canto só vira zona de Pêndulo quando algum deck do duelo tem carta Pêndulo, e isso fica
    gravado na partida: duelo em andamento e replay antigo não mudam.
-8. **O nome Duel Project** (decisão do Pedro em 22/12) aparece junto com as cartas, pela mesma chave.
+8. **O nome Duel Project** (decisão do Pedro em 22/12) aparece junto com as cartas, pela mesma chave:
+   `brand.ts` no front e `NewEras.brand` nos e-mails. O que é fixo no HTML (`index.html` e o
+   manifesto) troca num PR no dia da abertura.
 
 ## Consequências
 

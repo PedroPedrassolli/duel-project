@@ -133,6 +133,17 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
     assert_not response.parsed_body["meta"].key?("eras")
   end
 
+  it "a sessão só avisa o site das novas eras para quem pode ver" do
+    seen = lambda do |access|
+      open_to(access)
+      get api_session_path
+      response.parsed_body["new_eras"]
+    end
+    assert_equal [ nil, nil, true ], %w[off admins everyone].map(&seen)
+    log_in(admin)
+    assert_equal [ nil, true, true ], %w[off admins everyone].map(&seen)
+  end
+
   it "aberto para todos, o jogador vê; fechado de novo, some de tudo menos da cópia dos dados dele, e o que ganhou continua guardado" do
     open_to("everyone")
     log_in(player)

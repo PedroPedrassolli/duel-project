@@ -110,3 +110,11 @@ test("a janela de corrente diz o que a abriu: o elo, o que aconteceu ou o moment
   );
   assert.equal(chainReason(0, [], [], ctx), null);
 });
+
+test("matéria de Xyz e carta Pêndulo que vai para o Extra", () => {
+  const move = (to: object) =>
+    line({ type: "move", code: 46986414, from: at(0, 4), to, reason: 0 });
+  assert.equal(move(at(0, 0x84, 1, 0)), "A carta Mago Negro virou matéria de um monstro Xyz.");
+  assert.equal(move(at(0, 0x40)), "A carta Mago Negro foi para o Extra com a face para cima.");
+  assert.equal(move(at(0, 0x40, 0, 0x8)), "A carta Mago Negro voltou para o Extra.");
+});

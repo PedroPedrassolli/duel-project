@@ -1,5 +1,6 @@
 const MZONE = 0x04;
 const SZONE = 0x08;
+const OVERLAY = 0x80;
 const FACE_DOWN = 0x2 | 0x8;
 
 const PILES: Record<number, string> = {
@@ -31,6 +32,8 @@ export function placeLabel(spot: Spot, you: number) {
     const zone = zoneName(spot.location, spot.sequence, mine);
     return mine && isFaceDown(spot) ? `${zone}, virada para baixo` : zone;
   }
+  if (spot.location === (MZONE | OVERLAY))
+    return `matéria na ${zoneName(MZONE, spot.sequence, mine)}`;
   const pile = PILES[spot.location];
   if (!pile) return undefined;
   return mine ? pile : `${pile} do oponente`;

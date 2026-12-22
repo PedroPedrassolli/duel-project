@@ -24,5 +24,9 @@ test("o lugar da carta diz a zona, se a sua está virada, e a pilha", () => {
     placeLabel({ controller: 1, location: 16, sequence: 3 }, you),
     "cemitério do oponente",
   );
+  assert.equal(
+    placeLabel({ controller: 0, location: 0x84, sequence: 2, position: 1 }, you),
+    "matéria na sua zona de monstro, 3ª da esquerda",
+  );
   assert.equal(placeLabel({ controller: 0, location: 0x80, sequence: 0 }, you), undefined);
 });

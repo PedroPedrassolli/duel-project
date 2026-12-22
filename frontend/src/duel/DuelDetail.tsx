@@ -4,11 +4,13 @@ import { CardImage } from "../catalog/CardImage.tsx";
 import { CardPanel } from "../catalog/CardPanel.tsx";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { engineDetail } from "./engineCards.ts";
+import { materialNames } from "./overlay.ts";
 
 export function DuelDetail(props: {
   code: number | null;
   cards: Map<number, CardSummary>;
   packs: Map<number, string>;
+  materials: number[];
   language: Language;
   lastPlay?: { code: number; who: string; text: string } | null;
   onCard?: (code: number) => void;
@@ -26,7 +28,13 @@ export function DuelDetail(props: {
         wide={wide}
         onClose={props.onClose}
         className="duel-detail"
-      />
+      >
+        {props.materials.length > 0 && (
+          <p className="detail-materials">
+            <strong>Matérias:</strong> {materialNames(props.materials, props)}
+          </p>
+        )}
+      </CardPanel>
     );
   }
   const play = props.lastPlay;

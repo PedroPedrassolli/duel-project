@@ -5,6 +5,7 @@ type CommandCard = {
   controller: number;
   location: number;
   sequence: number;
+  description?: number;
   text?: string | null;
 };
 
@@ -15,6 +16,9 @@ export type Command = {
   index: number;
   card: CommandCard;
 };
+
+const SPELLS = 0x08;
+const SCALE = 1160;
 
 type Group = [string, string, string, string];
 
@@ -46,8 +50,23 @@ export function commands(prompt?: Prompt): Command[] {
   const groups = prompt?.type === "select_idlecmd" ? IDLE : BATTLE;
   return groups.flatMap(([key, command, verb, prefix]) => {
     const cards = (prompt?.[key] as CommandCard[] | undefined) ?? [];
-    return cards.map((card, index) => ({ verb, prefix, command, index, card }));
+    return cards.map((card, index) => ({
+      verb,
+      prefix,
+      ...pendulum(command, card),
+      command,
+      index,
+      card,
+    }));
   });
+}
+
+function pendulum(command: string, card: CommandCard) {
+  if (command === "spsummon" && card.location === SPELLS)
+    return { verb: "Fazer a Invocação-Pêndulo", prefix: "Fazer a Invocação-Pêndulo com" };
+  if (command === "activate" && card.description === SCALE)
+    return { verb: "Colocar na Zona de Pêndulo", prefix: "Colocar na Zona de Pêndulo:" };
+  return undefined;
 }
 
 export function commandsByPlace(prompt?: Prompt): Map<string, Command[]> {

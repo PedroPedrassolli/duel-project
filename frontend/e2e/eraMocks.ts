@@ -1,5 +1,6 @@
 import type { CardSummary } from "../src/catalog/api.ts";
-import { DECK, DETAIL } from "./layoutMocks.ts";
+import { expect } from "@playwright/test";
+import { DECK, DETAIL, MATCH, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
   card_type: "Monster" as const,
@@ -13,6 +14,7 @@ export const ERA_CARDS: CardSummary[] = [
   {
     ...monster,
     id: 1,
+    code: 46986414,
     name: "Dark Magician",
     name_pt: "Mago Negro",
     race: "Spellcaster",
@@ -23,6 +25,7 @@ export const ERA_CARDS: CardSummary[] = [
   {
     ...monster,
     id: 2,
+    code: 44508094,
     name: "Stardust Dragon",
     name_pt: "Dragão da Poeira Estelar",
     monster_types: ["Synchro", "Effect"],
@@ -32,6 +35,7 @@ export const ERA_CARDS: CardSummary[] = [
   {
     ...monster,
     id: 3,
+    code: 84013237,
     name: "Number 39: Utopia",
     name_pt: "Número 39: Utopia",
     race: "Warrior",
@@ -42,6 +46,7 @@ export const ERA_CARDS: CardSummary[] = [
   {
     ...monster,
     id: 4,
+    code: 16178681,
     name: "Odd-Eyes Pendulum Dragon",
     name_pt: "Dragão Pêndulo de Olhos Anômalos",
     monster_types: ["Pendulum", "Effect"],
@@ -122,4 +127,107 @@ export const ERA_PAGES: [string, string][] = [
   ["/colecao?carta=4", "Coleção"],
   ["/decks", "Decks"],
   ["/decks/7", "Deck"],
+];
+
+const [MAGICIAN, STARDUST, UTOPIA, ODD_EYES] = ERA_CARDS.map((card) => card.code ?? 0);
+const field = (code = 0, more: object = {}) => ({
+  code,
+  face_down: false,
+  defense: false,
+  atk: 2500,
+  def: 2000,
+  ...more,
+});
+const inHand = (code = 0, sequence = 0) => ({ code, controller: 0, location: 2, sequence });
+const overlay = [MAGICIAN, STARDUST];
+
+export const ERA_MATCH = {
+  ...MATCH,
+  view: {
+    ...MATCH.view,
+    pendulum: true,
+    turn_team: 0,
+    phase: "main1",
+    waiting_for: 0,
+    chain: [],
+    sides: [
+      {
+        ...MATCH.view.sides[0],
+        hand: [{ code: MAGICIAN }, { code: ODD_EYES }],
+        monsters: [null, null, field(UTOPIA, { overlay }), field(STARDUST), null],
+        spells: [
+          field(ODD_EYES, { scale: 4 }),
+          null,
+          { face_down: true, defense: false, code: MAGICIAN },
+          null,
+          field(ODD_EYES, { scale: 12 }),
+        ],
+        extra_cards: [{ code: STARDUST }, { code: ODD_EYES, up: true }],
+      },
+      {
+        ...MATCH.view.sides[1],
+        extra: 11,
+        extra_up: [{ code: ODD_EYES, up: true }],
+        monsters: [field(ODD_EYES, { defense: true }), null, field(UTOPIA), null, null],
+        spells: [field(ODD_EYES, { scale: 1 }), null, null, null, null],
+      },
+    ],
+    prompt: {
+      type: "select_idlecmd",
+      player: 0,
+      spsummonable: [{ code: ODD_EYES, controller: 0, location: 8, sequence: 0 }],
+      activatable: [{ ...inHand(ODD_EYES, 1), description: 1160 }],
+      to_bp: true,
+      to_ep: true,
+    },
+  },
+};
+
+export const ERA_MATERIALS = {
+  ...ERA_MATCH,
+  view: {
+    ...ERA_MATCH.view,
+    prompt: {
+      type: "select_card",
+      player: 0,
+      min: 1,
+      max: 1,
+      cancelable: false,
+      hint: 519,
+      cards: overlay.map((code, position) => ({
+        code,
+        controller: 0,
+        location: 0x84,
+        sequence: 2,
+        position,
+      })),
+    },
+  },
+};
+
+export const ERA_STATES: OpenState[] = [
+  {
+    name: "Duelo com Pêndulo e Xyz",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATCH },
+    open: (page) => expect(page.locator(".card-scale").first()).toBeVisible(),
+  },
+  {
+    name: "Duelo com o Extra do oponente aberto",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATCH },
+    open: async (page) => {
+      await page
+        .getByRole("button", { name: /^Extra (de|11)/ })
+        .first()
+        .click();
+      await expect(page.getByRole("dialog", { name: /^Extra à vista/ })).toBeVisible();
+    },
+  },
+  {
+    name: "Duelo desanexando a matéria do Xyz",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATERIALS },
+    open: (page) => expect(page.getByRole("radio").first()).toBeVisible(),
+  },
 ];

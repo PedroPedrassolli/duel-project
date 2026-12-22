@@ -17,6 +17,7 @@ const SPELLS = 0x08;
 const GRAVE = 0x10;
 const BANISHED = 0x20;
 const EXTRA = 0x40;
+const OVERLAY = 0x80;
 const FACE_UP = 0x1 | 0x4;
 const DEFENSE = 0x4 | 0x8;
 const DESTROY = 0x1;
@@ -49,6 +50,7 @@ function move(event: DuelEvent, ctx: Context) {
   const reason = Number(event.reason);
   const name = cardName(event.code, ctx);
   const subject = name ? `A carta ${name}` : "Uma carta";
+  if (to.location & OVERLAY) return `${subject} virou matéria de um monstro Xyz.`;
   switch (to.location) {
     case GRAVE:
       if (reason & DESTROY)
@@ -65,6 +67,7 @@ function move(event: DuelEvent, ctx: Context) {
     case DECK:
       return `${subject} voltou para o Deck.`;
     case EXTRA:
+      if (to.position & FACE_UP) return `${subject} foi para o Extra com a face para cima.`;
       return `${subject} voltou para o Extra.`;
     default: {
       const field = [MONSTERS, SPELLS];

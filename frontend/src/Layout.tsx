@@ -11,7 +11,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useLocation, useMatches, Link, Outlet } from "react-router";
 import { type User } from "./api.ts";
 import { useSession, resendVerification } from "./account/api.ts";
-import { SPAM_HINT } from "./account/spamHint.ts";
+import { SpamHint } from "./account/SpamHint.tsx";
+import { useBrand } from "./brand.ts";
 import { markNavigation, routeTitle, focusHeading } from "./pageTitle.ts";
 import { AvatarBadge } from "./account/AvatarBadge.tsx";
 import { ErrorBoundary } from "./report/ErrorBoundary.tsx";
@@ -27,6 +28,7 @@ export function Layout() {
   const visitor = session.isSuccess && !user;
   const duel = user ? session.data?.duel : null;
   const room = user && !duel ? session.data?.room : null;
+  const brand = useBrand();
   const { pathname } = useLocation();
   const matches = useMatches();
   const [firstPath] = useState(pathname);
@@ -43,14 +45,14 @@ export function Layout() {
 
   return (
     <div className={inDuel ? "shell in-duel" : "shell"}>
-      <title>{routeTitle(matches)}</title>
+      <title>{routeTitle(brand, matches)}</title>
       <a className="skip-link" href="#conteudo" onClick={skipToContent}>
         Pular para o conteúdo
       </a>
       <header className="topbar" ref={topbar}>
         <Link to="/" className="brand">
           <BrandMark />
-          <span className="brand-name">GX Project</span>
+          <span className="brand-name">{brand}</span>
         </Link>
         <nav className="mainnav" aria-label="Principal">
           {(visitor ? VISITOR_MENU : user?.role === "admin" ? ADMIN_MENU : PLAYER_MENU).map(
@@ -312,7 +314,7 @@ function ConfirmEmailNotice({ user }: { user: User }) {
 
   return (
     <p className="notice" role="status">
-      Confirme seu e-mail: mandamos um link para <strong>{user.email}</strong>. {SPAM_HINT}{" "}
+      Confirme seu e-mail: mandamos um link para <strong>{user.email}</strong>. <SpamHint />{" "}
       {resend.isSuccess ? (
         "Mandamos de novo."
       ) : (

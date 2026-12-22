@@ -154,7 +154,7 @@ test("mostra o texto no idioma escolhido e avisa quando o português falta ou n�
     cardText({ ...card, text_pt: "Compre 2 cards.", text_pt_unofficial: true }, "pt"),
     {
       text: "Compre 2 cards.",
-      note: "Tradução não oficial, feita pelo GX Project.",
+      note: "Tradução não oficial, feita pelo projeto.",
     },
   );
 });

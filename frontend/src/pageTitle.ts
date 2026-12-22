@@ -8,14 +8,14 @@ export function markNavigation() {
   navigated = true;
 }
 
-export function pageTitle(title?: string) {
-  return title ? `${title} · GX Project` : "GX Project";
+export function pageTitle(brand: string, title?: string) {
+  return title ? `${title} · ${brand}` : brand;
 }
 
-export function routeTitle(matches: UIMatch[]) {
+export function routeTitle(brand: string, matches: UIMatch[]) {
   const match = matches.at(-1);
   const title = (match?.handle as RouteHandle | undefined)?.title;
-  return pageTitle(typeof title === "function" ? title(match?.params ?? {}) : title);
+  return pageTitle(brand, typeof title === "function" ? title(match?.params ?? {}) : title);
 }
 
 export function focusHeading() {

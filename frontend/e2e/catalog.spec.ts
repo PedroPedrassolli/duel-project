@@ -192,7 +192,7 @@ test("avisa quando o texto em português é tradução nossa, não a oficial", a
   await page.goto("/cartas?carta=1");
   const panel = page.getByRole("region", { name: "Mago Negro" });
   await expect(panel).toContainText("O mago definitivo");
-  await expect(panel).toContainText("Tradução não oficial, feita pelo GX Project.");
+  await expect(panel).toContainText("Tradução não oficial, feita pelo projeto.");
   await page.getByRole("radio", { name: "Inglês" }).check();
   await expect(page.getByRole("region", { name: "Dark Magician" })).not.toContainText(
     "Tradução não oficial",

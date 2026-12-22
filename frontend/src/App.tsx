@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { User } from "./api.ts";
 import { useSession } from "./account/api.ts";
+import { useBrand, useNewEras } from "./brand.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
 import type { CardSummary } from "./catalog/api.ts";
 import { useCharacters } from "./characters/api.ts";
@@ -20,6 +21,7 @@ import {
 type Duel = { match_id: number; room_code: string | null };
 export function App() {
   const session = useSession();
+  const brand = useBrand();
   const user = session.data?.user;
   const loggedOut = session.isSuccess && !user;
   const [snapshot] = useState(readHomeSnapshot);
@@ -41,7 +43,7 @@ export function App() {
   if (snapshot) return <PlayerHome nickname={snapshot.nickname} duel={null} snapshot={snapshot} />;
   return (
     <main className="page home">
-      <h1>GX Project</h1>
+      <h1>{brand}</h1>
     </main>
   );
 }
@@ -236,13 +238,14 @@ const SHOWCASE: CardSummary[] = [
 ];
 
 function VisitorHome() {
+  const cards = useNewEras() ? "do primeiro anime até o Arc-V" : "da era GX";
   return (
     <main className="page home">
       <section className="home-welcome" aria-labelledby="welcome-title">
-        <h1 id="welcome-title">GX Project</h1>
+        <h1 id="welcome-title">{useBrand()}</h1>
         <p className="lead">
-          Monte seu deck com as cartas da era GX e duele online com os amigos ou contra os
-          personagens do anime.
+          Monte seu deck com as cartas {cards} e duele online com os amigos ou contra os personagens
+          do anime.
         </p>
         <p className="actions">
           <Link className="cta" to="/cadastro">

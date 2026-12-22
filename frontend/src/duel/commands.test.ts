@@ -40,6 +40,19 @@ test("as ações de cada carta ficam juntas, com o índice de cada lista", () =>
   assert.equal(commands(prompt).length, 5);
 });
 
+test("a carta Pêndulo vai para a zona dela, e as escalas fazem a Invocação-Pêndulo", () => {
+  const prompt = {
+    type: "select_idlecmd",
+    player: 0,
+    spsummonable: [hand(3, 7), { code: 9, controller: 0, location: 8, sequence: 0 }],
+    activatable: [{ ...hand(0, 9), description: 1160 }],
+  };
+  assert.deepEqual(
+    commands(prompt).map((item) => item.verb),
+    ["Invocar por Invocação-Especial", "Fazer a Invocação-Pêndulo", "Colocar na Zona de Pêndulo"],
+  );
+});
+
 test("na batalha, atacar e ativar; nas outras perguntas, nada", () => {
   const prompt = {
     type: "select_battlecmd",

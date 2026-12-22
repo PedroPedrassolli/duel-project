@@ -14,6 +14,17 @@ class AccountMailerTest < ActionMailer::TestCase
     _(User.find_by_token_for(:email_verification, token)).must_equal user
   end
 
+  it "com as novas eras abertas, assina como Duel Project" do
+    GameSetting.create!(key: "new_eras", value: { access: "everyone" })
+    mails = [ AccountMailer.email_verification(user), AccountMailer.password_reset(user) ]
+
+    _(mails.map(&:subject)).must_equal [ "Confirme seu e-mail no Duel Project", "Troque sua senha do Duel Project" ]
+    mails.each do |mail|
+      _(mail[:from].to_s).must_equal "Duel Project <nao-responda@gx-project.invalid>"
+      _(mail.body.to_s).must_include "Duel Project"
+    end
+  end
+
   it "manda o link de troca de senha, que vale para o usuário" do
     mail = AccountMailer.password_reset(user)
 

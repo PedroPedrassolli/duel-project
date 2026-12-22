@@ -63,12 +63,12 @@ personagens:
         - { nome: "Kuribon", quantidade: 3 }
         - { nome: "Bird of Roses", quantidade: 3 }
         - { nome: "Regulus", quantidade: 2 }
-        - { nome: "Fairy Archer", quantidade: 2 }
+        - { nome: "Fairy Archer", quantidade: 3 }
         - { nome: "Sunlight Unicorn", quantidade: 3 }
         - { nome: "Oracle of the Sun", quantidade: 2 }
         - { nome: "Spirit of the Breeze", quantidade: 2 }
         - { nome: "Dancing Fairy", quantidade: 2 }
-        - { nome: "Marshmallon", quantidade: 2 }
+        - { nome: "Marshmallon", quantidade: 1 }
         - { nome: "Hanewata", quantidade: 2 }
         - { nome: "Ancient Forest", quantidade: 3 }
         - { nome: "Terraforming", quantidade: 1 }
@@ -724,7 +724,7 @@ personagens:
         - { nome: "Gagaga Magician", quantidade: 3 }
         - { nome: "Gagaga Girl", quantidade: 2 }
         - { nome: "Gogogo Golem", quantidade: 2 }
-        - { nome: "Gogogo Giant", quantidade: 1 }
+        - { nome: "Gogogo Giant", quantidade: 2 }
         - { nome: "Zubaba Knight", quantidade: 3 }
         - { nome: "Dododo Warrior", quantidade: 2 }
         - { nome: "Dododo Driver", quantidade: 1 }
@@ -733,7 +733,7 @@ personagens:
         - { nome: "ZW - Tornado Bringer", quantidade: 2 }
         - { nome: "ZW - Lightning Blade", quantidade: 1 }
         - { nome: "ZW - Unicorn Spear", quantidade: 1 }
-        - { nome: "Reinforcement of the Army", quantidade: 3 }
+        - { nome: "Reinforcement of the Army", quantidade: 2 }
         - { nome: "Xyz Reborn", quantidade: 1 }
         - { nome: "Gagagabolt", quantidade: 1 }
         - { nome: "Monster Reborn", quantidade: 1 }
@@ -770,9 +770,9 @@ personagens:
         - { nome: "Kagetokage", quantidade: 3 }
         - { nome: "Summoner Monk", quantidade: 2 }
         - { nome: "Tour Guide From the Underworld", quantidade: 3 }
-        - { nome: "Sangan", quantidade: 2 }
+        - { nome: "Sangan", quantidade: 1 }
         - { nome: "Armageddon Knight", quantidade: 2 }
-        - { nome: "Gagaga Magician", quantidade: 2 }
+        - { nome: "Gagaga Magician", quantidade: 3 }
         - { nome: "Black Luster Soldier - Envoy of the Beginning", quantidade: 1 }
         - { nome: "Plaguespreader Zombie", quantidade: 1 }
         - { nome: "Rank-Up-Magic Astral Force", quantidade: 3 }

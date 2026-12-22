@@ -98,6 +98,7 @@ jobs:
           SITE: ${{ steps.projeto.outputs.site }}
           CARTAS: ${{ inputs.cartas }}
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -q webp imagemagick > /dev/null
           option=()
           [ "$CARTAS" = novas ] && option=(--novas)

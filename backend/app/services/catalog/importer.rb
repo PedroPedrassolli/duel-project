@@ -57,10 +57,10 @@ module Catalog
     end
 
     def printed(name, data, text)
-      { name_pt: data["nome_pt"], card_type: data["tipo"], property: data["propriedade"],
+      { name_pt: data["nome_pt"] || portuguese_names[name], card_type: data["tipo"], property: data["propriedade"],
         card_attribute: data["atributo"], race: data["raca"], monster_types: data["tipos"] || [],
         level: data["nivel"], scale: data["escala"], attack: data["atk"], defense: data["def"], text:,
-        pendulum_text: data["texto_pendulo"], pendulum_text_pt: data["texto_pendulo_pt"],
+        pendulum_text: data["texto_pendulo"], pendulum_text_pt: PortugueseTerms.call(data["texto_pendulo_pt"]),
         **portuguese(name, data, text), source_revision: data["fonte"], source_page: data["pagina"] }
     end
 
@@ -68,10 +68,12 @@ module Catalog
       ours = translations[name]
       ours = nil unless ours&.dig("texto") == text
       official = data["texto_pt"] if text == data["texto"]
-      return { text_pt: official, text_pt_unofficial: false } if official && !ours&.dig("substitui")
+      return { text_pt: PortugueseTerms.call(official), text_pt_unofficial: false } if official && !ours&.dig("substitui")
 
       { text_pt: ours&.dig("texto_pt"), text_pt_unofficial: ours.present? }
     end
+
+    def portuguese_names = @portuguese_names ||= load("nomes_em_portugues.yml").values.reduce(:merge)
 
     def translations = @translations ||= load("traducoes.yml").index_by { |item| item["nome"] }
 

@@ -9,5 +9,6 @@ class Card < ApplicationRecord
   has_many :banlist_entries, dependent: :destroy
   has_many :converter_group_cards, dependent: :destroy
 
+  def title = name_pt || name
   def summary = { id:, name:, name_pt:, image: image_code }.compact
 end

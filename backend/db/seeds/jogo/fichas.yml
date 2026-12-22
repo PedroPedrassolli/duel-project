@@ -1,0 +1,348 @@
+# Nome e texto em português das fichas que as cartas do pool colocam na mesa (ADR 0014).
+# A chave é o código da ficha na engine. O nome é o que aparece no texto em português da carta que cria a ficha.
+# Escrito à mão. O teste dos dados avisa quando uma ficha nova aparece e ainda não está aqui.
+34479659:
+  nome: "Ficha de Jacaré"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Jacaré Negro\"."
+44052075:
+  nome: "Ficha de Mecanismo Antigo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Catapulta do Mecanismo Antigo\"."
+53770667:
+  nome: "Ficha de Reencarnação do Armamento"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Reencarnação do Armamento\"."
+22493812:
+  nome: "Ficha de Formiga Soldado"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Multiplicação de Formigas\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+85771020:
+  nome: "Ficha Asmo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Senhor Obscuro Asmodeus\". Não pode ser destruída por efeitos de cartas."
+31600514:
+  nome: "Ficha de Louva-a-deus Bebê"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Louva-a-deus Predador\"."
+10389143:
+  nome: "Ficha de Águia de Batalha"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Número 42: Tomahawk das Galáxias\". É destruída na Fase Final do turno em que foi invocada."
+67284108:
+  nome: "Ficha de Ovelha Negra"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Fantasma Expiatório\"."
+9925983:
+  nome: "Ficha Asanegra - Crista Negra"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Vingança da Asa Negra\"."
+48115278:
+  nome: "Ficha de Bloqueio"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Bloqueador\". Não pode declarar ataque."
+82340057:
+  nome: "Ficha Cerimonial"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Oferenda aos Imortais\". Só pode ser oferecida como Tributo para a Invocação-Tributo de um monstro \"Imortal Terrestre\" e não pode ser usada como Matéria Sincro."
+7392746:
+  nome: "Ficha de Mascaosso Jr."
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Mascaosso\"."
+86871615:
+  nome: "Ficha de Clone"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Clonagem\". Se o monstro copiado for destruído e enviado para o Cemitério, esta Ficha é destruída."
+56597273:
+  nome: "Ficha de Nuviano"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Nuviano - Nuvem de Ovelha\". Só pode ser oferecida como Tributo para a Invocação-Tributo de um monstro \"Nuviano\"."
+27450401:
+  nome: "Ficha de Bússola"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Bússola Cósmica\"."
+55326323:
+  nome: "Ficha de Cristron"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cristron Rosênix\". Não pode ser oferecida como Tributo."
+29491335:
+  nome: "Ficha de CÃO Fighter"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"CÃO Fighter de Kozmo\"."
+52768391:
+  nome: "Ficha de Senhor das Trevas"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"O Criador Sombrio\"."
+8198621:
+  nome: "Ficha de Alma Negra"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dragão Draconecro Alma-Infernal\"."
+85771021:
+  nome: "Ficha Deus"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Senhor Obscuro Asmodeus\". Não pode ser destruída em batalha."
+46173680:
+  nome: "Ficha de Juízo Final"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Fogos do Juízo Final\". Só pode ser oferecida como Tributo para a Invocação-Tributo de um monstro de TREVAS."
+53855410:
+  nome: "Ficha de Doppel"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Guerreiro Doppel\"."
+28355719:
+  nome: "Ficha de Homem-Duplicado"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"HERÓI do Destino - Homem-Duplicado\"."
+69868556:
+  nome: "Ficha de Senhor Dragão"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Ruínas dos Divinos Senhores Dragão\"."
+64583601:
+  nome: "Ficha de Dragão"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dragão dos Desejos\"."
+40844553:
+  nome: "Ficha Einherjar"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Valquíria do Ascendente Nórdico\"."
+44330099:
+  nome: "Ficha de Emissário da Escuridão"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Gorz, o Emissário da Escuridão\". O ATK e a DEF são iguais ao dano de batalha que o jogador recebeu quando \"Gorz, o Emissário da Escuridão\" foi invocado."
+82556059:
+  nome: "Ficha de Motor"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Motor Demoníaco Ω\"."
+64382840:
+  nome: "Ficha de Eva"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Reticulante Zeta\"."
+75524093:
+  nome: "Ficha do Mal"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Garra Maligna\"."
+23116809:
+  nome: "Ficha de Bola de Fogo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Goka, o Piro da Malícia\"."
+15341822:
+  nome: "Ficha de Felpa"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dente-de-leão\". Não pode ser oferecida como Tributo para uma Invocação-Tributo no turno em que foi invocada."
+27198002:
+  nome: "Ficha de Raposa"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Raposa de Nove Caudas\"."
+35268888:
+  nome: "Ficha de Fantasma"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Tradução de Dano\"."
+93912846:
+  nome: "Ficha de Demônio Presente"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Presente de Renovação\"."
+75732623:
+  nome: "Ficha de Afiador"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Golem Afiador\"."
+18027139:
+  nome: "Ficha Hipo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Hipo Carnaval\". Não pode ser oferecida como Tributo. Enquanto houver uma Ficha Hipo numa Zona de Monstros, você não pode invocar monstros do Deck Adicional por Invocação-Especial."
+11050416:
+  nome: "Ficha Hipo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Hipo Carnaval\". Não pode ser oferecida como Tributo. Enquanto houver uma Ficha Hipo numa Zona de Monstros, você não pode invocar monstros do Deck Adicional por Invocação-Especial."
+82994510:
+  nome: "Ficha de Cavalinha"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cavalinha\". Quando é destruída em batalha com um monstro Planta, quem a controla envia 1 carta da mão para o Cemitério."
+66661679:
+  nome: "Ficha de Caixão de Gelo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cavaleiro Real da Barreira de Gelo\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+88477150:
+  nome: "Ficha de Pilar de Gelo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Pilares Gêmeos de Gelo\"."
+34822851:
+  nome: "Ficha Infernoide"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Expansão do Vácuo\"."
+91512836:
+  nome: "Ficha de Monstro Inseto"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Rainha dos Insetos\"."
+30069399:
+  nome: "Ficha de Hera"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Muralha de Hera\". Quando é destruída, quem a controla recebe 300 de dano."
+48411997:
+  nome: "Ficha de Jurrac"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Jurrac Estaurico\". Só pode ser oferecida como Tributo para a Invocação-Tributo de um monstro \"Jurrac\"."
+17228909:
+  nome: "Ficha de Jurraovo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Mundo Perdido\"."
+39972130:
+  nome: "Ficha de Guaxinim Kagemusha"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Número 64: Ronin Guaxinim Sandayu\". Quando é invocada, o ATK dela passa a ser igual ao ATK atual do monstro com o maior ATK no campo (à sua escolha, em caso de empate)."
+176393:
+  nome: "Ficha Koa'ki Meiru"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Protótipo de Koa'ki Meiru\"."
+40703223:
+  nome: "Ficha de Kuriboh"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Multiplicação\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+60764582:
+  nome: "Ficha de Cordeiro"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cordeiros Perdidos\"."
+47658965:
+  nome: "Ficha Laval"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Muralha de Fogo Ardente\"."
+62543394:
+  nome: "Ficha de Lekunga"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Lekunga\"."
+100000082:
+  nome: "Ficha de Senhor das Trevas"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Espelho do Demônio Infinito\". Não pode ser destruída em batalha nem atacar diretamente. Para cada monstro que ela destruir em batalha, o seu oponente recebe 700 de dano. Se \"Senhor das Trevas\" for destruído, esta Ficha é destruída."
+42427231:
+  nome: "Ficha de Máquina"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Division\"."
+74983882:
+  nome: "Ficha de Milho"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Milho Doce\"."
+42671152:
+  nome: "Ficha de Malus"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"As Maçãs Douradas\". O ATK e a DEF são iguais aos PV ganhos com o efeito de \"As Maçãs Douradas\"."
+32446631:
+  nome: "Ficha de Manipulador"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Número C43: Alto Manipulador do Caos\". Quando é invocada, o ATK e a DEF dela passam a ser iguais à metade dos PV atuais do oponente."
+31533705:
+  nome: "Ficha de Besta Fantasma Mecha"
+  texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
+22110648:
+  nome: "Ficha de Besta Fantasma Mecha"
+  texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
+20368764:
+  nome: "Ficha de Besta Fantasma Mecha"
+  texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
+67922703:
+  nome: "Ficha de Besta Fantasma Mecha"
+  texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
+49808197:
+  nome: "Ficha de Metabo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Metabo Globster\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+24874631:
+  nome: "Ficha de Demônio de Metal"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Santuário do Demônio\". Não pode atacar. O seu oponente recebe o dano de batalha que você receberia nas batalhas desta Ficha. Em cada uma das suas Fases de Apoio, pague 1000 PV ou destrua esta Ficha."
+54537490:
+  nome: "Ficha de Mini Mare Mare"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Mare Mare\"."
+63442605:
+  nome: "Ficha de Miragem"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Duplo Físico\". É destruída na Fase Final."
+97452818:
+  nome: "Ficha de Lua"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Força Arcana XVIII - A Lua\"."
+35514097:
+  nome: "Ficha Multi"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Caça Espacial do Senhor Britânico\"."
+74440056:
+  nome: "Ficha de Agulha"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cacto Lutador\"."
+42956964:
+  nome: "Ficha de Arquidemônio dos Pesadelos"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Arquidemônios dos Pesadelos\". Quando é destruída, quem a controla recebe 800 de dano."
+15394084:
+  nome: "Ficha de Besta Nórdica"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Tanngrisnir das Bestas Nórdicas\"."
+29843092:
+  nome: "Ficha de Ojama"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Trio Ojama\". Não pode ser oferecida como Tributo para uma Invocação-Tributo. Quando é destruída, quem a controla recebe 300 de dano."
+93130022:
+  nome: "Ficha de Opção"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Vitória Víbora XX03\" ou de \"Cápsula de Poder\". Tem sempre o mesmo Tipo, Atributo, Nível, ATK e DEF de \"Vitória Víbora XX03\"."
+83239740:
+  nome: "Ficha de Ostra"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Meister Ostra\"."
+2819436:
+  nome: "Ficha de Fantasma Espiral"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Pacifis, a Cidade Fantasma\"."
+69890968:
+  nome: "Ficha de Fantasma"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Raviel, o Senhor dos Fantasmas\". Não pode declarar ataque."
+93224849:
+  nome: "Ficha de Mártir Fantasmal"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Mártires Fantasmais\"."
+1426715:
+  nome: "Ficha de Aparição"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Número 48: Lich Sombrio\"."
+17418745:
+  nome: "Ficha de Fóton"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Santuário de Fóton\". Não pode atacar nem ser usada como Matéria Sincro."
+28062326:
+  nome: "Ficha de Planta"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Pedaço de Bambu\"."
+86801872:
+  nome: "Ficha de Serpente Venenosa"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Jarro de Cobras\". Quando é destruída em batalha, o seu oponente recebe 500 de dano."
+28674153:
+  nome: "Ficha de Radian"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Radian, o Kaiju Multidimensional\"."
+31986289:
+  nome: "Ficha de Rosa Regenerante"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Rosa Regenerativa\"."
+21179144:
+  nome: "Ficha de Reptiliano"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Prole Reptiliana\"."
+51987572:
+  nome: "Ficha de Pedra"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Guerreiro Pedregulho\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+71645243:
+  nome: "Ficha de Rosa"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Jardim Negro\"."
+38041941:
+  nome: "Ficha de Semente"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Semente de Chamas\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+73915052:
+  nome: "Ficha de Ovelha"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Bode Expiatório\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+52900001:
+  nome: "Ficha de Shinobird"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Shinobaronesa Pavoa\" ou de \"Shinobarão Pavão\"."
+60406592:
+  nome: "Ficha de Semente Sinistra"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Sementes Sinistras\"."
+70391589:
+  nome: "Ficha Sifão"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Sifão Estrela\"."
+12958920:
+  nome: "Ficha de Destruidor Celeste"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Fantasma Destruidor Celeste\"."
+21770261:
+  nome: "Ficha de Limo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Máquina de Reprodução de Geleia\"."
+82324106:
+  nome: "Ficha de Alma"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Impulso Limite\". Só pode ser oferecida como Tributo para uma Invocação-Tributo."
+69550260:
+  nome: "Ficha de Velocidaroide"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Ovo de Aranha\"."
+56051649:
+  nome: "Ficha de Aranha"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Ovo de Aranha\"."
+44689689:
+  nome: "Ficha de Espino"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Jurrac Espino\"."
+9047461:
+  nome: "Ficha de Fumaça"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Asanegra - Vapor, o Manto\"."
+62125439:
+  nome: "Ficha Sincron"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Portador Sincron\"."
+16946850:
+  nome: "Ficha de Serafim Sintético"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Serafim Sintético\"."
+19280590:
+  nome: "Ficha de Asa de Tellus"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Tellus, o Anjo Menor\"."
+14089429:
+  nome: "Ficha de Opção Trovejante"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Trovão Azul T-45\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+75622825:
+  nome: "Ficha de Traiçoeiro"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Traiçoeiro Feitiço 4\". Não pode declarar ataque."
+67949764:
+  nome: "Ficha de Terror Umbral Miragem"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Chaves Corrompidas\". Quando é invocada, o ATK dela passa a ser igual ao ATK atual do Monstro Xyz escolhido por \"Chaves Corrompidas\". Não pode atacar diretamente e só pode ser oferecida como Tributo para uma Invocação-Tributo. Quando esse Monstro Xyz deixa o campo, esta Ficha é destruída."
+90884404:
+  nome: "Ficha Utchatzimime"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Senhor Fantasmal Bishbaalkin Ultimitl\"."
+9929399:
+  nome: "Ficha de Sombra Oscilante"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Asanegra - Gofu, a Sombra Oscilante\". Não pode ser oferecida como Tributo nem usada como Matéria Sincro."
+22404676:
+  nome: "Ficha Vassalo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Mithra, o Vassalo do Trovão\"."
+15629802:
+  nome: "Ficha de Valsa"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Valsa de Batalha\". Nenhum jogador recebe dano de batalha nas batalhas desta Ficha."
+12965762:
+  nome: "Ficha de Planta Perversa"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Des Dendle\"."
+65810490:
+  nome: "Ficha de Perverso"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Estátua dos Perversos\"."
+68815402:
+  nome: "Ficha de Fogo Selvagem"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Fogo Selvagem\"."
+43140792:
+  nome: "Ficha de Lombriga"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Isca de Lombriga\"."
+18905770:
+  nome: "Ficha de Wyvern"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Guivre\"."
+10000050:
+  nome: "Dragão Lendário Timaeus"
+  texto: "Um dos três Dragões Lendários."
+10000060:
+  nome: "Dragão Lendário Critias"
+  texto: "Um dos três Dragões Lendários."
+10000070:
+  nome: "Dragão Lendário Hermos"
+  texto: "Um dos três Dragões Lendários."

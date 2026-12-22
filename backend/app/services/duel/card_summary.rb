@@ -26,7 +26,12 @@ module Duel
 
       card_type = CARD_TYPES.find { |bit, _| card.type.anybits?(bit) }&.last
       details = card_type == "Monster" ? monster(card) : { property: property(card.type) }
-      { code:, name:, card_type:, **details, text:, image: (code if code <= LAST_OFFICIAL) }.compact
+      { code:, name:, card_type:, **details, text:, **portuguese(code), image: (code if code <= LAST_OFFICIAL) }.compact
+    end
+
+    def portuguese(code)
+      token = Portuguese.token(code)
+      token ? { name_pt: token["nome"], text_pt: token["texto"], text_pt_unofficial: true } : {}
     end
 
     def monster(card)

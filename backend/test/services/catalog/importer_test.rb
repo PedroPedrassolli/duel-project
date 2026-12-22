@@ -45,6 +45,12 @@ describe Catalog::Importer do
       .must_equal({ "card_type" => "Trap", "property" => "Normal", "monster_types" => [] })
   end
 
+  it "dá o nome em português da nossa lista à carta que veio só com o inglês" do
+    importer.run
+
+    _([ 900, 200, 110 ].map { |code| card(code).name_pt }).must_equal [ "Parede Translúcida", "Buraco Nosso", "Assaltante Noturno" ]
+  end
+
   it "mostra o texto da época da carta pré-errata com a nossa tradução, não o português do texto atual" do
     importer.run
 

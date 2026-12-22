@@ -45,7 +45,7 @@ module Shop
       when "sempre" then { available: true }
       when "dia" then by_day(rule["dia"], rule["nivel_libera"])
       when "nivel" then by_level(rule["nivel"])
-      when "porcentagem_de_pacote" then percent(@packs.fetch(rule["pacote"]), rule["porcentagem"], "das cartas de #{rule['pacote']}")
+      when "porcentagem_de_pacote" then percent(@packs.fetch(rule["pacote"]), rule["porcentagem"], "das cartas de #{Pack.title(rule['pacote'])}")
       when "porcentagem_do_total" then percent(@total, rule["porcentagem"], @pool)
       when "todos_os_desafios" then all_challenges
       when "vitoria" then { available: @characters.include?(rule["personagem"]), hint: "vença #{Characters::Roster.name_of(rule['personagem'])}" }

@@ -40,7 +40,7 @@ module Accounts
       openings = @user.pack_openings.includes(:pack).order(:id).to_a
       names = Card.where(id: openings.flat_map { |opening| opening.cards.pluck("id") }).pluck(:id, :name).to_h
       openings.map do |opening|
-        { pack: opening.pack.name, opened_at: opening.created_at, cards: opening.cards.map { |card| names[card["id"]] } }
+        { pack: opening.pack.title, opened_at: opening.created_at, cards: opening.cards.map { |card| names[card["id"]] } }
       end
     end
 

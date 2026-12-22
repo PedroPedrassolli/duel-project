@@ -276,7 +276,7 @@ test("as missões Fora de época ficam num grupo só delas, e os desafios novos 
   await expect(outOfTime.getByRole("listitem")).toHaveCount(2);
   await expect(outOfTime).toContainText("Dá uma Ultra rara do 5D's.");
   await expect(page.getByRole("region", { name: "Missões", exact: true })).toContainText(
-    "Torneio Slifer Red",
+    "Torneio Slifer Vermelho",
   );
   const challenges = page.getByRole("region", { name: "Desafios" });
   await expect(

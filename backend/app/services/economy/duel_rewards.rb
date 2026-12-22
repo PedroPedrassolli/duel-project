@@ -62,8 +62,10 @@ module Economy
     def card_names(duel)
       codes = [ *duel["summoned"], *duel["used"], duel["finisher"] ].compact
       watched = BonusCalculator::CARD_NAMES + Challenges::CARD_NAMES
-      names = Card.where(engine_code: codes, name: watched).pluck(:engine_code, :name).to_h
-      { summoned: names.values_at(*duel["summoned"]).compact, used: names.values_at(*duel["used"]).compact, finisher: names[duel["finisher"]] }
+      cards = Card.where(engine_code: codes, name: watched)
+      names = cards.to_h { |card| [ card.engine_code, card.name ] }
+      { summoned: names.values_at(*duel["summoned"]).compact, used: names.values_at(*duel["used"]).compact, finisher: names[duel["finisher"]],
+        titles: cards.to_h { |card| [ card.name, card.title ] } }
     end
 
     def short? = AntiFarm.short?(@match)

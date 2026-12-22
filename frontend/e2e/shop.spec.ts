@@ -136,6 +136,27 @@ test("a prateleira mostra a capa, o saldo, o preço, o selo de novo e o caminho 
   await expectAccessible(page);
 });
 
+test("no computador, a prateleira fica em 3 colunas iguais mesmo com vários pacotes novos", async ({
+  page,
+}) => {
+  const tile = shop.packs[0];
+  const news = [10, 11, 12, 13, 14, 15].map((id) => ({ ...tile, id, name: `Pacote ${id}` }));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mockShop(page);
+  await page.route("**/api/shop", (route) =>
+    route.fulfill({ json: { data: { ...shop, packs: news } } }),
+  );
+  await page.goto("/loja");
+  await expect(page.getByRole("heading", { name: "Pacote 15" })).toBeVisible();
+
+  const boxes = await page
+    .locator(".pack-tile")
+    .evaluateAll((tiles) => tiles.map((item) => item.getBoundingClientRect().toJSON()));
+  expect(new Set(boxes.map((box) => Math.round(box.width))).size).toBe(1);
+  expect(boxes.slice(0, 3).map((box) => box.y)).toEqual([boxes[0].y, boxes[0].y, boxes[0].y]);
+  expect(boxes[3].y).toBeGreaterThan(boxes[0].y);
+});
+
 test("os filtros da loja: situação, cartas que faltam e ordem, guardados no endereço", async ({
   page,
 }) => {

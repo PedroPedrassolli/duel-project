@@ -259,12 +259,6 @@
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);
   }
-
-  @media (width >= 64rem) {
-    &.is-new {
-      grid-column: span 2;
-    }
-  }
 }
 
 .pack-tile.is-new {

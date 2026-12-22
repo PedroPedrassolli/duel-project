@@ -227,9 +227,9 @@ export const CHALLENGES = [
 export const MISSIONS = [
   {
     id: "torneio_slifer_red",
-    name: "Torneio Slifer Red com um nome bem comprido",
+    name: "Torneio Slifer Vermelho com um nome bem comprido",
     goal: "Vença 10 duelos",
-    reward: "Libera os pacotes Test of Luck e Power of the Heroes",
+    reward: "Libera Teste de Sorte e Poder dos Heróis na loja",
     progress: 4,
     target: 10,
     done: false,

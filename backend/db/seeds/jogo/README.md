@@ -2,8 +2,8 @@
 
 Cartas, pacotes, deck inicial, conversor, desafios e banlist do jogo de referência, tirados da
 Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`. O `disponibilidade.yml`, o
-`personagens.yml`, o `novos_personagens.yml`, o `banlist_novas_eras.yml`, o `temas_dos_pacotes.yml` e o `traducoes.yml` são escritos
-à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
+`personagens.yml`, o `novos_personagens.yml`, o `banlist_novas_eras.yml`, o `temas_dos_pacotes.yml`, o `traducoes.yml` e os quatro
+arquivos de nomes, frases e fichas em português são escritos à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
 
 | Arquivo | O que tem | Anexo B |
 | --- | --- | --- |
@@ -18,7 +18,11 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um; escondidos até a chave do admin abrir (escrito à mão; ADRs 0026 e 0027) | — |
-| `traducoes.yml` | nossa tradução para o português dos 1.874 textos sem tradução oficial que possa aparecer (1.006 do jogo e 868 das novas eras), com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
+| `traducoes.yml` | nossa tradução para o português dos 1.880 textos sem tradução oficial que possa aparecer (1.010 do jogo e 870 das novas eras), com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
+| `nomes_em_portugues.yml` | o nome em português das 908 cartas que os outros arquivos trazem só em inglês: 846 oficiais (yaml-yugi) e 62 nossos (ADR 0014) | — |
+| `frases_dos_efeitos.yml` | as 3.115 frases de efeito em português, com um resumo do inglês como chave (escrito à mão; ADR 0014) | — |
+| `fichas.yml` | nome e texto das 115 fichas que as cartas criam (escrito à mão; ADR 0014) | — |
+| `nomes_dos_pacotes.yml` | o nome em português dos 48 pacotes do jogo de referência (escrito à mão; ADR 0014) | — |
 | `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V, escondidas até a chave do admin abrir (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |

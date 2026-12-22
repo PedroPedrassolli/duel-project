@@ -119,15 +119,15 @@ class Duel::ViewTest < ActiveSupport::TestCase
     assert_equal({ face_down: true, defense: true }, theirs[:monsters][1])
   end
 
-  it "a pergunta traz o texto de cada descrição (efeitos e opções da carta e o Destiny Draw)" do
+  it "a pergunta traz o texto de cada descrição (efeitos e opções da carta e o Saque do Destino)" do
     painful = 74191942 << 20
     view = ->(prompt) { Duel::View.new(engine, 0).to_h(**state, prompt:)[:prompt] }
 
     options = view.call({ type: :select_option, player: 0, options: [ painful, painful | 1 ] })
-    assert_equal [ "Select 5 cards from your Deck", "Select 1 card to add to your opponent's hand" ], options[:options_text]
-    assert_equal "Usar o Destiny Draw?", view.call({ type: :select_yesno, player: 0, description: Duel::Engine::DESTINY_DRAW_QUESTION })[:text]
+    assert_equal [ "Escolher 5 cartas do seu Deck", "Escolher 1 carta para adicionar à mão do seu oponente" ], options[:options_text]
+    assert_equal "Usar o Saque do Destino?", view.call({ type: :select_yesno, player: 0, description: Duel::Engine::DESTINY_DRAW_QUESTION })[:text]
     chain = view.call({ type: :select_chain, player: 0, chains: [ { code: 74191942, controller: 0, location: 2, sequence: 0, description: painful | 1 } ] })
-    assert_equal "Select 1 card to add to your opponent's hand", chain[:chains].first[:text]
+    assert_equal "Escolher 1 carta para adicionar à mão do seu oponente", chain[:chains].first[:text]
     assert_nil view.call({ type: :select_yesno, player: 0, description: 30 })[:text]
   end
 
@@ -142,7 +142,7 @@ class Duel::ViewTest < ActiveSupport::TestCase
   it "a dica do que escolher traz o texto quando é de uma carta" do
     view = ->(hint) { Duel::View.new(engine, 0).to_h(**state, prompt: { type: :select_card, player: 0, hint:, cards: [] })[:prompt] }
 
-    assert_equal "Select 1 card to add to your opponent's hand", view.call((74191942 << 20) | 1)[:hint_text]
+    assert_equal "Escolher 1 carta para adicionar à mão do seu oponente", view.call((74191942 << 20) | 1)[:hint_text]
     assert_nil view.call(502)[:hint_text]
   end
 
@@ -154,7 +154,7 @@ class Duel::ViewTest < ActiveSupport::TestCase
 
     assert_equal [ { type: "draw", team: 0, count: 1 } ], view.call(1)[:events]
     assert_equal events, view.call(0)[:events]
-    assert_equal "Select 1 card to add to your opponent's hand", view.call(1)[:chain].first[:text]
+    assert_equal "Escolher 1 carta para adicionar à mão do seu oponente", view.call(1)[:chain].first[:text]
   end
 
   it "todas as etapas da batalha aparecem como battle" do

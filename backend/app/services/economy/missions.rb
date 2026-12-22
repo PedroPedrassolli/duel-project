@@ -70,7 +70,7 @@ module Economy
       card = prize(mission)
       @user.mission_completions.create!(mission: mission["id"], period:, card:, match:)
       CollectionCard.add!(@user, { card.id => 1 }) if card
-      { name: mission["nome"], card: card&.name, packs: mission["libera_pacotes"].to_a }
+      { name: mission["nome"], card: card&.title, packs: packs(mission) }
     end
 
     def prize(mission)
@@ -91,11 +91,15 @@ module Economy
     def reward_text(mission)
       prize = mission["premio"].to_h
       return "Dá uma #{RARITIES.fetch(prize['raridade'])} #{prize['era'] ? "do #{Card::ERA_NAMES.fetch(prize['era'])}" : 'das épocas novas'}" if prize["raridade"]
-      return "Libera #{mission['libera_pacotes'].to_sentence(two_words_connector: ' e ', last_word_connector: ' e ')} na loja" if mission["libera_pacotes"]
+      return "Libera #{sentence(packs(mission))} na loja" if mission["libera_pacotes"]
       return "Dá a carta da vez, uma por semana" if mission.dig("premio", "carta_da_vez")
 
-      "Dá uma carta sorteada entre #{mission.dig('premio', 'carta_sorteada_entre').to_sentence(two_words_connector: ' e ', last_word_connector: ' e ')}"
+      "Dá uma carta sorteada entre #{sentence(Card.where(name: mission.dig('premio', 'carta_sorteada_entre')).order(:id).map(&:title))}"
     end
+
+    def packs(mission) = mission["libera_pacotes"].to_a.map { |name| Pack.title(name) }
+
+    def sentence(names) = names.to_sentence(two_words_connector: " e ", last_word_connector: " e ")
 
     def count(mission, goal)
       today = Date.current

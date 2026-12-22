@@ -29,16 +29,16 @@ class Economy::MissionsTest < ActiveSupport::TestCase
 
     assert_empty all.flat_map { |mission| [ *mission.dig("premio", "carta_da_vez"), *mission.dig("premio", "carta_sorteada_entre") ] } - cards
     assert_empty all.flat_map { |mission| mission["libera_pacotes"].to_a } - packs
-    assert_equal "Torneio Slifer Red", Economy::Missions.name_of("torneio_slifer_red")
+    assert_equal "Torneio Slifer Vermelho", Economy::Missions.name_of("torneio_slifer_red")
   end
 
   it "torneio: com 10 vitórias libera os pacotes, uma vez só" do
     travel_to(Time.zone.local(2026, 11, 18, 12)) do
       assert_empty award(9, at: 2.days.ago)
-      assert_equal({ progress: 9, target: 10, done: false, goal: "Vencer 10 duelos", reward: "Libera Test of Luck e Power of the Heroes na loja" },
+      assert_equal({ progress: 9, target: 10, done: false, goal: "Vencer 10 duelos", reward: "Libera Teste de Sorte e Poder dos Heróis na loja" },
                    state("torneio_slifer_red").slice(:progress, :target, :done, :goal, :reward))
 
-      assert_includes award(at: 2.days.ago), { name: "Torneio Slifer Red", card: nil, packs: [ "Test of Luck", "Power of the Heroes" ] }
+      assert_includes award(at: 2.days.ago), { name: "Torneio Slifer Vermelho", card: nil, packs: [ "Teste de Sorte", "Poder dos Heróis" ] }
       assert_empty award(at: 2.days.ago)
       assert_equal [ 10, true, false ], state("torneio_slifer_red").values_at(:progress, :done, :repeats)
       assert_equal [ 11, 30 ], state("torneio_ra_yellow").values_at(:progress, :target)
@@ -93,7 +93,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
 
       assert_equal 0, Match.count
       assert_equal [ 9, false ], state("torneio_slifer_red").values_at(:progress, :done)
-      assert_includes award.pluck(:name), "Torneio Slifer Red"
+      assert_includes award.pluck(:name), "Torneio Slifer Vermelho"
     end
   end
 

@@ -10,17 +10,17 @@
 # Escrito à mão; os nomes de pacote e de carta são os de backend/db/seeds/jogo.
 
 - id: torneio_slifer_red
-  nome: "Torneio Slifer Red"
+  nome: "Torneio Slifer Vermelho"
   objetivo: { vitorias: 10 }
   libera_pacotes: ["Test of Luck", "Power of the Heroes"]
 
 - id: torneio_ra_yellow
-  nome: "Torneio Ra Yellow"
+  nome: "Torneio Rá Amarelo"
   objetivo: { vitorias: 30 }
   libera_pacotes: ["Dramatic a la carte", "Reserve Magic"]
 
 - id: torneio_obelisk_blue
-  nome: "Torneio Obelisk Blue"
+  nome: "Torneio Obelisco Azul"
   objetivo: { vitorias: 60 }
   libera_pacotes: ["Banner of Courage", "Sadie's Special Pack"]
 

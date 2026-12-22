@@ -38,4 +38,11 @@ namespace :dados do
     File.write(Rails.root.join("db/seeds/jogo/cobertura.yml"), coverage.file)
     puts coverage.summary
   end
+
+  desc "Mostra as frases de efeito e as fichas das cartas do jogo que ainda não têm português"
+  task portugues: :environment do
+    portuguese = GameData::Portuguese.new(Card.pluck(:engine_code))
+    portuguese.missing_phrases.each { |phrase| puts "#{Duel::Portuguese.key(phrase)}: #{phrase}" }
+    portuguese.missing_tokens.each { |code| puts "ficha #{code}: #{Duel::Engine.cards.texts(code).first}" }
+  end
 end

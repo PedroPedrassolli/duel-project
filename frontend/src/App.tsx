@@ -230,11 +230,11 @@ const SHORTCUTS = [
 ];
 
 const SHOWCASE: CardSummary[] = [
-  { id: 1, name: "Winged Kuriboh", image: 57116033 },
-  { id: 2, name: "Elemental HERO Flame Wingman", image: 35809262 },
-  { id: 3, name: "Elemental HERO Neos", image: 89943723 },
-  { id: 4, name: "Cyber End Dragon", image: 1546123 },
-  { id: 5, name: "Dark Magician", image: 46986414 },
+  { id: 1, name: "Kuriboh Alado", image: 57116033 },
+  { id: 2, name: "Homem-Alado das Chamas, o HERÓI do Elemento", image: 35809262 },
+  { id: 3, name: "Neos, o HERÓI do Elemento", image: 89943723 },
+  { id: 4, name: "Dragão Final Cibernético", image: 1546123 },
+  { id: 5, name: "Mago Negro", image: 46986414 },
 ];
 
 function VisitorHome() {

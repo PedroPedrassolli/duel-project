@@ -34,3 +34,15 @@ oficial quebrado (frases sem sentido).
 - **Novas eras (22/12/2026):** as 868 cartas que nunca saíram em português ganharam tradução nossa,
   com os mesmos termos. Um teste compara os números de cada tradução (ATK, DEF, PV e dano) com os do
   inglês.
+- **Tudo na mesa em português (22/12/2026, GXP-339):** o Pedro ainda via texto em inglês ao ativar efeitos
+  e cartas com o nome em inglês. Agora:
+  - as 3.115 frases de efeito (perguntas, opções e avisos do BabelCDB) têm tradução nossa em
+    `frases_dos_efeitos.yml`. A chave é um resumo da frase em inglês, porque o BabelCDB não tem licença e os
+    textos dele não entram no repositório. `bin/rails dados:portugues` mostra o que falta;
+  - as 908 cartas que só tinham nome em inglês ganharam o nome em português: 846 oficiais, do yaml-yugi, e
+    62 nossos (`nomes_em_portugues.yml`). As nossas traduções citam as cartas por esse nome;
+  - as 115 fichas que as cartas criam têm nome e texto (`fichas.yml`), e os 48 pacotes do jogo de referência
+    têm o nome que o jogador vê (`nomes_dos_pacotes.yml`); o inglês continua sendo a chave;
+  - os textos oficiais que diziam "End Phase" ou "Life Points" passam pelo `Catalog::PortugueseTerms`;
+  - a busca, a importação de deck e o "declare o nome de uma carta" aceitam os dois idiomas;
+  - testes falham se uma frase, uma ficha, um nome ou um texto ficar sem português.

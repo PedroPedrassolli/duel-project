@@ -41,6 +41,6 @@ class Api::Characters::RecipesControllerTest < ActionDispatch::IntegrationTest
     post api_recipe_path("chumley"), as: :json
     assert_response :created
     data = response.parsed_body["data"]
-    assert_equal [ jaden.decks.sole.id, "Oz Show (Chumley)", preview["missing"] ], data.values_at("deck_id", "name", "missing")
+    assert_equal [ jaden.decks.sole.id, "Show de Oz (Chumley)", preview["missing"] ], data.values_at("deck_id", "name", "missing")
   end
 end

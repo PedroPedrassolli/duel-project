@@ -177,13 +177,13 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
   end
 
   it "a vitória conta para missão sempre que o duelo não é curto, mesmo contra a mesma pessoa" do
-    Economy::Missions.any_instance.expects(:award).times(4).returns([ { name: "Torneio Slifer Red", card: nil, packs: [ "Test of Luck" ] } ])
+    Economy::Missions.any_instance.expects(:award).times(4).returns([ { name: "Torneio Slifer Vermelho", card: nil, packs: [ "Test of Luck" ] } ])
     surrender(match(turns: 2))
     assert_equal [ false, [] ], [ Match.last.players.find_by!(user: jaden).mission_win, rewards(jaden, Match.last)["missions"] ]
 
     4.times { surrender(match) }
     assert_equal [ true, false ], Match.last.players.order(:team).pluck(:mission_win)
-    assert_equal [ { "name" => "Torneio Slifer Red", "card" => nil, "packs" => [ "Test of Luck" ] } ], rewards(jaden, Match.last)["missions"]
+    assert_equal [ { "name" => "Torneio Slifer Vermelho", "card" => nil, "packs" => [ "Test of Luck" ] } ], rewards(jaden, Match.last)["missions"]
     assert_equal [ 4, 4 ], jaden.player_record.reload.values_at(:mission_wins, :mission_streak)
     assert_equal [ 0, 0 ], syrus.player_record.reload.values_at(:mission_wins, :mission_streak)
   end

@@ -1115,7 +1115,11 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     level_ups: [line("level_up", "Subiu para o nível 2", 400)],
     challenges: [{ number: 26, label: "Empatar um duelo" }],
     missions: [
-      { name: "Torneio Slifer Red", card: null, packs: ["Test of Luck", "Power of the Heroes"] },
+      {
+        name: "Torneio Slifer Vermelho",
+        card: null,
+        packs: ["Teste de Sorte", "Poder dos Heróis"],
+      },
       { name: "Carta da semana", card: "Toon Kingdom", packs: [] },
     ],
     total: 532,
@@ -1139,10 +1143,10 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
   const result = page.getByRole("dialog", { name: "Você venceu!" });
   await expect(result.getByRole("table", { name: "DP do duelo" })).toBeInViewport();
   await expect(
-    page.getByRole("link", { name: "Missão concluída: Torneio Slifer Red" }),
+    page.getByRole("link", { name: "Missão concluída: Torneio Slifer Vermelho" }),
   ).toBeVisible();
   await expect(
-    page.getByText("Pacotes liberados na loja: Test of Luck e Power of the Heroes."),
+    page.getByText("Pacotes liberados na loja: Teste de Sorte e Poder dos Heróis."),
   ).toBeVisible();
   await expect(page.getByText("Você ganhou a carta Toon Kingdom.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Desafio concluído" })).toHaveAttribute(
@@ -2693,11 +2697,11 @@ test("cadeia, sim ou não e posição mandam a escolha certa", async ({ page }) 
     type: "select_yesno",
     player: 0,
     description: 9,
-    text: "Usar o Destiny Draw?",
+    text: "Usar o Saque do Destino?",
   });
   await page.goto("/duelo/5");
   await page
-    .getByRole("dialog", { name: "Usar o Destiny Draw?" })
+    .getByRole("dialog", { name: "Usar o Saque do Destino?" })
     .getByRole("button", { name: "Sim" })
     .click();
   await expect.poll(() => yesNo).toEqual([{ seq: 3, response: { yes: true } }]);

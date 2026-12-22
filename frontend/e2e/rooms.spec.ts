@@ -278,7 +278,7 @@ test("cria a sala com as opções escolhidas e abre a sala de espera", async ({ 
   await page.goto("/salas");
   await expect(page.getByText("Nenhuma sala aberta agora.")).toBeVisible();
 
-  await page.getByLabel("Destiny Draw").uncheck();
+  await page.getByLabel("Saque do Destino").uncheck();
   await page.getByLabel("Tempo de resposta").selectOption("30 s");
   await page.getByLabel("Tempo do duelo").selectOption("Sem limite");
   await page.getByRole("button", { name: "Criar sala" }).click();

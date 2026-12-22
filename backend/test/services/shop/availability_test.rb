@@ -41,7 +41,7 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
 
   it "missão: libera para quem concluiu; código: para quem já digitou, e a dica não mostra o código" do
     mission = { "regra" => "missao", "missao" => "torneio_slifer_red" }
-    assert_equal({ available: false, hint: "Conclua a missão Torneio Slifer Red.", progress: nil }, check(mission))
+    assert_equal({ available: false, hint: "Conclua a missão Torneio Slifer Vermelho.", progress: nil }, check(mission))
     assert check(mission, missions: [ "torneio_slifer_red" ])[:available]
 
     code = { "regra" => "codigo", "codigo" => "konami" }

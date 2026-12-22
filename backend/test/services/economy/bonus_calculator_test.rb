@@ -107,6 +107,6 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
     lines = dp(result: :loss, summoned: [ "Gate Guardian", "Elemental HERO Avian" ], used: [ "Dark Scorpion Retreat" ])
 
     assert_equal [ 30, 30 ], lines.values_at("summoned", "used")
-    assert_includes labels(summoned: [ "Gate Guardian" ]), "Invocou Gate Guardian"
+    assert_includes labels(summoned: [ "Gate Guardian" ], titles: { "Gate Guardian" => "Guardião do Portão" }), "Invocou Guardião do Portão"
   end
 end

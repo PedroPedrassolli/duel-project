@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { User } from "./api.ts";
 import { useSession } from "./account/api.ts";
-import { useBrand, useNewEras } from "./brand.ts";
+import { BRAND, useNewEras } from "./brand.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
 import type { CardSummary } from "./catalog/api.ts";
 import { useCharacters } from "./characters/api.ts";
 import { ChallengerHero } from "./play/ChallengerHero.tsx";
 import { useCollection } from "./collection/api.ts";
 import { useShop, type Shop } from "./shop/api.ts";
+import { EraNews } from "./eras/EraNews.tsx";
 import { InstallApp } from "./install/InstallApp.tsx";
 import { useChallenges } from "./challenges/api.ts";
 import {
@@ -21,7 +22,6 @@ import {
 type Duel = { match_id: number; room_code: string | null };
 export function App() {
   const session = useSession();
-  const brand = useBrand();
   const user = session.data?.user;
   const loggedOut = session.isSuccess && !user;
   const [snapshot] = useState(readHomeSnapshot);
@@ -43,7 +43,7 @@ export function App() {
   if (snapshot) return <PlayerHome nickname={snapshot.nickname} duel={null} snapshot={snapshot} />;
   return (
     <main className="page home">
-      <h1>{brand}</h1>
+      <h1>{BRAND}</h1>
     </main>
   );
 }
@@ -92,6 +92,7 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
   return (
     <main className="page home">
       <h1>Olá, {nickname}</h1>
+      <EraNews />
       <div className="home-grid">
         {duel ? (
           <DuelHero matchId={duel.match_id} room={duel.room_code !== null} />
@@ -246,7 +247,7 @@ function VisitorHome() {
   return (
     <main className="page home">
       <section className="home-welcome" aria-labelledby="welcome-title">
-        <h1 id="welcome-title">{useBrand()}</h1>
+        <h1 id="welcome-title">{BRAND}</h1>
         <p className="lead">
           Monte seu deck com as cartas {cards} e duele online com os amigos ou contra os personagens
           do anime.

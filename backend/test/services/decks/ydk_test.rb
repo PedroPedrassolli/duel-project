@@ -3,7 +3,7 @@ require "test_helper"
 class Decks::YdkTest < ActiveSupport::TestCase
   let(:file) do
     <<~YDK
-      #created by GX Project
+      #created by Duel Project
       #main
       46986414
       46986414

@@ -62,7 +62,7 @@ jobs:
             fi
           }
 
-          expect / 200 "<title>GX Project</title>"
+          expect / 200 "<title>Duel Project</title>"
           expect /favicon.svg 200
           expect /up 200
           expect /up/engine 200 '"ok":true'

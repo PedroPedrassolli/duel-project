@@ -34,8 +34,8 @@ test("o manifesto tem o nome, as cores, a tela sem barra e ícones que existem",
   const manifest = await response.json();
   expect(manifest).toMatchObject({
     id: "/",
-    name: "GX Project",
-    short_name: "GX Project",
+    name: "Duel Project",
+    short_name: "Duel Project",
     lang: "pt-BR",
     start_url: "/",
     scope: "/",

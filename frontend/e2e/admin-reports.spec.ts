@@ -33,7 +33,7 @@ const DETAIL = {
   note: "<script>alert(1)</script>\nsegunda linha",
   admin_note: "",
   context: {
-    screen: "Duelo · GX Project",
+    screen: "Duelo · Duel Project",
     route: "/duelo/5",
     app_version: "c9dfa3c",
     browser: "Chrome 131",

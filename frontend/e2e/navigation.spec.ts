@@ -30,16 +30,16 @@ for (const path of NEEDS_ACCOUNT) {
 
 test("cada página tem o próprio título na aba", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("GX Project");
+  await expect(page).toHaveTitle("Duel Project");
 
   await page.goto("/entrar");
-  await expect(page).toHaveTitle("Entrar · GX Project");
+  await expect(page).toHaveTitle("Entrar · Duel Project");
 
   await page.goto("/termos");
-  await expect(page).toHaveTitle("Termos de uso · GX Project");
+  await expect(page).toHaveTitle("Termos de uso · Duel Project");
 
   await page.goto("/nada-aqui");
-  await expect(page).toHaveTitle("Página não encontrada · GX Project");
+  await expect(page).toHaveTitle("Página não encontrada · Duel Project");
 });
 
 test("ao navegar, o foco vai para o título da página nova", async ({ page }) => {
@@ -50,7 +50,7 @@ test("ao navegar, o foco vai para o título da página nova", async ({ page }) =
     .click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Entrar" })).toBeFocused();
-  await expect(page).toHaveTitle("Entrar · GX Project");
+  await expect(page).toHaveTitle("Entrar · Duel Project");
 });
 
 test("o primeiro Tab mostra o link para pular a barra do topo", async ({ page }) => {

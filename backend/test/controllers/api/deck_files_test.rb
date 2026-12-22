@@ -99,7 +99,7 @@ class Api::DeckFilesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     _(response.headers["Content-Disposition"]).must_include "filename=\"Deck inicial.ydk\""
-    _(response.body.lines.first(2)).must_equal [ "#created by GX Project\n", "#main\n" ]
+    _(response.body.lines.first(2)).must_equal [ "#created by Duel Project\n", "#main\n" ]
     _(response.body.lines.count { |line| line.match?(/\A\d+\n\z/) }).must_equal 40
     _(Decks::Ydk.parse(response.body).sum { |row| row[:quantity] }).must_equal 40
   end

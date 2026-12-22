@@ -320,7 +320,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
         ...REPORT,
         admin_note: "",
         context: {
-          screen: "Duelo · GX Project",
+          screen: "Duelo · Duel Project",
           route: "/duelo/5",
           app_version: "c9dfa3c",
           browser: "Chrome 131",

@@ -18,6 +18,12 @@ describe GameData::Pool do
     _(GameData::Pool.image_codes(seeds)).must_equal [ 200, 500, 700 ]
   end
 
+  it "dá à carta nova um número de imagem a partir de 1 bilhão, que diz ao site onde ela está" do
+    GameData::Pool.stubs(:new_cards).returns([ { "passcode" => 16178681 } ])
+
+    _(GameData::Pool.new_image_codes(seeds)).must_equal [ 1_016_178_681 ]
+  end
+
   it "acha a exceção pela chave da carta" do
     exceptions = GameData::Pool.exceptions(seeds)
 

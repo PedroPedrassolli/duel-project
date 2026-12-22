@@ -6,6 +6,8 @@ on:
     paths:
       - "backend/db/migrate/**"
       - "backend/db/seeds/**"
+      - "backend/lib/game_data/**"
+      - "backend/app/services/catalog/importer.rb"
       - "backend/app/services/supabase/**"
       - "backend/lib/tasks/banco.rake"
   workflow_dispatch:

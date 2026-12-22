@@ -99,7 +99,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   ser baixado por qualquer um) e guardado por 30 dias; o job `restaurar` testa a restauração
   toda semana num Postgres local. Como restaurar: README, "Backup do banco".
 - **Imagens das cartas** (`imagens.yml`): manual, quando o pool ou a engine mudam. Publica no
-  Cloudflare Pages as imagens do pool e das fichas, em WebP nos tamanhos p, m e g. A imagem
+  Cloudflare Pages as imagens do pool e das fichas, em WebP nos tamanhos p, m e g. Com
+  `cartas: novas`, publica as das novas eras no segundo site, `duel-project-imagens`. A imagem
   que já está no ar vem do próprio site; só a nova vem do YGOPRODeck, devagar, como ele
   pede. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o

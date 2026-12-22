@@ -159,7 +159,7 @@ test("mostra o texto no idioma escolhido e avisa quando o portuguÃªs falta ou nÃ
   );
 });
 
-test("a imagem vem do site das imagens, no tamanho pedido", () => {
+test("a imagem vem do site das imagens, no tamanho pedido; a de carta nova, do segundo site", () => {
   assert.equal(
     imageUrl(46986414, "p"),
     "https://gx-project-imagens.pages.dev/cards/p/46986414.webp",
@@ -167,6 +167,10 @@ test("a imagem vem do site das imagens, no tamanho pedido", () => {
   assert.equal(
     imageUrl(46986414, "g"),
     "https://gx-project-imagens.pages.dev/cards/g/46986414.webp",
+  );
+  assert.equal(
+    imageUrl(1016178681, "m"),
+    "https://duel-project-imagens.pages.dev/cards/m/1016178681.webp",
   );
 });
 

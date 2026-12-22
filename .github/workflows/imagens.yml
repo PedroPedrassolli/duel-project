@@ -2,6 +2,12 @@ name: Imagens das cartas
 
 on:
   workflow_dispatch:
+    inputs:
+      cartas:
+        description: Quais cartas publicar
+        type: choice
+        options: [jogo, novas]
+        default: jogo
 
 permissions:
   contents: read
@@ -11,12 +17,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT: gx-project-imagens
+  PROJECT: ${{ inputs.cartas == 'novas' && 'duel-project-imagens' || 'gx-project-imagens' }}
 
 jobs:
   publicar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,10 +96,16 @@ jobs:
       - name: Gerar as imagens
         env:
           SITE: ${{ steps.projeto.outputs.site }}
+          CARTAS: ${{ inputs.cartas }}
         run: |
           sudo apt-get install -y -q webp > /dev/null
-          (cd backend && bundle exec bin/image-codes) > codes.txt
-          (cd backend && bundle exec bin/image-codes --yugipedia) > yugipedia.txt
+          if [ "$CARTAS" = novas ]; then
+            (cd backend && bundle exec bin/image-codes --novas) > codes.txt
+            : > yugipedia.txt
+          else
+            (cd backend && bundle exec bin/image-codes) > codes.txt
+            (cd backend && bundle exec bin/image-codes --yugipedia) > yugipedia.txt
+          fi
           mkdir -p originais site/cards/p site/cards/m site/cards/g
           published() {
             for size in g m p; do
@@ -104,7 +116,7 @@ jobs:
             code=$1
             published "$code" && return 0
             sleep 0.25
-            if ! curl -fsS --retry 3 -o "originais/$code.jpg" "https://images.ygoprodeck.com/images/cards/$code.jpg"; then
+            if ! curl -fsS --retry 3 -o "originais/$code.jpg" "https://images.ygoprodeck.com/images/cards/$((code % 1000000000)).jpg"; then
               echo "$code" >> falhas.txt
               return 0
             fi

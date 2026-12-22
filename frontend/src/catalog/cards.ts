@@ -65,12 +65,14 @@ export function filtersChanged(filters: Filters, pack: string) {
 }
 
 const IMAGES_SITE = "https://gx-project-imagens.pages.dev";
-const IMAGES = `${IMAGES_SITE}/cards`;
+const NEW_IMAGES_SITE = "https://duel-project-imagens.pages.dev";
+const FIRST_NEW_IMAGE = 1_000_000_000;
 export const IMAGE_WIDTHS = { p: 112, m: 268, g: 813 };
 export const FIRST_TILES = 6;
 
 export function imageUrl(code: number, size: keyof typeof IMAGE_WIDTHS): string {
-  return `${IMAGES}/${size}/${code}.webp`;
+  const site = code < FIRST_NEW_IMAGE ? IMAGES_SITE : NEW_IMAGES_SITE;
+  return `${site}/cards/${size}/${code}.webp`;
 }
 
 export function displayName(card: CardSummary, language: Language): string {

@@ -13,6 +13,11 @@ if ARGV.first == "--yugipedia"
   exit
 end
 
+if ARGV.first == "--novas"
+  puts GameData::Pool.new_image_codes(seeds)
+  exit
+end
+
 engine = File.join(backend, "vendor/engine")
 auxiliary = GameData::Auxiliary.codes(scripts: File.join(engine, "CardScripts"), database: File.join(engine, "BabelCDB/cards.cdb"),
                                       pool: GameData::Pool.codes(seeds))

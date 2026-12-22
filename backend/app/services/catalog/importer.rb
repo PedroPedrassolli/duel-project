@@ -46,8 +46,8 @@ module Catalog
     end
 
     def new_card_row(card)
-      { engine_code: card["passcode"], passcode: card["passcode"], internal_number: nil, image_code: nil, name: card["nome"],
-        name_in_game: nil, era: card["era"], upcoming: true, **printed(card["nome"], card, card["texto"]) }
+      { engine_code: card["passcode"], passcode: card["passcode"], internal_number: nil, image_code: GameData::Pool.new_image_code(card),
+        name: card["nome"], name_in_game: nil, era: card["era"], upcoming: true, **printed(card["nome"], card, card["texto"]) }
     end
 
     def shown(card)

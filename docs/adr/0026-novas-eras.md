@@ -25,6 +25,10 @@ fim, e o jogo continua no ar enquanto isso.
    com uma carta, um pacote e um personagem escondidos, e falha se algo aparecer ou se uma rota
    nova não estiver na lista dele.
 
+6. **As cartas novas ficam num arquivo só delas** (`novas_eras.yml`), gerado do yaml-yugi, com a era
+   de cada uma. O pacote que abre com uma parte de todas as cartas continua contando só as do jogo
+   de referência.
+
 ## Consequências
 
 - Fechar de novo não apaga nada: o que o jogador ganhou some das telas e volta quando abrir.

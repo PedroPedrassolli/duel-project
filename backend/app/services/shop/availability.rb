@@ -7,7 +7,7 @@ module Shop
     def self.for(user)
       progress = Collections::Progress.new(user)
       names = Pack.pluck(:id, :name).to_h
-      new(level: user.level, day: DAYS[Time.current.wday], total: progress.total,
+      new(level: user.level, day: DAYS[Time.current.wday], total: progress.first_pool,
           packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] },
           challenges: user.user_challenges.where(number: Economy::Challenges::POSSIBLE).count,
           missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code))

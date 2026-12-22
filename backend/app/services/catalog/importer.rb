@@ -28,29 +28,39 @@ module Catalog
     def load(name) = YAML.safe_load_file(@directory.join(name))
 
     def import_cards
-      rows = cards.filter_map { |card| card_row(card) }.uniq { |row| row[:engine_code] }
+      rows = (cards.filter_map { |card| card_row(card) } + new_cards.map { |card| new_card_row(card) }).uniq { |row| row[:engine_code] }
       Card.upsert_all(rows, unique_by: :engine_code, record_timestamps: true)
       Card.where.not(engine_code: rows.pluck(:engine_code)).destroy_all
       @card_ids = Card.pluck(:engine_code, :id).to_h
     end
 
     def cards = @cards ||= load("cartas.yml")
+    def new_cards = GameData::Pool.new_cards(@directory)
 
     def card_row(card)
       code = engine_code(card)
       code && { engine_code: code, passcode: card["passcode"], internal_number: card["numero_interno"],
                 image_code: GameData::Pool.image_code(card, exceptions),
-                name: card["nome"], name_in_game: card["nome_no_jogo"], **shown(card) }
+                name: card["nome"], name_in_game: card["nome_no_jogo"], era: "gx", upcoming: false, **shown(card) }
+    end
+
+    def new_card_row(card)
+      { engine_code: card["passcode"], passcode: card["passcode"], internal_number: nil, image_code: nil, name: card["nome"],
+        name_in_game: nil, era: card["era"], upcoming: true, **printed(card["nome"], card, card["texto"]) }
     end
 
     def shown(card)
       exception = exceptions[GameData::Pool.key(card)]
       data = exception&.dig("motivo") == "usar_oficial" && card["impressao"] || card
-      text = exception&.dig("texto") || data["texto"]
+      printed(card["nome"], data, exception&.dig("texto") || data["texto"])
+    end
+
+    def printed(name, data, text)
       { name_pt: data["nome_pt"], card_type: data["tipo"], property: data["propriedade"],
         card_attribute: data["atributo"], race: data["raca"], monster_types: data["tipos"] || [],
-        level: data["nivel"], attack: data["atk"], defense: data["def"], text:,
-        **portuguese(card["nome"], data, text), source_revision: data["fonte"] }
+        level: data["nivel"], scale: data["escala"], attack: data["atk"], defense: data["def"], text:,
+        pendulum_text: data["texto_pendulo"], pendulum_text_pt: data["texto_pendulo_pt"],
+        **portuguese(name, data, text), source_revision: data["fonte"], source_page: data["pagina"] }
     end
 
     def portuguese(name, data, text)

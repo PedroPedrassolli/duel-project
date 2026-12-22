@@ -58,6 +58,21 @@ describe "dados do jogo de referência" do
     _(others.reject { |card| card["propriedade"].present? && card["atributo"].nil? }).must_be_empty
   end
 
+  it "tem as cartas das novas eras inteiras: 4.921, sem repetir o jogo, com escala e página" do
+    cards = load("novas_eras.yml")
+    monsters, others = cards.partition { |card| card["tipo"] == "Monster" }
+    pendulums = monsters.select { |card| card["tipos"].include?("Pendulum") }
+
+    _(cards.pluck("era").tally).must_equal({ "gx" => 110, "5ds" => 1452, "zexal" => 1593, "arcv" => 1766 })
+    _(cards.pluck("passcode").uniq.size).must_equal cards.size
+    _(cards.pluck("nome").map(&:downcase) & load("cartas.yml").pluck("nome").map(&:downcase)).must_be_empty
+    _(cards.reject { |card| card["texto"].present? && card["pagina"].is_a?(Integer) }).must_be_empty
+    _(monsters.reject { |card| card.values_at("atributo", "raca", "nivel", "tipos").all?(&:present?) && (card["tipos"] & %w[Normal Effect Fusion Synchro Xyz Ritual]).any? }).must_be_empty
+    _(others.reject { |card| %w[Spell Trap].include?(card["tipo"]) && card["propriedade"].present? }).must_be_empty
+    _(pendulums.size).must_equal 205
+    _(monsters.select { |card| card["escala"] }).must_equal pendulums
+  end
+
   it "mostra em toda carta uma imagem com o mesmo texto da descrição" do
     exceptions = load("cobertura.yml")["excecoes"]
     pre_errata = exceptions.select { |item| item["motivo"] == "pre_errata" }

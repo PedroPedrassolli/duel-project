@@ -153,10 +153,11 @@ module Duel
     end
 
     def text(description)
-      return "Usar o Destiny Draw?" if description == Engine::DESTINY_DRAW_QUESTION
+      return "Usar o Saque do Destino?" if description == Engine::DESTINY_DRAW_QUESTION
 
       code = description >> 20
-      Engine.cards.strings(code)[description & 0xFFFFF].presence if code.positive?
+      phrase = Engine.cards.strings(code)[description & 0xFFFFF].presence if code.positive?
+      Portuguese.phrase(phrase) if phrase
     end
 
     def hidden?(card)

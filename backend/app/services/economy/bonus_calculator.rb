@@ -5,7 +5,7 @@ module Economy
     LP_ZERO = 1
     DECK_OUT = 2
     SPECIAL_WINS = { 0x10 => [ "exodia", "Vitória com Exodia", 50 ], 0x11 => [ "final_countdown", "Vitória com Contagem Final", 50 ],
-                     0x15 => [ "destiny_board", "Vitória com o Quadro do Destino", 100 ], 0x16 => [ "last_turn", "Vitória com Último Turno", 50 ] }.freeze
+                     0x15 => [ "destiny_board", "Vitória com a Tábua do Destino", 100 ], 0x16 => [ "last_turn", "Vitória com Último Turno", 50 ] }.freeze
     SUMMONED = { "Perfectly Ultimate Great Moth" => 30, "Wall Shadow" => 10, "Gate Guardian" => 30, "Blue-Eyes Ultimate Dragon" => 20,
                  "Metalzoa" => 10, "Red-Eyes Black Metal Dragon" => 10, "Valkyrion the Magna Warrior" => 30, "Dark Sage" => 30,
                  "XYZ-Dragon Cannon" => 20, "Exodia Necross" => 30, "Ojama King" => 20, "Mokey Mokey King" => 10,
@@ -101,9 +101,11 @@ module Economy
     end
 
     def cards
-      stats[:summoned].to_a.each { |name| add("summoned", "Invocou #{name}", SUMMONED.fetch(name, 0)) }
-      stats[:used].to_a.each { |name| add("used", "Usou #{name}", USED.fetch(name, 0)) }
+      stats[:summoned].to_a.each { |name| add("summoned", "Invocou #{title(name)}", SUMMONED.fetch(name, 0)) }
+      stats[:used].to_a.each { |name| add("used", "Usou #{title(name)}", USED.fetch(name, 0)) }
     end
+
+    def title(name) = stats.fetch(:titles, {}).fetch(name, name)
 
     def card_use
       { "spells" => [ "magias", "magia" ], "traps" => [ "armadilhas", "armadilha" ] }.each do |name, (plural, singular)|

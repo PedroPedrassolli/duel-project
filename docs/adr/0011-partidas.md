@@ -45,8 +45,8 @@ semente, os decks e a lista de respostas: a engine refaz o resto (ADR 0001).
     sozinho. Quem respondeu recebe a mesa nova na própria resposta HTTP.
 11. **O texto das perguntas vem do servidor:** cada descrição (efeito, opção, cadeia, sim ou
     não) é (código da carta << 20) | número do texto, e o servidor põe ao lado o texto
-    `strN` da carta no BabelCDB, em inglês, que é o que existe. O Destiny Draw tem o próprio
-    texto em português. As perguntas do próprio jogo (sem carta) a tela descreve. A dica do
+    `strN` da carta no BabelCDB, traduzido (ADR 0014). O Saque do Destino tem o próprio
+    texto. As perguntas do próprio jogo (sem carta) a tela descreve. A dica do
     que escolher, que a engine manda antes da pergunta (ex.: 502, a carta para destruir), vai
     junto dela (`hint`, e `hint_text` quando é de uma carta).
 12. **A zona da carta que vai para o campo o servidor escolhe sozinho** (`Matches::AutoPlace`),

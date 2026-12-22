@@ -157,7 +157,7 @@ export function DecksPage() {
           <div className="form-field">
             <label htmlFor="deck-kind">Formato</label>
             <select id="deck-kind" value={kind} onChange={(event) => setKind(event.target.value)}>
-              <option value="text">Texto (3 Dark Magician)</option>
+              <option value="text">Texto (3 Mago Negro)</option>
               <option value="ydk">.ydk (YGOPro e EDOPro)</option>
             </select>
           </div>

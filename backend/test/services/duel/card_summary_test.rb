@@ -1,12 +1,13 @@
 require "test_helper"
 
 describe Duel::CardSummary do
-  it "resume a ficha como o catálogo: só Token, com atributo, tipo, números, texto e imagem" do
+  it "resume a ficha como o catálogo: só Token, com nome e texto em português, atributo, tipo, números, texto e imagem" do
     summary = Duel::CardSummary.call(46173680)
 
-    _(summary.except(:text)).must_equal({ code: 46173680, name: "Doomsday Token", card_type: "Monster", attribute: "DARK",
+    _(summary.except(:text, :text_pt)).must_equal({ code: 46173680, name: "Doomsday Token", name_pt: "Ficha de Juízo Final", text_pt_unofficial: true, card_type: "Monster", attribute: "DARK",
                                           race: "Fiend", monster_types: [ "Token" ], level: 1, atk: 0, def: 0, image: 46173680 })
     _(summary[:text]).must_match(/Fires of Doomsday/)
+    _(summary[:text_pt]).must_match(/"Fogos do Juízo Final"/)
   end
 
   it "escreve os tipos do monstro na ordem do catálogo e deixa o ? sem número" do

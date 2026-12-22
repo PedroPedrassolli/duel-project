@@ -156,7 +156,7 @@ function WaitingRoom({ code }: { code: string }) {
       <p className="room-options">
         <span>{data.public ? "Pública" : "Privada"}</span>
         <span>{data.banlist ? "Banlist do jogo" : "Sem banlist"}</span>
-        <span>{data.destiny_draw ? "Destiny Draw ligado" : "Destiny Draw desligado"}</span>
+        <span>{data.destiny_draw ? "Saque do Destino ligado" : "Saque do Destino desligado"}</span>
         <span>{decisionChip(data.decision_seconds)}</span>
         <span>{duelChip(data.duel_minutes)}</span>
       </p>

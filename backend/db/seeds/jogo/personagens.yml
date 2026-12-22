@@ -22,7 +22,7 @@ personagens:
     descricao: "Slifer Vermelho. Coalas e cangurus que se fundem num gigante."
     carta_simbolo: "Master of Oz"
     deck:
-      nome: "Oz Show"
+      nome: "Show de Oz"
       nivel: 2
       fonte: 5896142
       principal:
@@ -59,7 +59,7 @@ personagens:
     descricao: "Slifer Vermelho. Veículos que se fundem em máquinas maiores."
     carta_simbolo: "Super Vehicroid Jumbo Drill"
     deck:
-      nome: "Cool Vehicle"
+      nome: "Veículo Maneiro"
       nivel: 3
       fonte: 5399148
       principal:
@@ -100,7 +100,7 @@ personagens:
     descricao: "Rá Amarelo. Dinossauros e o Ultimate Tyranno."
     carta_simbolo: "Ultimate Tyranno"
     deck:
-      nome: "My Dinosaur-san"
+      nome: "Meu Querido Dinossauro"
       nivel: 4
       fonte: 5399133
       principal:
@@ -136,7 +136,7 @@ personagens:
     descricao: "Apaixonada: rouba os monstros do oponente."
     carta_simbolo: "Maiden in Love"
     deck:
-      nome: "Maiden in Love - Break-Up"
+      nome: "Donzela Apaixonada - Fim de Namoro"
       nivel: 5
       fonte: 5688254
       principal:
@@ -181,7 +181,7 @@ personagens:
     descricao: "Obelisco Azul. Bailarinas cibernéticas."
     carta_simbolo: "Cyber Blader"
     deck:
-      nome: "Cyber Guardian"
+      nome: "Guardiã Cibernética"
       nivel: 6
       fonte: 5896139
       principal:
@@ -217,7 +217,7 @@ personagens:
     descricao: "Obelisco Azul. Dragões armados que sobem de nível."
     carta_simbolo: "Armed Dragon LV7"
     deck:
-      nome: "Thoroughbred Comrades"
+      nome: "Companheiros de Raça Pura"
       nivel: 6
       fonte: 5896141
       principal:
@@ -252,7 +252,7 @@ personagens:
     descricao: "Rá Amarelo. Hidrogênio e oxigênio viram um dragão."
     carta_simbolo: "Water Dragon"
     deck:
-      nome: "Calm Water"
+      nome: "Água Calma"
       nivel: 7
       fonte: 5896140
       principal:
@@ -289,7 +289,7 @@ personagens:
     descricao: "Obelisco Azul, irmão da Alexis. Dragões de Olhos Vermelhos."
     carta_simbolo: "Red-Eyes Darkness Metal Dragon"
     deck:
-      nome: "Dark Dragon's Wingbeat"
+      nome: "Bater de Asas do Dragão Negro"
       nivel: 8
       fonte: 5876661
       principal:
@@ -323,7 +323,7 @@ personagens:
     descricao: "Cavaleiro das Sombras. Arquidemônios na Arena Sombria."
     carta_simbolo: "Terrorking Archfiend"
     deck:
-      nome: "Dark Duel - Premium"
+      nome: "Duelo das Trevas - Premium"
       nivel: 4
       fonte: 5605313
       principal:
@@ -356,7 +356,7 @@ personagens:
     descricao: "Cavaleiro das Sombras. O faraó dos sarcófagos e dos zumbis."
     carta_simbolo: "Spirit of the Pharaoh"
     deck:
-      nome: "King's Judgment"
+      nome: "Julgamento do Rei"
       nivel: 4
       fonte: 5399089
       principal:
@@ -392,7 +392,7 @@ personagens:
     descricao: "Cavaleiro das Sombras. O bando dos Escorpiões das Trevas."
     carta_simbolo: "Don Zaloog"
     deck:
-      nome: "Scorpion Poison"
+      nome: "Veneno de Escorpião"
       nivel: 6
       fonte: 5399115
       principal:
@@ -429,7 +429,7 @@ personagens:
     descricao: "Cavaleira das Sombras. A vampira e seus servos da noite."
     carta_simbolo: "Vampire Genesis"
     deck:
-      nome: "My Ideal City"
+      nome: "Minha Cidade Ideal"
       nivel: 6
       fonte: 5630032
       principal:
@@ -466,7 +466,7 @@ personagens:
     descricao: "Cavaleira das Sombras. As guerreiras Amazonas."
     carta_simbolo: "Amazoness Tiger"
     deck:
-      nome: "Third Amazoness Unit"
+      nome: "Terceira Unidade Amazoness"
       nivel: 7
       fonte: 5399113
       principal:
@@ -501,7 +501,7 @@ personagens:
     descricao: "O chefe dos Cavaleiros das Sombras. As três Feras Sagradas."
     carta_simbolo: "Raviel, Lord of Phantasms"
     deck:
-      nome: "The Lord of Phantasms"
+      nome: "O Senhor dos Fantasmas"
       nivel: 8
       fonte: 6027299
       principal:
@@ -538,7 +538,7 @@ personagens:
     descricao: "Aluno de intercâmbio. Os monstros-nuvem que mudam de forma."
     carta_simbolo: "Cloudian - Eye of the Typhoon"
     deck:
-      nome: "Undulating Cloud"
+      nome: "Nuvem Ondulante"
       nivel: 4
       fonte: 5399129
       principal:
@@ -573,7 +573,7 @@ personagens:
     descricao: "O professor do terceiro ano. Serpentes venenosas e Vennominaga."
     carta_simbolo: "Vennominaga the Deity of Poisonous Snakes"
     deck:
-      nome: "Venom Lake"
+      nome: "Lago da Peçonha"
       nivel: 5
       fonte: 5399139
       principal:
@@ -606,7 +606,7 @@ personagens:
     descricao: "O espírito que ama o Jaden demais. Yubel e suas formas."
     carta_simbolo: "Yubel"
     deck:
-      nome: "A Grudge for Love"
+      nome: "Rancor de Amor"
       nivel: 5
       fonte: 5399127
       principal:
@@ -644,7 +644,7 @@ personagens:
     descricao: "Aluno de intercâmbio. Vulcânicos que queimam o oponente."
     carta_simbolo: "Volcanic Doomfire"
     deck:
-      nome: "Fire Bullet"
+      nome: "Bala de Fogo"
       nivel: 6
       fonte: 5767189
       principal:
@@ -680,7 +680,7 @@ personagens:
     descricao: "Líder da Sociedade da Luz. As cartas de tarô da Força Arcana."
     carta_simbolo: "Arcana Force EX - The Light Ruler"
     deck:
-      nome: "Final Judgment"
+      nome: "Juízo Final"
       nivel: 7
       fonte: 6031412
       principal:
@@ -714,7 +714,7 @@ personagens:
     descricao: "O vice-diretor. Soldados de brinquedo e o Imperador."
     carta_simbolo: "Toy Emperor"
     deck:
-      nome: "Charging Emperor"
+      nome: "Imperador em Investida"
       nivel: 8
       fonte: 5399138
       principal:
@@ -747,7 +747,7 @@ personagens:
     descricao: "O professor do Rá Amarelo. Alquimia e os Jarros."
     carta_simbolo: "Helios Trice Megistus"
     deck:
-      nome: "Alchemy's Principles"
+      nome: "Princípios da Alquimia"
       nivel: 8
       fonte: 5559090
       principal:
@@ -783,7 +783,7 @@ personagens:
     descricao: "O Kaiser. Dragões cibernéticos que se fundem."
     carta_simbolo: "Cyber End Dragon"
     deck:
-      nome: "Pure Cyber Style Deck"
+      nome: "Deck Puro Estilo Cibernético"
       nivel: 6
       fonte: 5439989
       principal:
@@ -825,7 +825,7 @@ personagens:
     descricao: "O professor. Engrenagens antigas e monstros enormes."
     carta_simbolo: "Ancient Gear Golem"
     deck:
-      nome: "Medieval Ages"
+      nome: "Idade Média"
       nivel: 7
       fonte: 6036727
       principal:
@@ -865,7 +865,7 @@ personagens:
     descricao: "As Bestas de Cristal."
     carta_simbolo: "Crystal Beast Sapphire Pegasus"
     deck:
-      nome: "My Family and a Distant Relative"
+      nome: "Minha Família e um Parente Distante"
       nivel: 8
       fonte: 5399137
       principal:
@@ -895,7 +895,7 @@ personagens:
     descricao: "Os Heróis do Destino."
     carta_simbolo: "Destiny HERO - Dogma"
     deck:
-      nome: "Demise D"
+      nome: "Fim D"
       nivel: 9
       fonte: 5399146
       principal:
@@ -935,7 +935,7 @@ personagens:
     descricao: "Neos e os Neo-Espacianos."
     carta_simbolo: "Elemental HERO Neos"
     deck:
-      nome: "Always Go Forward!"
+      nome: "Sempre em Frente!"
       nivel: 10
       fonte: 5841166
       principal:
@@ -966,12 +966,12 @@ personagens:
       extra:
         - { nome: "Elemental HERO Grand Neos", quantidade: 3 }
   - id: dark_magician_girl
-    nome: "Dark Magician Girl"
+    nome: "Pequena Maga Negra"
     grupo: lendas
     descricao: "A aprendiz do Mago Negro. Magos e magia."
     carta_simbolo: "Dark Magician Girl"
     deck:
-      nome: "Excellent Magician"
+      nome: "Maga Excelente"
       nivel: 6
       fonte: 5689615
       trocas:
@@ -1010,7 +1010,7 @@ personagens:
     descricao: "Dragão Negro de Olhos Vermelhos e muita sorte."
     carta_simbolo: "Red-Eyes Black Dragon"
     deck:
-      nome: "Proof of our Friendship"
+      nome: "Prova da Nossa Amizade"
       nivel: 6
       fonte: 5398223
       principal:
@@ -1050,7 +1050,7 @@ personagens:
     descricao: "Dragão Branco de Olhos Azuis, três vezes."
     carta_simbolo: "Blue-Eyes White Dragon"
     deck:
-      nome: "Be Crushed Before Blue-Eyes!"
+      nome: "Seja Esmagado pelos Olhos Azuis!"
       nivel: 6
       fonte: 5398195
       trocas:
@@ -1089,7 +1089,7 @@ personagens:
     descricao: "O Rei dos Duelos. Mago Negro e seus magos."
     carta_simbolo: "Dark Magician"
     deck:
-      nome: "Memories of the Duel King - Comradery"
+      nome: "Memórias do Rei dos Duelos - Companheirismo"
       nivel: 9
       fonte: 5398246
       trocas:

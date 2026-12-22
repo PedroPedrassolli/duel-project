@@ -22,7 +22,7 @@ class Decks::RecipeTest < ActiveSupport::TestCase
     recipe = Decks::Recipe.new(user, chumley)
 
     assert recipe.save
-    assert_equal "Oz Show (Chumley)", recipe.deck.name
+    assert_equal "Show de Oz (Chumley)", recipe.deck.name
     rows = recipe.deck.deck_cards.map { |row| [ row.card.name, row.section, row.quantity ] }
     assert_equal [ [ "Big Koala", "main", 2 ], [ "Master of Oz", "extra", 1 ] ], rows.sort
     koala = recipe.missing.find { |item| item[:card_id] == card_id("Big Koala") }

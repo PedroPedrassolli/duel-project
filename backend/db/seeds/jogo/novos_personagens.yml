@@ -93,7 +93,7 @@ personagens:
     carta_simbolo: "Power Tool Dragon"
     premio: 900
     deck:
-      nome: "Morphtronic"
+      nome: "Morfotrônico"
       nivel: 5
       principal:
         - { nome: "Morphtronic Celfon", quantidade: 3 }
@@ -129,7 +129,7 @@ personagens:
     carta_simbolo: "Reptilianne Vaskii"
     premio: 1050
     deck:
-      nome: "Reptilianne"
+      nome: "Reptiliana"
       nivel: 5
       principal:
         - { nome: "Reptilianne Gorgon", quantidade: 3 }
@@ -163,7 +163,7 @@ personagens:
     carta_simbolo: "Infernity Doom Dragon"
     premio: 1150
     deck:
-      nome: "Infernity"
+      nome: "Inférnico"
       nivel: 6
       principal:
         - { nome: "Infernity Archfiend", quantidade: 3 }
@@ -274,11 +274,11 @@ personagens:
   - id: crow
     nome: "Crow"
     grupo: marcados
-    descricao: "Um bando de Blackwing que enche o campo num turno só."
+    descricao: "Um bando de Asanegra que enche o campo num turno só."
     carta_simbolo: "Black-Winged Dragon"
     premio: 1500
     deck:
-      nome: "Blackwing"
+      nome: "Asanegra"
       nivel: 7
       principal:
         - { nome: "Blackwing - Bora the Spear", quantidade: 3 }
@@ -478,7 +478,7 @@ personagens:
     carta_simbolo: "Number 33: Chronomaly Machu Mech"
     premio: 1100
     deck:
-      nome: "Chronomaly"
+      nome: "Cronomalia"
       nivel: 6
       principal:
         - { nome: "Chronomaly Golden Jet", quantidade: 3 }
@@ -598,7 +598,7 @@ personagens:
     carta_simbolo: "Number 15: Gimmick Puppet Giant Grinder"
     premio: 1500
     deck:
-      nome: "Gimmick Puppet"
+      nome: "Engenhoca Marionete"
       nivel: 7
       principal:
         - { nome: "Gimmick Puppet Egg Head", quantidade: 3 }
@@ -637,7 +637,7 @@ personagens:
     carta_simbolo: "Number 69: Heraldry Crest"
     premio: 1600
     deck:
-      nome: "Heraldic Beast"
+      nome: "Besta Heráldica"
       nivel: 8
       principal:
         - { nome: "Heraldic Beast Leo", quantidade: 3 }
@@ -806,7 +806,7 @@ personagens:
     carta_simbolo: "Superheavy Samurai Warlord Susanowo"
     premio: 1000
     deck:
-      nome: "Superheavy Samurai"
+      nome: "Samurai Superpesado"
       nivel: 5
       principal:
         - { nome: "Superheavy Samurai Scales", quantidade: 3 }
@@ -840,7 +840,7 @@ personagens:
     carta_simbolo: "Bloom Diva the Melodious Choir"
     premio: 1150
     deck:
-      nome: "Melodious"
+      nome: "Diva Melodiosa"
       nivel: 6
       principal:
         - { nome: "Aria the Melodious Diva", quantidade: 3 }
@@ -949,7 +949,7 @@ personagens:
     carta_simbolo: "Lunalight Cat Dancer"
     premio: 1500
     deck:
-      nome: "Lunalight"
+      nome: "Luzlunar"
       nivel: 7
       principal:
         - { nome: "Lunalight Black Sheep", quantidade: 3 }
@@ -984,7 +984,7 @@ personagens:
     carta_simbolo: "Raidraptor - Revolution Falcon"
     premio: 1650
     deck:
-      nome: "Raidraptor"
+      nome: "Ataqueraptor"
       nivel: 8
       principal:
         - { nome: "Raidraptor - Vanishing Lanius", quantidade: 3 }
@@ -1021,11 +1021,11 @@ personagens:
   - id: yugo
     nome: "Yugo"
     grupo: dimensoes
-    descricao: "Speedroids e um dragão que devolve o efeito ao dono."
+    descricao: "Velocidaroides e um dragão que devolve o efeito ao dono."
     carta_simbolo: "Clear Wing Synchro Dragon"
     premio: 1750
     deck:
-      nome: "Speedroid"
+      nome: "Velocidaroide"
       nivel: 8
       principal:
         - { nome: "Speedroid Terrortop", quantidade: 3 }
@@ -1067,7 +1067,7 @@ personagens:
     carta_simbolo: "Dark Rebellion Xyz Dragon"
     premio: 1900
     deck:
-      nome: "The Phantom Knights"
+      nome: "Os Cavaleiros Fantasmas"
       nivel: 8
       principal:
         - { nome: "The Phantom Knights of Ancient Cloak", quantidade: 3 }
@@ -1106,7 +1106,7 @@ personagens:
     carta_simbolo: "Starving Venom Fusion Dragon"
     premio: 2000
     deck:
-      nome: "Predaplant"
+      nome: "Predaplanta"
       nivel: 9
       principal:
         - { nome: "Predaplant Ophrys Scorpio", quantidade: 3 }
@@ -1190,7 +1190,7 @@ personagens:
     carta_simbolo: "Odd-Eyes Pendulum Dragon"
     premio: 2250
     deck:
-      nome: "Performapal Odd-Eyes"
+      nome: "Camarartista de Olhos Anômalos"
       nivel: 10
       principal:
         - { nome: "Odd-Eyes Pendulum Dragon", quantidade: 3 }

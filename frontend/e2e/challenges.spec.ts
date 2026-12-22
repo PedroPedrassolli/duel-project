@@ -16,9 +16,9 @@ const HINT = "Conta a vitória de todo duelo com pelo menos 3 turnos e 1 minuto.
 const missions = [
   {
     id: "torneio_slifer_red",
-    name: "Torneio Slifer Red",
+    name: "Torneio Slifer Vermelho",
     goal: "Vença 10 duelos",
-    reward: "Libera os pacotes Test of Luck e Power of the Heroes",
+    reward: "Libera Teste de Sorte e Poder dos Heróis na loja",
     progress: 4,
     target: 10,
     done: false,
@@ -96,8 +96,8 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
 
   await expect(page.getByText("1 de 104 desafios concluídos")).toBeVisible();
   const cards = page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem");
-  await expect(cards.nth(0)).toContainText("Torneio Slifer Red");
-  await expect(cards.nth(0)).toContainText("Vença 10 duelos. Libera os pacotes");
+  await expect(cards.nth(0)).toContainText("Torneio Slifer Vermelho");
+  await expect(cards.nth(0)).toContainText("Vença 10 duelos. Libera Teste de Sorte");
   await expect(cards.nth(0)).toContainText("4 de 10");
   await expect(cards.nth(1)).toContainText("Concluída nesta semana; volta na segunda-feira");
   await expect(page.getByText(HINT)).toBeVisible();
@@ -119,7 +119,7 @@ test("missão concluída mostra a barra cheia, mesmo com a contagem de agora men
   await mockSession(page, { loggedIn: true });
   const obelisk = {
     id: "torneio_obelisk_blue",
-    name: "Torneio Obelisk Blue",
+    name: "Torneio Obelisco Azul",
     goal: "Vencer 60 duelos",
     reward: "Libera Banner of Courage e Sadie's Special Pack na loja",
     progress: 35,

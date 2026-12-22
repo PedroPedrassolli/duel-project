@@ -155,9 +155,9 @@ const mission = (id: string, name: string, goal: string, reward: string, more: o
 const MISSIONS = [
   mission(
     "torneio_slifer_red",
-    "Torneio Slifer Red",
+    "Torneio Slifer Vermelho",
     "Vencer 10 duelos",
-    "Libera Test of Luck e Power of the Heroes na loja",
+    "Libera Teste de Sorte e Poder dos Heróis na loja",
   ),
   mission(
     "antes_da_estrada",

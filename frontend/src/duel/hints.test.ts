@@ -11,6 +11,10 @@ test("a dica vem do texto da carta ou dos textos do jogo", () => {
     hintText({ type: "select_card", player: 0, hint: 1 << 20, hint_text: "Target 1 card" }),
     "Target 1 card",
   );
+  assert.equal(
+    hintText({ type: "select_card", player: 0, hint: 576 }),
+    "Escolha o monstro para mudar o ATK ou a DEF",
+  );
   assert.equal(hintText({ type: "select_card", player: 0 }), undefined);
 });
 
@@ -26,6 +30,7 @@ test("os textos do jogo no sim ou não e nas opções, com o nome e o lugar da c
   );
   assert.equal(systemText(200, "Mago Negro"), "Usar o efeito de “Mago Negro”?");
   assert.equal(systemText(1213), "Sim");
+  assert.equal(systemText(1105), "Devolver à mão");
   assert.equal(systemText(46986414 * 2 ** 20 + 1), undefined);
   assert.equal(systemText(undefined), undefined);
 });

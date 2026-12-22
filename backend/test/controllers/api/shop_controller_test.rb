@@ -171,7 +171,7 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
 
   it "o pacote de missão libera para quem concluiu a missão" do
     get api_shop_path
-    assert_equal [ false, "Conclua a missão Torneio Slifer Red." ], response.parsed_body.dig("data", "packs").last.values_at("available", "hint")
+    assert_equal [ false, "Conclua a missão Torneio Slifer Vermelho." ], response.parsed_body.dig("data", "packs").last.values_at("available", "hint")
 
     user.mission_completions.create!(mission: "torneio_slifer_red", period: "once")
     get api_shop_path

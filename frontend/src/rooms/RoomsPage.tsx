@@ -16,7 +16,7 @@ import { BusyButton } from "../BusyButton.tsx";
 const OPTIONS: { key: keyof RoomFlags; label: string }[] = [
   { key: "public", label: "Pública" },
   { key: "banlist", label: "Banlist" },
-  { key: "destiny_draw", label: "Destiny Draw" },
+  { key: "destiny_draw", label: "Saque do Destino" },
 ];
 
 export function RoomsPage() {

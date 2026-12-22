@@ -1,4 +1,4 @@
-import { displayName, typeLine, type Language } from "../catalog/cards.ts";
+import { displayName, levelText, typeLine, type Language } from "../catalog/cards.ts";
 import type { CardSummary } from "../catalog/api.ts";
 import { ATTRIBUTES, label } from "../catalog/labels.ts";
 
@@ -11,7 +11,7 @@ export const SECTIONS: Record<Section, { title: string; min: number; max: number
 };
 const MAX_COPIES = 3;
 const BANLIST_COPIES = { forbidden: 0, limited: 1, semi_limited: 2 };
-const EXTRA_DECK_TYPES = ["Fusion", "Synchro"];
+const EXTRA_DECK_TYPES = ["Fusion", "Synchro", "Xyz"];
 
 export function goesToExtra(card: CardSummary) {
   return (card.monster_types ?? []).some((type) => EXTRA_DECK_TYPES.includes(type));
@@ -86,6 +86,22 @@ export function typeGroups(list: DeckRow[], cards: Map<number, CardSummary>): De
   return groups.filter((group) => group.rows.length > 0);
 }
 
+const EXTRA_GROUPS = [
+  { type: "Fusion", title: "Fusão", frame: "fusion" },
+  { type: "Synchro", title: "Sincro", frame: "synchro" },
+  { type: "Xyz", title: "Xyz", frame: "xyz" },
+];
+
+export function extraGroups(list: DeckRow[], cards: Map<number, CardSummary>): DeckGroup[] {
+  if (!list.some((row) => cards.get(row.card_id)?.era)) {
+    return [{ type: "Extra", title: "Extra", frame: "fusion", rows: list }];
+  }
+  return EXTRA_GROUPS.map((group) => ({
+    ...group,
+    rows: list.filter((row) => cards.get(row.card_id)?.monster_types?.includes(group.type)),
+  })).filter((group) => group.rows.length > 0);
+}
+
 export function groupCount(group: DeckGroup) {
   return group.rows.reduce((sum, row) => sum + row.quantity, 0);
 }
@@ -114,7 +130,8 @@ export function cardFacts(card: CardSummary): string {
   const stat = (value: number | undefined) => (value === undefined ? "?" : String(value));
   return [
     card.attribute && capitalized(label(ATTRIBUTES, card.attribute)),
-    card.level !== undefined && `Nível ${card.level}`,
+    levelText(card),
+    card.scale !== undefined && `Escala ${card.scale}`,
     `ATK ${stat(card.atk)} / DEF ${stat(card.def)}`,
   ]
     .filter(Boolean)

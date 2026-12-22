@@ -8,6 +8,7 @@ import {
   type DeckGroup,
   SECTIONS,
   deckOrder,
+  extraGroups,
   groupCount,
   sectionFull,
   typeGroups,
@@ -31,9 +32,7 @@ export function DeckSection(props: SectionProps) {
     props.language,
   );
   const groups: DeckGroup[] =
-    section === "main"
-      ? typeGroups(list, cards)
-      : [{ type: "Extra", title: "Extra", frame: "fusion", rows: list }];
+    section === "main" ? typeGroups(list, cards) : extraGroups(list, cards);
   return (
     <div className="deck-section">
       {sectionFull(rows, section) && (
@@ -57,7 +56,7 @@ function Group({ group, ...props }: SectionProps & { group: DeckGroup }) {
         {group.title} <span className="count">{groupCount(group)}</span>
       </h3>
       {group.rows.length === 0 ? (
-        <p className="muted">Nenhuma carta de Fusão ou Sincro.</p>
+        <p className="muted">Nenhuma carta no Extra Deck.</p>
       ) : (
         <ul className="deck-grid" aria-labelledby={id}>
           {group.rows.map((row) => (

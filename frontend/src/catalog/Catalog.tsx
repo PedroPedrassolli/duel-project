@@ -72,6 +72,7 @@ export function Catalog() {
 
       <CatalogFilters
         title="Filtros do catálogo"
+        eras={catalog.data?.eras}
         filters={filters}
         onChange={update}
         pack={pack}

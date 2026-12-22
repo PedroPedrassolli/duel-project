@@ -49,6 +49,8 @@ export const RACES: Record<string, string> = {
   Zombie: "Zumbi",
 };
 
+export const NEW_RACES: Record<string, string> = { Illusion: "Ilusão", Wyrm: "Wyrm" };
+
 export const MONSTER_TYPES: Record<string, string> = {
   Normal: "Normal",
   Effect: "Efeito",
@@ -63,6 +65,8 @@ export const MONSTER_TYPES: Record<string, string> = {
   Union: "União",
   Token: "Ficha",
 };
+
+export const NEW_MONSTER_TYPES: Record<string, string> = { Xyz: "Xyz", Pendulum: "Pêndulo" };
 
 export const RARITIES: Record<string, string> = {
   common: "Comum",

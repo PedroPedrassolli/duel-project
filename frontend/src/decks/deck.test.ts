@@ -17,7 +17,10 @@ import {
   typeCounts,
   typeGroups,
   type DeckRow,
+  extraGroups,
+  goesToExtra,
 } from "./deck.ts";
+import { newestEra } from "../eras/eras.ts";
 
 const cards = new Map<number, CardSummary>(
   [
@@ -316,4 +319,36 @@ test("o resumo conta os monstros do Main por faixa de nível, só as que têm al
     count: 1,
   });
   assert.deepEqual(levelCounts([row(5, "main", 3)], leveled), []);
+});
+
+test("com as novas eras, o Extra separa Fusão, Sincro e Xyz; sem elas, fica num grupo só", () => {
+  const extra = (id: number, type: string, era?: string): CardSummary => ({
+    id,
+    name: type,
+    card_type: "Monster",
+    monster_types: [type],
+    era,
+  });
+  const rows = [1, 2, 3].map((card_id) => ({
+    card_id,
+    section: "extra" as const,
+    quantity: 1,
+    destiny: false,
+  }));
+  const deck = (era?: string) =>
+    new Map(
+      ["Fusion", "Synchro", "Xyz"].map((type, index) => [index + 1, extra(index + 1, type, era)]),
+    );
+  const titles = (cards: Map<number, CardSummary>) =>
+    extraGroups(rows, cards).map((group) => group.title);
+
+  assert.deepEqual(titles(deck("zexal")), ["Fusão", "Sincro", "Xyz"]);
+  assert.deepEqual(titles(deck()), ["Extra"]);
+  assert.equal(goesToExtra(extra(3, "Xyz")), true);
+});
+
+test("a época do deck é a da carta mais nova dele; sem época, nenhuma", () => {
+  const card = (era?: string): CardSummary => ({ id: 1, name: "Carta", era });
+  assert.equal(newestEra([card("gx"), card("zexal"), undefined, card("5ds")]), "zexal");
+  assert.equal(newestEra([card(), undefined]), undefined);
 });

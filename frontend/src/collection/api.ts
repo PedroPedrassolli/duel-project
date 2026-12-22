@@ -5,7 +5,11 @@ import { queryKeys } from "../queryKeys.ts";
 export type Progress = { owned: number; cards: number; percent: number };
 export type Collection = {
   data: { card_id: number; quantity: number; obtained_at: string; new: boolean }[];
-  meta: { total: Progress; packs: (Progress & { id: number })[] };
+  meta: {
+    total: Progress;
+    packs: (Progress & { id: number })[];
+    eras?: (Progress & { id: string })[];
+  };
 };
 
 export function useMarkSeen() {

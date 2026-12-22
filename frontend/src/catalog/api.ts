@@ -4,6 +4,7 @@ import { request } from "../api.ts";
 import { readStored, writeStored } from "./stored.ts";
 import { noteCatalogVersion } from "../report/journal.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { hasEras } from "../eras/eras.ts";
 
 export type CardSummary = {
   id: number;
@@ -16,6 +17,8 @@ export type CardSummary = {
   race?: string;
   monster_types?: string[];
   level?: number;
+  scale?: number;
+  era?: string;
   atk?: number;
   def?: number;
   banlist?: "forbidden" | "limited" | "semi_limited";
@@ -29,6 +32,8 @@ export type CardDetail = CardSummary & {
   text?: string;
   text_pt?: string;
   text_pt_unofficial?: boolean;
+  pendulum_text?: string;
+  pendulum_text_pt?: string;
   packs?: { id: number; rarity: string }[];
   source?: string;
 };
@@ -57,7 +62,7 @@ function buildCatalog(cards: CardSummary[], packs: Pack[]) {
   const byCode = new Map<number, CardSummary>();
   for (const card of cards) if (card.code !== undefined) byCode.set(card.code, card);
   const packNames = new Map(packs.map((pack) => [pack.id, pack.name]));
-  return { cards, packs, byId, byCode, packNames };
+  return { cards, packs, byId, byCode, packNames, eras: hasEras(cards) };
 }
 
 export const catalogQuery = queryOptions({

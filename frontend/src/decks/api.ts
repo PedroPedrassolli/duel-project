@@ -12,6 +12,7 @@ export type DeckSummary = {
   counts: { main: number; extra: number };
   valid?: boolean;
   cover?: number[];
+  era?: string;
 };
 export type Deck = {
   id: number;

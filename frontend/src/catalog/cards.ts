@@ -1,5 +1,13 @@
 import type { CardDetail, CardSummary } from "./api.ts";
-import { CARD_TYPES, MONSTER_TYPES, PROPERTIES, RACES, label } from "./labels.ts";
+import {
+  CARD_TYPES,
+  MONSTER_TYPES,
+  NEW_MONSTER_TYPES,
+  NEW_RACES,
+  PROPERTIES,
+  RACES,
+  label,
+} from "./labels.ts";
 
 export function cardText(card: CardDetail, language: Language): { text?: string; note?: string } {
   if (language === "en") return { text: card.text };
@@ -22,6 +30,8 @@ export type Filters = {
   race: string;
   monsterType: string;
   level: string;
+  scale: string;
+  era: string;
   atkMin: string;
   atkMax: string;
   defMin: string;
@@ -38,6 +48,8 @@ export const EMPTY_FILTERS: Filters = {
   race: "",
   monsterType: "",
   level: "",
+  scale: "",
+  era: "",
   atkMin: "",
   atkMax: "",
   defMin: "",
@@ -109,6 +121,8 @@ export function matches(card: CardSummary, filters: Filters): boolean {
     (filters.race === "" || card.race === filters.race) &&
     (filters.monsterType === "" || (card.monster_types ?? []).includes(filters.monsterType)) &&
     (filters.level === "" || card.level === Number(filters.level)) &&
+    (filters.scale === "" || card.scale === Number(filters.scale)) &&
+    (filters.era === "" || card.era === filters.era) &&
     inRange(card.atk, filters.atkMin, filters.atkMax) &&
     inRange(card.def, filters.defMin, filters.defMax) &&
     (filters.banlist === "" || card.banlist === filters.banlist)
@@ -171,16 +185,30 @@ export function frame(card: CardSummary): string {
   if (card.card_type === "Trap") return "trap";
   const types = card.monster_types ?? [];
   return (
-    ["Fusion", "Ritual", "Synchro", "Token", "Normal"]
+    ["Fusion", "Ritual", "Synchro", "Xyz", "Token", "Normal"]
       .find((type) => types.includes(type))
       ?.toLowerCase() ?? "effect"
   );
+}
+
+const ALL_MONSTER_TYPES = { ...MONSTER_TYPES, ...NEW_MONSTER_TYPES };
+const ALL_RACES = { ...RACES, ...NEW_RACES };
+
+export const isXyz = (card: CardSummary) => card.monster_types?.includes("Xyz") ?? false;
+
+export function levelText(card: CardSummary): string | undefined {
+  if (card.level === undefined) return undefined;
+  return `${isXyz(card) ? "Classe" : "Nível"} ${card.level}`;
+}
+
+export function pendulumText(card: CardDetail, language: Language): string | undefined {
+  return language === "pt" ? (card.pendulum_text_pt ?? card.pendulum_text) : card.pendulum_text;
 }
 
 export function typeLine(card: CardSummary): string {
   if (card.card_type !== "Monster") {
     return `${label(CARD_TYPES, card.card_type)} ${label(PROPERTIES, card.property)}`.trim();
   }
-  const types = (card.monster_types ?? []).map((type) => label(MONSTER_TYPES, type));
-  return [label(RACES, card.race), ...types].filter(Boolean).join(" / ");
+  const types = (card.monster_types ?? []).map((type) => label(ALL_MONSTER_TYPES, type));
+  return [label(ALL_RACES, card.race), ...types].filter(Boolean).join(" / ");
 }

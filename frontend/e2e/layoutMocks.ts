@@ -385,7 +385,10 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
     if (path === "/api/session") return route.fallback();
     if (path === "/api/collection") {
       return route.fulfill({
-        json: { data: [], meta: { total: { owned: 0, cards: 3, percent: 0 }, packs: [] } },
+        json: overrides[path] ?? {
+          data: [],
+          meta: { total: { owned: 0, cards: 3, percent: 0 }, packs: [] },
+        },
       });
     }
     if (path === "/api/matches") {

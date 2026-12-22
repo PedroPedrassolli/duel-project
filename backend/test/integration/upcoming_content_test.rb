@@ -113,6 +113,26 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
     assert Shop::Availability.for(player).call(rule)[:available]
   end
 
+  it "aberto, o deck diz a época da carta mais nova dele, a coleção conta cada época e o Xyz vai no Extra; fechado, nada disso sai" do
+    card.update!(monster_types: %w[Xyz Effect])
+    CollectionCard.add!(player, { card.id => 1, old_card.id => 1 })
+    log_in(player)
+    open_to("everyone")
+    put api_deck_path(deck), params: { cards: [ { card_id: old_card.id, section: "main", quantity: 1 }, { card_id: card.id, section: "extra", quantity: 1 } ] }, as: :json
+    assert_response :success
+    assert_not_includes response.parsed_body.dig("data", "errors").join, "Extra"
+    get api_decks_path
+    assert_equal [ "arcv" ], response.parsed_body["data"].pluck("era")
+    get api_collection_path
+    assert_equal [ [ "gx", 1 ], [ "arcv", 1 ] ], response.parsed_body.dig("meta", "eras").map { |era| era.values_at("id", "owned") }
+
+    open_to("off")
+    get api_decks_path
+    assert_not response.parsed_body["data"].first.key?("era")
+    get api_collection_path
+    assert_not response.parsed_body["meta"].key?("eras")
+  end
+
   it "aberto para todos, o jogador vê; fechado de novo, some de tudo menos da cópia dos dados dele, e o que ganhou continua guardado" do
     open_to("everyone")
     log_in(player)

@@ -17,6 +17,7 @@ import { CardTile } from "../catalog/CardTile.tsx";
 import { OwnedCopies } from "../catalog/OwnedCopies.tsx";
 import { useCollection, useMarkSeen, type Progress } from "./api.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
+import { eraName } from "../eras/eras.ts";
 
 const PAGE = 60;
 const percent = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
@@ -95,6 +96,17 @@ export function CollectionPage() {
               max={meta.total.cards}
               aria-labelledby="progress-title"
             />
+            {meta.eras && (
+              <ul className="era-progress">
+                {meta.eras.map((era) => (
+                  <li key={era.id}>
+                    <span>{eraName(era.id)}</span>
+                    <strong>{percent.format(era.percent)}%</strong>
+                    <progress value={era.owned} max={era.cards} aria-hidden="true" />
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         )}
       </header>
@@ -148,6 +160,7 @@ export function CollectionPage() {
 
       <CatalogFilters
         title="Filtros da coleção"
+        eras={catalog.data?.eras}
         filters={filters}
         onChange={(change) => {
           setFilters((old) => ({ ...old, ...change }));

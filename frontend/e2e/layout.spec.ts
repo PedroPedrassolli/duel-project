@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support.ts";
 import { expectLoaded, layoutProblems } from "./layoutCheck.ts";
 import { PAGES, STATES, mockApi } from "./layoutMocks.ts";
+import { ERA_DATA, ERA_PAGES } from "./eraMocks.ts";
 
 const WIDTHS = [320, 360, 390, 412, 768, 1024, 1280, 1440];
 
@@ -99,6 +100,19 @@ for (const [path, name, account] of PAGES) {
       await expectLoaded(page, missing);
       expect(await layoutProblems(page), `${name} em ${width}px`).toEqual([]);
       expect(await violations(page), `${name} em ${width}px`).toEqual([]);
+    }
+  });
+}
+
+for (const [path, name] of ERA_PAGES) {
+  test(`com as novas eras, ${name} fica inteira em todas as larguras`, async ({ page }) => {
+    await mockSession(page, { loggedIn: true });
+    const missing = await mockApi(page, 0, ERA_DATA);
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await expectLoaded(page, missing);
+      expect(await layoutProblems(page), `${name} em ${width}px`).toEqual([]);
     }
   });
 }

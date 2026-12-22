@@ -9,6 +9,11 @@ module Collections
     def total = progress(@cards)
     def first_pool = progress(Card.where(upcoming: false))
 
+    def eras
+      @cards.group(:era).count.sort_by { |era, _cards| Card::ERAS.index(era) }
+            .map { |era, cards| { id: era, **counts(owned: @cards.where(id: @owned_ids, era:).count, cards:) } }
+    end
+
     def packs
       cards = PackCard.group(:pack_id).count
       owned = PackCard.where(card_id: @owned_ids).group(:pack_id).count

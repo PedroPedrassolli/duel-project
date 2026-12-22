@@ -7,7 +7,7 @@ class Api::CollectionsController < Api::BaseController
     cards = current_user.collection_cards.joins(:card).merge(Card.shown_to(current_user)).order(:obtained_at, :card_id).pluck(:card_id, :quantity, :obtained_at, :seen_at)
     data = cards.map { |card_id, quantity, obtained_at, seen_at| { card_id:, quantity:, obtained_at:, new: seen_at.nil? } }
     progress = Collections::Progress.new(current_user)
-    render json: { data:, meta: { total: progress.total, packs: progress.packs } }
+    render json: { data:, meta: { total: progress.total, packs: progress.packs, eras: (progress.eras if NewEras.open_to?(current_user)) }.compact }
   end
 
   def seen

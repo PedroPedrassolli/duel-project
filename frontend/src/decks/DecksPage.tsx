@@ -18,6 +18,7 @@ import { RecipeDialog } from "../characters/RecipeDialog.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { eraName } from "../eras/eras.ts";
 import "./decks.css";
 
 export function DecksPage() {
@@ -220,6 +221,7 @@ function DeckTile({ deck, lastUsed }: { deck: DeckSummary; lastUsed: boolean }) 
           {status.ok ? `✓ ${status.label}` : status.label}
         </span>{" "}
         · {status.sizes}
+        {deck.era && ` · ${eraName(deck.era)}`}
       </p>
       <p className="deck-tile-actions">
         <Link className="cta secondary" to={`/decks/${deck.id}`} aria-label={`Editar ${deck.name}`}>

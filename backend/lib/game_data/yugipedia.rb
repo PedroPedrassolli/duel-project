@@ -24,49 +24,10 @@ module GameData
       end
     end
 
-    def pages_by_revision(revisions)
-      revisions.uniq.each_slice(BATCH).each_with_object({}) do |slice, found|
-        query(revids: slice.join("|"))["pages"].each do |data|
-          page = build(data)
-          found[page.revision] = page if page
-        end
-      end
-    end
-
     def pages_by_title(titles, section: nil)
       by_title(titles) do |joined|
         result = query({ titles: joined, redirects: 1, rvsection: section }.compact)
         [ result, result["pages"].filter_map { |data| build(data) }.index_by(&:title) ]
-      end
-    end
-
-    def images_by_title(titles)
-      by_title(titles) do |joined|
-        result = images(titles: joined, redirects: 1)
-        [ result, result["pages"].to_h { |data| [ data["title"], data.dig("original", "source") ] } ]
-      end
-    end
-
-    def images_by_revision(revisions)
-      revisions.uniq.each_slice(BATCH).each_with_object({}) do |slice, found|
-        images(revids: slice.join("|"), prop: "pageimages|revisions", rvprop: "ids")["pages"].each do |data|
-          url = data.dig("original", "source")
-          data["revisions"].each { |revision| found[revision["revid"]] = url } if url
-        end
-      end
-    end
-
-    def gallery_files(name)
-      request(action: "query", titles: "Card Gallery:#{wiki_title(name)}", prop: "images", imlimit: "max", redirects: 1)
-        .dig("query", "pages", 0, "images").to_a.map { |image| image["title"] }
-    end
-
-    def file_urls(files)
-      files.uniq.each_slice(BATCH).each_with_object({}) do |slice, found|
-        request(action: "query", titles: slice.join("|"), prop: "imageinfo", iiprop: "url").dig("query", "pages").each do |data|
-          url = data.dig("imageinfo", 0, "url")
-          found[data["title"]] = url if url
-        end
       end
     end
 
@@ -80,10 +41,6 @@ module GameData
     def query(params)
       request(action: "query", prop: "revisions", rvprop: "ids|content", rvslots: "main", **params)
         .fetch("query")
-    end
-
-    def images(params)
-      request(action: "query", prop: "pageimages", piprop: "original", **params).fetch("query")
     end
 
     def request(params)

@@ -1,24 +1,17 @@
 #!/usr/bin/env ruby
 require_relative "../lib/game_data/pool"
 require_relative "../lib/game_data/auxiliary"
-require_relative "../lib/game_data/yugipedia"
-require_relative "../lib/game_data/wikitext"
-require_relative "../lib/game_data/era_text"
-require_relative "../lib/game_data/card_pictures"
 
 backend = File.expand_path("..", __dir__)
 seeds = File.join(backend, "db/seeds/jogo")
-if ARGV.first == "--yugipedia"
-  puts GameData::CardPictures.new(GameData::Yugipedia.new).lines(GameData::Pool.yugipedia_cards(seeds))
-  exit
-end
+lines = ->(pictures) { puts pictures.uniq.map { |code, url| "#{code}\t#{url}" } }
 
 if ARGV.first == "--novas"
-  puts GameData::Pool.new_image_codes(seeds)
+  lines.call(GameData::Pool.new_pictures(seeds))
   exit
 end
 
 engine = File.join(backend, "vendor/engine")
 auxiliary = GameData::Auxiliary.codes(scripts: File.join(engine, "CardScripts"), database: File.join(engine, "BabelCDB/cards.cdb"),
                                       pool: GameData::Pool.codes(seeds))
-puts (GameData::Pool.image_codes(seeds) + auxiliary).uniq
+lines.call(GameData::Pool.pictures(seeds) + auxiliary.map { |code| [ code, GameData::Pictures.url(code) ] })

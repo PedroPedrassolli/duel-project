@@ -20,7 +20,7 @@ oficial quebrado (frases sem sentido).
    que foi traduzido. A importação só usa a tradução quando esse inglês é o mesmo da carta: se o
    `dados:jogo` trouxer um texto novo, a carta volta a mostrar o inglês e o teste dos dados
    aponta qual tradução refazer.
-3. **O português oficial continua valendo onde existe.** A exceção são os 8 quebrados, marcados
+3. **O português oficial continua valendo onde existe.** A exceção são os 29 quebrados, marcados
    com `substitui: true`.
 4. **A tela avisa quando o português é nosso.** A carta guarda isso (`text_pt_unofficial`) e o
    catálogo e o duelo mostram "Tradução não oficial, feita pelo GX Project."
@@ -44,5 +44,7 @@ oficial quebrado (frases sem sentido).
   - as 115 fichas que as cartas criam têm nome e texto (`fichas.yml`), e os 48 pacotes do jogo de referência
     têm o nome que o jogador vê (`nomes_dos_pacotes.yml`); o inglês continua sendo a chave;
   - os textos oficiais que diziam "End Phase" ou "Life Points" passam pelo `Catalog::PortugueseTerms`;
+    desde o GXP-340 ele também acerta a grafia antiga ("activar", "adversário") e o erro de digitação
+    ("mostro", "truno") de uns 260 textos, pela lista de `correcoes_do_portugues.yml`;
   - a busca, a importação de deck e o "declare o nome de uma carta" aceitam os dois idiomas;
   - testes falham se uma frase, uma ficha, um nome ou um texto ficar sem português.

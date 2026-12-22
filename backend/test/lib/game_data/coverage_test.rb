@@ -58,15 +58,15 @@ describe GameData::Coverage do
     _(data["excecoes"].pluck("nome")).must_equal [ "Night Assailant", "Broken", "Clear Wall", "Frog-hael", "Miracle", "Advanced Dark", "Labyrinth", "Cyril",
                                                    "Sky Dragon" ]
     _(data["excecoes"][2]).must_equal({ "nome" => "Clear Wall", "numero_interno" => 1, "codigo" => 900,
-                                        "motivo" => "anime", "script" => "Clear Wall (VG)", "imagem" => "yugipedia" })
+                                        "motivo" => "anime", "script" => "Clear Wall (VG)", "imagem" => 900 })
     _(data["excecoes"].last).must_equal({ "nome" => "Sky Dragon", "codigo" => 1000, "motivo" => "sem_passcode", "imagem" => 1000 })
     _(data["resumo"]["cartas"]).must_equal 13
   end
 
-  it "dá à carta do anime a tela do jogo quando a impressão de mesmo nome tem outro texto, senão a da Yugipedia" do
+  it "dá à carta do anime a imagem da impressão de mesmo nome, se houver, senão a dela" do
     images = coverage.entries.select { |entry| entry[:motivo] == "anime" }.to_h { |entry| entry.values_at(:nome, :imagem) }
 
-    _(images).must_equal({ "Clear Wall" => "yugipedia", "Frog-hael" => "yugipedia", "Miracle" => "tela" })
+    _(images).must_equal({ "Clear Wall" => 900, "Frog-hael" => 901, "Miracle" => 800 })
   end
 
   it "dá à carta pré-errata a imagem da época, e não a de hoje, que tem outro texto" do

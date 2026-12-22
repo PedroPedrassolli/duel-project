@@ -19,7 +19,7 @@ class Api::CardsControllerTest < ActionDispatch::IntegrationTest
       _(data.last).must_equal({ "id" => card_id(200), "code" => 200, "name" => "Trap Hole", "name_pt" => "Buraco Nosso", "card_type" => "Trap",
                                 "property" => "Normal", "banlist" => "limited", "image" => 200 })
       _(data.find { |card| card["name"] == "Clear Wall" }).must_equal({ "id" => card_id(900), "code" => 900, "name" => "Clear Wall", "name_pt" => "Parede Translúcida",
-                                                                                      "image" => 900 })
+                                                                                      "image" => 300_000_900 })
     end
 
     it "corta cada filtro em 100 caracteres: texto maior não acha nada e só gastaria CPU" do

@@ -78,19 +78,21 @@ pela API do MediaWiki.
      impressão original. Esse texto fica só em inglês, porque o português da página é o atual;
    - carta do anime que usa a carta impressa depois mostra os dados da impressão
      (`impressao` no `cartas.yml`), com o nome que o jogo usava;
-   - a imagem mostra o mesmo texto da descrição (GXP-240). Na carta pré-errata é a impressão
-     em inglês do set da versão escolhida (a galeria da Yugipedia), e não a do passcode, que
-     traz o texto de hoje. Na carta do anime com uma impressão de mesmo nome e outro texto
-     (Clear Wall, Toon Kingdom) é a carta recortada da tela do jogo. A imagem fica no código
-     da engine, para não trocar a do passcode, e um teste dos dados recusa o catálogo que
-     volte a misturar as duas versões.
+   - a imagem (GXP-240 e GXP-340). Na carta pré-errata é uma impressão em inglês que diz o
+     mesmo que o texto da época, a de melhor qualidade da galeria da Yugipedia, escolhida à mão
+     em `imagens_da_epoca.yml`; a do passcode traz o texto de hoje, com outro efeito. Na carta do
+     anime é a impressão de mesmo nome, se houver (12 cartas, como Clear Wall e Toon Kingdom,
+     mesmo com outro texto: o Pedro pediu imagem HD no lugar do recorte da tela do jogo), ou a
+     carta montada que o YGOPRODeck guarda pelo código da engine (49 cartas, em 428 × 614 ou
+     813 × 1185). A descrição na tela é sempre a do script que roda. A imagem trocada ganha um
+     número novo (o código da engine mais 200 milhões), porque o navegador guarda cada endereço
+     por um ano.
 
    O texto pré-errata que o BabelCDB traz não serve: não tem licença e é reescrito no
    formato de hoje. Comparar com ele para escolher a versão errou em casos como *Darkness
    Approaches*, por isso a escolha é pela data.
 10. **O que roda fora do app não carrega o Rails** (antes em comentários; ADR 0021): o
-    `GameData::Pool`, o `GameData::Auxiliary`, o cliente da Yugipedia e o
-    `GameData::CardPictures` funcionam só com Ruby, porque o `bin/prune-scripts` roda no
+    `GameData::Pool`, o `GameData::Auxiliary` e o `GameData::Pictures` funcionam só com Ruby, porque o `bin/prune-scripts` roda no
     build do container e o `bin/image-codes`, no workflow das imagens, os dois sem o app.
 
 ## Consequências

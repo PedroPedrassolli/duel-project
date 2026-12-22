@@ -1,0 +1,13 @@
+require "test_helper"
+
+describe GameData::Pictures do
+  it "a imagem do YGOPRODeck sai pelo código, e a da Yugipedia, pelo nome do arquivo" do
+    _(GameData::Pictures.url(16226786)).must_equal "https://images.ygoprodeck.com/images/cards/16226786.jpg"
+    _(GameData::Pictures.url("NightAssailant-AST-NA-SP-UE.png")).must_equal "https://img.yugipedia.com/2/2f/NightAssailant-AST-NA-SP-UE.png"
+  end
+
+  it "a carta do anime ganha um número novo, porque o navegador guarda a imagem antiga por um ano" do
+    _(GameData::Pictures.code(100000105)).must_equal 300000105
+    _(GameData::Pictures.code(6089145)).must_equal 6089145
+  end
+end

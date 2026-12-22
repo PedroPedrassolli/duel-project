@@ -1,15 +1,15 @@
 module Catalog
   module PortugueseTerms
-    TERMS = {
-      "Draw Phase" => "Fase de Compra", "Standby Phase" => "Fase de Apoio", "Main Phase" => "Fase Principal",
-      "Battle Phase" => "Fase de Batalha", "End Phase" => "Fase Final", "Draw Phases" => "Fases de Compra",
-      "Standby Phases" => "Fases de Apoio", "o Damage Step" => "a Etapa de Dano", "Damage Step" => "Etapa de Dano",
-      "Life Points" => "Pontos de Vida", "Life points" => "Pontos de Vida"
-    }.freeze
-    ENGLISH = /\b(?:#{TERMS.keys.sort_by { |term| -term.size }.join("|")})\b/
+    TERMS = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/correcoes_do_portugues.yml")).freeze
+    QUOTED = /"[^"]*"/
+    WRONG = /(?<![[:alpha:]])(?:#{Regexp.union(TERMS.keys.sort_by { |term| -term.size }).source})(?![[:alpha:]])/i
 
     module_function
 
-    def call(text) = text&.gsub(ENGLISH, TERMS)
+    def call(text) = text&.gsub(/#{QUOTED}|#{WRONG}/) { |found| found.start_with?('"') ? found : fix(found) }
+
+    def fix(found)
+      TERMS[found] || TERMS.fetch(found.downcase) { return found }.then { |term| found.match?(/\A[[:upper:]]/) ? term.upcase_first : term }
+    end
   end
 end

@@ -14,14 +14,17 @@ describe GameData::Pool do
     _(size.to_i).must_equal GameData::Pool.codes(Rails.root.join("db/seeds/jogo")).size
   end
 
-  it "dá a imagem de cada carta: a do passcode ou a da impressão; carta do anime sem impressão fica sem" do
-    _(GameData::Pool.image_codes(seeds)).must_equal [ 200, 500, 700 ]
+  it "dá o número e o endereço da imagem de cada carta: a da época na pré-errata e a do código dado na do anime" do
+    _(GameData::Pool.pictures(seeds)).must_equal [
+      [ 200_000_110, GameData::Pictures.url("NightAssailant-AST-NA-SP-UE.png") ], [ 200, GameData::Pictures.url(200) ],
+      [ 300_000_900, GameData::Pictures.url(100_000_900) ], [ 500, GameData::Pictures.url(500) ], [ 700, GameData::Pictures.url(700) ]
+    ]
   end
 
   it "dá à carta nova um número de imagem a partir de 1 bilhão, que diz ao site onde ela está" do
     GameData::Pool.stubs(:new_cards).returns([ { "passcode" => 16178681 } ])
 
-    _(GameData::Pool.new_image_codes(seeds)).must_equal [ 1_016_178_681 ]
+    _(GameData::Pool.new_pictures(seeds)).must_equal [ [ 1_016_178_681, GameData::Pictures.url(16178681) ] ]
   end
 
   it "acha a exceção pela chave da carta" do
@@ -31,26 +34,21 @@ describe GameData::Pool do
     _(GameData::Pool.engine_code({ "nome" => "Labyrinth", "numero_interno" => 4 }, exceptions)).must_be_nil
   end
 
-  it "lista as cartas com imagem da Yugipedia: o código da engine, o nome, a página e o texto da época" do
-    _(GameData::Pool.yugipedia_cards(seeds)).must_equal [
-      { code: 110, name: "Night Assailant", source: 1, kind: "epoca", errata: 77, text: "FLIP: Destroy 1 monster." },
-      { code: 900, name: "Clear Wall", source: 3, kind: "yugipedia" }
-    ]
-  end
-
   it "não mostra na carta pré-errata a imagem de hoje, que tem outro texto" do
     exceptions = GameData::Pool.exceptions(seeds)
     card = { "nome" => "Night Assailant", "passcode" => 100 }
 
-    _(GameData::Pool.image_code(card, exceptions)).must_equal 110
+    _(GameData::Pool.image_code(card, exceptions)).must_equal 200_000_110
   end
 
-  it "usa a imagem da tela do jogo na carta do anime e a do código dado na impressão oficial" do
-    exceptions = { [ "Clear Wall", nil, 3 ] => { "codigo" => 900, "motivo" => "anime", "imagem" => "tela" },
-                   [ "Slifer", nil, nil ] => { "codigo" => 10, "motivo" => "sem_passcode", "imagem" => 10 } }
+  it "usa a impressão oficial na carta que tem uma, e deixa sem imagem a que saiu do jogo" do
+    exceptions = { [ "Clear Wall", nil, 3 ] => { "codigo" => 100000164, "motivo" => "anime", "imagem" => 6089145 },
+                   [ "Slifer", nil, nil ] => { "codigo" => 10, "motivo" => "sem_passcode", "imagem" => 10 },
+                   [ "Labyrinth", nil, 4 ] => { "motivo" => "tirar_do_pool", "imagem" => false } }
 
-    _(GameData::Pool.image_code({ "nome" => "Clear Wall", "numero_interno" => 3 }, exceptions)).must_equal 900
+    _(GameData::Pool.image_code({ "nome" => "Clear Wall", "numero_interno" => 3 }, exceptions)).must_equal 6089145
     _(GameData::Pool.image_code({ "nome" => "Slifer" }, exceptions)).must_equal 10
-    _(GameData::Pool.image_code({ "nome" => "Labyrinth", "numero_interno" => 3 }, {})).must_be_nil
+    _(GameData::Pool.image_code({ "nome" => "Labyrinth", "numero_interno" => 4 }, exceptions)).must_be_nil
+    _(GameData::Pool.image_code({ "nome" => "Trap Hole", "passcode" => 200 }, exceptions)).must_equal 200
   end
 end

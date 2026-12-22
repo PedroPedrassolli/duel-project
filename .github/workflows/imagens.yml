@@ -98,14 +98,11 @@ jobs:
           SITE: ${{ steps.projeto.outputs.site }}
           CARTAS: ${{ inputs.cartas }}
         run: |
-          sudo apt-get install -y -q webp > /dev/null
-          if [ "$CARTAS" = novas ]; then
-            (cd backend && bundle exec bin/image-codes --novas) > codes.txt
-            : > yugipedia.txt
-          else
-            (cd backend && bundle exec bin/image-codes) > codes.txt
-            (cd backend && bundle exec bin/image-codes --yugipedia) > yugipedia.txt
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -q webp imagemagick > /dev/null
+          option=()
+          [ "$CARTAS" = novas ] && option=(--novas)
+          (cd backend && bundle exec bin/image-codes "${option[@]}") > cartas.txt
           mkdir -p originais site/cards/p site/cards/m site/cards/g
           published() {
             for size in g m p; do
@@ -114,39 +111,22 @@ jobs:
           }
           image() {
             code=$1
+            url=$2
             published "$code" && return 0
-            sleep 0.25
-            if ! curl -fsS --retry 3 -o "originais/$code.jpg" "https://images.ygoprodeck.com/images/cards/$((code % 1000000000)).jpg"; then
+            sleep "$([[ "$url" == *yugipedia* ]] && echo 4 || echo 0.25)"
+            if ! curl -fsS --retry 3 -A "gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)" -o "originais/$code" "$url"; then
               echo "$code" >> falhas.txt
               return 0
             fi
-            cwebp -quiet -q 75 "originais/$code.jpg" -o "site/cards/g/$code.webp"
-            cwebp -quiet -q 75 -resize 268 0 "originais/$code.jpg" -o "site/cards/m/$code.webp"
-            cwebp -quiet -q 75 -resize 112 0 "originais/$code.jpg" -o "site/cards/p/$code.webp"
+            width=$(identify -format '%w' "originais/$code")
+            for size in g:813 m:268 p:112; do
+              target=${size#*:}
+              cwebp -quiet -q 75 -resize "$((width < target ? width : target))" 0 "originais/$code" -o "site/cards/${size%%:*}/$code.webp"
+            done
           }
           export -f published image
           # shellcheck disable=SC2016
-          xargs -P 4 -I{} bash -c 'image "$1"' _ {} < codes.txt
-
-          while IFS=$'\t' read -r code url crop; do
-            published "$code" && continue
-            sleep 1
-            if ! curl -fsS --retry 3 -A "gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)" \
-              -o "originais/$code.yugipedia" "$url"; then
-              echo "$code" >> falhas.txt
-              continue
-            fi
-            cut=()
-            # shellcheck disable=SC2206
-            [ -n "$crop" ] && cut=(-crop $crop)
-            for size in g:536 m:268 p:112; do
-              width=${size#*:}
-              height=0
-              [ -n "$crop" ] && height=$((width * 614 / 421))
-              cwebp -quiet -q 75 "${cut[@]}" -resize "$width" "$height" "originais/$code.yugipedia" \
-                -o "site/cards/${size%%:*}/$code.webp"
-            done
-          done < yugipedia.txt
+          xargs -P 4 -L 1 bash -c 'image "$1" "$2"' _ < cartas.txt
 
           mkdir -p verso site/verso
           back_published() {
@@ -164,7 +144,7 @@ jobs:
 
           printf '/cards/*\n  Cache-Control: public, max-age=31536000, immutable\n/verso/*\n  Cache-Control: public, max-age=86400\n' > site/_headers
           novas=$(find originais -type f | wc -l)
-          total=$(($(wc -l < codes.txt) + $(wc -l < yugipedia.txt)))
+          total=$(wc -l < cartas.txt)
           echo "::notice title=Imagens::$(find site/cards/g -name '*.webp' | wc -l) de $total cartas; $novas novas; $(du -sh --apparent-size site | cut -f1)"
           if [ -s falhas.txt ]; then
             echo "::warning title=Sem imagem::$(wc -l < falhas.txt) cartas: $(head -n 20 falhas.txt | tr '\n' ' ')"

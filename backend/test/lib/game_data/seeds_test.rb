@@ -92,14 +92,14 @@ describe "dados do jogo de referência" do
     _(monsters.select { |card| card["escala"] }).must_equal pendulums
   end
 
-  it "mostra em toda carta uma imagem com o mesmo texto da descrição" do
+  it "mostra na carta pré-errata uma impressão com o texto da época, e na do anime a imagem de um código" do
     exceptions = load("cobertura.yml")["excecoes"]
     pre_errata = exceptions.select { |item| item["motivo"] == "pre_errata" }
     anime = exceptions.select { |item| item["motivo"] == "anime" }
 
     _(pre_errata.reject { |item| item["imagem"] == "epoca" && item["texto"].present? && item["fonte_texto"].is_a?(Integer) }).must_be_empty
-    _(anime.pluck("imagem").uniq - %w[yugipedia tela]).must_be_empty
-    _(exceptions.select { |item| item["imagem"].is_a?(Integer) }.pluck("motivo").uniq).must_equal [ "sem_passcode" ]
+    _(load("imagens_da_epoca.yml").keys.sort).must_equal pre_errata.pluck("nome").sort
+    _(anime.reject { |item| item["imagem"].is_a?(Integer) }).must_be_empty
   end
 
   it "guarda a fonte e o preço de todo pacote" do

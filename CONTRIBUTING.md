@@ -176,7 +176,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   CI de push e de pull request. Nunca cite o marcador em commits nem no corpo do PR.
 - **Merge pelo `GITHUB_TOKEN` não dispara workflows**: por isso o `auto-merge.yml` move o
   card do Jira sozinho. O `workflow_dispatch` é a exceção, e a fila do Dependabot usa isso: ela
-  dispara a CI na branch, e o último job da CI chama o auto-merge.
+  dispara a CI na branch, e o último job da CI chama o auto-merge. No
+  PR também aparece uma CI "esperando aprovação", do commit do robô: pode ignorar.
 - Workflows disparados por `workflow_run` ou `status` só usam a versão que está na `main`.
 - **Workflows conferidos pela CI** com o actionlint e o zizmor (segurança). Localmente:
   `pipx run zizmor==1.32.0 --offline --min-severity medium .github/workflows`. Todo

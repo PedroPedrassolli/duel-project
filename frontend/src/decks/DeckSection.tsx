@@ -21,6 +21,7 @@ type SectionProps = {
   language: Language;
   selected: number;
   onSelect: (cardId: number) => void;
+  editable?: boolean;
 };
 
 export function DeckSection(props: SectionProps) {
@@ -35,10 +36,10 @@ export function DeckSection(props: SectionProps) {
     section === "main" ? typeGroups(list, cards) : extraGroups(list, cards);
   return (
     <div className="deck-section">
-      {sectionFull(rows, section) && (
+      {props.editable && sectionFull(rows, section) && (
         <p className="hint">{title} cheio: tire uma carta para pôr outra.</p>
       )}
-      {section === "main" && list.length === 0 && (
+      {props.editable && section === "main" && list.length === 0 && (
         <p className="muted">Nenhuma carta no Main Deck ainda: ponha as do baú.</p>
       )}
       {groups.map((group) => (
@@ -89,7 +90,7 @@ function DeckCard({ row, ...props }: SectionProps & { row: DeckRow }) {
   return (
     <li
       className="deck-card"
-      draggable
+      draggable={props.editable}
       onDragStart={(event) => dragRow(event, row.card_id, row.section)}
     >
       {card ? (

@@ -33,6 +33,44 @@
   margin-top: 0;
 }
 
+.build-notes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.6rem 0.75rem 0.6rem 1.75rem;
+  border: 1px solid #f0c674;
+  border-radius: var(--radius);
+  color: #f0c674;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.built-deck {
+  display: grid;
+  gap: 1rem;
+
+  > p {
+    margin: 0;
+  }
+}
+
+.deck-page > .build-notes {
+  margin-bottom: 1rem;
+}
+
+.card-picker {
+  display: grid;
+  gap: 0.75rem;
+
+  > p {
+    margin: 0;
+  }
+}
+
+.duel-dialog .build-actions > button {
+  text-align: center;
+}
+
 .chest-new {
   display: flex;
   flex-wrap: wrap;
@@ -125,6 +163,10 @@
   > button {
     min-height: 2.75rem;
     padding-inline: 0.5rem;
+  }
+
+  > .undo {
+    grid-column: 1 / -1;
   }
 
   @media (width >= 60rem) {
@@ -605,17 +647,15 @@
     min-height: 2.75rem;
   }
 
-  > .cta {
+  > .cta,
+  > :first-child {
     grid-column: 1 / -1;
   }
 
   @media (width >= 48rem) {
     display: flex;
+    flex-wrap: wrap;
     width: auto;
-
-    > .cta {
-      grid-column: auto;
-    }
   }
 }
 

@@ -98,7 +98,14 @@ jobs:
         run: bin/bundler-audit
 
       - name: Testes (cobertura mínima de 100%)
-        run: bin/rails test
+        run: |
+          set -o pipefail
+          if ! bin/rails test 2>&1 | tee testes.log; then
+            erros=$(grep -E -A 12 '^(Failure|Error):|below the expected' testes.log | head -n 60)
+            erros="${erros//'%'/'%25'}"
+            echo "::error title=bin/rails test::${erros//$'\n'/'%0A'}"
+            exit 1
+          fi
 
   e2e-full:
     name: Duelo de ponta a ponta

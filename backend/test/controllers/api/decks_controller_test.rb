@@ -184,6 +184,26 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
     _(user.decks.count).must_equal 1
   end
 
+  it "monta um deck em volta de uma carta, sem criar nada" do
+    post build_api_decks_path, params: { cards: [ row("Armed Ninja") ] }, as: :json
+
+    assert_response :success
+    _(data.keys).must_equal %w[cards matching weak stuck missing]
+    _(data["cards"].sum { |card| card["quantity"] }).must_equal 40
+    _(data["cards"].first).must_equal row("Armed Ninja").stringify_keys
+    _(user.decks.count).must_equal 1
+  end
+
+  it "sem carta escolhida, ou com carta que o jogador não tem, diz o que fazer" do
+    Card.create!(engine_code: 1, name: "Sangan", card_type: "Monster", source_revision: 1)
+    { [] => "Escolha uma carta para montar o deck em volta dela.", [ row("Sangan") ] => "Escolha cartas que você tem." }.each do |cards, message|
+      post build_api_decks_path, params: { cards: }, as: :json
+
+      assert_response :unprocessable_content
+      _(response.parsed_body["error"]["message"]).must_equal message
+    end
+  end
+
   it "para em 50 decks por conta" do
     Deck.insert_all!(49.times.map { |n| { user_id: user.id, name: "Deck #{n}" } })
     post api_decks_path, params: { name: "Mais um", cards: [] }, as: :json

@@ -37,6 +37,12 @@ class Api::DecksController < Api::BaseController
     render json: { data: { valid: validator.valid?, errors: validator.errors } }
   end
 
+  def build
+    render json: { data: Decks::AutoBuild.new(current_user, Decks::Editor.merge(card_params.to_a)).call }
+  rescue Decks::AutoBuild::Refused => error
+    render_error(:unprocessable_content, error.message)
+  end
+
   def import
     import = Decks::Import.new(current_user, params.permit(:name, :kind, :content))
     if import.save

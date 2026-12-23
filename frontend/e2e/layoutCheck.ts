@@ -44,6 +44,13 @@ export function reportButtonProblems(page: Page) {
     if (!document.elementFromPoint(...middle)?.closest(".report-button")) return found;
     scrollTo(0, document.documentElement.scrollHeight);
     const targets = "a[href], button, input, select, textarea, summary, img, [tabindex='0']";
+    const hiddenByScroll = (element: Element) => {
+      for (let box = element.parentElement; box; box = box.parentElement) {
+        const scrolls = getComputedStyle(box).overflowY !== "visible";
+        if (scrolls && box.getBoundingClientRect().bottom <= report.top) return true;
+      }
+      return false;
+    };
     for (const element of document.querySelectorAll(targets)) {
       if (
         element.closest(".report-button") ||
@@ -58,7 +65,8 @@ export function reportButtonProblems(page: Page) {
         box.right > report.left &&
         box.top < report.bottom &&
         box.bottom > report.top;
-      if (covered) found.push(`botão de report em cima de: ${element.outerHTML.slice(0, 60)}`);
+      if (covered && !hiddenByScroll(element))
+        found.push(`botão de report em cima de: ${element.outerHTML.slice(0, 60)}`);
     }
     const footer = document.querySelector(".site-footer")?.getBoundingClientRect();
     if (footer && footer.bottom > report.top) found.push("rodapé embaixo do botão de report");

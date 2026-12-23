@@ -18,6 +18,8 @@ module Decks
       named(one, other) + family(one, other) + same_deck(one, other) + kind(one, other) + summon(one, other) + summon(other, one)
     end
 
+    def related?(seed, other) = (named(seed, other) + family(seed, other)).positive? || seed.asks_for?(other)
+
     private
 
     def named(one, other) = one.names?(other) || other.names?(one) ? NAMED : 0

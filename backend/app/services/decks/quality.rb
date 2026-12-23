@@ -23,7 +23,13 @@ module Decks
       points = card.card_type == "Monster" && !card.monster_types.include?("Effect") ? 0 : effect(text)
       return points + (points.zero? ? -1 : 0) unless card.card_type == "Monster"
 
-      points + ((card.attack.to_i - 1000) / 400.0)
+      points + body(card)
+    end
+
+    def body(card)
+      return (card.attack.to_i - 1000) / 400.0 if easy_to_summon?(card)
+
+      ((card.attack.to_i - 2000) / 800.0).clamp(-2, 1) - (card.level > 6 ? 3 : 1)
     end
 
     def effect(text) = (HELPFUL.sum { |pattern, value| text.match?(pattern) ? value : 0 } + WEAK.sum { |pattern, value| text.match?(pattern) ? value : 0 }).clamp(-3, 4)

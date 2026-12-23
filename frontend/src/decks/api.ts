@@ -43,8 +43,15 @@ export function useDeck(id: number) {
 
 export type CreatedDeck = { data: Deck; meta?: { warnings: string[] } };
 
-export const createDeck = () =>
-  request<CreatedDeck>("POST", "/api/decks", { name: "Deck novo", cards: [] });
+export type BuiltDeck = { cards: DeckRow[]; warning?: string };
+
+export const completeDeck = async (cards: DeckRow[]) =>
+  (await request<{ data: BuiltDeck }>("POST", "/api/decks/build", { cards })).data;
+
+export const saveNewDeck = (name: string, cards: DeckRow[]) =>
+  request<CreatedDeck>("POST", "/api/decks", { name, cards });
+
+export const createDeck = () => saveNewDeck("Deck novo", []);
 
 export const importDeckList = (kind: string, content: string) =>
   request<CreatedDeck>("POST", "/api/decks/import", { name: "", kind, content });

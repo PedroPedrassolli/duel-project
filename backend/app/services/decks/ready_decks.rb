@@ -9,18 +9,24 @@ module Decks
     def self.official = @official ||= YAML.safe_load_file(FILE).pluck("cartas").freeze
 
     def initialize(decks)
-      @size = decks.size
+      @decks = decks
       @using = Hash.new { |hash, name| hash[name] = [] }
       decks.each_with_index { |names, index| names.each { |name| @using[name] << index } }
     end
 
-    def share(name) = decks_with(name).size / @size.to_f
+    def share(name) = decks_with(name).size / @decks.size.to_f
 
     def closeness(name, other)
       mine, theirs = decks_with(name), decks_with(other)
       return 0 if mine.empty? || theirs.empty?
 
       (mine & theirs).size / Math.sqrt(mine.size * theirs.size)
+    end
+
+    def best_for(names, among:)
+      candidates = names.flat_map { |name| decks_with(name) }.uniq
+      candidates = @decks.each_index.to_a if candidates.empty?
+      @decks[candidates.max_by { |index| [ @decks[index].sum { |name| among.fetch(name, 0) }, -index ] }]
     end
 
     private

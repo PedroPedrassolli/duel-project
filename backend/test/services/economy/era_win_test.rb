@@ -25,6 +25,7 @@ class Economy::EraWinTest < ActiveSupport::TestCase
     assert_not win({ "arcv" => 1 }).newer_rival?
     assert_not win(character: nil).newer_rival?
     assert_not win(character: nil).fits?("contra_era" => "gx")
+    assert_not win(character: nil).fits?("contra" => "yugi")
   end
 
   it "lê o deck da partida, contando as cópias, e o deck sem carta conhecida é do começo" do
@@ -38,5 +39,12 @@ class Economy::EraWinTest < ActiveSupport::TestCase
     assert_equal [ "zexal", true ], [ mixed.deck_era, mixed.newer_rival? ]
     match.players.find_by!(team: 0).destroy!
     assert_equal "gx", copies.call({}).deck_era
+  end
+
+  it "no duelo entre jogadores, sem personagem, nenhum rival é mais novo" do
+    match = Match.create!(mode: "1x1", banlist: false, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current, turn: 4)
+    match.players.create!(team: 1, seat: 1, deck: {})
+
+    assert_not Economy::EraWin.of(match.players.create!(team: 0, seat: 0, deck: {})).newer_rival?
   end
 end

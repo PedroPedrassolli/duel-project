@@ -339,11 +339,16 @@ test("com as novas eras, o Extra separa Fusão, Sincro e Xyz; sem elas, fica num
     new Map(
       ["Fusion", "Synchro", "Xyz"].map((type, index) => [index + 1, extra(index + 1, type, era)]),
     );
-  const titles = (cards: Map<number, CardSummary>) =>
-    extraGroups(rows, cards).map((group) => group.title);
+  const groups = (cards: Map<number, CardSummary>, list = rows) =>
+    extraGroups(list, cards).map((group) => [group.title, group.rows.map((row) => row.card_id)]);
 
-  assert.deepEqual(titles(deck("zexal")), ["Fusão", "Sincro", "Xyz"]);
-  assert.deepEqual(titles(deck()), ["Extra"]);
+  assert.deepEqual(groups(deck("zexal")), [
+    ["Fusão", [1]],
+    ["Sincro", [2]],
+    ["Xyz", [3]],
+  ]);
+  assert.deepEqual(groups(deck("zexal"), rows.slice(1, 2)), [["Sincro", [2]]]);
+  assert.deepEqual(groups(deck()), [["Extra", [1, 2, 3]]]);
   assert.equal(goesToExtra(extra(3, "Xyz")), true);
 });
 

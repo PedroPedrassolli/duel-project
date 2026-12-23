@@ -26,14 +26,33 @@ describe GameData::Portuguese do
     _(GameData::Portuguese.new([ 73915051, 29843091 ], texts:).missing_tokens).must_equal [ 29843092 ]
   end
 
-  it "todo pedido de escolha que os scripts usam tem texto na mesa" do
-    folder = GameData::Portuguese::FOLDER
-    hints = folder.join("constant.lua").read.scan(/^(HINTMSG_\w+)\s*=\s*(\d+)/).to_h
-    scripts = codes.filter_map { |code| GameData::Portuguese::SCRIPTS.map { |name| folder.join(name, "c#{code}.lua") }.find(&:exist?) }
-    used = scripts.flat_map { |file| file.read.scan(/HINTMSG_\w+/) }.uniq
-    shown = Rails.root.join("../frontend/src/duel/hints.ts").read.scan(/^\s+(\d+):/).flatten
+  it "acha a ficha pelo número da carta mais um, que é como o script escreve" do
+    texts = Object.new
+    texts.define_singleton_method(:token) { |_code| nil }
 
-    _(used.size).must_be :>, 30
-    _(used.reject { |name| shown.include?(hints.fetch(name)) }).must_be_empty
+    _(GameData::Portuguese.new([ 15590355 ], texts:).missing_tokens).must_equal [ 15590356 ]
+  end
+
+  describe "o que a mesa pergunta pela regra, e não pela carta" do
+    let(:folder) { GameData::Portuguese::FOLDER }
+    let(:scripts) do
+      codes.filter_map { |code| GameData::Portuguese::SCRIPTS.map { |name| folder.join(name, "c#{code}.lua") }.find(&:exist?)&.read }
+    end
+    let(:shown) { Rails.root.join("../frontend/src/duel/hints.ts").read.scan(/^\s+(\d+):/).flatten }
+
+    it "todo pedido de escolha que os scripts usam tem texto na mesa" do
+      hints = folder.join("constant.lua").read.scan(/^(HINTMSG_\w+)\s*=\s*(\d+)/).to_h
+      used = scripts.flat_map { |script| script.scan(/HINTMSG_\w+/) }.uniq
+
+      _(used.size).must_be :>, 30
+      _(used.reject { |name| shown.include?(hints.fetch(name)) }).must_be_empty
+    end
+
+    it "toda frase que o script pede pelo número tem português" do
+      used = scripts.flat_map { |script| script.scan(/(?:SetDescription\(|YesNo\([^\n]*,)(\d{2,4})\)/) }.flatten.uniq
+
+      _(used.size).must_be :>, 30
+      _(used - shown - Duel::LastingEffects::TEXTS.keys.map(&:to_s)).must_be_empty
+    end
   end
 end

@@ -35,6 +35,7 @@ class Economy::EraChallengesTest < ActiveSupport::TestCase
     assert_equal [ 207, 210 ], done(character: "yuya", extra: [])
     assert_equal [ 208, 211 ], done(main: [ pendulum ], turns: 3)
     assert_equal [ 211 ], done(main: [ pendulum, card("arcv", type: "Spell", kinds: []) ], turns: 4)
+    assert_empty done(main: [ pendulum, card("arcv") ], turns: 4)
     assert_equal [ 212 ], done(character: "leo_akaba", main: [ card("arcv") ])
     assert_empty done(main: [ card("gx", type: "Spell") ])
     assert_equal [ 209 ], done(main: Card::ERAS.flat_map { |era| [ card(era) ] * 10 })

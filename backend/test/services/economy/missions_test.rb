@@ -161,5 +161,15 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       assert_empty beat("yugi", codes: [ 92 ], turn: 6).pluck(:name) & [ "Varrida" ]
       assert_includes beat("yugi", codes: [ 92 ], turn: 5), { name: "Varrida", card: nil, packs: [ "Lendas de Volta" ] }
     end
+
+    it "a de qualquer época sorteia entre as Super raras de todas as épocas novas" do
+      open_eras
+      codes = Card::ERAS.each_with_index.map { |era, index| Card.create!(engine_code: 95 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
+      prize = Card.create!(engine_code: 99, name: "Utopia", source_revision: 1, era: "zexal", upcoming: true)
+      new_card.pack_cards.sole.pack.pack_cards.create!(card: prize, rarity: "super_rare")
+
+      assert_empty beat("yugi", codes: codes * 4).pluck(:name) & [ "De ponta a ponta" ]
+      assert_includes beat("yugi", codes: codes * 5), { name: "De ponta a ponta", card: "Utopia", packs: [] }
+    end
   end
 end

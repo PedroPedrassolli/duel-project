@@ -48,6 +48,7 @@ class Duel::PendulumTest < ActiveSupport::TestCase
   it "a carta Pêndulo destruída no campo vai para o Extra com a face para cima, e os dois lados veem" do
     puzzle = DuelPuzzle.new([ [ 0, STARGAZER, MZONE, 0, DuelPuzzle::FACE_UP_ATTACK ], [ 0, RAIGEKI, HAND, 0, DOWN ], [ 1, STARGAZER, MZONE, 0, DuelPuzzle::FACE_UP_ATTACK ] ], pendulum: true).start
     idle, index = idle_with(RAIGEKI, :activatable, puzzle)
+    assert_nil Duel::View.new(puzzle, 0).sides.first[:monsters].first[:scale]
     puzzle.choose(idle, command: "activate", index:)
     puzzle.next_prompt
 

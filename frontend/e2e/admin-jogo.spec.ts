@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, mockSession, apiError } from "./support.ts";
+import { expectAccessible, mockCatalog, mockSession, apiError } from "./support.ts";
 
 const SWITCH = { enabled: true, message: "" };
 const WEIGHTS = { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 };
@@ -147,6 +147,28 @@ test("desligar a loja manda o interruptor com a mensagem", async ({ page }) => {
     "href",
     /banlist\.yml$/,
   );
+});
+
+test("a banlist mostra as cartas em português, em ordem alfabética", async ({ page }) => {
+  await mockSession(page, { loggedIn: true, admin: true });
+  await mockSettings(page, () => ({}));
+  await mockCatalog(page, {
+    cards: [
+      { id: 1, name: "Magician of Faith", name_pt: "Mágico da Fé", banlist: "forbidden" },
+      { id: 2, name: "Pot of Greed", name_pt: "Pote da Ganância", banlist: "forbidden" },
+      { id: 3, name: "Witch of the Black Forest", name_pt: "Bruxa", banlist: "forbidden" },
+      { id: 4, name: "Kuriboh", name_pt: "Kuriboh" },
+    ],
+  });
+  await page.goto("/admin/jogo");
+
+  const banlist = page.getByRole("region", { name: "Banlist" });
+  await banlist.getByText("Proibidas (3)").click();
+  await expect(banlist.locator("details[open]").getByRole("listitem")).toHaveText([
+    "Bruxa",
+    "Mágico da Fé",
+    "Pote da Ganância",
+  ]);
 });
 
 test("a chave das novas eras tem três posições, nasce desligada e manda a escolhida e o prêmio por época", async ({

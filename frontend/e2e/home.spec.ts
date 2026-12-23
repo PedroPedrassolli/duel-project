@@ -327,6 +327,28 @@ test("com um duelo aberto, o início leva de volta à mesa (sem repetir o aviso 
     "/duelo/5",
   );
   await expect(page.getByRole("link", { name: "Voltar para a mesa" })).toHaveCount(1);
+
+  const text = main.getByText("O computador espera: esse duelo não tem limite de tempo.");
+  const above = await text.boundingBox();
+  const button = await main.getByRole("link", { name: "Voltar para a mesa" }).boundingBox();
+  expect(above && button && button.y - (above.y + above.height) >= 12).toBe(true);
+
+  await mockSession(page, { loggedIn: true, duel: { match_id: 5, room_code: "ABC234" } });
+  await page.reload();
+  await expect(main.getByText(/Se a sala tem limite de tempo, ele continua/)).toBeVisible();
+});
+
+test("no computador, a coluna da direita termina na mesma linha do destaque", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockHomeApi(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Duelar contra Syrus" })).toBeVisible();
+
+  const [hero, last] = await Promise.all(
+    [".home-hero", ".home-stat:last-child"].map((part) => page.locator(part).boundingBox()),
+  );
+  expect(hero && last && Math.abs(hero.y + hero.height - last.y - last.height) < 1).toBe(true);
 });
 
 test("o início passa no axe sem violações, com e sem conta", async ({ page }) => {

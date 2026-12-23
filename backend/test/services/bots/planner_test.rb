@@ -3,6 +3,7 @@ require "test_helper"
 class Bots::PlannerTest < ActiveSupport::TestCase
   GEMINI_ELF = 69_140_098
   DARK_CORE = 70_231_910
+  MIRROR_FORCE = 44_095_762
   MONSTERS = Duel::Query::MONSTERS
 
   let(:decks) { [ { main: [ GEMINI_ELF, DARK_CORE ] * 20, extra: [] }, { main: [ GEMINI_ELF ] * 40, extra: [] } ] }
@@ -36,6 +37,18 @@ class Bots::PlannerTest < ActiveSupport::TestCase
     planner.stubs(:normal_summon).raises("a invocação vem do ensaio, não da regra de hoje")
 
     assert_equal [ GEMINI_ELF ], first_turn(planner)
+  end
+
+  describe "quando o ensaio não acha jogada melhor" do
+    let(:decks) { [ { main: [ GEMINI_ELF, MIRROR_FORCE ] * 20, extra: [] }, { main: [ GEMINI_ELF ] * 40, extra: [] } ] }
+
+    it "invoca, baixa a armadilha e encerra o turno" do
+      planner = Bots::Planner.new(session:, **options)
+      planner.stubs(:rehearse).returns([])
+
+      assert_equal [ GEMINI_ELF ], first_turn(planner)
+      assert_equal [ MIRROR_FORCE ], session.with_engine { |engine| engine.query_location(0, Duel::Query::SPELLS).compact.pluck(:code) }.uniq
+    end
   end
 
   def idle(code, **view) = { turn: 1, turn_team: 0, phase: "main1", prompt: { type: :select_idlecmd, summonable: [ { code:, controller: 0 } ] }, **view }

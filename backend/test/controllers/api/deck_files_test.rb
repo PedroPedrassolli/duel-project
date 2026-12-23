@@ -29,6 +29,15 @@ class Api::DeckFilesTest < ActionDispatch::IntegrationTest
     _(data["valid"]).must_equal false
   end
 
+  it "importa a carta pelo código impresso e pelo da engine, que mudam em algumas" do
+    ninja = card("Armed Ninja").tap { |row| row.update!(engine_code: 511_000_000) }
+    import "#main\n#{ninja.passcode}\n#{ninja.engine_code}\n", kind: "ydk"
+
+    assert_response :created
+    _(rows(user.decks.find(data["id"]))).must_equal [ [ "Armed Ninja", "main", 2, false ] ]
+    _(response.parsed_body["meta"]["warnings"]).must_be_empty
+  end
+
   it "importa texto com nome em português ou inglês, sem diferenciar maiúsculas" do
     card("Armed Ninja").update!(name_pt: "Ninja Armado")
     import "Main Deck\n2 NINJA ARMADO\n1 d.d. assailant (Destiny)\nSó texto\n1 Carta Inventada\nSide Deck\n1 Millennium Shield\n", kind: "text", name: ""

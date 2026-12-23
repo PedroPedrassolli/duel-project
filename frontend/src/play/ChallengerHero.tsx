@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { CardImage } from "../catalog/CardImage.tsx";
 import type { CardSummary } from "../catalog/api.ts";
 import { eraName } from "../eras/eras.ts";
+import { formatNumber } from "../format.ts";
 import { nextCharacter, rematchCharacter, type Character } from "../characters/api.ts";
 
 export function ChallengerHero({
@@ -65,7 +66,8 @@ export function ChallengerHero({
               <span className="hero-kicker">Você venceu todos os personagens</span>
             </h2>
             <p className="muted">
-              Que tal uma revanche contra {rival.name}? Toda vitória: +{rival.bonus} DP.
+              Que tal uma revanche contra {rival.name}? Toda vitória: +{formatNumber(rival.bonus)}{" "}
+              DP.
             </p>
           </>
         )}

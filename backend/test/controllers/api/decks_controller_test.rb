@@ -10,6 +10,14 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
   def row(name, section = "main", quantity = 1, destiny: false) = { card_id: card(name).id, section:, quantity:, destiny: }
   def data = response.parsed_body["data"]
 
+  def valid_everywhere
+    cards = starter.deck_cards.map { |row| row.slice(:card_id, :section, :quantity, :destiny) }
+    [ -> { get api_decks_path }, -> { get api_deck_path(starter) }, -> { post validate_api_decks_path, params: { cards: }, as: :json } ].map do |ask|
+      ask.call
+      [ data ].flatten.first["valid"]
+    end
+  end
+
   before do
     load_starter_deck_cards
     Decks::StarterDeck.give_to(user)
@@ -41,6 +49,20 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
                            "last_used_at" => nil, "counts" => { "main" => 0, "extra" => 0 }, "valid" => false,
                            "cover" => [], "sleeve" => "original" } ]
     _(data.first["cover"].size).must_equal 3
+  end
+
+  it "com as novas eras só para admins, o deck com carta nova vale na lista e no editor do admin, e só dele" do
+    GameSetting.create!(key: "new_eras", value: { access: "admins" })
+    starter.deck_cards.first.card.update!(upcoming: true)
+    _(valid_everywhere).must_equal [ false, false, false ]
+    user.update!(role: "admin")
+    _(valid_everywhere).must_equal [ true, true, true ]
+  end
+
+  it "a banlist vale na lista, no editor e na conferência sem salvar" do
+    _(valid_everywhere).must_equal [ true, true, true ]
+    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).entries.create!(card: starter.deck_cards.first.card, status: "forbidden")
+    _(valid_everywhere).must_equal [ false, false, false ]
   end
 
   it "mostra o deck com as cartas, se é válido e os erros" do

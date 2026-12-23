@@ -120,7 +120,7 @@ test("depois de vencer todos, Jogar sugere a revanche que dá mais DP, sem link 
     ...character,
     status: "beaten",
     wins: 3,
-    bonus: 120 * (index + 1),
+    bonus: 1200 * (index + 1),
   }));
   await page.route("**/api/characters", (route) =>
     route.fulfill({ json: { data: { characters: beaten } } }),
@@ -132,7 +132,7 @@ test("depois de vencer todos, Jogar sugere a revanche que dá mais DP, sem link 
   await expect(
     main.getByRole("heading", { name: "Você venceu todos os personagens" }),
   ).toBeVisible();
-  await expect(main.getByText("Toda vitória: +240 DP.")).toBeVisible();
+  await expect(main.getByText("Toda vitória: +2.400 DP.")).toBeVisible();
   await expect(main.getByRole("link", { name: "Revanche contra Syrus" })).toHaveAttribute(
     "href",
     "/personagens?duelar=syrus",

@@ -7,14 +7,15 @@ class Api::PacksControllerTest < ActionDispatch::IntegrationTest
 
   describe "GET /api/packs" do
     it "lista os pacotes na ordem da loja, com quantas cartas têm e sem a regra de liberação" do
+      Pack.create!(name: "Primeiro", position: -1, price: 50, cards_per_pack: 5, source_revision: 1)
       get api_packs_path
 
       assert_response :success
       packs = response.parsed_body["data"]
-      _(packs.pluck("name")).must_equal [ "Pack A", "Pack B", "Flag", "Everything" ]
-      _(packs[1].slice("price", "cards_per_pack", "card_count")).must_equal({ "price" => 100, "cards_per_pack" => 10, "card_count" => 1 })
+      _(packs.pluck("name")).must_equal [ "Primeiro", "Pack A", "Pack B", "Flag", "Everything" ]
+      _(packs[2].slice("price", "cards_per_pack", "card_count")).must_equal({ "price" => 100, "cards_per_pack" => 10, "card_count" => 1 })
       _(packs.map { |pack| pack["card_ids"].size }).must_equal(packs.pluck("card_count"))
-      _(packs[1]["card_ids"]).must_equal PackCard.where(pack_id: packs[1]["id"]).pluck(:card_id)
+      _(packs[2]["card_ids"]).must_equal PackCard.where(pack_id: packs[2]["id"]).pluck(:card_id)
       _(packs.flat_map(&:keys).uniq).wont_include "availability"
       _(response.headers["Cache-Control"]).must_equal "max-age=300, public"
     end

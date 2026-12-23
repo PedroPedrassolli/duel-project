@@ -1,4 +1,4 @@
-import type { TokenRequest } from "ably";
+import type { TokenRequest } from "@ably/pubsub-device";
 import { ApiError, NetworkError, request } from "../api.ts";
 
 export const realtimeToken = async () =>

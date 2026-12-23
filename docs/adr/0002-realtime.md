@@ -1,7 +1,8 @@
 # ADR 0002: tempo real (Ably)
 
 - **Data:** 07/11/2026
-- **Situação:** aceita (GXP-5). O teste ao vivo espera a chave do Ably.
+- **Situação:** aceita (GXP-5). Atualizada em 23/12/2026 (GXP-355): conta por usuário ativo e
+  bibliotecas novas (item 7).
 
 ## Contexto
 
@@ -19,12 +20,13 @@ permite assinar esse canal, e escolheu o Ably (decisão 3).
    imagem por causa de uma chamada HTTP. O servidor se identifica como `duel-project-server`
    (cabeçalho `X-Ably-ClientId`, em base64): sem isso, o Ably recusa publicar no canal
    privado com o erro 40161 ("requer cliente identificado"), como apareceu no primeiro
-   teste ao vivo.
+   teste ao vivo. O endereço leva `clientType=server`: chamada REST que não se declara servidor
+   conta como jogador no limite do mês.
 3. **Token:** o Rails assina um pedido de token (`Realtime::TokenRequest`, conforme a "REST
    API Token Request Spec" do Ably) com permissão só de `subscribe` em
    `private:user:{id}`, `clientId` igual ao id do jogador e validade de 1 hora. O navegador
-   busca o pedido no Rails e troca por um token direto no Ably (o `authCallback` do
-   ably-js). A chave nunca vai para o navegador.
+   busca o pedido no Rails e troca por um token direto no Ably (o `authCallback` da
+   biblioteca). A chave nunca vai para o navegador.
 4. **Sem a chave** (desenvolvimento e CI), os eventos ficam na memória
    (`Realtime::MemoryPublisher`), com o mesmo método `publish(user_id:, event:, data:)`.
    `Realtime::Publisher.current` escolhe pela presença da `ABLY_API_KEY`.
@@ -37,11 +39,21 @@ permite assinar esse canal, e escolheu o Ably (decisão 3).
    da especificação, cada um seguido de `\n`, com a `capability` em JSON sem espaços. O
    servidor mantém uma conexão HTTPS por thread do Puma, aberta uma vez e reaproveitada:
    abrir de novo custa duas idas e voltas até o Ably.
+7. **Conta por usuário ativo no mês (MAU)** (GXP-355). A conta do Ably usa essa cobrança, e ela
+   recusa o pacote `ably` 2.x com o erro 40168: a sala e o duelo caíam na consulta a cada 2 s.
+   O navegador usa agora o `@ably/pubsub-device` 3.x, do mesmo repositório do pacote antigo,
+   pela entrada `/modular`, que só leva o WebSocket e o `fetch`. O cliente nasce com
+   `createClient()` e leva o `clientId` do jogador, que o Ably exige de todo aparelho. O pacote
+   irmão, `@ably/pubsub-server`, não entra: o Rails publica por REST. O teste de tela
+   `realtime.spec.ts` confere a apresentação do navegador e a mudança chegando na sala, e o
+   *Teste do Ably* conecta no Ably de verdade com a mesma biblioteca.
 
 ## Consumo do plano grátis
 
-Limites do Free (página de preços do Ably, conferida em 07/11/2026): 6 milhões de mensagens
-por mês, 200 conexões e 200 canais ao mesmo tempo, 500 mensagens por segundo.
+Limites do Free ([página do plano](https://ably.com/docs/platform/pricing/free), conferida em
+23/12/2026): 500 jogadores ativos e 6 milhões de mensagens por mês, 500 conexões e 500 canais ao
+mesmo tempo, sem cartão. Passou de 500 jogadores, a conta não é cobrada nem cortada: os outros
+limites diminuem por um tempo. Passou das mensagens, caem para 1.600 por hora até o mês virar.
 
 - Cada evento conta 2 mensagens: a publicada e a entregue a quem assina (cada canal privado
   tem um assinante só).
@@ -50,10 +62,11 @@ por mês, 200 conexões e 200 canais ao mesmo tempo, 500 mensagens por segundo.
   jogador por ação, são 120 × 2 jogadores × 2 = **480 mensagens por duelo 1x1** (o dobro no
   Tag, com 4 jogadores).
 - 6 milhões ÷ 480 dá uns **12.500 duelos 1x1 por mês** (cerca de 400 por dia). Antes disso
-  aparece o limite de **200 conexões**: 200 jogadores conectados ao mesmo tempo, ou 100
-  duelos 1x1 simultâneos. Por isso o front só conecta na fila, na sala ou no duelo, e fecha
+  aparecem os **500 jogadores ativos por mês** e as **500 conexões**: 500 jogadores conectados
+  ao mesmo tempo, ou 250 duelos 1x1 simultâneos. Por isso o front só conecta na fila, na sala ou no duelo, e fecha
   depois de 2 minutos com a aba oculta (escopo, 5.5).
-- O workflow *Teste do Ably* gasta 3 mensagens por rodada.
+- O workflow *Teste do Ably* gasta 4 mensagens por rodada e usa sempre os mesmos 2 usuários de
+  teste, para não gastar o limite de jogadores.
 
 ## Consequências
 

@@ -254,7 +254,7 @@ React (Caddy)  ──HTTP /api──▶ Rails 8 API (mesmo serviço no Cloud Run
 - Um canal por jogador: `private:user:{id}`. O token do Ably, emitido pelo Rails, só permite assinar esse canal.
 - Eventos: `room.updated`, `room.kicked`, `room.closed` e `match.started` (sala); `duel.updated` (o estado inteiro da partida para aquele jogador, com o `seq`, a pergunta e os prazos; no fim, o resultado e os bônus) e `duel.emote` (frase da mesa).
 - Cada evento traz o estado inteiro: o front troca o cache da partida pelo que chegou, sem buraco de `seq` para recuperar.
-- O cliente só abre a conexão dentro de sala ou duelo, e fecha depois de 2 min com a aba oculta (o plano grátis do Ably tem 200 conexões ao mesmo tempo). Sem o tempo real, a tela consulta a API a cada 2 s.
+- O cliente só abre a conexão dentro de sala ou duelo, e fecha depois de 2 min com a aba oculta (o plano grátis do Ably tem 500 conexões ao mesmo tempo). Sem o tempo real, a tela consulta a API a cada 2 s.
 
 ### 5.6 API (REST JSON, prefixo `/api`)
 - **Contas:** `session`, `registrations`, `email_verification`, `password`, `me` (`export`, `profile`, `avatar`, `dp` e a exclusão da conta).
@@ -283,7 +283,7 @@ React (Caddy)  ──HTTP /api──▶ Rails 8 API (mesmo serviço no Cloud Run
 | --- | --- | --- |
 | Google Cloud Run | Front + API no mesmo serviço, em São Paulo (`southamerica-east1`) | Teste grátis de 90 dias, até 18/03/2027; sem upgrade, não cobra ([CLOUD_RUN.md](CLOUD_RUN.md)) |
 | Supabase Free | Postgres, em São Paulo (`sa-east-1`) | 500 MB de banco, 5 GB de saída; pausa após 7 dias sem uso (o `uptime.yml` chama `/up/db`); **sem backup** |
-| Ably Free | Realtime | 6 M mensagens/mês, 200 conexões, 200 canais, 500 msg/s, 64 KiB por mensagem |
+| Ably Free | Realtime | 500 jogadores ativos/mês, 6 M mensagens/mês, 500 conexões, 500 canais, 64 KiB por mensagem |
 | Cloudflare Pages | Imagens das cartas | 20 mil arquivos; banda sem limite |
 | GitHub Actions (artefatos) | Backup | 30 dias de retenção; grátis em repo público |
 | Brevo Free | E-mail | 300 por dia; sem domínio próprio, o remetente não é autenticado e parte das mensagens pode cair no spam |

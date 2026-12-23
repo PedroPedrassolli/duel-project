@@ -27,11 +27,11 @@ class Realtime::AblyPublisherTest < ActiveSupport::TestCase
   after { Thread.current[Realtime::AblyPublisher::CONNECTION] = nil }
 
   describe "#publish" do
-    it "manda um POST no canal do jogador, com a chave em Basic auth" do
+    it "manda um POST no canal do jogador, com a chave em Basic auth, e diz que é o servidor para não contar como jogador (GXP-355)" do
       sent = answer_with(Net::HTTPCreated.new("1.1", "201", "Created"))
       subject.publish(user_id: 7, event: "duel.delta", data: { seq: 3 })
       request = sent.first
-      assert_equal [ "/channels/private%3Auser%3A7/messages", "Basic #{Base64.strict_encode64("app.chave:segredo")}" ],
+      assert_equal [ "/channels/private%3Auser%3A7/messages?clientType=server", "Basic #{Base64.strict_encode64("app.chave:segredo")}" ],
                    [ request.path, request["Authorization"] ]
     end
 

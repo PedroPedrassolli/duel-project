@@ -27,18 +27,28 @@ jobs:
           working-directory: backend
           bundler-cache: true
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: npm ci
+        working-directory: frontend
+        run: npm ci
+
       - name: Conferir o token e os canais
         run: |
           if [ -z "$ABLY_API_KEY" ]; then
             echo "::error::Falta o secret ABLY_API_KEY (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-          me="gxp-teste-$RANDOM"
-          other="gxp-teste-$RANDOM"
+          me="gxp-teste-1"
+          other="gxp-teste-2"
 
-          USER_ID="$me" bin/rails runner \
-            'puts JSON.generate(Realtime::TokenRequest.new(ENV.fetch("ABLY_API_KEY")).for_user(ENV.fetch("USER_ID")))' \
-            > token-request.json
+          USER_ID="$me" bin/rails runner '
+            requests = Realtime::TokenRequest.new(ENV.fetch("ABLY_API_KEY"))
+            %w[token-request.json browser.json].each { |file| File.write(file, JSON.generate(requests.for_user(ENV.fetch("USER_ID")))) }'
           curl --silent --show-error --max-time 15 -X POST -H "Content-Type: application/json" \
             --data @token-request.json "$ABLY_HOST/keys/$(jq -r .keyName token-request.json)/requestToken" > token.json
           token=$(jq -r '.token // empty' token.json)
@@ -60,13 +70,21 @@ jobs:
           }
           listen "$me" mine.txt &
           listen "$other" other.txt &
-          sleep 3
+          node ../frontend/scripts/ably-check.ts browser.json "$me" > browser.txt 2>&1 &
+          for _ in $(seq 1 15); do
+            grep -qE "conectado|recusado" browser.txt && break
+            sleep 1
+          done
           ME="$me" OTHER="$other" bin/rails runner '
             publisher = Realtime::AblyPublisher.new(ENV.fetch("ABLY_API_KEY"))
             publisher.publish(user_id: ENV.fetch("ME"), event: "teste", data: "para-o-jogador")
             publisher.publish(user_id: ENV.fetch("OTHER"), event: "teste", data: "para-outro")'
           wait
 
+          if ! grep -q "chegou: teste para-o-jogador" browser.txt; then
+            echo "::error title=Biblioteca do navegador::$(tr -s '\n' ' ' < browser.txt | head -c 600)"
+            exit 1
+          fi
           if ! grep -q "para-o-jogador" mine.txt; then
             echo "::error title=Canal do jogador::o evento não chegou. Resposta: $(head -c 300 mine.txt)"
             exit 1
@@ -76,4 +94,4 @@ jobs:
             exit 1
           fi
           echo "::notice title=Canal de outro jogador::nada entregue. Resposta do Ably: $(grep -v '^:keepalive' other.txt | tr -s '\n' ' ' | head -c 300)"
-          echo "::notice title=Ably::o evento chegou só no canal certo (3 mensagens do plano)."
+          echo "::notice title=Ably::o evento chegou só no canal certo, também pela biblioteca do navegador (4 mensagens e 2 usuários do plano)."

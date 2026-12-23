@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BaseRealtime, FetchRequest, WebSocketTransport } from "ably/modular";
-import type { TokenRequest } from "ably";
+import {
+  createClient,
+  FetchRequest,
+  WebSocketTransport,
+  type PubSubClient,
+} from "@ably/pubsub-device/modular";
+import type { TokenRequest } from "@ably/pubsub-device";
 import { noteRealtime, noteRealtimeIssue } from "../report/journal.ts";
 import { realtimeToken, tokenWorthRetrying } from "./api.ts";
 
@@ -23,7 +28,7 @@ export function useRealtime(
 
   useEffect(() => {
     if (userId === undefined) return;
-    let client: BaseRealtime | undefined;
+    let client: PubSubClient | undefined;
     let hiddenTimer: number | undefined;
     let retryTimer: number | undefined;
     let stopped = false;
@@ -45,7 +50,8 @@ export function useRealtime(
     function connect(first: TokenRequest) {
       if (stopped) return;
       let pending: TokenRequest | undefined = first;
-      client = new BaseRealtime({
+      client = createClient({
+        clientId: String(userId),
         authCallback: (_params, callback) => {
           const next = pending ? Promise.resolve(pending) : realtimeToken();
           pending = undefined;

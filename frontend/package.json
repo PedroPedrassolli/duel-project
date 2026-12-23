@@ -20,11 +20,11 @@
     "node": "24.x"
   },
   "dependencies": {
+    "@ably/pubsub-device": "^3.4.1",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/sora": "^5.3.1",
     "@fontsource/marcellus-sc": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
-    "ably": "^2.30.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5",

@@ -107,7 +107,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   publicar (`nitidez.sh`): escolha outra. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e
   `CLOUDFLARE_ACCOUNT_ID`.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o
-  token só assina o canal do jogador e que o evento chega só nele (3 mensagens do plano).
+  token só assina o canal do jogador e que o evento chega só nele, também pela biblioteca que o
+  navegador usa (4 mensagens do plano). Rode depois de atualizar o `@ably/pubsub-device`.
 - **Robôs da noite** (`robos.yml`): de madrugada, 1.000 duelos de robôs com cartas sorteadas de todas
   as épocas, em 4 partes, pela mesma partida que o jogador usa. Trava, resposta recusada ou erro de
   script abre a issue com o rótulo `robos`; a noite seguinte sem erro a fecha. As sementes saem nas

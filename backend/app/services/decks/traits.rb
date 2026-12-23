@@ -55,7 +55,7 @@ module Decks
     def ritual? = type?("Ritual") || card.property == "Ritual"
     def partner?(other) = extra? ? materials.include?(%("#{other.name}")) : ritual? && other.ritual? && (names?(other) || other.names?(self))
     def wins_with?(other) = card.text.to_s.match?(WINS) && mentions?(other)
-    def needs_all? = extra? || (monster? && card.text.to_s.match?(SPECIAL_ONLY))
+    def needs_all? = extra? || type?("Ritual") || (monster? && card.text.to_s.match?(SPECIAL_ONLY))
     def needed
       return materials.scan(QUOTED).flatten if extra?
 

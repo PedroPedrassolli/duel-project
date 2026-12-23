@@ -1,0 +1,121 @@
+require "test_helper"
+
+class Decks::AutoBuildTest < ActiveSupport::TestCase
+  include PoolCards
+
+  STARTER = YAML.safe_load_file(Decks::StarterDeck::FILE).fetch("principal").pluck("passcode").freeze
+  HEROES = { "Elemental HERO Avian" => 2, "Elemental HERO Burstinatrix" => 2, "Elemental HERO Clayman" => 1, "Elemental HERO Sparkman" => 1,
+             "Elemental HERO Bubbleman" => 1, "Elemental HERO Flame Wingman" => 1, "Polymerization" => 1 }.freeze
+
+  let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
+
+  def starter = PoolCards.pool.values.select { |card| STARTER.include?(card["passcode"]) }.to_h { |card| [ card["nome"], 2 ] }
+  def row(name, quantity = 1, section: "main", destiny: false) = { card_id: Card.find_by!(name:).id, section:, quantity:, destiny: }
+  def build(*rows) = Decks::AutoBuild.new(user, rows).call
+  def names(ids) = Card.where(id: ids).order(:name).pluck(:name)
+
+  def copies(built, section = "main")
+    rows = built[:cards].select { |card| card[:section] == section }
+    all = Card.where(id: rows.pluck(:card_id)).pluck(:id, :name).to_h
+    rows.to_h { |card| [ all.fetch(card[:card_id]), card[:quantity] ] }
+  end
+
+  def errors(built) = Decks::Validator.build(user, built[:cards].map { |card| Decks::Entry.new(**card) }).errors
+
+  it "monta um deck válido só com as cartas do jogador, em volta da escolhida" do
+    own(user, starter.merge(HEROES))
+    built = build(row("Elemental HERO Sparkman"))
+
+    assert_empty errors(built)
+    assert_equal 40, copies(built).values.sum
+    assert_empty [ "Elemental HERO Sparkman", "Elemental HERO Avian", "Elemental HERO Burstinatrix", "Elemental HERO Clayman" ] - copies(built).keys
+    assert_equal [ false, [], [] ], built.values_at(:weak, :stuck, :missing)
+    assert_equal built, build(row("Elemental HERO Sparkman"))
+  end
+
+  it "a carta do Extra Deck leva os materiais e a magia de Fusão" do
+    own(user, starter.merge(HEROES))
+    built = build(row("Elemental HERO Flame Wingman", section: "extra"))
+
+    assert_equal({ "Elemental HERO Flame Wingman" => 1 }, copies(built, "extra"))
+    assert_empty [ "Elemental HERO Avian", "Elemental HERO Burstinatrix", "Polymerization" ] - copies(built).keys
+    assert_empty built[:stuck]
+  end
+
+  it "o Ritual leva o par, e a Exodia leva as cinco partes" do
+    limbs = [ "Left", "Right" ].product([ "Arm", "Leg" ]).map { |side, limb| "#{side} #{limb} of the Forbidden One" }
+    own(user, starter.merge("Black Luster Soldier" => 1, "Black Luster Ritual" => 1, "Exodia the Forbidden One" => 1, **limbs.index_with(1)))
+
+    assert_includes copies(build(row("Black Luster Soldier"))), "Black Luster Ritual"
+    assert_empty limbs - copies(build(row("Exodia the Forbidden One"))).keys
+    assert_empty limbs - copies(build(row(limbs.first))).keys
+  end
+
+  it "sem o par, avisa que a carta não entra em campo e qual falta" do
+    own(user, starter.merge("Black Luster Soldier" => 1, "Elemental HERO Flame Wingman" => 1))
+    add_cards([ "Black Luster Ritual", "Elemental HERO Avian", "Elemental HERO Burstinatrix" ])
+    ritual = build(row("Black Luster Soldier"))
+    fusion = build(row("Elemental HERO Flame Wingman", section: "extra"))
+
+    assert_equal [ [ "Black Luster Soldier" ], [ "Black Luster Ritual" ] ], [ names(ritual[:stuck]), names(ritual[:missing]) ]
+    assert_equal [ [ "Elemental HERO Flame Wingman" ], [ "Elemental HERO Avian", "Elemental HERO Burstinatrix" ] ], [ names(fusion[:stuck]), names(fusion[:missing]) ]
+    assert_empty errors(ritual)
+  end
+
+  it "a magia que não puxa tema nenhum segue um deck pronto" do
+    own(user, starter.merge("Monster Reborn" => 1))
+    built = build(row("Monster Reborn"))
+
+    assert_empty errors(built)
+    assert_operator copies(built).sum { |name, quantity| Card.find_by!(name:).card_type == "Monster" ? quantity : 0 }, :>=, 18
+  end
+
+  it "completa o deck começado sem tirar nada nem perder a marca de Destiny" do
+    own(user, starter.merge(HEROES))
+    built = build(row("Elemental HERO Avian", 2, destiny: true), row("Command Knight"))
+    avian = built[:cards].find { |card| card[:card_id] == Card.find_by!(name: "Elemental HERO Avian").id }
+
+    assert_equal [ 2, true ], avian.values_at(:quantity, :destiny)
+    assert_includes copies(built), "Command Knight"
+    assert_equal 40, copies(built).values.sum
+  end
+
+  it "respeita a banlist e não põe carta das novas eras no deck de quem escolheu uma antiga sem ligação com elas" do
+    own(user, starter.merge("Pot of Greed" => 3, "Dark Hole" => 3, "Gagaga Magician" => 3))
+    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).tap do |banlist|
+      banlist.entries.create!(card: Card.find_by!(name: "Pot of Greed"), status: "forbidden")
+      banlist.entries.create!(card: Card.find_by!(name: "Dark Hole"), status: "limited")
+    end
+    built = copies(build(row("Command Knight")))
+
+    assert_equal [ nil, 1, nil ], built.values_at("Pot of Greed", "Dark Hole", "Gagaga Magician")
+    assert_equal 1, copies(build(row("Dark Hole", 3)))["Dark Hole"]
+  end
+
+  it "o Sincro e o Xyz só entram quando o deck consegue invocar" do
+    own(user, starter.merge("Junk Synchron" => 3, "Speed Warrior" => 3, "Junk Warrior" => 1, "Shooting Quasar Dragon" => 1,
+                            "Gagaga Magician" => 3, "Number 39: Utopia" => 1, "Number 6: Chronomaly Atlandis" => 1))
+    synchro = copies(build(row("Junk Synchron", 3)), "extra")
+    xyz = copies(build(row("Gagaga Magician", 3)), "extra")
+
+    assert_equal [ 1, nil, nil ], synchro.values_at("Junk Warrior", "Shooting Quasar Dragon", "Number 39: Utopia")
+    assert_equal [ 1, nil ], xyz.values_at("Number 39: Utopia", "Number 6: Chronomaly Atlandis")
+  end
+
+  it "com poucas cartas, entrega o que dá e avisa quando o deck fica fraco" do
+    own(user, { "Skull Servant" => 3, "Kuriboh" => 2, "Petit Moth" => 3, "Larvae Moth" => 1, "Umi" => 1 })
+    built = build(row("Skull Servant", 3))
+
+    assert_equal 9, copies(built).values.sum
+    assert built[:weak]
+    assert_equal 0, built[:matching]
+  end
+
+  it "só monta em volta de carta que o jogador tem" do
+    own(user, "Kuriboh" => 1)
+    add_cards([ "Sangan" ])
+
+    assert_equal "Escolha cartas que você tem.", assert_raises(Decks::AutoBuild::Refused) { build(row("Sangan")) }.message
+    assert_equal "Escolha uma carta para montar o deck em volta dela.", assert_raises(Decks::AutoBuild::Refused) { build }.message
+  end
+end

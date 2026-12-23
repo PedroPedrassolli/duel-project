@@ -30,27 +30,15 @@ jobs:
           workload_identity_provider: ${{ env.GCP_PROVIDER }}
           service_account: ${{ env.GCP_SA }}
 
-      - name: Criar o endereço de cada serviço
+      - name: Ver o que o Google aceita
         run: |
-          set -uo pipefail
-          falhou=0
-          for par in $ENDERECOS; do
-            servico="${par%%=*}"
-            dominio="${par#*=}.cloud.run"
-            if gcloud beta run domain-mappings describe --domain "$dominio" --region "$REGIAO" --quiet > /dev/null 2>&1; then
-              echo "- https://$dominio já existe ($servico)" >> "$GITHUB_STEP_SUMMARY"
-            elif gcloud beta run domain-mappings create --service "$servico" --domain "$dominio" --region "$REGIAO" --quiet; then
-              echo "- https://$dominio criado ($servico)" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "- https://$dominio não foi criado ($servico)" >> "$GITHUB_STEP_SUMMARY"
-              falhou=1
-            fi
-          done
-          exit "$falhou"
-
-      - name: Conferir que os endereços respondem
-        run: |
-          set -euo pipefail
-          for par in $ENDERECOS; do
-            curl -fsS --retry 5 --retry-all-errors --max-time 30 -o /dev/null "https://${par#*=}.cloud.run/"
-          done
+          set +e
+          numero=$(cut -d/ -f2 <<< "$GCP_PROVIDER")
+          aviso() { echo "::notice title=$1::$(tr '\n' ' ' <<< "$2" | cut -c1-900)"; }
+          aviso provedor "$(gcloud iam workload-identity-pools providers describe github --workload-identity-pool github --location global --project "$GCP_PROJECT" --format 'value(attributeCondition,attributeMapping)' 2>&1)"
+          aviso conta "$(gcloud iam service-accounts get-iam-policy "$GCP_SA" --project "$GCP_PROJECT" --format json 2>&1 | jq -c '.bindings // .' 2>&1)"
+          aviso servicos "$(gcloud run services list --region "$REGIAO" --format 'value(metadata.name,status.url)' 2>&1)"
+          aviso enderecos "$(gcloud beta run domain-mappings list --region "$REGIAO" --format 'value(metadata.name,spec.routeName,status.conditions[0].status)' 2>&1)"
+          aviso segredo "$(gcloud run services describe gx-project --region "$REGIAO" --format json | jq -r '[.spec.template.spec.containers[]|select(.name=="api")|.env[]|.name]|join(",")')"
+          curl -sS -o /dev/null -w '%{http_code}' https://duel-project.cloud.run/ > codigo 2>&1
+          aviso livre "$(cat codigo)"

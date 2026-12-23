@@ -10,6 +10,9 @@ module Decks
     QUALITY = 1.5
     POPULARITY = 20
     ALONE = 10
+    WORTH = 2
+    MONSTERS = 27
+    HELPED = 4
 
     def initialize(user, rows)
       @given = rows
@@ -45,7 +48,8 @@ module Decks
       fill(picked, first, SIZE) { picked.values.sum }
       STAPLES.each { |kind, amount| fill(picked, staples(around).select { |traits| traits.kind == kind }, count(picked, kind) + amount) { count(picked, kind) } }
       best = candidates.sort_by { |traits| [ -score(traits, around), traits.name ] }
-      TARGETS.each { |kind, amount| fill(picked, best.select { |traits| traits.kind == kind }, amount) { count(picked, kind) } }
+      TARGETS.each { |kind, amount| fill(picked, best.select { |traits| traits.kind == kind && score(traits, around) >= WORTH }, amount) { count(picked, kind) } }
+      fill(picked, best.select { |traits| traits.monster? && score(traits, around) >= WORTH }, MONSTERS) { count(picked, "Monster") }
       fill(picked, best, SIZE) { picked.values.sum }
       picked
     end
@@ -87,11 +91,11 @@ module Decks
 
     def alone?(traits, around)
       others = around - [ traits ]
-      return others.none?(&:needs_fusion_spell?) if traits.fusion_spell?
-      return others.none?(&:field?) if traits.card.text.to_s.include?("Field Spell") && !traits.field?
-      return others.none? { |other| traits.mentions?(other) } if traits.quoted.any?
+      return true if traits.fusion_spell? && others.none?(&:needs_fusion_spell?)
+      return true if traits.quoted.any? && others.none? { |other| traits.mentions?(other) }
+      return true if traits.kinds.any? && traits.kinds.none? { |kind| traits.kind?(kind) || others.any? { |other| other.kind?(kind) } }
 
-      !traits.monster? && (traits.races + traits.attributes).any? && others.none? { |other| traits.asks_for?(other) }
+      !traits.monster? && (traits.races + traits.attributes).any? && others.count { |other| traits.asks_for?(other) } < HELPED
     end
 
     def newer?(traits) = traits.era > seeds.keys.map(&:era).max

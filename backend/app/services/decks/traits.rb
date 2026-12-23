@@ -10,10 +10,13 @@ module Decks
     WINS = /win the Duel/i
     WITHOUT_FUSION_SPELL = /not use "Polymerization"/
     AGAINST = /opponent|destroy|cannot|negate|except/i
+    KINDS = { "Ritual" => /Ritual (?:Monster|Spell|Summon)/, "Fusion" => /Fusion/, "Synchro" => /Synchro/, "Xyz" => /Xyz/, "Pendulum" => /Pendulum/,
+              "Toon" => /Toon/, "Union" => /Union/, "Gemini" => /Gemini/, "Spirit" => /Spirit monster/, "Tuner" => /\bTuner/, "Field" => /Field Spell/ }.freeze
     SENTENCE = /(?<=[.;:])\s/
     FAMILY = 0xfff
+    MANY = 2
 
-    attr_reader :card, :quoted, :families, :races, :attributes, :materials
+    attr_reader :card, :quoted, :families, :races, :attributes, :kinds, :materials
 
     def self.of(cards)
       database = Duel::Engine.cards
@@ -26,11 +29,13 @@ module Decks
       text = card.text.to_s.sub(WITHOUT_FUSION_SPELL, "")
       @quoted = text.scan(QUOTED).flatten.uniq.reject { |term| term == card.name || term.match?(TOKEN) }
       helped = text.gsub(QUOTED, "").split(SENTENCE).grep_v(AGAINST).join(" ")
-      @races = helped.scan(RACE).uniq
-      @attributes = helped.scan(ATTRIBUTE).uniq
+      @races = few(helped.scan(RACE))
+      @attributes = few(helped.scan(ATTRIBUTE))
+      @kinds = KINDS.select { |_kind, pattern| helped.match?(pattern) }.keys
       @materials = text.lines.first.to_s if extra?
     end
 
+    def few(terms) = terms.uniq.size > MANY ? [] : terms.uniq
     def name = card.name
     def kind = card.card_type
     def era = Card::ERAS.index(card.era)
@@ -38,9 +43,9 @@ module Decks
     def extra? = card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES)
     def section = extra? ? "extra" : "main"
     def type?(type) = card.monster_types.include?(type)
+    def kind?(kind) = type?(kind) || card.property == kind
     def quality = @quality ||= Quality.of(card)
-    def tribute? = monster? && !extra? && Quality.tribute?(card)
-    def field? = card.property == "Field"
+    def tribute? = Quality.tribute?(card)
     def fusion_spell? = !monster? && card.text.to_s.include?("Fusion Summon")
     def needs_fusion_spell? = type?("Fusion") && !card.text.to_s.match?(WITHOUT_FUSION_SPELL)
 

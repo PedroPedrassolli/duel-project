@@ -85,11 +85,11 @@ jobs:
           export APP_URL="https://$SERVICO.cloud.run" GIT_COMMIT_SHA="$GITHUB_SHA"
 
           if [ -z "$SECRET_KEY_BASE" ]; then
-            SECRET_KEY_BASE=$(gcloud run services describe "$SERVICO" --region "$REGIAO" --format json 2> /dev/null |
+            SECRET_KEY_BASE=$(gcloud run services describe gx-project --region "$REGIAO" --format json 2> /dev/null |
               jq -r '.spec.template.spec.containers[] | select(.name == "api") | .env[]? |
                 select(.name == "SECRET_KEY_BASE") | .value' || true)
           fi
-          [ -n "$SECRET_KEY_BASE" ] || SECRET_KEY_BASE=$(openssl rand -hex 64)
+          [ -n "$SECRET_KEY_BASE" ] || exit 1
           echo "::add-mask::$SECRET_KEY_BASE"
           export SECRET_KEY_BASE
 

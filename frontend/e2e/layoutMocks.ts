@@ -710,7 +710,7 @@ export const STATES: OpenState[] = [
     path: "/salas/ABC234",
     overrides: MANY_DECKS,
     open: async (page) => {
-      await page.getByRole("button", { name: "Trocar de deck" }).click();
+      await page.getByRole("button", { name: "Trocar deck" }).click();
       await expect(page.getByRole("dialog").getByRole("radio")).toHaveCount(50);
       await page.getByRole("radio").first().check();
       await expect(page.getByRole("button", { name: "Usar este deck" })).toBeDisabled();

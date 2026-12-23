@@ -307,6 +307,25 @@ test("bloqueado não abre pelo endereço; sem deck, manda montar um", async ({ p
   ).toHaveAttribute("href", "/decks");
 });
 
+test("sem conseguir ler os decks, a janela avisa e deixa tentar de novo (GXP-357)", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockCharacters(page);
+  let down = true;
+  await page.route("**/api/decks", (route) =>
+    down ? route.fulfill(apiError(422, "Tente mais tarde.")) : route.fallback(),
+  );
+  await page.goto("/personagens?duelar=syrus");
+  const dialog = page.getByRole("dialog", { name: "Duelar contra Syrus" });
+  await expect(dialog.getByRole("alert")).toContainText("Não deu para carregar os seus decks.");
+  await expect(dialog.getByRole("button", { name: "Começar o duelo" })).toHaveCount(0);
+
+  down = false;
+  await dialog.getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(dialog.getByRole("radio", { name: /^Deck inicial/ })).toBeChecked();
+});
+
 test("enquanto o jogador escolhe, o catálogo que a mesa usa já é buscado", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await mockCharacters(page);

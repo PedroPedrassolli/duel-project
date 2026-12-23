@@ -31,7 +31,7 @@ test("duelo 1x1: sala com limite de época, os dois prontos, jogadas, desistênc
   await syrus.getByRole("button", { name: "Entrar na sala" }).click();
   await expect(syrus.getByRole("list", { name: "Lugares" })).toContainText("Jaden");
 
-  await syrus.getByRole("button", { name: "Trocar de deck" }).click();
+  await syrus.getByRole("button", { name: "Trocar deck" }).click();
   const choice = syrus.getByRole("dialog");
   await choice.getByRole("button", { name: "Arc-V 1 deck" }).click();
   await expect(choice.getByRole("radio", { name: /^Deck do Arc-V/ })).toBeChecked();

@@ -39,7 +39,7 @@ export function RoomDeck(props: {
   const problem =
     deck && !me.ready && (eraLimitProblem(deck.era, room.max_era) ?? deckSizeProblem(deck.counts));
   const noneFits = deck && !decks.some((each) => fitsEraLimit(each.era, room.max_era));
-  const reason = me.ready ? "Para trocar de deck, toque antes em “Não estou pronto”." : problem;
+  const reason = me.ready ? "Para trocar o deck, toque antes em “Não estou pronto”." : problem;
   const refused = ready.error instanceof ApiError ? (ready.error.fields.deck ?? []) : [];
 
   return (
@@ -87,7 +87,7 @@ export function RoomDeck(props: {
               aria-describedby={me.ready ? "deck-reason" : undefined}
               onClick={() => setChoosing(true)}
             >
-              Trocar de deck
+              Trocar deck
             </button>
           )}
           <BusyButton type="button" busy={props.leaving} onClick={props.onLeave}>

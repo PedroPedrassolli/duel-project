@@ -227,7 +227,7 @@ test("duelar abre o modal do deck e começa o duelo com o deck escolhido", async
   await expect(dialog).toContainText("Deck dele: Deck de Syrus.");
   await expect(page).toHaveURL(/duelar=syrus/);
   await expectAccessible(page);
-  await expect(dialog.locator(".deck-dialog-art")).toHaveCount(0);
+  await expect(dialog.locator(".art-head-image")).toHaveCount(0);
   await expect(dialog.getByRole("group", { name: "Seu deck" }).getByRole("radio")).toHaveCount(2);
   await expect(dialog.getByRole("radio", { name: /^Heróis/ })).toBeVisible();
   await expect(dialog.getByText("✓ Válido")).toHaveCount(2);
@@ -256,7 +256,7 @@ test("o motivo da recusa aparece no modal, e Cancelar fecha", async ({ page }) =
   await page.goto("/personagens?duelar=chumley");
 
   const dialog = page.getByRole("dialog", { name: "Duelar contra Chumley" });
-  await expect(dialog.locator(".deck-dialog-art img")).toHaveAttribute(
+  await expect(dialog.locator(".art-head-image img")).toHaveAttribute(
     "src",
     /\/cards\/m\/27134689\.webp$/,
   );

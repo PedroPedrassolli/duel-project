@@ -6,8 +6,6 @@ import { AvatarBadge } from "../account/AvatarBadge.tsx";
 import { useSession } from "../account/api.ts";
 import { catalogQuery } from "../catalog/api.ts";
 import { useDecks } from "../decks/api.ts";
-import { deckSizeProblem } from "../decks/deck.ts";
-import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { useRealtime } from "../realtime/useRealtime.ts";
@@ -18,8 +16,8 @@ import { HANDS, handName, roundText } from "./opening.ts";
 import { decisionChip, duelChip, expiryText } from "./times.ts";
 import { preloadDuelPage } from "../duel/preload.ts";
 import { queryKeys } from "../queryKeys.ts";
-import { eraLimitProblem, eraLimitText, fitsEraLimit } from "../eras/eras.ts";
-import { DeckOptions } from "./DeckOptions.tsx";
+import { eraLimitText } from "../eras/eras.ts";
+import { RoomDeck } from "./RoomDeck.tsx";
 import { BusyButton } from "../BusyButton.tsx";
 
 export function RoomPage() {
@@ -50,7 +48,6 @@ function WaitingRoom({ code }: { code: string }) {
   });
   const room = useRoom(code, mode, Boolean(user));
   const decks = useDecks(Boolean(user));
-  const [deckId, setDeckId] = useState("");
   const [asking, setAsking] = useState(false);
 
   const update = (data: Room | undefined) =>
@@ -67,10 +64,6 @@ function WaitingRoom({ code }: { code: string }) {
     },
   });
   const joinError = isConflict(join.error) ? null : join.error;
-  const ready = useMutation({
-    mutationFn: (body: { deck_id?: string; ready: boolean }) => roomAction(code, "ready", body),
-    onSuccess: update,
-  });
   const kick = useMutation({
     mutationFn: (userId: number) => roomAction(code, "kick", { user_id: userId }),
     onSuccess: () => room.refetch(),
@@ -138,20 +131,7 @@ function WaitingRoom({ code }: { code: string }) {
   const me = data.players.find((player) => player.user_id === user.id);
   const owner = data.owner_id === user.id;
   const limit = data.max_era;
-  const chosenDeck = deckId || String(me?.deck_id ?? "");
-  const deck = decks.data?.find((item) => String(item.id) === chosenDeck);
-  const notReady =
-    me && !me.ready
-      ? !chosenDeck
-        ? "Escolha um deck para ficar pronto."
-        : deck && (eraLimitProblem(deck.era, limit) ?? deckSizeProblem(deck.counts))
-      : undefined;
-  const noneFits =
-    decks.data &&
-    decks.data.length > 0 &&
-    !decks.data.some((item) => fitsEraLimit(item.era, limit));
   const full = data.players.length >= data.seats;
-  const deckErrors = ready.error instanceof ApiError ? (ready.error.fields.deck ?? []) : [];
 
   function startJoin() {
     if (session.data?.room || session.data?.duel) setAsking(true);
@@ -204,60 +184,13 @@ function WaitingRoom({ code }: { code: string }) {
       )}
 
       {me ? (
-        <section aria-labelledby="my-deck-title" className="my-deck">
-          <h2 id="my-deck-title">Seu deck</h2>
-          <LoadError what="os seus decks" query={decks} />
-          {decks.data?.length === 0 && (
-            <p>
-              Você ainda não tem deck. <Link to="/decks">Monte um deck</Link> para duelar.
-            </p>
-          )}
-          <DeckOptions
-            decks={decks.data ?? []}
-            chosen={chosenDeck}
-            onChoose={setDeckId}
-            locked={me.ready}
-            banlist={data.banlist}
-            limit={limit}
-          />
-          {noneFits && (
-            <p className="hint">
-              Nenhum dos seus decks vale aqui. <Link to="/decks">Montar outro deck</Link>
-            </p>
-          )}
-          <p className="actions">
-            <BusyButton
-              type="button"
-              className="cta"
-              busy={ready.isPending}
-              disabled={Boolean(notReady)}
-              aria-describedby={notReady ? "ready-reason" : undefined}
-              onClick={() => ready.mutate({ deck_id: chosenDeck, ready: !me.ready })}
-            >
-              {me.ready ? "Não estou pronto" : "Estou pronto"}
-            </BusyButton>
-            <BusyButton type="button" busy={leave.isPending} onClick={() => leave.mutate()}>
-              Sair da sala
-            </BusyButton>
-          </p>
-          {notReady && (
-            <p id="ready-reason" className="hint">
-              {notReady}
-            </p>
-          )}
-          {ready.error && (
-            <div role="alert" className="form-error">
-              <p>{ready.error.message}</p>
-              {deckErrors.length > 0 && (
-                <ul>
-                  {deckErrors.map((error) => (
-                    <li key={error}>{error}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </section>
+        <RoomDeck
+          room={data}
+          me={me}
+          leaving={leave.isPending}
+          onLeave={() => leave.mutate()}
+          onUpdate={update}
+        />
       ) : (
         <p className="actions">
           <BusyButton

@@ -2177,28 +2177,39 @@ input[type="file"]::file-selector-button {
   color: var(--color-muted);
 }
 
-.my-deck h2 {
-  margin: 0 0 0.75rem;
-}
+.my-deck {
+  padding: 1rem;
+  border: 1px solid rgb(114 98 226 / 0.55);
+  border-radius: var(--radius);
+  background: var(--color-surface);
 
-.room-decks {
-  display: grid;
-  gap: 1rem;
-  max-height: 40rem;
-  margin: -0.25rem;
-  padding: 0.25rem;
-  overflow-y: auto;
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0 0;
 
-  @media (width >= 48rem) {
-    .deck-options {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .cta {
+      grid-column: 1 / -1;
     }
+
+    @media (width >= 40rem) {
+      display: flex;
+      gap: 0.75rem;
+    }
+  }
+
+  > :last-child {
+    margin-bottom: 0;
   }
 }
 
-.deck-options-title {
-  margin-bottom: 0.5rem;
-  padding: 0;
+.my-deck-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+  margin: 0;
   color: var(--color-muted);
   font-size: 0.875rem;
 }
@@ -3199,33 +3210,65 @@ dialog {
   }
 }
 
-.recipe-dialog {
+.ask-dialog {
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+.picker-dialog {
   .era-tabs {
     margin: 0 0 0.75rem;
   }
 
-  .actions {
-    position: sticky;
-    bottom: -1rem;
-    margin: 0.75rem -1rem -1rem;
-    padding: 0.75rem 1rem 1rem;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-surface);
+  &:has(.era-tabs, .deck-options) {
+    @media (width >= 60rem) {
+      width: 46rem;
+
+      .deck-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .deck-option:last-child:nth-of-type(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  &:modal {
+    @media (width >= 40rem) {
+      margin-top: calc((100dvh - min(85dvh, 44rem)) / 2);
+    }
   }
 }
 
-.deck-dialog h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.25rem;
+.picker-foot {
+  position: sticky;
+  bottom: -1rem;
+  margin: 0.75rem -1rem -1rem;
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  > * {
+    margin: 0 0 0.5rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+  }
 }
 
-.deck-dialog .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.deck-dialog-head {
+.art-head {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -3260,7 +3303,7 @@ dialog {
   }
 }
 
-.deck-dialog-art {
+.art-head-image {
   position: absolute;
   inset: 0;
   z-index: -2;
@@ -3277,17 +3320,24 @@ dialog {
     margin: 0;
     transform: translateY(-43.7%);
   }
+
+  @media (width >= 40rem) {
+    left: auto;
+    width: min(34rem, 100%);
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
 }
 
-.deck-dialog-name {
+.art-head-name {
   color: var(--color-title);
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 400;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-button.deck-dialog-close {
+button.picker-close {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
@@ -3351,15 +3401,15 @@ button.deck-dialog-close {
   }
 }
 
-.deck-option-status {
+.option-status {
   color: var(--color-win);
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
-}
 
-.deck-option.short .deck-option-status {
-  color: #ffb48a;
+  &.short {
+    color: #ffb48a;
+  }
 }
 
 .account-actions {

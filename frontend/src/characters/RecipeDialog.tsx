@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { ApiError } from "../api.ts";
@@ -19,11 +19,10 @@ import {
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
 import { LoadError } from "../LoadError.tsx";
-import { CharacterHead } from "./CharacterHead.tsx";
+import { PickerDialog } from "../PickerDialog.tsx";
 import { RecipePicker } from "./RecipePicker.tsx";
 
 export function RecipeDialog(props: { character?: Character; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const client = useQueryClient();
   const characters = useCharacters(!props.character);
   const decks = useDecks(true);
@@ -40,9 +39,6 @@ export function RecipeDialog(props: { character?: Character; onClose: () => void
     mutationFn: createRecipe,
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.decks }),
   });
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
 
   const created = create.data;
   const choosing = !props.character && !created;
@@ -50,19 +46,48 @@ export function RecipeDialog(props: { character?: Character; onClose: () => void
   const atLimit = (decks.data?.length ?? 0) >= DECK_LIMIT;
   const failure = create.error ?? preview.error;
   return (
-    <dialog
-      ref={dialog}
-      className="duel-dialog deck-dialog recipe-dialog"
-      closedby="any"
-      aria-labelledby="recipe-title"
+    <PickerDialog
+      id="recipe-title"
+      kicker="Copiar o deck de"
+      name={character?.name ?? "um personagem"}
+      art={character?.signature}
+      closeLabel={created ? "Fechar" : "Cancelar"}
       onClose={props.onClose}
+      note={
+        <>
+          {failure && (
+            <p role="alert" className="form-error">
+              {failure instanceof ApiError ? failure.message : "Sem conexão. Tente de novo."}
+            </p>
+          )}
+          {atLimit && !created && (
+            <p id="recipe-limit" className="hint">
+              Você chegou ao limite de {DECK_LIMIT} decks: apague um para criar outro.
+            </p>
+          )}
+        </>
+      }
+      action={
+        created ? (
+          <Link className="cta" to={`/decks/${created.deck_id}`}>
+            Abrir no Deck Edit
+          </Link>
+        ) : (
+          character && (
+            <BusyButton
+              type="button"
+              className="cta"
+              busy={create.isPending}
+              disabled={!preview.data || atLimit}
+              aria-describedby={atLimit ? "recipe-limit" : undefined}
+              onClick={() => create.mutate(character.id)}
+            >
+              {create.isPending ? "Criando…" : "Criar o deck"}
+            </BusyButton>
+          )
+        )
+      }
     >
-      <CharacterHead
-        id="recipe-title"
-        kicker="Copiar o deck de"
-        character={character}
-        onClose={() => dialog.current?.close()}
-      />
       {!created && (
         <p className="hint">
           {!choosing && character && `${character.deck}. `}O deck novo leva as cartas desse deck que
@@ -90,40 +115,7 @@ export function RecipeDialog(props: { character?: Character; onClose: () => void
       {character && missing && (
         <MissingCards key={character.id} missing={missing} open={!choosing} />
       )}
-      {failure && (
-        <p role="alert" className="form-error">
-          {failure instanceof ApiError ? failure.message : "Sem conexão. Tente de novo."}
-        </p>
-      )}
-      {atLimit && !created && (
-        <p id="recipe-limit" className="hint">
-          Você chegou ao limite de {DECK_LIMIT} decks: apague um para criar outro.
-        </p>
-      )}
-      <p className="actions">
-        {created ? (
-          <Link className="cta" to={`/decks/${created.deck_id}`}>
-            Abrir no Deck Edit
-          </Link>
-        ) : (
-          character && (
-            <BusyButton
-              type="button"
-              className="cta"
-              busy={create.isPending}
-              disabled={!preview.data || atLimit}
-              aria-describedby={atLimit ? "recipe-limit" : undefined}
-              onClick={() => create.mutate(character.id)}
-            >
-              {create.isPending ? "Criando…" : "Criar o deck"}
-            </BusyButton>
-          )
-        )}
-        <button type="button" className="secondary" onClick={() => dialog.current?.close()}>
-          {created ? "Fechar" : "Cancelar"}
-        </button>
-      </p>
-    </dialog>
+    </PickerDialog>
   );
 }
 

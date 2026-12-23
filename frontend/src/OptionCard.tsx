@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { OptionStatus, type Status } from "./OptionStatus.tsx";
 
 type Props = {
   group: string;
@@ -6,13 +7,13 @@ type Props = {
   checked: boolean;
   onChoose: () => void;
   title: string;
-  status?: { ok: boolean; label: string };
+  status?: Status;
   children: ReactNode;
 };
 
 export function OptionCard({ status, ...props }: Props) {
   return (
-    <label className={status?.ok === false ? "deck-option short" : "deck-option"}>
+    <label className="deck-option">
       <input
         type="radio"
         name={props.group}
@@ -24,9 +25,7 @@ export function OptionCard({ status, ...props }: Props) {
         <strong>{props.title}</strong>
         {props.children}
       </span>
-      {status && (
-        <span className="deck-option-status">{status.ok ? `✓ ${status.label}` : status.label}</span>
-      )}
+      {status && <OptionStatus {...status} />}
     </label>
   );
 }

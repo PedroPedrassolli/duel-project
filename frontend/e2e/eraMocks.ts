@@ -425,12 +425,22 @@ export const ERA_STATES: OpenState[] = [
     },
   },
   {
-    name: "Sala com um deck acima do limite de época",
+    name: "Sala escolhendo um deck acima do limite de época",
     path: "/salas/ABC234",
     overrides: ERA_DATA,
     open: async (page) => {
-      await page.getByRole("radio", { name: /^Heróis/ }).check();
+      await page.getByRole("button", { name: "Trocar de deck" }).click();
+      await page.getByRole("button", { name: "Arc-V 1 deck" }).click();
       await expect(page.getByText("e a sala só aceita DM e GX.")).toBeVisible();
+    },
+  },
+  {
+    name: "Duelo contra personagem numa época sem deck",
+    path: "/personagens?epoca=arcv&duelar=yuya",
+    overrides: ERA_DATA,
+    open: async (page) => {
+      await page.getByRole("button", { name: "ZEXAL 0 decks" }).click();
+      await expect(page.getByText("Você não tem deck da época ZEXAL.")).toBeVisible();
     },
   },
   {

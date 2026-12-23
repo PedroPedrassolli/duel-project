@@ -296,10 +296,25 @@ test("cada época tem a própria trilha de personagens, e o deck velho mostra o 
 
   await page.getByRole("button", { name: "Duelar contra Yuya" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("radio", { name: /Arc-V · \+2\.250 DP/ })).toBeVisible();
+  const deckEras = dialog.getByRole("group", { name: "Época" });
+  await expect(deckEras.getByRole("button")).toHaveText([
+    /1 deck$/,
+    /0 decks$/,
+    /0 decks$/,
+    /1 deck$/,
+  ]);
+  await expect(dialog.getByRole("radio")).toHaveCount(1);
+  await expect(dialog.getByRole("radio", { name: /Arc-V · \+2\.250 DP/ })).toBeChecked();
+  await deckEras.getByRole("button", { name: "DM e GX 1 deck" }).click();
   await expect(
     dialog.getByRole("radio", { name: /DM e GX · \+5\.625 DP \(3 épocas atrás\)/ }),
-  ).toBeVisible();
+  ).toBeChecked();
+  await deckEras.getByRole("button", { name: "5D's 0 decks" }).click();
+  await expect(dialog.getByRole("button", { name: "Começar o duelo" })).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: "Monte um deck" })).toHaveAttribute(
+    "href",
+    "/decks",
+  );
   await expectAccessible(page);
 });
 

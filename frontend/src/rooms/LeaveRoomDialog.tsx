@@ -24,7 +24,7 @@ export function LeaveRoomDialog(props: {
   return (
     <dialog
       ref={dialog}
-      className="duel-dialog deck-dialog"
+      className="duel-dialog ask-dialog"
       closedby="any"
       aria-labelledby="leave-room-title"
       aria-describedby="leave-room-text"

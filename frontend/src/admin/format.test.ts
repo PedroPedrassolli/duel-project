@@ -82,7 +82,7 @@ const REPORT: BugReportDetail = {
   created_at: "2026-11-28T15:00:00Z",
   admin_note: "",
   context: {
-    screen: "Duelo · GX Project",
+    screen: "Duelo · Duel Project",
     route: "/duelo/5",
     app_version: "c9dfa3c",
     browser: "Chrome 131",
@@ -124,7 +124,7 @@ test('"Copiar como issue" monta o Markdown com o texto citado e o que veio junto
       "- Enviado em: 28/11/2026, 12:00",
       "- Jogador: Jaden",
       "- Carta: Dark Magician (id 1)",
-      "- Tela: Duelo · GX Project (/duelo/5)",
+      "- Tela: Duelo · Duel Project (/duelo/5)",
       "- Versão do app: c9dfa3c",
       "- Navegador: Chrome 131, Android 14, 390x844",
       "- Instalado: sim",

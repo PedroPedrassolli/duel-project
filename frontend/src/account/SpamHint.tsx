@@ -1,5 +1,5 @@
-import { useBrand } from "../brand.ts";
+import { BRAND } from "../brand.ts";
 
 export function SpamHint() {
-  return <>Não chegou? Procure por “{useBrand()}” no spam ou no lixo eletrônico.</>;
+  return <>Não chegou? Procure por “{BRAND}” no spam ou no lixo eletrônico.</>;
 }

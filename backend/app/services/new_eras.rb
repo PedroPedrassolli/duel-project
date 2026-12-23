@@ -9,7 +9,7 @@ module NewEras
 
   def open? = access == "everyone"
 
-  def brand = open? ? "Duel Project" : "GX Project"
+  def brand = "Duel Project"
 
   def for_admins? = access == "admins"
 

@@ -250,21 +250,28 @@ test("ao desanexar, a pergunta mostra cada matéria e de qual zona ela sai", asy
   await expect(dialog).toContainText("Mago Negro (matéria na sua zona de monstro, 3ª da esquerda)");
 });
 
-test("com as novas eras abertas, o site inteiro se chama Duel Project", async ({ page }) => {
+test("com as novas eras abertas, o início conta a novidade até o jogador fechar", async ({
+  page,
+}) => {
   await mockSession(page, { loggedIn: false, new_eras: true });
   await mockApi(page, 0, ERA_DATA);
   await page.goto("/");
-
-  await expect(page).toHaveTitle("Duel Project");
-  await expect(page.getByRole("heading", { level: 1, name: "Duel Project" })).toBeVisible();
   await expect(page.locator("body")).toContainText("do primeiro anime até o Arc-V");
-  for (const path of ["/", "/termos", "/privacidade", "/cadastro"]) {
-    await page.goto(path);
-    await expect(
-      page.getByRole("banner").getByRole("link", { name: "Duel Project" }),
-    ).toBeVisible();
-    await expect(page.locator("body")).not.toContainText("GX Project");
-  }
+  const news = page.getByRole("region", { name: "Chegaram o 5D's, o ZEXAL e o Arc-V" });
+  await expect(news).toHaveCount(0);
+
+  await mockSession(page, { loggedIn: true, new_eras: true });
+  await page.reload();
+  await expect(news.getByRole("link", { name: "Ver os rivais novos" })).toHaveAttribute(
+    "href",
+    "/personagens?epoca=5ds",
+  );
+  await expectAccessible(page);
+  await news.getByRole("button", { name: "Fechar" }).click();
+  await expect(news).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(news).toHaveCount(0);
 });
 
 test("cada época tem a própria trilha de personagens, e o deck velho mostra o prêmio maior", async ({

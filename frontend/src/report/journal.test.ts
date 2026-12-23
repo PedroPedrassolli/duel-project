@@ -28,7 +28,7 @@ const EDGE_MAC =
 
 const environment: Environment = {
   route: "/nova-senha?token=abc123",
-  screen: "Nova senha · GX Project",
+  screen: "Nova senha · Duel Project",
   appVersion: "c9dfa3c",
   userAgent: CHROME_ANDROID,
   viewport: "390x844",
@@ -78,7 +78,7 @@ test("o contexto junta a tela, as escolhas, o tempo real, o catálogo e o duelo"
   noteDuel({ match_id: 5, seq: 3, turn: 2, phase: "main1", prompt: "select_idlecmd", events: [] });
 
   assert.deepEqual(buildContext(environment), {
-    screen: "Nova senha · GX Project",
+    screen: "Nova senha · Duel Project",
     route: "/nova-senha",
     app_version: "c9dfa3c",
     browser: "Chrome 131",

@@ -30,7 +30,7 @@ test("o rodapé tem o aviso de fã e os créditos", async ({ page }) => {
 
 test("a política diz quem cuida dos dados e como falar com ele", async ({ page }) => {
   await page.goto("/privacidade");
-  await expect(page.getByText("Pedro Pedrassolli, mantenedor do GX Project")).toBeVisible();
+  await expect(page.getByText("Pedro Pedrassolli, mantenedor do Duel Project")).toBeVisible();
   await expect(
     page.getByRole("main").getByRole("link", { name: "pedropedrassolli@outlook.com" }).first(),
   ).toHaveAttribute("href", "mailto:pedropedrassolli@outlook.com");

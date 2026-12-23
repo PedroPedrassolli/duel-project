@@ -1,9 +1,11 @@
-# GX Project
+# Duel Project
 
 Duelos de cartas online, no navegador do computador ou do celular: 1x1 com amigos, em salas
-públicas ou com código, ou contra os personagens do anime, que o computador controla. As
-cartas, as regras (Master Rule 1) e a economia (DP por duelo, pacotes e desafios) seguem um
-jogo portátil de 2008, com algumas mudanças.
+públicas ou com código, ou contra os personagens do anime, que o computador controla. São mais de
+8 mil cartas, do primeiro anime até o Arc-V, que se misturam no mesmo deck. As regras (Master
+Rule 1, com o Pêndulo nas pontas) e a economia (DP por duelo, pacotes e desafios) seguem um jogo
+portátil de 2008, com algumas mudanças. Até as novas eras abrirem, ele se chamava GX Project, e o
+endereço e o repositório continuam com esse nome.
 
 > **Projeto de fã, sem fins lucrativos.** Yu-Gi-Oh! é marca registrada da Konami. Este
 > projeto não tem ligação com a Konami nem é aprovado por ela. Das cartas, usamos só as imagens
@@ -16,8 +18,9 @@ prontas (F0 a F7). O que entra agora são ajustes pedidos depois dos testes com 
 
 - **Duelar com amigos:** sala pública ou privada (código de 6 caracteres), em tempo real, com
   tempo por turno, reconexão, revanche com um clique e as opções de banlist e Destiny Draw.
-- **Duelar contra os personagens:** 30 personagens do anime em seis grupos, do Chumley ao Yugi,
-  passando pelos Cavaleiros das Sombras, cada um com o deck dele e numa ordem para liberar. O computador joga pela mesma engine e só vê o que um
+- **Duelar contra os personagens:** 62 personagens do anime em quatro trilhas (GX, 5D's, ZEXAL e
+  Arc-V), cada um com o deck dele e numa ordem para liberar. Vencer com um deck de uma época mais
+  antiga paga mais. O computador joga pela mesma engine e só vê o que um
   jogador veria. A primeira vitória contra cada um dá a carta-símbolo dele.
 - **Montar a coleção:** DP a cada duelo, com cada bônus na tela do resultado, nível, missões
   de hoje e mais de 100 desafios. A loja vende os pacotes do jogo, com ultra rara garantida em

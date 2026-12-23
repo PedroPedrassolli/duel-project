@@ -252,6 +252,7 @@ export const ERA_DATA = {
 };
 
 export const ERA_PAGES: [string, string][] = [
+  ["/", "Início com a novidade"],
   ["/personagens?epoca=arcv", "Personagens"],
   ["/personagens?epoca=arcv&duelar=yuya", "Personagens com o deck"],
   ["/jogar", "Jogar"],

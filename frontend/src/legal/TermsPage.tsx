@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ExternalLink } from "../ExternalLink.tsx";
 import { LegalVersion } from "./LegalVersion.tsx";
 import { ContactEmail } from "./ContactEmail.tsx";
-import { useBrand } from "../brand.ts";
+import { BRAND } from "../brand.ts";
 
 const SOURCE_URL = "https://github.com/PedroPedrassolli/gx-project";
 
@@ -13,7 +13,7 @@ export function TermsPage() {
       <LegalVersion />
       <ol>
         <li>
-          <strong>O que é o {useBrand()}.</strong> Um projeto de fã, sem fins lucrativos, para jogar
+          <strong>O que é o {BRAND}.</strong> Um projeto de fã, sem fins lucrativos, para jogar
           duelos de cartas online. O código é aberto, sob a licença AGPL-3.0 (
           <ExternalLink href={SOURCE_URL}>código-fonte</ExternalLink>). Não temos ligação com a
           Konami nem aprovação dela; Yu-Gi-Oh! é marca registrada da Konami. Os dados das cartas vêm

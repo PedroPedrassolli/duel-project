@@ -7,6 +7,7 @@ export const PERSONAL = {
   motion: "gx-animacoes-do-duelo",
   shortcuts: "gx-atalhos-do-duelo",
   home: "gx-tela-inicial",
+  eraNews: "gx-novidade-das-epocas",
 };
 
 export const SEEN_STEP = "gx-jogada-vista";

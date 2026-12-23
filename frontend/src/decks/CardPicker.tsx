@@ -20,7 +20,7 @@ export function CardPicker({ cards, owned, language, onPick }: Props) {
     .filter((card) => card.banlist !== "forbidden" && hasName(card, typed))
     .sort((a, b) => displayName(a, language).localeCompare(displayName(b, language), "pt-BR"));
   return (
-    <>
+    <div className="card-picker">
       <p className="hint">
         Escolha uma carta sua. O jogo monta o resto com as cartas da sua coleção que combinam com
         ela.
@@ -39,7 +39,7 @@ export function CardPicker({ cards, owned, language, onPick }: Props) {
         />
       </div>
       <p role="status">{`${found.length} ${found.length === 1 ? "carta" : "cartas"}`}</p>
-      <ul className="deck-grid build-cards" aria-label="Suas cartas">
+      <ul className="deck-grid" aria-label="Suas cartas">
         {found.slice(0, shown).map((card) => (
           <li key={card.id}>
             <CardTile card={card} language={language} onSelect={() => onPick(card)} />
@@ -51,6 +51,6 @@ export function CardPicker({ cards, owned, language, onPick }: Props) {
           Mostrar mais
         </button>
       )}
-    </>
+    </div>
   );
 }

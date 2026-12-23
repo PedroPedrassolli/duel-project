@@ -145,7 +145,7 @@ test("no editor, completa o deck começado, e o Desfazer volta como estava", asy
   expect(asked).toEqual([deck.cards]);
   await expect(complete).toBeDisabled();
   await expect(page.getByRole("list", { name: "O que saber deste deck" })).toHaveText(
-    "Só 3 cartas do deck combinam com as cartas que você já tinha posto. As outras são as melhores que você tem.",
+    "Só 3 cartas do deck combinam com as que você já tinha posto. As outras são as melhores que você tem.",
   );
   await expect(page.getByText("O jogo completou o deck: 40 no Main e 0 no Extra.")).toBeAttached();
   await expect(page.getByRole("button", { name: "Salvar", exact: true })).toBeEnabled();

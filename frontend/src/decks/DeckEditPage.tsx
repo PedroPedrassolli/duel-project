@@ -153,6 +153,7 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
     onSuccess: ({ cards: completed }) => {
       setUndo({ rows });
       setRows(completed);
+      setSelected(0);
     },
   });
   const edit = (change: DeckEdit) => {
@@ -320,7 +321,7 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
       )}
       {complete.data && (
         <BuildNotes
-          notes={buildNotes(complete.data, cards, language, "as cartas que você já tinha posto")}
+          notes={buildNotes(complete.data, cards, language, "as que você já tinha posto")}
         />
       )}
       {complete.error && (

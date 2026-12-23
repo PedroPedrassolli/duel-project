@@ -68,3 +68,4 @@ jobs:
           git commit -m "GXP-352: Fotos das telas para conferir"
           git pull -q --rebase "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gxp-352-deck-automatico
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gxp-352-deck-automatico
+

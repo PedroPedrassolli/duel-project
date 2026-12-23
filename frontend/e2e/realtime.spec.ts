@@ -6,6 +6,7 @@ const CONNECTED = 4;
 const ATTACH = 10;
 const ATTACHED = 11;
 const MESSAGE = 15;
+const CAN_SUBSCRIBE = 1 << 18;
 const CHANNEL = `private:user:${PLAYER.id}`;
 
 test("a sala fica ao vivo: o navegador se apresenta como aparelho do jogador e recebe a mudança na hora (GXP-355)", async ({
@@ -35,7 +36,9 @@ test("a sala fica ao vivo: o navegador se apresenta como aparelho do jogador e r
     const send = (message: object) => socket.send(JSON.stringify(message));
     socket.onMessage((text) => {
       const { action, channel } = JSON.parse(String(text));
-      if (action === ATTACH) send({ action: ATTACHED, channel, channelSerial: "1", flags: 0 });
+      if (action === ATTACH) {
+        send({ action: ATTACHED, channel, channelSerial: "1", flags: CAN_SUBSCRIBE });
+      }
     });
     announce = (room) =>
       send({

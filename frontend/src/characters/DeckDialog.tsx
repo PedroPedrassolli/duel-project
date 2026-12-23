@@ -5,12 +5,13 @@ import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
 import { type DeckSummary } from "../decks/api.ts";
 import { deckSizeProblem, deckStatus } from "../decks/deck.ts";
-import { CardImage } from "../catalog/CardImage.tsx";
 import { startDuel, type Character } from "./api.ts";
 import { PERSONAL } from "../browserData.ts";
 import { readPreference, savePreference } from "../preferences.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { OptionCard } from "../OptionCard.tsx";
+import { CharacterHead } from "./CharacterHead.tsx";
 import { DeckPrize } from "./DeckPrize.tsx";
 
 export function DeckDialog(props: {
@@ -55,32 +56,12 @@ export function DeckDialog(props: {
       aria-labelledby="deck-dialog-title"
       onClose={props.onClose}
     >
-      <header className="deck-dialog-head">
-        {props.character.signature && (
-          <span className="deck-dialog-art card-art" aria-hidden="true">
-            <CardImage
-              card={props.character.signature}
-              size="m"
-              width={268}
-              height={391}
-              sizes="34rem"
-              ifMissing="nothing"
-            />
-          </span>
-        )}
-        <h2 id="deck-dialog-title">
-          <span className="hero-kicker">Duelar contra</span>{" "}
-          <span className="deck-dialog-name">{props.character.name}</span>
-        </h2>
-        <button
-          type="button"
-          className="secondary deck-dialog-close"
-          aria-label="Fechar"
-          onClick={() => dialog.current?.close()}
-        >
-          ×
-        </button>
-      </header>
+      <CharacterHead
+        id="deck-dialog-title"
+        kicker="Duelar contra"
+        character={props.character}
+        onClose={() => dialog.current?.close()}
+      />
       <p className="hint">
         Deck dele: {props.character.deck}. Sem relógio e sem banlist, dos dois lados.
         {decks.length > 0 && " Escolha o seu:"}
@@ -103,23 +84,18 @@ export function DeckDialog(props: {
             {decks.map((deck) => {
               const status = deckStatus(deck);
               return (
-                <label key={deck.id} className={status.ok ? "deck-option" : "deck-option short"}>
-                  <input
-                    type="radio"
-                    name="character-deck"
-                    value={deck.id}
-                    checked={chosen === String(deck.id)}
-                    onChange={() => setDeckId(String(deck.id))}
-                  />
-                  <span className="deck-option-text">
-                    <strong>{deck.name}</strong>
-                    <span>{status.sizes}</span>
-                    {props.character.era && <DeckPrize deck={deck} character={props.character} />}
-                  </span>
-                  <span className="deck-option-status">
-                    {status.ok ? `✓ ${status.label}` : status.label}
-                  </span>
-                </label>
+                <OptionCard
+                  key={deck.id}
+                  group="character-deck"
+                  value={deck.id}
+                  checked={chosen === String(deck.id)}
+                  onChoose={() => setDeckId(String(deck.id))}
+                  title={deck.name}
+                  status={status}
+                >
+                  <span>{status.sizes}</span>
+                  {props.character.era && <DeckPrize deck={deck} character={props.character} />}
+                </OptionCard>
               );
             })}
           </fieldset>

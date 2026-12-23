@@ -8,7 +8,7 @@ async function player(browser: Browser, email: string) {
 }
 
 async function ready(page: Page) {
-  await page.getByLabel("Deck", { exact: true }).selectOption({ index: 1 });
+  await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Estou pronto" }).click();
 }
 
@@ -34,7 +34,10 @@ test("duelo 1x1: sala com limite de época, os dois prontos, jogadas, desistênc
   await syrus.getByRole("button", { name: "Entrar na sala" }).click();
   await expect(syrus.getByRole("list", { name: "Lugares" })).toContainText("Jaden");
 
-  await syrus.getByLabel("Deck", { exact: true }).selectOption({ label: "Deck do Arc-V (Arc-V)" });
+  await syrus
+    .getByRole("group", { name: "Passam do limite de época" })
+    .getByRole("radio", { name: /^Deck do Arc-V/ })
+    .check();
   await expect(syrus.getByRole("button", { name: "Estou pronto" })).toBeDisabled();
   await expect(syrus.getByText(/^Este deck tem carta do Arc-V/)).toBeVisible();
 

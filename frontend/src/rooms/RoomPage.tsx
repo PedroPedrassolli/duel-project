@@ -7,6 +7,7 @@ import { useSession } from "../account/api.ts";
 import { catalogQuery } from "../catalog/api.ts";
 import { useDecks } from "../decks/api.ts";
 import { deckSizeProblem } from "../decks/deck.ts";
+import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { useRealtime } from "../realtime/useRealtime.ts";
@@ -115,7 +116,7 @@ function WaitingRoom({ code }: { code: string }) {
       </PageNotice>
     );
   }
-  if (!room.data || !user) {
+  if (!room.data || !user || decks.isPending) {
     return (
       <PageNotice title={`Sala ${code}`}>
         <p role="status">Carregando a sala…</p>
@@ -145,7 +146,10 @@ function WaitingRoom({ code }: { code: string }) {
         ? "Escolha um deck para ficar pronto."
         : deck && (eraLimitProblem(deck.era, limit) ?? deckSizeProblem(deck.counts))
       : undefined;
-  const noneFits = limit && decks.data && !decks.data.some((item) => fitsEraLimit(item.era, limit));
+  const noneFits =
+    decks.data &&
+    decks.data.length > 0 &&
+    !decks.data.some((item) => fitsEraLimit(item.era, limit));
   const full = data.players.length >= data.seats;
   const deckErrors = ready.error instanceof ApiError ? (ready.error.fields.deck ?? []) : [];
 
@@ -202,24 +206,25 @@ function WaitingRoom({ code }: { code: string }) {
       {me ? (
         <section aria-labelledby="my-deck-title" className="my-deck">
           <h2 id="my-deck-title">Seu deck</h2>
-          <div className="form-field">
-            <label htmlFor="room-deck">Deck</label>
-            <select
-              id="room-deck"
-              aria-describedby={noneFits ? "no-deck-fits" : undefined}
-              value={chosenDeck}
-              disabled={me.ready}
-              onChange={(event) => setDeckId(event.target.value)}
-            >
-              <option value="">Escolha um deck</option>
-              <DeckOptions decks={decks.data ?? []} limit={limit} />
-            </select>
-            {noneFits && (
-              <p id="no-deck-fits" className="hint">
-                Nenhum dos seus decks vale aqui. <Link to="/decks">Montar outro deck</Link>
-              </p>
-            )}
-          </div>
+          <LoadError what="os seus decks" query={decks} />
+          {decks.data?.length === 0 && (
+            <p>
+              Você ainda não tem deck. <Link to="/decks">Monte um deck</Link> para duelar.
+            </p>
+          )}
+          <DeckOptions
+            decks={decks.data ?? []}
+            chosen={chosenDeck}
+            onChoose={setDeckId}
+            locked={me.ready}
+            banlist={data.banlist}
+            limit={limit}
+          />
+          {noneFits && (
+            <p className="hint">
+              Nenhum dos seus decks vale aqui. <Link to="/decks">Montar outro deck</Link>
+            </p>
+          )}
           <p className="actions">
             <BusyButton
               type="button"

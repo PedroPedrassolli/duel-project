@@ -2184,10 +2184,20 @@ input[type="file"]::file-selector-button {
 .room-decks {
   display: grid;
   gap: 1rem;
-  max-height: 60dvh;
+  max-height: 40rem;
   margin: -0.25rem;
   padding: 0.25rem;
   overflow-y: auto;
+
+  @media (width >= 48rem) {
+    .deck-options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    legend {
+      grid-column: 1 / -1;
+    }
+  }
 }
 
 .deck-options-title {
@@ -3200,7 +3210,7 @@ dialog {
 
   .actions {
     position: sticky;
-    bottom: 0;
+    bottom: -1rem;
     margin: 0.75rem -1rem -1rem;
     padding: 0.75rem 1rem 1rem;
     border-top: 1px solid var(--color-border);

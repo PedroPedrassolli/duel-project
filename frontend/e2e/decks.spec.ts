@@ -439,6 +439,27 @@ test("copia o deck de um personagem vencido pela tela de decks, com o que falta 
   );
 });
 
+test("com a lista comprida, o botão de criar fica à vista, encostado no fim da janela", async ({
+  page,
+}) => {
+  await mockBeaten(page);
+  await page.setViewportSize({ width: 360, height: 480 });
+  await page.goto("/decks");
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+  const create = page.getByRole("button", { name: "Criar o deck" });
+  await expect(create).toBeInViewport({ ratio: 1 });
+  const dialog = page.getByRole("dialog");
+  expect(await dialog.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeGreaterThan(0);
+  const gap = () =>
+    dialog.evaluate((box) => {
+      const actions = box.querySelector(".actions")!.getBoundingClientRect();
+      return box.getBoundingClientRect().bottom - actions.bottom;
+    });
+  expect(await gap()).toBeCloseTo(0, 0);
+  await dialog.evaluate((box) => box.scrollTo(0, box.scrollHeight));
+  expect(await gap()).toBeCloseTo(0, 0);
+});
+
 test("trocar de personagem na lista troca o nome, o que falta e o deck que vai ser criado", async ({
   page,
 }) => {

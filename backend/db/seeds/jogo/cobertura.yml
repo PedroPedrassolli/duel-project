@@ -10,7 +10,7 @@
 #   sem_script: carta oficial sem script na engine.
 # imagem: true (a do YGOPRODeck pelo passcode), false (nenhuma), o código da imagem no
 #   YGOPRODeck (na carta do anime, a impressão de mesmo nome, se houver, ou a dela) ou
-#   "epoca" (a impressão que diz o mesmo que o texto da época: imagens_da_epoca.yml).
+#   "epoca" (a impressão que diz o mesmo que o texto da época: impressoes.yml).
 # Gerado por `bin/rails dados:cobertura`: não edite à mão.
 resumo: { cartas: 3499, oficiais: 3418, normais: 617, pre_errata: 48, sem_passcode: 3, anime: 61, usar_oficial: 5, tirar_do_pool: 12, sem_script: 0, pre_errata_sem_texto: 0, sem_dados: 0, sem_imagem: 12 }
 excecoes:

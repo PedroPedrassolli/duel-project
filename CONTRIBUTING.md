@@ -101,8 +101,10 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
 - **Imagens das cartas** (`imagens.yml`): manual, quando o pool ou a engine mudam. Publica no
   Cloudflare Pages as imagens do pool e das fichas, em WebP nos tamanhos p, m e g. Com
   `cartas: novas`, publica as das novas eras no segundo site, `duel-project-imagens`. A imagem
-  que já está no ar vem do próprio site; só a nova vem do YGOPRODeck, devagar, como ele
-  pede. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID`.
+  que já está no ar vem do próprio site; só a nova vem da origem (YGOPRODeck, Yugipedia ou o
+  artista do `artistas.yml`), devagar. Imagem ampliada na origem para o workflow antes de
+  publicar (`nitidez.sh`): escolha outra. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e
+  `CLOUDFLARE_ACCOUNT_ID`.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o
   token só assina o canal do jogador e que o evento chega só nele (3 mensagens do plano).
 - **Robôs da noite** (`robos.yml`): de madrugada, 1.000 duelos de robôs com cartas sorteadas de todas

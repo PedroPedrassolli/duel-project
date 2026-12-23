@@ -81,7 +81,7 @@ describe Catalog::Importer do
   it "guarda a imagem de cada carta: a do passcode, a da época na pré-errata, a da impressão e a da carta do anime" do
     importer.run
 
-    _(Card.order(:engine_code).pluck(:engine_code, :image_code)).must_equal [ [ 110, 200_000_110 ], [ 200, 200 ], [ 500, 500 ],
+    _(Card.order(:engine_code).pluck(:engine_code, :image_code)).must_equal [ [ 110, 488_584_436 ], [ 200, 200 ], [ 500, 500 ],
                                                                              [ 700, 700 ], [ 900, 300_000_900 ] ]
   end
 

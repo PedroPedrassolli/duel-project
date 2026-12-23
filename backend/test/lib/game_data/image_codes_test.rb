@@ -9,7 +9,7 @@ describe "bin/image-codes" do
     codes = output.lines.map { |line| line.split("\t").first.to_i }
 
     _(status.success?).must_equal true, output
-    _(output.lines.reject { |line| line.match?(%r{\A\d+\thttps://(images\.ygoprodeck|img\.yugipedia)\.com/\S+\.(jpg|png)\n\z}) }).must_be_empty
+    _(output.lines.reject { |line| line.match?(%r{\A\d+\thttps://(images\.ygoprodeck|img\.yugipedia|images-wixmp-\w+\.wixmp)\.com/\S+\.(jpg|png)(\?token=\S+)?\n\z}) }.size).must_equal 0
     _(codes.uniq.size).must_equal codes.size
     _(codes).must_include 73915052
     _(codes.max).must_be :<, GameData::Pictures::NEW

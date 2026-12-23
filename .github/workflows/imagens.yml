@@ -118,6 +118,7 @@ jobs:
               echo "$code" >> falhas.txt
               return 0
             fi
+            .github/scripts/nitidez.sh "originais/$code" > /dev/null || echo "$code" >> ampliadas.txt
             width=$(identify -format '%w' "originais/$code")
             for size in g:813 m:268 p:112; do
               target=${size#*:}
@@ -127,6 +128,11 @@ jobs:
           export -f published image
           # shellcheck disable=SC2016
           xargs -P 4 -L 1 bash -c 'image "$1" "$2"' _ < cartas.txt
+
+          if [ -s ampliadas.txt ]; then
+            echo "::error title=Imagem ampliada::A origem é pequena e foi esticada: $(tr '\n' ' ' < ampliadas.txt). Escolha outra no impressoes.yml ou no artistas.yml."
+            exit 1
+          fi
 
           mkdir -p verso site/verso
           back_published() {

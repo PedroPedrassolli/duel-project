@@ -92,14 +92,39 @@ describe "dados do jogo de referência" do
     _(monsters.select { |card| card["escala"] }).must_equal pendulums
   end
 
-  it "mostra na carta pré-errata uma impressão com o texto da época, e na do anime a imagem de um código" do
+  it "mostra na carta pré-errata uma impressão com o texto da época, e na do anime uma impressão ou a imagem de um código" do
     exceptions = load("cobertura.yml")["excecoes"]
     pre_errata = exceptions.select { |item| item["motivo"] == "pre_errata" }
     anime = exceptions.select { |item| item["motivo"] == "anime" }
 
     _(pre_errata.reject { |item| item["imagem"] == "epoca" && item["texto"].present? && item["fonte_texto"].is_a?(Integer) }).must_be_empty
-    _(load("imagens_da_epoca.yml").keys.sort).must_equal pre_errata.pluck("nome").sort
+    prints = load("impressoes.yml")
+
+    _(pre_errata.pluck("nome") - prints.keys).must_be_empty
+    _(prints.keys - pre_errata.pluck("nome") - anime.pluck("nome")).must_be_empty
     _(anime.reject { |item| item["imagem"].is_a?(Integer) }).must_be_empty
+  end
+
+  it "a carta montada por um artista é do anime, diz de quem é e onde foi publicada, e não tem outra impressão" do
+    artists = load("artistas.yml")
+    anime = load("cobertura.yml")["excecoes"].select { |item| item["motivo"] == "anime" }.pluck("nome")
+
+    _(artists.pluck("nome").uniq.size).must_equal artists.size
+    _(artists.pluck("nome") - anime).must_be_empty
+    _(artists.pluck("nome") & load("impressoes.yml").keys).must_be_empty
+    _(artists.reject { |card| card["autor"].present? && card["pagina"].start_with?("https://www.deviantart.com/#{card["autor"].downcase}/art/") }).must_be_empty
+    _(artists.reject { |card| card["imagem"].start_with?("https://images-wixmp-") }).must_be_empty
+    _(artists.pluck("autor").uniq - Rails.root.join("../frontend/src/legal/TermsPage.tsx").read.scan(/[\w-]+/)).must_be_empty
+  end
+
+  it "não mostra na pré-errata a reimpressão de 25 anos, que traz o efeito de hoje, menos na Recycle, que não mudou" do
+    _(load("impressoes.yml").select { |_name, file| file.include?("25thAnniversary") }.keys).must_equal [ "Recycle" ]
+  end
+
+  it "não repete o número da imagem em cartas diferentes" do
+    codes = GameData::Pool.pictures(Rails.root.join("db/seeds/jogo")).map(&:first)
+
+    _(codes.tally.select { |_code, times| times > 1 }).must_be_empty
   end
 
   it "guarda a fonte e o preço de todo pacote" do

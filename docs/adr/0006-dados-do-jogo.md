@@ -78,15 +78,23 @@ pela API do MediaWiki.
      impressão original. Esse texto fica só em inglês, porque o português da página é o atual;
    - carta do anime que usa a carta impressa depois mostra os dados da impressão
      (`impressao` no `cartas.yml`), com o nome que o jogo usava;
-   - a imagem (GXP-240 e GXP-340). Na carta pré-errata é uma impressão em inglês que diz o
-     mesmo que o texto da época, a de melhor qualidade da galeria da Yugipedia, escolhida à mão
-     em `imagens_da_epoca.yml`; a do passcode traz o texto de hoje, com outro efeito. Na carta do
+   - a imagem (GXP-240, GXP-340 e GXP-346). Na carta pré-errata é uma impressão em inglês que
+     diz o mesmo que o texto da época, a de melhor qualidade da galeria da Yugipedia, escolhida
+     à mão em `impressoes.yml`; a do passcode traz o texto de hoje, com outro efeito. Na carta do
      anime é a impressão de mesmo nome, se houver (12 cartas, como Clear Wall e Toon Kingdom,
-     mesmo com outro texto: o Pedro pediu imagem HD no lugar do recorte da tela do jogo), ou a
-     carta montada que o YGOPRODeck guarda pelo código da engine (49 cartas, em 428 × 614 ou
-     813 × 1185). A descrição na tela é sempre a do script que roda. A imagem trocada ganha um
-     número novo (o código da engine mais 200 milhões), porque o navegador guarda cada endereço
-     por um ano.
+     mesmo com outro texto: o Pedro pediu imagem HD no lugar do recorte da tela do jogo), a
+     impressão de prêmio do `impressoes.yml` (3 cartas) ou a carta montada que o YGOPRODeck
+     guarda pelo código da engine (46 cartas). Dessas, 38 nunca foram impressas em inglês e a
+     montagem usa um recorte pequeno e ampliado: 428 × 614 no arquivo, mas borrada. Elas estão
+     no `sem_hd.yml`, com a Armament of the Lethal Lords, de que só há foto borrada. A largura
+     do arquivo não diz se a imagem é nítida, por isso o `imagens.yml` mede quanto a caixa de
+     texto perde ao encolher pela metade (`.github/scripts/nitidez.sh`): a imagem ampliada
+     perde pouco, porque já não tinha detalhe. Nas 301 imagens da calibração, as 41 ampliadas
+     deram de 30 a 38 e as nítidas, 42 ou mais (a Brain Control antiga deu 38 e foi trocada).
+     Imagem ampliada fora dessa lista para o workflow. A descrição na tela é sempre a do script
+     que roda. A imagem trocada ganha um número novo, porque o navegador guarda cada endereço
+     por um ano: a do YGOPRODeck é o código da engine mais 200 milhões, e a da Yugipedia sai do
+     nome do arquivo (a partir de 400 milhões), então trocar a impressão já troca o número.
 
    O texto pré-errata que o BabelCDB traz não serve: não tem licença e é reescrito no
    formato de hoje. Comparar com ele para escolher a versão errou em casos como *Darkness

@@ -61,6 +61,22 @@ export type RecipeMissing = {
 export type Recipe = { deck_id: number; name: string; missing: RecipeMissing[] };
 export type RecipePreview = { cards: number; owned: number; missing: RecipeMissing[] };
 
+export type RecipeStock = { id: string; cards: number; owned: number };
+
+export function useRecipeStock() {
+  return useQuery({
+    queryKey: queryKeys.recipes,
+    queryFn: async () =>
+      (await request<{ data: RecipeStock[] }>("GET", "/api/characters/recipes")).data,
+  });
+}
+
+export function recipeStatus({ cards, owned }: RecipeStock) {
+  const missing = cards - owned;
+  if (missing === 0) return { ok: true, label: "Completo" };
+  return { ok: false, label: missing === 1 ? "Falta 1 carta" : `Faltam ${missing} cartas` };
+}
+
 export function useRecipePreview(character: string) {
   return useQuery({
     queryKey: queryKeys.recipe(character),

@@ -1,7 +1,11 @@
 class Api::Characters::RecipesController < Api::BaseController
   before_action :require_authentication
-  before_action :set_recipe
+  before_action :set_recipe, except: :index
   rescue_from Decks::Recipe::Refused, with: :refused
+
+  def index
+    render json: { data: Decks::RecipeStock.new(current_user).all }
+  end
 
   def show
     render json: { data: @recipe.preview }

@@ -62,6 +62,19 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_empty errors(ritual)
   end
 
+  it "monta um deck válido em volta de carta de qualquer tipo" do
+    seeds = { "Gearfried the Iron Knight" => "main", "Odd-Eyes Pendulum Dragon" => "main", "Relinquished" => "main", "Junk Warrior" => "extra",
+              "Number 39: Utopia" => "extra", "Elemental HERO Flame Wingman" => "extra", "Mirror Force" => "main", "Swords of Revealing Light" => "main" }
+    own(user, starter.merge(seeds.keys.index_with(1)))
+
+    seeds.each do |name, section|
+      built = build(row(name, section:))
+
+      assert_empty errors(built), name
+      assert_equal 1, copies(built, section)[name]
+    end
+  end
+
   it "a magia que não puxa tema nenhum segue um deck pronto" do
     own(user, starter.merge("Monster Reborn" => 1))
     built = build(row("Monster Reborn"))

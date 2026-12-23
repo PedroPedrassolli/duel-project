@@ -497,6 +497,30 @@ test("na sala com limite, a janela separa os decks por época e diz quais passam
   await expect(page.getByText("Nenhum dos seus decks vale aqui.")).toHaveCount(0);
 });
 
+for (const [width, height] of [
+  [360, 739],
+  [1280, 800],
+] as const) {
+  test(`em ${width}px, trocar de época não tira as abas do lugar (GXP-357)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await mockRoom(page);
+    const many = Array.from({ length: 12 }, (_, id) => ({ ...ERA_DECKS[0], id: id + 40 }));
+    await page.route("**/api/decks", (route) =>
+      route.fulfill({ json: { data: [...many, ERA_DECKS[1]] } }),
+    );
+    await page.goto("/salas/ABC234");
+    await page.getByRole("button", { name: "Trocar de deck" }).click();
+    const eras = page.getByRole("dialog").getByRole("group", { name: "Época" });
+    const top = async () => Math.round((await eras.boundingBox())?.y ?? 0);
+    await expect(eras.getByRole("button", { name: "DM e GX 12 decks" })).toBeVisible();
+    const start = await top();
+    for (const name of ["5D's 1 deck", "ZEXAL 0 decks", "DM e GX 12 decks"]) {
+      await eras.getByRole("button", { name }).click();
+      expect(await top(), name).toBe(start);
+    }
+  });
+}
+
 test("sem nenhum deck dentro do limite, a sala avisa e leva para os decks", async ({ page }) => {
   await mockRoom(page, { ...ROOM, max_era: "gx" });
   await page.route("**/api/decks", (route) =>

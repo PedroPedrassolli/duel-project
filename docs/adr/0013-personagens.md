@@ -103,8 +103,9 @@ aqui deve ser possível vencer."
     As duas rotas ficam no `Api::Characters::RecipesController`. A cópia aparece na tela dos
     personagens ("Usar como receita") e na lista de decks ("Copiar deck de personagem", com
     os personagens vencidos por época). A lista mostra quanto falta de cada deck já na escolha
-    (`GET /api/characters/recipes`, só com os vencidos; `Decks::RecipeStock`) e usa os mesmos
-    cartões da escolha de deck do duelo e da sala, o `OptionCard` (GXP-354).
+    (`GET /api/characters/recipes`, só com os vencidos; `Decks::RecipeStock`) e usa a mesma
+    janela e os mesmos cartões da escolha de deck do duelo e da sala: `PickerDialog` e
+    `OptionCard` (GXP-354, GXP-357).
 11. **A jogada do computador aparece um passo por vez** (GXP-156). O `settle` guarda, depois de
     cada resposta dele que mudou a mesa (mais que fase e turno), a mesa vista pelo jogador com
     os eventos do passo (`Matches::Frames`, o mesmo quadro do replay) em `matches.frames`. A

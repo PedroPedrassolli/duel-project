@@ -24,7 +24,7 @@ async function shot(page: Page, name: string, width: number, fullPage = false) {
   writeFileSync(`fotos/out/${FOTO}-${name}-${width}.json`, JSON.stringify(found));
 }
 
-const covers = [89943723, 89631139, 44508094, 16178681, 46986414];
+const covers = [89943723, 89631139, 44508094, 89943723, 46986414];
 const deck = (id: number, name: string, main: number, extra: number, era: string) => ({
   ...DECK,
   id,
@@ -50,7 +50,7 @@ const beaten = names.map((name, index) => ({
   position: index + 1,
   name,
   deck: decks[index],
-  signature: { ...ERA_CARDS[index % 4], image: ERA_CARDS[index % 4]?.code },
+  signature: { ...ERA_CARDS[index % 2], image: ERA_CARDS[index % 2]?.code },
 }));
 const rest = RECIPES["/api/characters"].characters;
 const characters = [...rest.slice(0, 1), ...beaten, ...rest.slice(4)];

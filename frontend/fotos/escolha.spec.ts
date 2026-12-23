@@ -82,10 +82,10 @@ for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.goto("/salas/ABC234");
     if (before) await page.getByRole("radio", { name: /^Sincro/ }).check();
-    else await page.getByRole("button", { name: "Trocar de deck" }).waitFor();
+    else await page.getByRole("button", { name: "Trocar deck" }).waitFor();
     await shot(page, "sala", width, true);
     if (before) return;
-    await page.getByRole("button", { name: "Trocar de deck" }).click();
+    await page.getByRole("button", { name: "Trocar deck" }).click();
     await page.getByRole("button", { name: /^DM e GX/ }).click();
     await shot(page, "sala-janela", width);
     await page.getByRole("button", { name: /^Arc-V/ }).click();

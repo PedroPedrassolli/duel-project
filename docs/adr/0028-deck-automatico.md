@@ -66,7 +66,7 @@ monstros suficientes e ataque alto. O que mais atrapalhou foi carta que cita out
 
 - Montar custa de 0,1 a 0,5 s com coleções como as de hoje e 1 a 1,5 s com as 8.408 cartas. Há limite
   de 20 montagens por minuto por IP.
-- Carta de época nova numa coleção quase toda antiga perde mais (uns 30%): os personagens da época
+- Carta de época nova numa coleção quase toda antiga vence só um terço dos duelos: os personagens da época
   dela são mais fortes que as cartas em volta.
 - O computador não joga como uma pessoa. Um deck de sequência longa pode ser melhor na mão de um
   jogador do que a medida mostra, e o de monstros fortes, pior.

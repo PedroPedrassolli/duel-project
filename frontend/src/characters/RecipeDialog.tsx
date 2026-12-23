@@ -6,8 +6,8 @@ import { displayName } from "../catalog/cards.ts";
 import { useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { DECK_LIMIT, useDecks } from "../decks/api.ts";
+import { isEra, type EraId } from "../eras/eras.ts";
 import {
-  byGroup,
   createRecipe,
   useCharacters,
   useRecipePreview,
@@ -18,15 +18,23 @@ import {
 } from "./api.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { LoadError } from "../LoadError.tsx";
+import { CharacterHead } from "./CharacterHead.tsx";
+import { RecipePicker } from "./RecipePicker.tsx";
 
 export function RecipeDialog(props: { character?: Character; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const client = useQueryClient();
   const characters = useCharacters(!props.character);
   const decks = useDecks(true);
-  const beaten = (characters.data?.characters ?? []).filter((each) => each.status === "beaten");
+  const [chosenEra, setChosenEra] = useState<EraId>();
   const [picked, setPicked] = useState("");
-  const character = props.character ?? beaten.find((each) => each.id === picked);
+  const all = characters.data?.characters ?? [];
+  const beaten = all.filter((each) => each.status === "beaten");
+  const firstEra = (beaten[0] ?? all[0])?.era;
+  const era = chosenEra ?? (isEra(firstEra) ? firstEra : undefined);
+  const listed = era ? beaten.filter((each) => each.era === era) : beaten;
+  const character = props.character ?? listed.find((each) => each.id === picked) ?? listed[0];
   const preview = useRecipePreview(character?.id ?? "");
   const create = useMutation({
     mutationFn: createRecipe,
@@ -37,35 +45,51 @@ export function RecipeDialog(props: { character?: Character; onClose: () => void
   }, []);
 
   const created = create.data;
+  const choosing = !props.character && !created;
   const missing = created?.missing ?? preview.data?.missing;
   const atLimit = (decks.data?.length ?? 0) >= DECK_LIMIT;
   const failure = create.error ?? preview.error;
   return (
     <dialog
       ref={dialog}
-      className="duel-dialog deck-dialog"
+      className="duel-dialog deck-dialog recipe-dialog"
       closedby="any"
       aria-labelledby="recipe-title"
       onClose={props.onClose}
     >
-      <h2 id="recipe-title">
-        {props.character ? `Receita: ${props.character.deck}` : "Copiar deck de personagem"}
-      </h2>
-      <p className="hint">
-        O deck novo leva as cartas desse deck que você tem. As que faltam aparecem antes de criar,
-        com o pacote onde saem.
-      </p>
-      {!props.character && (
-        <CharacterChoice
-          beaten={beaten}
-          loading={characters.isPending}
-          picked={picked}
-          locked={Boolean(created)}
-          onPick={setPicked}
-        />
+      <CharacterHead
+        id="recipe-title"
+        kicker="Copiar o deck de"
+        character={character}
+        onClose={() => dialog.current?.close()}
+      />
+      {!created && (
+        <p className="hint">
+          {!choosing && character && `${character.deck}. `}O deck novo leva as cartas desse deck que
+          você tem.
+        </p>
       )}
-      {character && <p role="status">{statusText(created, preview)}</p>}
-      {missing && <MissingCards missing={missing} />}
+      {choosing &&
+        (characters.isPending ? (
+          <p role="status">Carregando os personagens…</p>
+        ) : characters.data ? (
+          <div inert={create.isPending}>
+            <RecipePicker
+              characters={all}
+              listed={listed}
+              era={era}
+              picked={character}
+              onEra={setChosenEra}
+              onPick={setPicked}
+            />
+          </div>
+        ) : (
+          <LoadError what="os personagens" query={characters} />
+        ))}
+      {!choosing && character && <p role="status">{statusText(created, preview)}</p>}
+      {character && missing && (
+        <MissingCards key={character.id} missing={missing} open={!choosing} />
+      )}
       {failure && (
         <p role="alert" className="form-error">
           {failure instanceof ApiError ? failure.message : "Sem conexão. Tente de novo."}
@@ -111,47 +135,7 @@ function statusText(created: Recipe | undefined, preview: UseQueryResult<RecipeP
   return preview.isPending ? "Conferindo a sua coleção…" : "";
 }
 
-function CharacterChoice(props: {
-  beaten: Character[];
-  loading: boolean;
-  picked: string;
-  locked: boolean;
-  onPick: (id: string) => void;
-}) {
-  if (props.loading) return <p role="status">Carregando os personagens…</p>;
-  if (props.beaten.length === 0) {
-    return (
-      <p>
-        Você ainda não venceu nenhum personagem. Vença um em{" "}
-        <Link to="/personagens">Personagens</Link> para copiar o deck dele.
-      </p>
-    );
-  }
-  return (
-    <div className="form-field">
-      <label htmlFor="recipe-character">Personagem vencido</label>
-      <select
-        id="recipe-character"
-        value={props.picked}
-        disabled={props.locked}
-        onChange={(event) => props.onPick(event.target.value)}
-      >
-        <option value="">Escolha um deck</option>
-        {byGroup(props.beaten).map((group) => (
-          <optgroup key={group.id} label={group.name}>
-            {group.characters.map((each) => (
-              <option key={each.id} value={each.id}>
-                {each.name}: {each.deck}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-    </div>
-  );
-}
-
-function MissingCards({ missing }: { missing: RecipeMissing[] }) {
+function MissingCards({ missing, open }: { missing: RecipeMissing[]; open: boolean }) {
   const catalog = useCatalog();
   const [language] = useCardLanguage();
   const total = missing.reduce((sum, item) => sum + item.quantity, 0);
@@ -159,11 +143,13 @@ function MissingCards({ missing }: { missing: RecipeMissing[] }) {
     const card = catalog.data?.byId.get(id);
     return card ? displayName(card, language) : `Carta ${id}`;
   };
-  if (total === 0) return <p>Você tem todas as cartas do deck.</p>;
+  if (total === 0) return open ? <p>Você tem todas as cartas do deck.</p> : null;
   return (
-    <>
-      <h3 id="recipe-missing">Faltam {total === 1 ? "1 carta" : `${total} cartas`}</h3>
-      <ul className="recipe-missing" aria-labelledby="recipe-missing">
+    <details className="recipe-missing" open={open}>
+      <summary id="recipe-missing">
+        {total === 1 ? "Falta 1 carta" : `Faltam ${total} cartas`}
+      </summary>
+      <ul aria-labelledby="recipe-missing">
         {missing.map((item) => (
           <li key={item.card_id}>
             {cardName(item.card_id)}{" "}
@@ -177,6 +163,6 @@ function MissingCards({ missing }: { missing: RecipeMissing[] }) {
           </li>
         ))}
       </ul>
-    </>
+    </details>
   );
 }

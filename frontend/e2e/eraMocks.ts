@@ -409,7 +409,7 @@ export const ERA_STATES: OpenState[] = [
     open: async (page) => {
       await copyDeck(page);
       await page.getByRole("button", { name: "Arc-V 1 de 2" }).click();
-      await page.getByText("Faltam 40 cartas", { exact: true }).last().click();
+      await page.locator("summary", { hasText: "Faltam 40 cartas" }).click();
       await expect(page.getByRole("list", { name: "Faltam 40 cartas" })).toBeVisible();
       await page.getByRole("dialog").evaluate((dialog) => dialog.scrollTo(0, 0));
     },

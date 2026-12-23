@@ -40,6 +40,8 @@ export function reportButtonProblems(page: Page) {
     const found: string[] = [];
     const report = document.querySelector(".report-button")?.getBoundingClientRect();
     if (!report) return found;
+    const middle = [report.left + report.width / 2, report.top + report.height / 2] as const;
+    if (!document.elementFromPoint(...middle)?.closest(".report-button")) return found;
     scrollTo(0, document.documentElement.scrollHeight);
     const targets = "a[href], button, input, select, textarea, summary, img, [tabindex='0']";
     for (const element of document.querySelectorAll(targets)) {
@@ -61,6 +63,26 @@ export function reportButtonProblems(page: Page) {
     const footer = document.querySelector(".site-footer")?.getBoundingClientRect();
     if (footer && footer.bottom > report.top) found.push("rodapé embaixo do botão de report");
     scrollTo(0, 0);
+    return found;
+  });
+}
+
+export function spinnerProblems(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    for (const spinner of document.querySelectorAll(".spinner")) {
+      const inner = spinner.getBoundingClientRect();
+      const button = spinner.closest("button");
+      const outer = button?.getBoundingClientRect();
+      if (!outer || inner.width === 0) continue;
+      if (
+        inner.left < outer.left ||
+        inner.right > outer.right ||
+        inner.top < outer.top ||
+        inner.bottom > outer.bottom
+      )
+        found.push(`giro fora do botão: ${button?.textContent}`);
+    }
     return found;
   });
 }
@@ -214,6 +236,7 @@ export async function layoutProblems(page: Page) {
   return [
     ...(await pageProblems(page)),
     ...(await boxProblems(page)),
+    ...(await spinnerProblems(page)),
     ...(await reportButtonProblems(page)),
   ];
 }

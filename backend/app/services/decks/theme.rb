@@ -23,7 +23,8 @@ module Decks
 
     def points(traits) = @points.fetch(traits) { @seeds.include?(traits) ? FULL : 0 }
     def candidates = @points.keys
-    def own?(traits) = @base.include?(traits) || core.any? { |other| @affinity.linked?(other, traits) }
+    def matches?(traits) = @near.fetch(traits, 0) >= Affinity::ASKED_FOR
+    def own?(traits) = @base.include?(traits) || @seeds.any? { |seed| @affinity.linked?(seed, traits) }
 
     private
 

@@ -11,26 +11,24 @@ module Decks
     POPULARITY = 20
     ALONE = 10
     WORTH = 2
-    MONSTERS = 27
+    FEWEST_MONSTERS = 18
+    MOST_MONSTERS = 27
     HELPED = 4
 
     def initialize(user, rows)
+      @user = user
       @given = rows
       @stock = Stock.new(user)
       @ready = ReadyDecks.for(user)
     end
 
-    def call = { cards: rows }
+    def call = { cards: rows, **BuildReport.new(@user, seeds: seeds.keys, picked:, theme:).to_h }
 
     def rows
-      main = pick_main(theme.core, partners)
-      main = pick_main(main.keys, partners + (fusion_ready?(main) ? fusion_spells : []))
-      main.merge(pick_extra(main)).map do |traits, copies|
+      picked.map do |traits, copies|
         { card_id: traits.card.id, section: traits.section, quantity: copies, destiny: destiny.include?(traits.card.id) }
       end
     end
-
-    def core = theme.core
 
     private
 
@@ -40,6 +38,14 @@ module Decks
       end.presence || raise(Refused, "Escolha uma carta para montar o deck em volta dela.")
     end
 
+    def picked
+      @picked ||= begin
+        main = pick_main(theme.core, partners)
+        main = pick_main(main.keys, partners + (fusion_ready?(main) ? fusion_spells : []))
+        main.merge(pick_extra(main))
+      end
+    end
+
     def theme = @theme ||= Theme.new(seeds.keys, @stock.playable, @ready)
     def destiny = @destiny ||= @given.select { |row| row[:destiny] }.pluck(:card_id)
 
@@ -47,9 +53,10 @@ module Decks
       picked = seeds.reject { |traits, _copies| traits.extra? }
       fill(picked, first, SIZE) { picked.values.sum }
       STAPLES.each { |kind, amount| fill(picked, staples(around).select { |traits| traits.kind == kind }, count(picked, kind) + amount) { count(picked, kind) } }
-      best = candidates.sort_by { |traits| [ -score(traits, around), traits.name ] }
+      best = candidates.reject { |traits| traits.missing?(around - [ traits ]) }.sort_by { |traits| [ -score(traits, around), traits.name ] }
       TARGETS.each { |kind, amount| fill(picked, best.select { |traits| traits.kind == kind && score(traits, around) >= WORTH }, amount) { count(picked, kind) } }
-      fill(picked, best.select { |traits| traits.monster? && score(traits, around) >= WORTH }, MONSTERS) { count(picked, "Monster") }
+      fill(picked, best.select(&:monster?), FEWEST_MONSTERS) { count(picked, "Monster") }
+      fill(picked, best.select { |traits| traits.monster? && score(traits, around) >= WORTH }, MOST_MONSTERS) { count(picked, "Monster") }
       fill(picked, best, SIZE) { picked.values.sum }
       picked
     end

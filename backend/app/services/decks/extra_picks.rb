@@ -17,8 +17,6 @@ module Decks
       end
     end
 
-    private
-
     def materials_in_deck?(target)
       names = target.materials.scan(Traits::QUOTED).flatten
       kinds = target.materials.gsub(Traits::QUOTED, "")
@@ -26,6 +24,8 @@ module Decks
         kinds.scan(Traits::RACE).all? { |race| @monsters.any? { |traits, _copies| traits.card.race == race } } &&
         kinds.scan(Traits::ATTRIBUTE).all? { |attribute| @monsters.any? { |traits, _copies| traits.card.card_attribute == attribute } }
     end
+
+    private
 
     def synchro?(level)
       tuners, others = @monsters.partition { |traits, _copies| traits.type?("Tuner") }.map { |rows| rows.map { |traits, _copies| traits.card.level }.uniq }

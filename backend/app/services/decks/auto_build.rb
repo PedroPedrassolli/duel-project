@@ -20,8 +20,8 @@ module Decks
     def call = { cards: rows }
 
     def rows
-      main = pick_main(theme.core)
-      main = pick_main(main.keys)
+      main = pick_main(theme.core, partners)
+      main = pick_main(main.keys, partners + (fusion_ready?(main) ? fusion_spells : []))
       main.merge(pick_extra(main)).map do |traits, copies|
         { card_id: traits.card.id, section: traits.section, quantity: copies, destiny: destiny.include?(traits.card.id) }
       end
@@ -40,9 +40,9 @@ module Decks
     def theme = @theme ||= Theme.new(seeds.keys, @stock.playable, @ready)
     def destiny = @destiny ||= @given.select { |row| row[:destiny] }.pluck(:card_id)
 
-    def pick_main(around)
+    def pick_main(around, first)
       picked = seeds.reject { |traits, _copies| traits.extra? }
-      fill(picked, partners, SIZE) { picked.values.sum }
+      fill(picked, first, SIZE) { picked.values.sum }
       STAPLES.each { |kind, amount| fill(picked, staples(around).select { |traits| traits.kind == kind }, count(picked, kind) + amount) { count(picked, kind) } }
       best = candidates.sort_by { |traits| [ -score(traits, around), traits.name ] }
       TARGETS.each { |kind, amount| fill(picked, best.select { |traits| traits.kind == kind }, amount) { count(picked, kind) } }
@@ -52,14 +52,28 @@ module Decks
 
     def partners
       @partners ||= begin
-        needed = @stock.playable.reject(&:extra?).select { |traits| seeds.keys.any? { |seed| seed.partner?(traits) } }
-        spells = seeds.keys.any?(&:needs_fusion_spell?) ? @stock.playable.select(&:fusion_spell?).max_by(1) { |traits| theme.points(traits) + @ready.share(traits.name) } : []
-        (needed + spells).uniq.sort_by(&:name)
+        main = @stock.playable.reject(&:extra?)
+        named = main.select { |traits| seeds.keys.any? { |seed| seed.partner?(traits) } }
+        (named + winning_set(main) + (seeds.keys.any?(&:needs_fusion_spell?) ? fusion_spells : [])).uniq.sort_by(&:name)
       end
     end
 
+    def fusion_ready?(main)
+      picks = ExtraPicks.new(main)
+      @stock.playable.any? do |traits|
+        traits.needs_fusion_spell? && seeds.keys.any? { |seed| traits.materials.include?(%("#{seed.name}")) } && picks.materials_in_deck?(traits)
+      end
+    end
+
+    def winning_set(main)
+      heads = main.select { |traits| seeds.keys.any? { |seed| traits.wins_with?(seed) || (seed == traits && main.any? { |other| seed.wins_with?(other) }) } }
+      heads + main.select { |traits| heads.any? { |head| head.wins_with?(traits) } }
+    end
+
+    def fusion_spells = @stock.playable.select(&:fusion_spell?).max_by(1) { |traits| @ready.share(traits.name) }
+
     def candidates
-      @candidates ||= theme.candidates.reject { |traits| traits.extra? || (newer?(traits) && theme.points(traits) < Affinity::FAMILY) }
+      @candidates ||= theme.candidates.reject(&:extra?)
     end
 
     def staples(around)
@@ -80,8 +94,7 @@ module Decks
       !traits.monster? && (traits.races + traits.attributes).any? && others.none? { |other| traits.asks_for?(other) }
     end
 
-    def newer?(traits) = Card::ERAS.index(traits.card.era) > era
-    def era = @era ||= seeds.keys.map { |seed| Card::ERAS.index(seed.card.era) }.max
+    def newer?(traits) = traits.era > seeds.keys.map(&:era).max
     def count(picked, kind) = picked.sum { |traits, copies| traits.kind == kind ? copies : 0 }
 
     def fill(picked, cards, amount)

@@ -7,6 +7,7 @@ module Decks
     ATTRIBUTE = /\b(?:#{ATTRIBUTES.join("|")})\b/
     QUOTED = /"([^"]+)"/
     TOKEN = /tokens?\z/i
+    WINS = /win the Duel/i
     WITHOUT_FUSION_SPELL = /not use "Polymerization"/
     AGAINST = /opponent|destroy|cannot|negate|except/i
     SENTENCE = /(?<=[.;:])\s/
@@ -32,6 +33,7 @@ module Decks
 
     def name = card.name
     def kind = card.card_type
+    def era = Card::ERAS.index(card.era)
     def monster? = kind == "Monster"
     def extra? = card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES)
     def section = extra? ? "extra" : "main"
@@ -44,6 +46,7 @@ module Decks
 
     def ritual? = type?("Ritual") || card.property == "Ritual"
     def partner?(other) = extra? ? materials.include?(%("#{other.name}")) : ritual? && other.ritual? && (names?(other) || other.names?(self))
+    def wins_with?(other) = card.text.to_s.match?(WINS) && mentions?(other)
     def names?(other) = quoted.include?(other.name)
     def mentions?(other) = quoted.any? { |term| term == other.name || (term.length > 2 && other.name.include?(term)) }
     def asks_for?(other) = other.monster? && (races.include?(other.card.race) || attributes.include?(other.card.card_attribute))

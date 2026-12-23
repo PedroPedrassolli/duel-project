@@ -11,17 +11,19 @@ module Decks
 
     def initialize(seeds, cards, ready)
       @seeds = seeds
+      @era = seeds.map(&:era).max
       @cards = cards - seeds
       @ready = ready
       @affinity = Affinity.new(ready)
       @near = @cards.to_h { |traits| [ traits, average(seeds, traits) ] }
       @base = own_theme? ? [] : ready_deck
       @core = seeds + (@base.any? ? @base.max_by(CORE, &:quality) : closest)
-      @points = @cards.max_by(CLOSEST) { |traits| @near[traits] + traits.quality }.to_h { |traits| [ traits, points_of(traits) ] }
+      @points = @cards.reject { |traits| traits.era > @era && !own?(traits) }.max_by(CLOSEST) { |traits| @near[traits] + traits.quality }.to_h { |traits| [ traits, points_of(traits) ] }
     end
 
     def points(traits) = @points.fetch(traits) { @seeds.include?(traits) ? FULL : 0 }
     def candidates = @points.keys
+    def own?(traits) = @base.include?(traits) || core.any? { |other| @affinity.linked?(other, traits) }
 
     private
 
@@ -32,9 +34,9 @@ module Decks
     end
 
     def ready_deck
-      worth = @cards.to_h { |traits| [ traits.name, traits.quality.clamp(0, 3) + 1 ] }
+      worth = @cards.reject { |traits| traits.era > @era }.to_h { |traits| [ traits.name, traits.quality.clamp(0, 3) + 1 ] }
       names = @ready.best_for(@seeds.map(&:name), worth:)
-      @cards.select { |traits| names.include?(traits.name) }
+      @cards.select { |traits| names.include?(traits.name) && traits.era <= @era }
     end
 
     def closest

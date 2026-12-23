@@ -20,7 +20,8 @@ module Decks
         (SAME_DECK * @ready.closeness(one.name, other.name))
     end
 
-    def theme?(seed, other) = (named(seed, other) + family(seed, other)).positive? || seed.asks_for?(other)
+    def linked?(one, other) = (named(one, other) + family(one, other)).positive?
+    def theme?(seed, other) = linked?(seed, other) || seed.asks_for?(other)
 
     private
 

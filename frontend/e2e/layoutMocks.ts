@@ -599,6 +599,17 @@ export const STATES: OpenState[] = [
     },
   },
   {
+    name: "Deck com a carta do Extra aberta no painel",
+    path: "/decks/7",
+    open: async (page) => {
+      await page
+        .getByRole("list", { name: /^Extra/ })
+        .getByRole("button", { name: /^Elemental HERO/ })
+        .click();
+      await expect(page.getByRole("button", { name: "Tirar uma" }).first()).toBeVisible();
+    },
+  },
+  {
     name: "Deck testando a mão",
     path: "/decks/7",
     open: async (page) => {

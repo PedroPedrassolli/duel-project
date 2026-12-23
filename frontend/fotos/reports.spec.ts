@@ -9,6 +9,7 @@ const FOTO = process.env.FOTO ?? "depois";
 const SIZES = [
   [360, 739],
   [1280, 800],
+  [1920, 1080],
 ] as const;
 mkdirSync("fotos/out", { recursive: true });
 

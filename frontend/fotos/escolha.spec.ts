@@ -47,7 +47,7 @@ const beaten = names.map((name, index) => ({
   position: index + 1,
   name,
   deck: decks[index],
-  signature: ERA_CARDS[index % 4],
+  signature: { ...ERA_CARDS[index % 4], image: ERA_CARDS[index % 4]?.code },
 }));
 const rest = RECIPES["/api/characters"].characters;
 const characters = [...rest.slice(0, 1), ...beaten, ...rest.slice(4)];

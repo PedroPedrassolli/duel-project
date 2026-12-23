@@ -16,6 +16,7 @@ type Room = {
   destiny_draw: boolean;
   decision_seconds: number | null;
   duel_minutes: number | null;
+  max_era?: string | null;
   status: string;
   owner_id: number;
   seats: number;
@@ -289,7 +290,143 @@ test("cria a sala com as opções escolhidas e abre a sala de espera", async ({ 
     destiny_draw: false,
     decision_seconds: 30,
     duel_minutes: null,
+    max_era: null,
   });
+});
+
+const ERA_DECKS = ["gx", "5ds", "arcv"].map((era, index) => ({
+  ...DECKS[0],
+  id: 20 + index,
+  name: ["Heróis", "Sincro", "Olhos Ímpares"][index],
+  era,
+}));
+
+test("o nome da sala não vira uma coluna de letras ao lado das regras", async ({ page }) => {
+  await mockRoom(page);
+  const room = { ...OPEN, owner: "WWWWWWWWWWWWWWWWWWWW", max_era: "gx" };
+  await page.route("**/api/rooms", (route) => route.fulfill({ json: { data: [room] } }));
+  for (const width of [320, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/salas");
+    const name = await page.getByRole("heading", { name: /^Sala de/ }).boundingBox();
+    expect(name?.height, `${width}px`).toBeLessThan(110);
+  }
+});
+
+test("na tela larga, nenhuma regra da sala com limite sobra sozinha numa linha", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mockRoom(page, { ...ROOM, max_era: "gx", destiny_draw: false });
+  await page.goto("/salas/ABC234");
+  const rules = page.locator(".room-options span");
+  await expect(rules).toHaveCount(6);
+  const tops = await rules.evaluateAll((items) =>
+    items.map((item) => Math.round(item.getBoundingClientRect().top)),
+  );
+  expect(tops.filter((top) => top === tops.at(-1)).length).toBeGreaterThan(1);
+});
+
+test("com as épocas abertas, quem cria a sala limita até qual delas os decks vão", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, new_eras: true });
+  await mockRoom(page, { ...ROOM, max_era: "5ds" });
+  const created: Record<string, unknown>[] = [];
+  await page.route("**/api/rooms", (route) => {
+    if (route.request().method() !== "POST") return route.fulfill({ json: { data: [] } });
+    created.push(route.request().postDataJSON());
+    return route.fulfill({ status: 201, json: { data: { ...ROOM, max_era: "5ds" } } });
+  });
+  await page.goto("/salas");
+  const limit = page.getByLabel("Limite de época");
+  await expect(limit).toHaveValue("");
+  await expect(limit.locator("option")).toHaveText([
+    "Decks só de DM e GX",
+    "Decks até o 5D's",
+    "Decks até o ZEXAL",
+    "Sem limite",
+  ]);
+  await expectAccessible(page);
+
+  await limit.selectOption("Decks até o ZEXAL");
+  await limit.selectOption("Sem limite");
+  await page.getByRole("button", { name: "Criar sala" }).click();
+  await expect(page).toHaveURL("/salas/ABC234");
+  await page.goBack();
+  await limit.selectOption("Decks até o 5D's");
+  await page.getByRole("button", { name: "Criar sala" }).click();
+  await expect(page.getByText("Decks até o 5D's", { exact: true })).toBeVisible();
+  expect(created.map((body) => body.max_era)).toEqual([null, "5ds"]);
+});
+
+test("sem as épocas abertas, a sala não oferece o limite de época", async ({ page }) => {
+  await mockList(page, null);
+  await page.goto("/salas");
+  await expect(page.getByLabel("Tempo do duelo")).toBeVisible();
+  await expect(page.getByLabel("Limite de época")).toHaveCount(0);
+});
+
+test("quem vai entrar vê o limite de época na lista e na sala, antes de escolher o deck", async ({
+  page,
+}) => {
+  await mockRoom(page, { ...SYRUS_ROOM, max_era: "gx" });
+  await page.route("**/api/rooms", (route) =>
+    route.fulfill({
+      json: { data: [{ ...OPEN, code: "ABC234", max_era: "gx" }, OPEN], mine: null },
+    }),
+  );
+  await page.goto("/salas");
+  const rules = page.getByRole("list", { name: "Regras" });
+  await expect(rules.first().getByRole("listitem").first()).toHaveText("Decks só de DM e GX");
+  await expect(rules.nth(1)).not.toContainText("Decks");
+  await page.getByRole("link", { name: "Entrar na sala de Syrus" }).first().click();
+
+  await expect(page.getByRole("button", { name: "Entrar na sala" })).toBeVisible();
+  await expect(page.getByText("Decks só de DM e GX")).toBeVisible();
+});
+
+test("na sala com limite, os decks saem separados entre os que valem e os que passam dele", async ({
+  page,
+}) => {
+  await mockRoom(page, { ...ROOM, max_era: "5ds" });
+  await page.route("**/api/decks", (route) => route.fulfill({ json: { data: ERA_DECKS } }));
+  await page.goto("/salas/ABC234");
+
+  const deck = page.getByLabel("Deck", { exact: true });
+  await expect(deck.locator("optgroup[label='Valem nesta sala'] option")).toHaveText([
+    "Heróis (DM e GX)",
+    "Sincro (5D's)",
+  ]);
+  await expect(deck.locator("optgroup[label='Passam do limite de época'] option")).toHaveText([
+    "Olhos Ímpares (Arc-V)",
+  ]);
+
+  await deck.selectOption("Olhos Ímpares (Arc-V)");
+  const ready = page.getByRole("button", { name: "Estou pronto" });
+  await expect(ready).toBeDisabled();
+  await expect(ready).toHaveAccessibleDescription(
+    "Este deck tem carta do Arc-V, e a sala só aceita até o 5D's.",
+  );
+  await expectAccessible(page);
+
+  await deck.selectOption("Sincro (5D's)");
+  await ready.click();
+  await expect(page.getByRole("button", { name: "Não estou pronto" })).toBeVisible();
+  await expect(page.getByText("Nenhum dos seus decks vale aqui.")).toHaveCount(0);
+});
+
+test("sem nenhum deck dentro do limite, a sala avisa e leva para os decks", async ({ page }) => {
+  await mockRoom(page, { ...ROOM, max_era: "gx" });
+  await page.route("**/api/decks", (route) =>
+    route.fulfill({ json: { data: ERA_DECKS.slice(1) } }),
+  );
+  await page.goto("/salas/ABC234");
+
+  await expect(page.getByText("Nenhum dos seus decks vale aqui.")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("link", { name: "Montar outro deck" }).click();
+  await expect(page).toHaveURL("/decks");
 });
 
 test("lista as salas abertas e vai para uma pelo código", async ({ page }) => {
@@ -532,6 +669,7 @@ test("criar outra sala com uma aberta pergunta antes, e só apaga a anterior se 
       destiny_draw: true,
       decision_seconds: 90,
       duel_minutes: 60,
+      max_era: null,
       replace: true,
     },
   ]);

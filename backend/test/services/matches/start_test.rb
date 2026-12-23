@@ -43,6 +43,23 @@ class Matches::StartTest < ActiveSupport::TestCase
     assert_equal [ "waiting", 0, [ true, false ] ], [ room.reload.status, Match.count, room.players.reload.map(&:ready) ]
   end
 
+  it "deck que ganhou uma carta acima do limite de época depois do pronto não entra no duelo, nem na revanche" do
+    room.update!(max_era: "zexal")
+    match = Matches::Start.new(room).call
+    Matches::Game.new(match).surrender!(0)
+    room.reload.players.each { |player| player.update!(ready: true) }
+
+    card = Card.create!(engine_code: 990_001, name: "Odd-Eyes", card_type: "Monster", monster_types: [ "Normal" ], source_revision: 1, era: "arcv")
+    syrus.collection_cards.create!(card:, quantity: 3, obtained_at: Time.current)
+    syrus.decks.sole.deck_cards.where(section: "main").first.update!(card:)
+
+    assert_equal [ [], [ "O deck tem carta do Arc-V, e a sala só aceita até o ZEXAL." ] ], [ jaden, syrus ].map { |user| room.deck_errors(user.decks.sole) }
+    assert_nil Matches::Start.new(room).call
+    assert_equal [ "waiting", 1, [ true, false ] ], [ room.reload.status, Match.count, room.players.reload.map(&:ready) ]
+    room.update!(max_era: nil)
+    assert_empty room.deck_errors(syrus.decks.sole)
+  end
+
   it "sem todos prontos, não começa" do
     room.players.last.update!(ready: false)
 

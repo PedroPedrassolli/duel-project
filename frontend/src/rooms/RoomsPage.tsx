@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
+import { useNewEras } from "../brand.ts";
+import { ERAS, eraLimitText, isEra } from "../eras/eras.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { createRoom, roomAction, useOpenRooms, type RoomFlags, type RoomOptions } from "./api.ts";
 import { useMaintenance } from "../useMaintenance.ts";
@@ -18,6 +20,7 @@ const OPTIONS: { key: keyof RoomFlags; label: string }[] = [
   { key: "banlist", label: "Banlist" },
   { key: "destiny_draw", label: "Saque do Destino" },
 ];
+const ERA_LIMITS = ERAS.slice(0, -1);
 
 export function RoomsPage() {
   const session = useSession();
@@ -30,10 +33,12 @@ export function RoomsPage() {
     destiny_draw: true,
     decision_seconds: 90,
     duel_minutes: 60,
+    max_era: null,
   });
   const [code, setCode] = useState("");
   const [asking, setAsking] = useState(false);
   const roomsOff = useMaintenance("rooms");
+  const newEras = useNewEras();
   const client = useQueryClient();
   const rooms = useOpenRooms(Boolean(user));
   const mine = rooms.data?.mine;
@@ -197,11 +202,35 @@ export function RoomsPage() {
                     <option value="">Sem limite</option>
                   </select>
                 </div>
+                {newEras && (
+                  <div className="field wide">
+                    <label htmlFor="room-era">Limite de época</label>
+                    <select
+                      id="room-era"
+                      value={options.max_era ?? ""}
+                      onChange={(event) =>
+                        setOptions({
+                          ...options,
+                          max_era: isEra(event.target.value) ? event.target.value : null,
+                        })
+                      }
+                    >
+                      {ERA_LIMITS.map((era) => (
+                        <option key={era.id} value={era.id}>
+                          {eraLimitText(era.id)}
+                        </option>
+                      ))}
+                      <option value="">Sem limite</option>
+                    </select>
+                  </div>
+                )}
               </div>
               <p className="hint">
                 A pública aparece em “Salas abertas” para qualquer um entrar; a privada, só com o
                 código. A banlist é a do jogo. Quem deixa o tempo de resposta passar perde o duelo;
                 quando o tempo do duelo acaba, ganha quem tem mais PV.
+                {newEras &&
+                  " O limite de época vale para os dois: conta a carta mais nova do Main e do Extra."}
               </p>
               <p className="actions">
                 <BusyButton

@@ -103,7 +103,18 @@ describe "dados do jogo de referência" do
     _(pre_errata.pluck("nome") - prints.keys).must_be_empty
     _(prints.keys - pre_errata.pluck("nome") - anime.pluck("nome")).must_be_empty
     _(anime.reject { |item| item["imagem"].is_a?(Integer) }).must_be_empty
-    _(load("sem_hd.yml") - anime.pluck("nome")).must_be_empty
+  end
+
+  it "a carta montada por um artista é do anime, diz de quem é e onde foi publicada, e não tem outra impressão" do
+    artists = load("artistas.yml")
+    anime = load("cobertura.yml")["excecoes"].select { |item| item["motivo"] == "anime" }.pluck("nome")
+
+    _(artists.pluck("nome").uniq.size).must_equal artists.size
+    _(artists.pluck("nome") - anime).must_be_empty
+    _(artists.pluck("nome") & load("impressoes.yml").keys).must_be_empty
+    _(artists.reject { |card| card["autor"].present? && card["pagina"].start_with?("https://www.deviantart.com/#{card["autor"].downcase}/art/") }).must_be_empty
+    _(artists.reject { |card| card["imagem"].start_with?("https://images-wixmp-") }).must_be_empty
+    _(artists.pluck("autor").uniq - Rails.root.join("../frontend/src/legal/TermsPage.tsx").read.scan(/[\w-]+/)).must_be_empty
   end
 
   it "não mostra na pré-errata a reimpressão de 25 anos, que traz o efeito de hoje, menos na Recycle, que não mudou" do

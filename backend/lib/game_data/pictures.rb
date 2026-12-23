@@ -21,6 +21,7 @@ module GameData
 
     def url(source)
       return "#{YGOPRODECK}/#{source}.jpg" if source.is_a?(Integer)
+      return source if source.start_with?("https://")
 
       hash = Digest::MD5.hexdigest(source)
       "#{YUGIPEDIA}/#{hash[0]}/#{hash[0, 2]}/#{source}"

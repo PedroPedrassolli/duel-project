@@ -6,7 +6,7 @@ module GameData
   class Yugipedia
     class Error < StandardError; end
     API = URI("https://yugipedia.com/api.php")
-    USER_AGENT = "duel-project-dados/1.0 (https://github.com/PedroPedrassolli/duel-project)".freeze
+    USER_AGENT = "duel-project-dados/1.0 (https://github.com/PedroPedrassolli/gx-project)".freeze
     BATCH = 50
 
     Page = Data.define(:id, :revision, :title, :text)

@@ -13,5 +13,5 @@ runcmd:
   - iptables -I INPUT 6 -p tcp -m state --state NEW --dport 80 -j ACCEPT
   - iptables -I INPUT 6 -p tcp -m state --state NEW --dport 443 -j ACCEPT
   - netfilter-persistent save
-  - git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/PedroPedrassolli/duel-project.git /opt/gx
+  - git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/PedroPedrassolli/gx-project.git /opt/gx
   - chown -R ubuntu:ubuntu /opt/gx

@@ -76,7 +76,7 @@ Precisa de Ruby 4.0, Postgres 16, Node 24 e, para compilar a engine, g++, meson 
 
 ```bash
 # A engine, os scripts e os dados das cartas são submódulos
-git clone --recurse-submodules --shallow-submodules https://github.com/PedroPedrassolli/duel-project
+git clone --recurse-submodules --shallow-submodules https://github.com/PedroPedrassolli/gx-project
 
 # Backend (porta 3000)
 cd backend

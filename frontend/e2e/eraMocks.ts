@@ -429,7 +429,7 @@ export const ERA_STATES: OpenState[] = [
     path: "/salas/ABC234",
     overrides: ERA_DATA,
     open: async (page) => {
-      await page.getByRole("button", { name: "Trocar de deck" }).click();
+      await page.getByRole("button", { name: "Trocar deck" }).click();
       await page.getByRole("button", { name: "Arc-V 1 deck" }).click();
       await expect(page.getByText("e a sala só aceita DM e GX.")).toBeVisible();
     },

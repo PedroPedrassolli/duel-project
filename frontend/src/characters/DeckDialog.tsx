@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
@@ -11,19 +11,20 @@ import { PERSONAL } from "../browserData.ts";
 import { readPreference, savePreference } from "../preferences.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { LoadError } from "../LoadError.tsx";
 import { PickerDialog } from "../PickerDialog.tsx";
 import { DeckPrize } from "./DeckPrize.tsx";
 
 export function DeckDialog(props: {
   character: Character;
-  decks: DeckSummary[] | undefined;
+  query: UseQueryResult<DeckSummary[]>;
   replace: boolean;
   onClose: () => void;
 }) {
   const { character } = props;
   const navigate = useNavigate();
   const client = useQueryClient();
-  const decks = props.decks ?? [];
+  const decks = props.query.data ?? [];
   const choice = useDeckChoice(decks, readPreference(PERSONAL.charactersDeck) ?? "");
   const { deck } = choice;
   const duel = useSession().data?.duel;
@@ -88,10 +89,13 @@ export function DeckDialog(props: {
         Deck dele: {character.deck}. Sem relógio e sem banlist, dos dois lados.
         {decks.length > 0 && " Escolha o seu:"}
       </p>
-      {props.decks && decks.length === 0 ? (
-        <p>
-          Você ainda não tem deck. <Link to="/decks">Monte um deck</Link> para duelar.
-        </p>
+      <LoadError what="os seus decks" query={props.query} />
+      {decks.length === 0 ? (
+        props.query.data && (
+          <p>
+            Você ainda não tem deck. <Link to="/decks">Monte um deck</Link> para duelar.
+          </p>
+        )
       ) : (
         <DeckPicker
           decks={decks}

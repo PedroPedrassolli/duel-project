@@ -75,7 +75,7 @@ module GameData
         "#   sem_script: carta oficial sem script na engine.",
         "# imagem: true (a do YGOPRODeck pelo passcode), false (nenhuma), o código da imagem no",
         "#   YGOPRODeck (na carta do anime, a impressão de mesmo nome, se houver, ou a dela) ou",
-        "#   \"epoca\" (a impressão que diz o mesmo que o texto da época: imagens_da_epoca.yml).",
+        "#   \"epoca\" (a impressão que diz o mesmo que o texto da época: impressoes.yml).",
         "# Gerado por `bin/rails dados:cobertura`: não edite à mão.",
         "resumo: #{flow(summary)}", "excecoes:", *exceptions.map { |entry| "  - #{flow(with_era_text(entry))}" } ].join("\n") + "\n"
     end

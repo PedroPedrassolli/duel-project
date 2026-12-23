@@ -103,6 +103,7 @@ jobs:
           option=()
           [ "$CARTAS" = novas ] && option=(--novas)
           (cd backend && bundle exec bin/image-codes "${option[@]}") > cartas.txt
+          (cd backend && bundle exec bin/image-codes --sem-hd) > sem-hd.txt
           mkdir -p originais site/cards/p site/cards/m site/cards/g
           published() {
             for size in g m p; do
@@ -118,6 +119,7 @@ jobs:
               echo "$code" >> falhas.txt
               return 0
             fi
+            .github/scripts/nitidez.sh "originais/$code" > /dev/null || echo "$code" >> ampliadas.txt
             width=$(identify -format '%w' "originais/$code")
             for size in g:813 m:268 p:112; do
               target=${size#*:}
@@ -127,6 +129,13 @@ jobs:
           export -f published image
           # shellcheck disable=SC2016
           xargs -P 4 -L 1 bash -c 'image "$1" "$2"' _ < cartas.txt
+
+          touch ampliadas.txt
+          enlarged=$(grep -vxFf sem-hd.txt ampliadas.txt | tr '\n' ' ' || true)
+          if [ -n "$enlarged" ]; then
+            echo "::error title=Imagem ampliada::A origem é pequena e foi esticada: $enlarged. Escolha outra impressão no impressoes.yml ou, se não houver, ponha a carta no sem_hd.yml."
+            exit 1
+          fi
 
           mkdir -p verso site/verso
           back_published() {

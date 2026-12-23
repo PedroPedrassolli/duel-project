@@ -6,7 +6,10 @@ module GameData
     module_function
 
     def exceptions(seeds)
-      YAML.safe_load_file(File.join(seeds, "cobertura.yml"))["excecoes"].to_h { |item| [ key(item), item ] }
+      prints = YAML.safe_load_file(File.join(seeds, "impressoes.yml"))
+      YAML.safe_load_file(File.join(seeds, "cobertura.yml"))["excecoes"].to_h do |item|
+        [ key(item), item.merge("impressao" => prints[item["nome"]]) ]
+      end
     end
 
     def key(card) = card.values_at("nome", "passcode", "numero_interno")
@@ -29,28 +32,29 @@ module GameData
     end
 
     def image_code(card, exceptions)
-      exception = exceptions[key(card)]
-      return card["passcode"] unless exception
-      return Pictures::REDONE + exception["codigo"] if exception["imagem"] == "epoca"
-
-      source = image_source(card, exception)
+      source = image_source(card, exceptions)
       source && Pictures.code(source)
     end
 
-    def image_source(card, exception)
+    def image_source(card, exceptions)
+      exception = exceptions[key(card)]
+      return card["passcode"] unless exception
+      return exception["impressao"] if exception["impressao"]
       return exception["imagem"] if exception["imagem"].is_a?(Integer)
-      return unless exception["imagem"]
 
-      exception["motivo"] == "usar_oficial" ? exception["codigo"] : card["passcode"]
+      exception["codigo"] if exception["imagem"]
     end
 
     def pictures(seeds)
-      prints = YAML.safe_load_file(File.join(seeds, "imagens_da_epoca.yml"))
       each_code(seeds) do |card, exceptions|
-        exception = exceptions[key(card)] || { "imagem" => true }
-        source = exception["imagem"] == "epoca" ? prints.fetch(card["nome"]) : image_source(card, exception)
-        source && [ image_code(card, exceptions), Pictures.url(source) ]
+        source = image_source(card, exceptions)
+        source && [ Pictures.code(source), Pictures.url(source) ]
       end
+    end
+
+    def codes_without_hd(seeds)
+      names = rows(seeds, "sem_hd.yml")
+      each_code(seeds) { |card, exceptions| image_code(card, exceptions) if names.include?(card["nome"]) }
     end
 
     def new_image_code(card) = Pictures::NEW + card["passcode"]

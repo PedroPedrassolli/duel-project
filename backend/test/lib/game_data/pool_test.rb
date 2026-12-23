@@ -16,7 +16,7 @@ describe GameData::Pool do
 
   it "dá o número e o endereço da imagem de cada carta: a da época na pré-errata e a do código dado na do anime" do
     _(GameData::Pool.pictures(seeds)).must_equal [
-      [ 200_000_110, GameData::Pictures.url("NightAssailant-AST-NA-SP-UE.png") ], [ 200, GameData::Pictures.url(200) ],
+      [ 488_584_436, GameData::Pictures.url("NightAssailant-AST-NA-SP-UE.png") ], [ 200, GameData::Pictures.url(200) ],
       [ 300_000_900, GameData::Pictures.url(100_000_900) ], [ 500, GameData::Pictures.url(500) ], [ 700, GameData::Pictures.url(700) ]
     ]
   end
@@ -25,6 +25,10 @@ describe GameData::Pool do
     GameData::Pool.stubs(:new_cards).returns([ { "passcode" => 16178681 } ])
 
     _(GameData::Pool.new_pictures(seeds)).must_equal [ [ 1_016_178_681, GameData::Pictures.url(16178681) ] ]
+  end
+
+  it "dá o número da imagem das cartas que só têm o recorte do jogo" do
+    _(GameData::Pool.codes_without_hd(seeds)).must_equal [ 300_000_900 ]
   end
 
   it "acha a exceção pela chave da carta" do
@@ -38,16 +42,20 @@ describe GameData::Pool do
     exceptions = GameData::Pool.exceptions(seeds)
     card = { "nome" => "Night Assailant", "passcode" => 100 }
 
-    _(GameData::Pool.image_code(card, exceptions)).must_equal 200_000_110
+    _(GameData::Pool.image_code(card, exceptions)).must_equal 488_584_436
   end
 
   it "usa a impressão oficial na carta que tem uma, e deixa sem imagem a que saiu do jogo" do
     exceptions = { [ "Clear Wall", nil, 3 ] => { "codigo" => 100000164, "motivo" => "anime", "imagem" => 6089145 },
                    [ "Slifer", nil, nil ] => { "codigo" => 10, "motivo" => "sem_passcode", "imagem" => 10 },
+                   [ "Tyr", nil, 5 ] => { "codigo" => 501000008, "motivo" => "anime", "imagem" => 501000008, "impressao" => "Tyr-WCPS.png" },
+                   [ "Cyril", nil, 6 ] => { "codigo" => 7623640, "motivo" => "usar_oficial", "imagem" => true },
                    [ "Labyrinth", nil, 4 ] => { "motivo" => "tirar_do_pool", "imagem" => false } }
 
     _(GameData::Pool.image_code({ "nome" => "Clear Wall", "numero_interno" => 3 }, exceptions)).must_equal 6089145
     _(GameData::Pool.image_code({ "nome" => "Slifer" }, exceptions)).must_equal 10
+    _(GameData::Pool.image_code({ "nome" => "Tyr", "numero_interno" => 5 }, exceptions)).must_equal GameData::Pictures.code("Tyr-WCPS.png")
+    _(GameData::Pool.image_code({ "nome" => "Cyril", "numero_interno" => 6 }, exceptions)).must_equal 7623640
     _(GameData::Pool.image_code({ "nome" => "Labyrinth", "numero_interno" => 4 }, exceptions)).must_be_nil
     _(GameData::Pool.image_code({ "nome" => "Trap Hole", "passcode" => 200 }, exceptions)).must_equal 200
   end

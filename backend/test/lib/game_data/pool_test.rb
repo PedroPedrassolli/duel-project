@@ -27,8 +27,11 @@ describe GameData::Pool do
     _(GameData::Pool.new_pictures(seeds)).must_equal [ [ 1_016_178_681, GameData::Pictures.url(16178681) ] ]
   end
 
-  it "dá o número da imagem das cartas que só têm o recorte do jogo" do
-    _(GameData::Pool.codes_without_hd(seeds)).must_equal [ 300_000_900 ]
+  it "usa a carta em HD do artista no lugar do recorte do jogo, como na The Strength" do
+    game = Rails.root.join("db/seeds/jogo")
+    address = GameData::Pool.artist_pictures(game).fetch("Arcana Force VIII - The Strength")
+
+    _(GameData::Pool.pictures(game)).must_include [ GameData::Pictures.code(address), address ]
   end
 
   it "acha a exceção pela chave da carta" do

@@ -27,7 +27,8 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
-| `imagens_da_epoca.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata mostra (escrito à mão) | — |
+| `impressoes.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata e 2 do anime mostram (escrito à mão) | — |
+| `artistas.yml` | a carta em HD que um artista montou para 39 cartas que só existem no anime e no jogo: autor, página e endereço da imagem (escrito à mão) | — |
 | `correcoes_do_portugues.yml` | o que é acertado no texto oficial em português: termo em inglês, grafia antiga e erro de digitação (escrito à mão) | — |
 
 Os itens 9 (Destiny Draw) e 10 (PV do Tag) estão no ADR 0001.

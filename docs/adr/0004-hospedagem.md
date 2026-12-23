@@ -19,7 +19,7 @@ escolhas que saíram disso.
 | Vercel Hobby | Front e API (container) | 1 milhão de invocações; 4 h de CPU ativa; 360 GB-h de memória; 1 milhão de requisições na CDN; 100 GB de *Fast Data Transfer*; 10 GB de *Fast Origin Transfer*; funções numa região só; uso pessoal e não comercial | Não cobra. O recurso fica parado até completar 30 dias | [Hobby](https://vercel.com/docs/plans/hobby), [regiões](https://vercel.com/docs/functions/configuring-functions/region) |
 | Vercel Blob (Hobby) | Backup | 1 GB guardado; 10 mil operações simples; 2 mil avançadas (upload, cópia, listagem); 10 GB de transferência | Não cobra. O Blob fica fora por 30 dias | [Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing) |
 | Supabase Free | Postgres | 500 MB de banco; 5 GB de saída, contando o que o banco manda para o Rails pelo pooler; 2 projetos ativos; pausa depois de 1 semana sem uso; sem backup | Não cobra. Aviso, um prazo de tolerância e depois restrição do projeto | [preços](https://supabase.com/pricing), [saída](https://supabase.com/docs/guides/platform/manage-your-usage/egress), [FAQ](https://supabase.com/docs/guides/platform/billing-faq) |
-| Ably Free | Tempo real | 6 milhões de mensagens; 200 conexões e 200 canais ao mesmo tempo; 500 mensagens por segundo; 64 KiB por mensagem | Recusa | [preços](https://ably.com/pricing) |
+| Ably Free | Tempo real | 500 jogadores ativos por mês (desde 23/12/2026; ADR 0002); 6 milhões de mensagens; 500 conexões e 500 canais ao mesmo tempo; 64 KiB por mensagem | Diminui os limites ou recusa, sem cobrar | [preços](https://ably.com/pricing) |
 | Cloudflare Pages (Free) | Imagens das cartas | 20 mil arquivos por site; 25 MiB por arquivo; banda e requisições a arquivos estáticos sem limite | Recusa o deploy | [limites](https://developers.cloudflare.com/pages/platform/limits/) |
 | Brevo Free | E-mail | 300 e-mails por dia. Sem domínio próprio, o remetente não é autenticado (domínio gratuito, como gmail ou outlook, não pode ser): o Brevo pode trocá-lo por um endereço dele, e parte das mensagens pode cair no spam | Para de enviar até o dia seguinte | [Brevo](https://www.brevo.com/bulk-email-service/), [remetente](https://help.brevo.com/hc/en-us/articles/16045394674066) |
 | Sentry Developer | Erros | 5 mil erros; 5 milhões de spans; 50 replays; 1 usuário; 30 dias de histórico | Descarta o excedente (sem cartão não existe pay-as-you-go) | [preços](https://sentry.io/pricing/) |
@@ -133,7 +133,7 @@ medidos da engine (ADR 0001). O que diz "estimado" ainda precisa ser medido na F
 
 Conclusão: os planos grátis aguentam uns **7 mil duelos 1x1 por mês** (cerca de 230 por
 dia), e o primeiro limite a chegar é o da Vercel (invocações e CPU). Antes disso, o Ably
-segura 100 duelos 1x1 ao mesmo tempo (200 conexões). No Tag, com 4 jogadores, cada duelo
+segura 250 duelos 1x1 ao mesmo tempo (500 conexões). No Tag, com 4 jogadores, cada duelo
 gasta perto do dobro.
 
 ## Consequências

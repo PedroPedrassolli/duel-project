@@ -12,7 +12,7 @@ module Realtime
     end
 
     def publish(user_id:, event:, data:)
-      request = Net::HTTP::Post.new("/channels/#{ERB::Util.url_encode(Publisher.channel_for(user_id))}/messages",
+      request = Net::HTTP::Post.new("/channels/#{ERB::Util.url_encode(Publisher.channel_for(user_id))}/messages?clientType=server",
                                     "Content-Type" => "application/json")
       request.basic_auth(@key_name, @secret)
       request["X-Ably-ClientId"] = Base64.strict_encode64(CLIENT_ID)

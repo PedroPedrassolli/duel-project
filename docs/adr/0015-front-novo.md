@@ -202,7 +202,7 @@ O código do front não tem comentários (ADR 0021). O que não cabe num nome fi
   conversão mandam uma chave: o mesmo pedido repetido (clique duplo, rede que cai) vale uma
   vez só. A imagem que falha tenta de novo com `?tentativa=N` no endereço, para o navegador
   não reaproveitar o erro, e o verso da carta fica no lugar enquanto isso. O tempo real fecha
-  a conexão quando a aba fica escondida (o plano grátis do Ably tem 200 conexões ao mesmo
+  a conexão quando a aba fica escondida (o plano grátis do Ably tem 500 conexões ao mesmo
   tempo) e, sem ele, a tela consulta a API. Na mesa, é a consulta com o prazo vencido que
   encerra a partida no servidor.
 - **Leitor de tela:** o relógio do duelo fica fora da região `role="status"`, senão seria

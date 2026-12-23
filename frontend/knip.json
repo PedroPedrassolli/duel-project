@@ -1,4 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/icones.ts"]
+  "entry": ["scripts/icones.ts", "scripts/ably-check.ts"]
 }

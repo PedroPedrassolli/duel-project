@@ -57,6 +57,30 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ jaden.id ], room.players.reload.map(&:user_id)
   end
 
+  it "o dono escolhe até que época os decks vão, e quem vê a lista ou abre a sala vê o limite" do
+    owner = session_for(jaden)
+    owner.post api_rooms_path, params: { max_era: "5ds" }, as: :json
+    assert_equal [ 201, "5ds" ], [ owner.response.status, owner.response.parsed_body.dig("data", "max_era") ]
+
+    guest = session_for(syrus)
+    guest.get api_rooms_path
+    assert_equal "5ds", guest.response.parsed_body["data"].sole["max_era"]
+    guest.get api_room_path(Room.sole.code)
+    assert_equal "5ds", guest.response.parsed_body.dig("data", "max_era")
+  end
+
+  it "sem escolher a época a sala não tem limite, e época que não existe não cria a sala" do
+    owner = session_for(jaden)
+    owner.post api_rooms_path, as: :json
+    assert_equal [ 201, nil ], [ owner.response.status, Room.sole.max_era ]
+
+    [ "vrains", "", 3 ].each do |max_era|
+      owner.post api_rooms_path, params: { max_era:, replace: true }, as: :json
+      assert_equal [ 422, %w[max_era] ], [ owner.response.status, owner.response.parsed_body.dig("error", "fields").keys ]
+    end
+    assert_nil Room.sole.max_era
+  end
+
   it "lista as salas públicas esperando gente, sem as privadas e as paradas há mais de 1 hora" do
     first = room_for(jaden)
     second = room_for(syrus)
@@ -69,7 +93,7 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ second.code, first.code ], nil ], [ session.response.parsed_body["data"].pluck("code"), session.response.parsed_body["mine"] ]
     assert_equal({ "code" => first.code, "owner" => "Jaden", "owner_avatar" => nil, "players" => 1, "seats" => 2, "banlist" => true,
                    "destiny_draw" => true,
-                   "decision_seconds" => 90, "duel_minutes" => 60 },
+                   "decision_seconds" => 90, "duel_minutes" => 60, "max_era" => nil },
                  session.response.parsed_body["data"].last)
   end
 
@@ -247,6 +271,27 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
       assert_equal [ 422, "Um deck mudou e não vale mais nesta sala: escolham de novo." ],
                    [ owner.response.status, owner.response.parsed_body.dig("error", "message") ]
       assert_equal [ 0, false, nil ], [ Match.count, room.players.reload.last.ready, room.reload.chooser_seat ]
+    end
+
+    it "na sala com limite de época, nem o dono nem o convidado ficam prontos com um deck mais novo" do
+      room = ready_room
+      room.update!(max_era: "5ds")
+      room.players.reload.each { |player| player.update!(ready: false) }
+      card = jaden.decks.sole.deck_cards.first.card
+      card.update!(era: "zexal")
+      sessions = [ jaden, syrus ].map { |user| session_for(user) }
+
+      sessions.each do |session|
+        session.post ready_api_room_path(room.code), params: { ready: true }, as: :json
+        error = session.response.parsed_body["error"]
+        assert_equal [ 422, "Este deck não vale nesta sala.", [ "O deck tem carta do ZEXAL, e a sala só aceita até o 5D's." ] ],
+                     [ session.response.status, error["message"], error.dig("fields", "deck") ]
+      end
+      assert_equal [ false, false ], room.players.reload.map(&:ready)
+
+      card.update!(era: "5ds")
+      sessions.each { |session| session.post ready_api_room_path(room.code), params: { ready: true }, as: :json }
+      assert_equal [ true, true ], room.players.reload.map(&:ready)
     end
 
     it "carta das novas eras ainda em teste não entra na sala nem com o dono admin, e tira do duelo quem já estava pronto" do

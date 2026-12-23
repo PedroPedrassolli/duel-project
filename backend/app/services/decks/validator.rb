@@ -5,17 +5,18 @@ module Decks
     MAX_COPIES = 3
     EXTRA_DECK_TYPES = %w[Fusion Synchro Xyz].freeze
 
-    def initialize(entries:, cards:, banlist:, collection:)
+    def initialize(entries:, cards:, banlist:, collection:, max_era: nil)
       @entries = entries
       @cards = cards
       @banlist = banlist
       @collection = collection
+      @max_era = max_era
     end
 
-    def self.for(deck, banlist: true, everyone: false) = build(deck.user, deck.deck_cards.to_a, banlist:, everyone:)
+    def self.for(deck, **options) = build(deck.user, deck.deck_cards.to_a, **options)
 
-    def self.build(user, entries, banlist: true, everyone: false)
-      new(entries:, **context(user, entries.map(&:card_id), banlist:, everyone:))
+    def self.build(user, entries, banlist: true, everyone: false, max_era: nil)
+      new(entries:, max_era:, **context(user, entries.map(&:card_id), banlist:, everyone:))
     end
 
     def self.for_decks(user, decks)
@@ -33,7 +34,7 @@ module Decks
     def valid? = errors.empty?
 
     def errors
-      @errors ||= size_errors + card_errors
+      @errors ||= size_errors + era_errors + card_errors
     end
 
     private
@@ -49,6 +50,13 @@ module Decks
           "O #{SECTION_NAMES[section]} precisa ter de #{sizes.min} a #{sizes.max} cartas (tem #{count})."
         end
       end
+    end
+
+    def era_errors
+      era = Era.newest(@entries.filter_map { |entry| @cards[entry.card_id]&.era })
+      return [] unless @max_era && era && Era.behind(@max_era, era).positive?
+
+      [ "O deck tem carta do #{Card::ERA_NAMES[era]}, e a sala só aceita até o #{Card::ERA_NAMES[@max_era]}." ]
     end
 
     def card_errors

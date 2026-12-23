@@ -31,6 +31,19 @@ const eraIndex = (id: string | undefined) => ERAS.findIndex((era) => era.id === 
 export const erasBehind = (deck: string | undefined, rival: string | undefined) =>
   Math.max(eraIndex(rival) - Math.max(eraIndex(deck), 0), 0);
 
+export const eraLimitText = (limit: EraId) =>
+  limit === "gx" ? "Decks só de DM e GX" : `Decks até o ${eraName(limit)}`;
+
+export const fitsEraLimit = (deck: string | undefined, limit: EraId | null | undefined) =>
+  !limit || erasBehind(limit, deck) === 0;
+
+export function eraLimitProblem(deck: string | undefined, limit: EraId | null | undefined) {
+  if (!limit || fitsEraLimit(deck, limit)) return undefined;
+
+  const accepted = limit === "gx" ? "DM e GX" : `até o ${eraName(limit)}`;
+  return `Este deck tem carta do ${eraName(deck)}, e a sala só aceita ${accepted}.`;
+}
+
 export const eraBonus = (bonus: number, behind: number, percent = 0) =>
   Math.round((bonus * behind * percent) / 100);
 

@@ -1,6 +1,6 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect } from "@playwright/test";
-import { DECK, DETAIL, MATCH, PACKS, SHOP, type OpenState } from "./layoutMocks.ts";
+import { DECK, DETAIL, MATCH, PACKS, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
   card_type: "Monster" as const,
@@ -204,6 +204,8 @@ export const ERA_DATA = {
     cards: ERA_CARDS.map((card) => ({ card_id: card.id, quantity: 6, kept: 1 })),
   },
   "/api/challenges": CHALLENGES,
+  "/api/rooms": [{ ...ROOM, owner: "WWWWWWWWWWWWWWWWWWWW", players: 1, max_era: "gx" }],
+  "/api/rooms/ABC234": { ...ROOM, max_era: "gx" },
   "/api/packs": ERA_PACKS,
   "/api/shop": {
     ...SHOP,
@@ -256,6 +258,8 @@ export const ERA_PAGES: [string, string][] = [
   ["/personagens?epoca=arcv", "Personagens"],
   ["/personagens?epoca=arcv&duelar=yuya", "Personagens com o deck"],
   ["/jogar", "Jogar"],
+  ["/salas", "Salas com limite de época"],
+  ["/salas/ABC234", "Sala com limite de época"],
   ["/loja", "Loja"],
   ["/desafios", "Missões e desafios"],
   ["/loja/conversor", "Conversor de cartas"],
@@ -354,6 +358,15 @@ export const ERA_MATERIALS = {
 };
 
 export const ERA_STATES: OpenState[] = [
+  {
+    name: "Sala com um deck acima do limite de época",
+    path: "/salas/ABC234",
+    overrides: ERA_DATA,
+    open: async (page) => {
+      await page.getByLabel("Deck", { exact: true }).selectOption("7");
+      await expect(page.getByText("e a sala só aceita DM e GX.")).toBeVisible();
+    },
+  },
   {
     name: "Duelo com Pêndulo e Xyz",
     path: "/duelo/5",

@@ -28,7 +28,7 @@ module Matches
     def ready?(players) = @room.waiting? && players.size == @room.seats && players.all? { |player| player.ready && player.deck_id }
 
     def decks_still_valid?(players, decks)
-      invalid = players.reject { |player| Decks::Validator.for(decks.fetch(player.deck_id), banlist: @room.banlist, everyone: true).valid? }
+      invalid = players.select { |player| @room.deck_errors(decks.fetch(player.deck_id)).any? }
       invalid.each { |player| player.update!(ready: false) }
       invalid.empty?
     end

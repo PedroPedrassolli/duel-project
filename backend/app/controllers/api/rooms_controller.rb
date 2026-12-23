@@ -70,8 +70,8 @@ class Api::RoomsController < Api::BaseController
     return render_error(:unprocessable_content, "Escolha um deck.") unless deck_id
 
     deck = current_user.decks.find(deck_id.to_s)
-    validator = Decks::Validator.for(deck, banlist: @room.banlist, everyone: true)
-    return render_error(:unprocessable_content, "Este deck não vale nesta sala.", { deck: validator.errors }) unless validator.valid?
+    errors = @room.deck_errors(deck)
+    return render_error(:unprocessable_content, "Este deck não vale nesta sala.", { deck: errors }) if errors.any?
 
     player.update!(deck:, ready: true)
     render_room_update
@@ -121,7 +121,7 @@ class Api::RoomsController < Api::BaseController
 
   def find_room(scope) = scope.alive.find_by!(code: code_param)
 
-  def room_params = params.permit(:public, :banlist, :destiny_draw, :decision_seconds, :duel_minutes).to_h.symbolize_keys
+  def room_params = params.permit(:public, :banlist, :destiny_draw, :decision_seconds, :duel_minutes, :max_era).to_h.symbolize_keys
 
   def in_duel?
     return true if Match.against_character(current_user)

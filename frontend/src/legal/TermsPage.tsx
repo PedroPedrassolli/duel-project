@@ -4,7 +4,7 @@ import { LegalVersion } from "./LegalVersion.tsx";
 import { ContactEmail } from "./ContactEmail.tsx";
 import { BRAND } from "../brand.ts";
 
-const SOURCE_URL = "https://github.com/PedroPedrassolli/gx-project";
+const SOURCE_URL = "https://github.com/PedroPedrassolli/duel-project";
 
 export function TermsPage() {
   return (

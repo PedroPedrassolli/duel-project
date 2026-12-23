@@ -7,7 +7,7 @@ class AccountMailerTest < ActionMailer::TestCase
     mail = AccountMailer.email_verification(user)
 
     _(mail.to).must_equal [ "jaden@example.com" ]
-    _(mail[:from].to_s).must_equal "Duel Project <nao-responda@gx-project.invalid>"
+    _(mail[:from].to_s).must_equal "Duel Project <nao-responda@duel-project.invalid>"
     _(mail.subject).must_equal "Confirme seu e-mail no Duel Project"
     _(mail.body.to_s).must_include "Olá, JadenYuki!"
     token = mail.body.to_s[%r{/verificar-email\?token=(\S+)}, 1]

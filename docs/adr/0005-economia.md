@@ -112,7 +112,7 @@ farm de DP entre contas combinadas.
   - **Fora, por falta de regra na fonte:** "nenhuma zona de monstro livre para o oponente"
     (51), "carta-chave do oponente" (52) e o "New Bonus" (83). Os de Tag e Match (07, 09 e 16)
     saíram com o duelo em dupla (20/11/2026) e a melhor de 3 (22/11/2026).
-- **Prêmios do GX Project** (20/11/2026, `BonusCalculator::DUEL_PRIZE` e `WIN_PRIZE`): 300 DP
+- **Prêmios do Duel Project** (20/11/2026, `BonusCalculator::DUEL_PRIZE` e `WIN_PRIZE`): 300 DP
   para todo duelo que não é curto e mais 200 para quem vence, nas primeiras linhas do
   resultado. Antes, a derrota pagava uns 20 a 30 DP, menos que o pacote mais barato; agora
   quem perde leva uns 400 (uns quatro pacotes) e quem vence, uns 900. Os valores do jogo de

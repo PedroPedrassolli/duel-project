@@ -1,0 +1,41 @@
+{
+  "apiVersion": "serving.knative.dev/v1",
+  "kind": "Service",
+  "metadata": {
+    "name": "gx-project"
+  },
+  "spec": {
+    "template": {
+      "metadata": {
+        "annotations": {
+          "autoscaling.knative.dev/minScale": "0",
+          "autoscaling.knative.dev/maxScale": "1"
+        }
+      },
+      "spec": {
+        "containers": [
+          {
+            "image": "docker.io/library/caddy:2",
+            "command": ["caddy"],
+            "args": [
+              "respond",
+              "--listen",
+              ":8080",
+              "--status",
+              "308",
+              "--header",
+              "Location: https://duel-project.cloud.run{http.request.uri}"
+            ],
+            "ports": [{ "containerPort": 8080 }],
+            "resources": {
+              "limits": {
+                "cpu": "1",
+                "memory": "256Mi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -5,14 +5,14 @@
 
 ## Contexto
 
-O Pedro pediu em 28/11 o GX Project na tela inicial do celular e do computador. O Chrome não
+O Pedro pediu em 28/11 o Duel Project na tela inicial do celular e do computador. O Chrome não
 exige mais service worker para instalar pelo menu (desde a versão 108 no celular e 112 no
 computador), o Safari põe qualquer página na Tela de Início e o Lighthouse tirou a categoria
 PWA. Um service worker com cache prenderia uma versão velha no celular de quem não recarrega.
 
 ## Decisão
 
-1. **Manifesto** (`public/manifest.webmanifest`): nome e nome curto "GX Project", `id`,
+1. **Manifesto** (`public/manifest.webmanifest`): nome e nome curto "Duel Project", `id`,
    `start_url` e `scope` na raiz, `display` standalone e as duas cores no fundo do tema
    (#0a0d16, o mesmo da `meta theme-color`). Ícones de 192 e 512 px (`any`, de cantos
    arredondados), um de 512 `maskable` (as cartas dentro do círculo seguro) e o

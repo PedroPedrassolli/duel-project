@@ -129,8 +129,9 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   GitHub na hora: trocou um (Brevo, Ably, Slack, banco)? Rode pelo botão. Detalhes em
   [docs/CLOUD_RUN.md](docs/CLOUD_RUN.md).
 - **Endereços curtos** (`endereco-curto.yml`): só pelo botão. Cria no Cloud Run os endereços
-  `https://NOME.cloud.run` dos 4 projetos (portfólio em `pedrassolli`, `gx-project`,
-  `simples-nacional` e `br-validators`), se ainda não existirem, e confere que respondem. Os
+  `https://NOME.cloud.run` dos 4 projetos (portfólio em `pedrassolli`, `duel-project`,
+  `simples-nacional` e `br-validators`), se ainda não existirem, e confere que respondem. Com a opção
+  *antigo*, o `gx-project.cloud.run` passa só a levar ao endereço novo. Os
   endereços `run.app` continuam valendo. Apagar um desses endereços libera o nome para qualquer
   pessoa.
 - **Oracle máquina** (`oracle-maquina.yml`): enquanto os secrets `OCI_*` e a chave
@@ -209,7 +210,7 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   e o `CLOUDFLARE_ACCOUNT_ID` também ficam só no GitHub, para o workflow *Imagens das cartas*.
   Os do Brevo (`BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY` e `MAIL_FROM`) vão no GitHub. A `BACKUP_PASSPHRASE` fica só no
   GitHub: é a senha que criptografa o backup semanal (veja o README). O `SLACK_WEBHOOK_URL`
-  (webhook de entrada do Slack para o #gx-project) fica no GitHub (secret): sem ele,
+  (webhook de entrada do Slack para o #duel-project) fica no GitHub (secret): sem ele,
   o report de problema fica só no admin (ADR 0017). Quem usa cada um, como trocar e o que
   fazer se um vazar: [docs/SEGREDOS.md](docs/SEGREDOS.md).
 - **Tabela nova no banco**: o Supabase publica o schema `public` na API de dados dele. O

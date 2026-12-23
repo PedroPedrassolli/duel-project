@@ -33,7 +33,7 @@ class BugReports::SlackTest < ActiveSupport::TestCase
     text = sent[1]["text"]
     assert_equal [ "/services/T000/B000/xyz", { "Content-Type" => "application/json" } ], [ sent[0], sent[2] ]
     assert_equal [ "*Report nº #{report.id}*: Carta com efeito ou regra errada", "Carta: Blue-Eyes &lt;White&gt; &amp; Dragon",
-                   "Tela: /cartas/&lt;b&gt;", "<https://gx-project.cloud.run/admin/reports/#{report.id}|Abrir no admin>" ], text.lines(chomp: true)
+                   "Tela: /cartas/&lt;b&gt;", "<https://duel-project.cloud.run/admin/reports/#{report.id}|Abrir no admin>" ], text.lines(chomp: true)
     assert_not_includes text, "texto do jogador"
   end
 

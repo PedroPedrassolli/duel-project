@@ -2,6 +2,11 @@ name: Endereços curtos
 
 on:
   workflow_dispatch:
+    inputs:
+      antigo:
+        description: "Fazer o gx-project.cloud.run levar ao duel-project.cloud.run"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -12,7 +17,7 @@ env:
   REGIAO: southamerica-east1
   ENDERECOS: >-
     portfolio=pedrassolli
-    gx-project=gx-project
+    duel-project=duel-project
     simples-nacional=simples-nacional
     br-validators=br-validators
 
@@ -24,6 +29,10 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           project_id: ${{ env.GCP_PROJECT }}
@@ -54,3 +63,14 @@ jobs:
           for par in $ENDERECOS; do
             curl -fsS --retry 5 --retry-all-errors --max-time 30 -o /dev/null "https://${par#*=}.cloud.run/"
           done
+
+      - name: Levar o endereço antigo ao novo
+        if: inputs.antigo
+        run: |
+          set -euo pipefail
+          jq --arg conta "projetos-run@$GCP_PROJECT.iam.gserviceaccount.com" \
+            '.spec.template.spec.serviceAccountName = $conta' deploy/cloudrun/endereco-antigo.json > antigo.json
+          gcloud run services replace antigo.json --region "$REGIAO" --quiet > /dev/null
+          destino=$(curl -sS --retry 5 --retry-all-errors --max-time 30 -o /dev/null -w '%{redirect_url}' \
+            "https://gx-project.cloud.run/entrar?volta=1")
+          [ "$destino" = "https://duel-project.cloud.run/entrar?volta=1" ]

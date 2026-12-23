@@ -1,6 +1,6 @@
-# GX Project: especificação (versão pública)
+# Duel Project: especificação (versão pública)
 
-> Repo `gx-project` (público, AGPL-3.0) · Jira `GXP` · Slack `#gx-project` · Rails 8 API + React.
+> Repo `duel-project` (público, AGPL-3.0) · Jira `GXP` · Slack `#duel-project` · Rails 8 API + React.
 > Objetivo: as cartas, as regras e a economia de um jogo portátil de 2008 (aqui chamado de
 > **jogo de referência**), com duelos online entre amigos e contra personagens do anime
 > controlados pelo computador, e melhorias pontuais.
@@ -24,7 +24,7 @@
 - **3.501 cartas.** O pool vai até *Crossroads of Chaos*, inclui os dois primeiros sets de Duel Terminal e os Starter/Structure Decks anteriores a jul/2008. Tem Monstros Sincro e cartas originais do anime.
 - Regras: **Master Rule (MR1)** do OCG. Banlist padrão: versão alterada da lista de março de 2008, com um ajuste nosso (GXP-217, 06/12/2026): cada carta permite pelo menos as cópias que o personagem que mais a usa tem no deck, para os decks dos personagens servirem de receita (20 cartas mudaram, como Breaker the Magical Warrior sem limite e Mirror Force semi-limitada).
 - Tipos de duelo: **Single, Tag e Match.** Existe duelo em rede local (com bônus próprio) e, segundo guias, troca de cartas entre jogadores.
-- Fora do duelo: história com parceiros, minigames, galeria, reconhecimento de UMD, cartas e receitas por DLC. **Nada disso entra no GX Project**, exceto o que está na seção 2.
+- Fora do duelo: história com parceiros, minigames, galeria, reconhecimento de UMD, cartas e receitas por DLC. **Nada disso entra no Duel Project**, exceto o que está na seção 2.
 
 ### 1.2 Sistemas
 - **DP (Duel Points):** no fim de cada duelo o jogo soma **83 bônus** (Anexo A). Alguns valores:
@@ -63,9 +63,9 @@
 
 ---
 
-## 2. O que muda no GX Project
+## 2. O que muda no Duel Project
 
-| Jogo de referência | GX Project |
+| Jogo de referência | Duel Project |
 | --- | --- |
 | História, parceiros NPC, minigames, galeria | **Removido.** Duelos online e contra personagens (3.10) |
 | Duelo em rede local | Salas públicas ou privadas (código de 6 caracteres) |
@@ -306,7 +306,7 @@ saiu na conferência: pede cartão para ativar e cobra o excedente (ADR 0004).
 - **GitHub:** CI, `dependabot.yml`, template de PR, `auto-merge.yml`, `jira.yml`, `uptime.yml` (a cada 4 h), backup semanal e limpeza diária.
 - **Cloud Run:** `cloud-run.yml` publica a cada merge na `main` ([CLOUD_RUN.md](CLOUD_RUN.md)).
 - **Jira:** um épico por fase e um card por PR, com transições automáticas.
-- **Slack:** `#gx-project` com o CI da `main`, PRs e o aviso de report de problema novo (webhook, ADR 0017).
+- **Slack:** `#duel-project` com o CI da `main`, PRs e o aviso de report de problema novo (webhook, ADR 0017).
 - **Figma/FigJam:** diagrama de arquitetura; telas do duelo, da loja e do Deck Edit antes da F3.
 - **Resumo semanal** agendado, incluindo o uso dos planos gratuitos.
 
@@ -355,7 +355,7 @@ acabamento, e foi para depois, sem fase marcada. A F7 terminou em 06/12/2026.
 | 2 | Engine do Project Ignis (MR1 + pré-errata) |
 | 3 | Ably para realtime; Supabase só para o banco |
 | 4 | Salas públicas ou privadas (a fila saiu em 20/11/2026) |
-| 5 | GX Project / `GXP` |
+| 5 | Duel Project / `GXP` |
 | 6 | Cartas, regras e economia do jogo de referência, com as mudanças da seção 2 |
 | 7 | ~~Parceiro vê a mão do companheiro sempre~~ (sem dupla desde 20/11/2026) |
 | 8 | ~~Match com Side Deck~~ (sem melhor de 3 desde 22/11/2026) |
@@ -366,7 +366,7 @@ acabamento, e foi para depois, sem fase marcada. A F7 terminou em 06/12/2026.
 ## Anexo A: bônus de DP (83) e adaptação
 Fonte: Yugipedia (página de bônus e desafios do jogo de referência). Fórmulas com divisão arredondam para baixo.
 
-| # | Bônus | DP | GX Project |
+| # | Bônus | DP | Duel Project |
 | --- | --- | --- | --- |
 | 01 | Histórias concluídas | 2 × n | **Removido** |
 | 02 | Nível | 2 × nível | Igual |

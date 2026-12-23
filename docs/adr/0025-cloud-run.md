@@ -13,7 +13,7 @@ ainda não tem vaga. O jogo precisava voltar ao ar sem pagar nada e sem ficar ma
 1. **Cloud Run em São Paulo**, no teste grátis de 90 dias do Google Cloud (até 18/03/2027). Sem
    o upgrade da conta, nada é cobrado; quando o teste acaba, o serviço para.
 2. **As mesmas imagens da Oracle:** o Rails (`backend/Dockerfile`) e o Caddy com o front
-   (`deploy/oracle/web.Dockerfile`) rodam juntos no serviço `gx-project`, com uma instância
+   (`deploy/oracle/web.Dockerfile`) rodam juntos no serviço `duel-project`, com uma instância
    sempre ligada.
 3. **Publicação pelo workflow Cloud Run**, a cada merge na `main`. O GitHub entra no Google
    Cloud pelo Workload Identity Federation, sem chave guardada, e os segredos saem dos secrets do
@@ -24,6 +24,7 @@ ainda não tem vaga. O jogo precisava voltar ao ar sem pagar nada e sem ficar ma
 
 ## Consequências
 
-- O endereço muda para `https://gx-project-349061930173.southamerica-east1.run.app`.
+- O endereço muda para `https://gx-project-349061930173.southamerica-east1.run.app`, e desde
+  23/12/2026 é `https://duel-project.cloud.run` (GXP-348). O antigo leva ao novo.
 - O robô da Oracle continua tentando. Quando a máquina sair, o jogo vai para lá antes do fim do
   teste.

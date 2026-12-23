@@ -80,7 +80,7 @@ Descartados na conferência:
    pode cair no spam. Um domínio próprio melhora a entrega, mas é pago: é decisão do Pedro.
    Em 15/11/2026 uma conta nova não recebeu a confirmação, com o envio aceito pelo Brevo.
    O Pedro decidiu manter o remetente, sem Gmail nem domínio próprio: as telas que prometem
-   e-mail dizem para procurar por "GX Project" no spam (GXP-76). A confirmação não trava
+   e-mail dizem para procurar por "Duel Project" no spam (GXP-76). A confirmação não trava
    nada no jogo.
 7. **Erros no Sentry Developer**, com a proteção contra picos ligada e o ruído filtrado
    antes de enviar.

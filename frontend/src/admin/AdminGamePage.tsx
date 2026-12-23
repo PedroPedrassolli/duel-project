@@ -17,7 +17,7 @@ import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
 
 const BANLIST_FILE =
-  "https://github.com/PedroPedrassolli/gx-project/blob/main/backend/db/seeds/jogo/banlist.yml";
+  "https://github.com/PedroPedrassolli/duel-project/blob/main/backend/db/seeds/jogo/banlist.yml";
 
 const NUMBERS: Record<string, string> = {
   ...RARITIES,

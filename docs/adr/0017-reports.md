@@ -34,7 +34,7 @@ previa um "reportar bug de carta" na mesa, e a triagem precisa do admin (ADR 001
    descartado) e a nota interna mudam com uma linha na auditoria (`kind: "bug_report"`,
    `bug_report_id`), sem pedir a senha de novo: a triagem não mexe em conta nem no jogo.
 6. **Aviso no Slack:** com o `SLACK_WEBHOOK_URL` na Vercel (webhook de entrada do Slack, que o
-   plano grátis permite), cada report novo manda para o #gx-project o número, o motivo, a carta,
+   plano grátis permite), cada report novo manda para o #duel-project o número, o motivo, a carta,
    a tela e o link do admin, nunca o texto do jogador. Sem a variável, com endereço que não é do
    Slack ou se o Slack falhar (3 s de limite), o report fica só no admin e a falha vai para o
    log.

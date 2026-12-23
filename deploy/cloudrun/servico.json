@@ -2,7 +2,7 @@
   "apiVersion": "serving.knative.dev/v1",
   "kind": "Service",
   "metadata": {
-    "name": "gx-project"
+    "name": "duel-project"
   },
   "spec": {
     "template": {

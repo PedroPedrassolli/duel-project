@@ -27,6 +27,10 @@ describe GameData::Pool do
     _(GameData::Pool.new_pictures(seeds)).must_equal [ [ 1_016_178_681, GameData::Pictures.url(16178681) ] ]
   end
 
+  it "dá o número da imagem das cartas que só têm o recorte do jogo" do
+    _(GameData::Pool.codes_without_hd(seeds)).must_equal [ 300_000_900 ]
+  end
+
   it "acha a exceção pela chave da carta" do
     exceptions = GameData::Pool.exceptions(seeds)
 

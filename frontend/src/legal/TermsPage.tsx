@@ -17,7 +17,9 @@ export function TermsPage() {
           duelos de cartas online. O código é aberto, sob a licença AGPL-3.0 (
           <ExternalLink href={SOURCE_URL}>código-fonte</ExternalLink>). Não temos ligação com a
           Konami nem aprovação dela; Yu-Gi-Oh! é marca registrada da Konami. Os dados das cartas vêm
-          da Yugipedia (CC BY-SA); as imagens, do YGOPRODeck; e o verso das cartas, da Yugipedia.
+          da Yugipedia (CC BY-SA); as imagens, do YGOPRODeck e, nas cartas que nunca saíram em
+          inglês, de artistas do DeviantArt, com o nome impresso na carta; e o verso das cartas, da
+          Yugipedia.
         </li>
         <li>
           <strong>Quem pode criar conta.</strong> Quem tem 13 anos ou mais. Quem tem menos de 18

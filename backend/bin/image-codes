@@ -11,11 +11,6 @@ if ARGV.first == "--novas"
   exit
 end
 
-if ARGV.first == "--sem-hd"
-  puts GameData::Pool.codes_without_hd(seeds)
-  exit
-end
-
 engine = File.join(backend, "vendor/engine")
 auxiliary = GameData::Auxiliary.codes(scripts: File.join(engine, "CardScripts"), database: File.join(engine, "BabelCDB/cards.cdb"),
                                       pool: GameData::Pool.codes(seeds))

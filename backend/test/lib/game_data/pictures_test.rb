@@ -6,11 +6,11 @@ describe GameData::Pictures do
     _(GameData::Pictures.url("NightAssailant-AST-NA-SP-UE.png")).must_equal "https://img.yugipedia.com/2/2f/NightAssailant-AST-NA-SP-UE.png"
   end
 
-  it "a imagem publicada em outro site sai pelo endereço da página, que também dá o número dela" do
-    page = "https://www.deviantart.com/alanmac95/art/Arcana-Force-VIII-The-Strength-743623555"
+  it "a carta montada por um artista já traz o endereço da imagem, que também dá o número dela" do
+    address = "https://imagens.example/carta.png"
 
-    _(GameData::Pictures.url(page)).must_equal page
-    _(GameData::Pictures.code(page)).must_equal 400_000_000 + (Zlib.crc32(page) % 100_000_000)
+    _(GameData::Pictures.url(address)).must_equal address
+    _(GameData::Pictures.code(address)).must_equal 400_000_000 + (Zlib.crc32(address) % 100_000_000)
   end
 
   it "a carta do anime ganha um número novo, porque o navegador guarda a imagem antiga por um ano" do

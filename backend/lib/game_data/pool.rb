@@ -6,11 +6,13 @@ module GameData
     module_function
 
     def exceptions(seeds)
-      prints = YAML.safe_load_file(File.join(seeds, "impressoes.yml"))
+      prints = YAML.safe_load_file(File.join(seeds, "impressoes.yml")).merge(artist_pictures(seeds))
       YAML.safe_load_file(File.join(seeds, "cobertura.yml"))["excecoes"].to_h do |item|
         [ key(item), item.merge("impressao" => prints[item["nome"]]) ]
       end
     end
+
+    def artist_pictures(seeds) = rows(seeds, "artistas.yml").to_h { |card| card.values_at("nome", "imagem") }
 
     def key(card) = card.values_at("nome", "passcode", "numero_interno")
 
@@ -50,11 +52,6 @@ module GameData
         source = image_source(card, exceptions)
         source && [ Pictures.code(source), Pictures.url(source) ]
       end
-    end
-
-    def codes_without_hd(seeds)
-      names = rows(seeds, "sem_hd.yml")
-      each_code(seeds) { |card, exceptions| image_code(card, exceptions) if names.include?(card["nome"]) }
     end
 
     def new_image_code(card) = Pictures::NEW + card["passcode"]

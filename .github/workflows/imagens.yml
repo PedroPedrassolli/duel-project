@@ -18,7 +18,6 @@ concurrency:
 
 env:
   PROJECT: ${{ inputs.cartas == 'novas' && 'duel-project-imagens' || 'gx-project-imagens' }}
-  AGENT: gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)
 
 jobs:
   publicar:
@@ -104,7 +103,6 @@ jobs:
           option=()
           [ "$CARTAS" = novas ] && option=(--novas)
           (cd backend && bundle exec bin/image-codes "${option[@]}") > cartas.txt
-          (cd backend && bundle exec bin/image-codes --sem-hd) > sem-hd.txt
           mkdir -p originais site/cards/p site/cards/m site/cards/g
           published() {
             for size in g m p; do
@@ -113,14 +111,10 @@ jobs:
           }
           image() {
             code=$1
-            source=$2
+            url=$2
             published "$code" && return 0
-            case "$source" in
-              *deviantart*) sleep 40 ;;
-              *yugipedia*) sleep 4 ;;
-              *) sleep 0.25 ;;
-            esac
-            if ! url=$(.github/scripts/endereco.sh "$source") || ! curl -fsS --retry 3 -A "$AGENT" -o "originais/$code" "$url"; then
+            sleep "$([[ "$url" == *yugipedia* ]] && echo 4 || echo 0.25)"
+            if ! curl -fsS --retry 3 -A "gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)" -o "originais/$code" "$url"; then
               echo "$code" >> falhas.txt
               return 0
             fi
@@ -135,10 +129,8 @@ jobs:
           # shellcheck disable=SC2016
           xargs -P 4 -L 1 bash -c 'image "$1" "$2"' _ < cartas.txt
 
-          touch ampliadas.txt
-          enlarged=$(grep -vxFf sem-hd.txt ampliadas.txt | tr '\n' ' ' || true)
-          if [ -n "$enlarged" ]; then
-            echo "::error title=Imagem ampliada::A origem é pequena e foi esticada: $enlarged. Escolha outra impressão no impressoes.yml ou, se não houver, ponha a carta no sem_hd.yml."
+          if [ -s ampliadas.txt ]; then
+            echo "::error title=Imagem ampliada::A origem é pequena e foi esticada: $(tr '\n' ' ' < ampliadas.txt). Escolha outra no impressoes.yml ou no artistas.yml."
             exit 1
           fi
 
@@ -149,7 +141,7 @@ jobs:
             done
           }
           if ! back_published; then
-            curl -fsS --retry 3 -A "$AGENT" \
+            curl -fsS --retry 3 -A "gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)" \
               -o verso/Back-EN.png "https://img.yugipedia.com/e/e5/Back-EN.png"
             for size in g:536 m:268 p:112; do
               cwebp -quiet -q 80 -resize "${size#*:}" 0 verso/Back-EN.png -o "site/verso/${size%%:*}.webp"

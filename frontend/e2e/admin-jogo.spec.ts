@@ -145,7 +145,7 @@ test("desligar a loja manda o interruptor com a mensagem", async ({ page }) => {
   });
   await expect(page.getByRole("region", { name: "Banlist" }).getByRole("link")).toHaveAttribute(
     "href",
-    /banlist\.yml$/,
+    /PedroPedrassolli\/duel-project\/.*banlist\.yml$/,
   );
 });
 

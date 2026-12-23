@@ -17,7 +17,7 @@ As decisões por trás disto estão no [ADR 0020](adr/0020-infraestrutura.md).
 | `OCI_USER`, `OCI_TENANCY`, `OCI_FINGERPRINT`, `OCI_KEY` | GitHub (secrets) | o workflow *Oracle máquina*, que tenta criar a máquina | Painel da Oracle → perfil → My profile → API keys → Add API key → Generate API key pair. Baixe a chave privada (vai no `OCI_KEY`) e copie do "Configuration file preview" o `user`, o `tenancy` e o `fingerprint`. Troque os secrets e apague a chave antiga no painel. |
 | `JIRA_EMAIL`, `JIRA_API_TOKEN` | GitHub (secrets) | *Jira* e *Auto-merge*, que movem o card | id.atlassian.com → Security → API tokens → novo token. Troque o secret e revogue o antigo. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub (secrets) | *Imagens das cartas*, que publica no Cloudflare Pages | dash.cloudflare.com → My Profile → API Tokens → novo token só com Conta → Cloudflare Pages → Editar, nesta conta. Troque o secret e apague o antigo. O ID da conta não é segredo, mas fica junto. |
-| `SLACK_WEBHOOK_URL` (opcional) | GitHub (secret) | o aviso de report novo no #gx-project | No app do Slack que tem o webhook → Incoming Webhooks → novo endereço. Troque o secret, rode o *Cloud Run* pelo botão e apague o antigo. |
+| `SLACK_WEBHOOK_URL` (opcional) | GitHub (secret) | o aviso de report novo no #duel-project | No app do Slack que tem o webhook → Incoming Webhooks → novo endereço. Troque o secret, rode o *Cloud Run* pelo botão e apague o antigo. |
 
 Não são segredos (ficam como variável comum): `DATABASE_HOST`, `DATABASE_USER`, `ORACLE_HOST`, `ORACLE_SSH_PUBLIC_KEY` e
 `APP_HOST` (variáveis do GitHub) e o `APP_URL`, que o workflow do *Cloud Run* põe como

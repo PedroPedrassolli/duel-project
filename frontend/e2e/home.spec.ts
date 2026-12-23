@@ -401,6 +401,6 @@ test("o rodapé não fala do código-fonte; só a página de termos, pela AGPL",
   await page.goto("/termos");
   await expect(page.getByRole("main").getByRole("link", { name: "código-fonte" })).toHaveAttribute(
     "href",
-    "https://github.com/PedroPedrassolli/gx-project",
+    "https://github.com/PedroPedrassolli/duel-project",
   );
 });

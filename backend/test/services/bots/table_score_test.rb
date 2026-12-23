@@ -35,5 +35,6 @@ class Bots::TableScoreTest < ActiveSupport::TestCase
     assert_operator score(monsters_1: [ monster(0x1) ]), :<, score(monsters_1: [ monster(0x8) ])
     assert_equal 500, (score - score(spells_1: [ { code: 1 } ])).round
     assert_equal 9000, (score(lp: [ 8000, 1000 ], monsters_0: [ monster(0x1) ]) - score(monsters_0: [ monster(0x1) ])).round
+    assert_equal 9000, (score(team: 1, lp: [ 1000, 8000 ], monsters_1: [ monster(0x1) ]) - score(team: 1, monsters_1: [ monster(0x1) ])).round
   end
 end

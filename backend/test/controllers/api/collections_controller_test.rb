@@ -9,8 +9,8 @@ class Api::CollectionsControllerTest < ActionDispatch::IntegrationTest
 
   before do
     load_catalog
-    user.collection_cards.create!(card: card("Night Assailant"), quantity: 2, obtained_at: Time.zone.local(2026, 11, 8, 12))
     user.collection_cards.create!(card: card("Trap Hole"), quantity: 1, obtained_at: Time.zone.local(2026, 11, 9, 8))
+    user.collection_cards.create!(card: card("Night Assailant"), quantity: 2, obtained_at: Time.zone.local(2026, 11, 8, 12))
   end
 
   def log_in = post(api_session_path, params: { email: user.email, password: "duelista123" }, as: :json)
@@ -24,7 +24,7 @@ class Api::CollectionsControllerTest < ActionDispatch::IntegrationTest
     _(response.parsed_body["error"]["message"]).must_equal "Entre na sua conta para continuar."
   end
 
-  it "devolve as cartas do jogador, com quantidade, data de obtenção e se ainda é nova" do
+  it "devolve as cartas do jogador na ordem em que chegaram, com quantidade, data de obtenção e se ainda é nova" do
     post api_session_path, params: { email: user.email, password: "duelista123" }, as: :json
     get api_collection_path
 

@@ -434,6 +434,17 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_equal 1, Matches::Game.new(match).view(1)[:sides][0][:monsters].compact.size
   end
 
+  it "o computador joga no nível do personagem e conhece o deck dele inteiro, com o Extra" do
+    match = bot_match
+    match.players.find_by!(team: 0).update!(deck: { main: [ CHAMBERLAIN ] * 40, extra: [ 1 ] })
+    chumley = Characters::Roster.find("chumley")
+    Bots::Player.expects(:new).with { |skill:, codes:, **| [ skill, codes ] == [ chumley.skill, ([ CHAMBERLAIN ] * 40) + [ 1 ] ] }
+                .returns(stub(choose: { command: "end" }))
+    Matches::Game.new(match.reload).start!
+
+    assert_operator chumley.skill, :<, 3
+  end
+
   it "o personagem de um grupo que ensaia o turno joga com o computador que ensaia" do
     character = Characters::Roster.find("chumley")
     Characters::Roster.stubs(:find).with("chumley").returns(character.with(group: character.group.with(rehearses: true)))

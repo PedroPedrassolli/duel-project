@@ -18,7 +18,8 @@ class Decks::RecipeTest < ActiveSupport::TestCase
     own("Big Koala", 2)
     own("Master of Oz", 1)
     pack = Pack.create!(name: "Pacote dos Coalas", position: 99, price: 50, cards_per_pack: 5, source_revision: 1)
-    pack.pack_cards.create!(card_id: card_id("Big Koala"), rarity: "common")
+    first = Pack.create!(name: "Pacote da Selva", position: 98, price: 50, cards_per_pack: 5, source_revision: 1)
+    [ pack, first ].each { |item| item.pack_cards.create!(card_id: card_id("Big Koala"), rarity: "common") }
     recipe = Decks::Recipe.new(user, chumley)
 
     assert recipe.save
@@ -26,7 +27,7 @@ class Decks::RecipeTest < ActiveSupport::TestCase
     rows = recipe.deck.deck_cards.map { |row| [ row.card.name, row.section, row.quantity ] }
     assert_equal [ [ "Big Koala", "main", 2 ], [ "Master of Oz", "extra", 1 ] ], rows.sort
     koala = recipe.missing.find { |item| item[:card_id] == card_id("Big Koala") }
-    assert_equal [ 1, [ { id: pack.id, name: "Pacote dos Coalas" } ] ], koala.values_at(:quantity, :packs)
+    assert_equal [ 1, [ { id: first.id, name: "Pacote da Selva" }, { id: pack.id, name: "Pacote dos Coalas" } ] ], koala.values_at(:quantity, :packs)
     assert_equal 45 - 3, recipe.missing.sum { |item| item[:quantity] }
   end
 

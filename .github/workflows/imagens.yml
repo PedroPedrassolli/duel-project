@@ -18,6 +18,7 @@ concurrency:
 
 env:
   PROJECT: ${{ inputs.cartas == 'novas' && 'duel-project-imagens' || 'gx-project-imagens' }}
+  AGENT: gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)
 
 jobs:
   publicar:
@@ -112,10 +113,14 @@ jobs:
           }
           image() {
             code=$1
-            url=$2
+            source=$2
             published "$code" && return 0
-            sleep "$([[ "$url" == *yugipedia* ]] && echo 4 || echo 0.25)"
-            if ! curl -fsS --retry 3 -A "gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)" -o "originais/$code" "$url"; then
+            case "$source" in
+              *deviantart*) sleep 40 ;;
+              *yugipedia*) sleep 4 ;;
+              *) sleep 0.25 ;;
+            esac
+            if ! url=$(.github/scripts/endereco.sh "$source") || ! curl -fsS --retry 3 -A "$AGENT" -o "originais/$code" "$url"; then
               echo "$code" >> falhas.txt
               return 0
             fi
@@ -144,7 +149,7 @@ jobs:
             done
           }
           if ! back_published; then
-            curl -fsS --retry 3 -A "gx-project-imagens/1.0 (https://github.com/PedroPedrassolli/gx-project)" \
+            curl -fsS --retry 3 -A "$AGENT" \
               -o verso/Back-EN.png "https://img.yugipedia.com/e/e5/Back-EN.png"
             for size in g:536 m:268 p:112; do
               cwebp -quiet -q 80 -resize "${size#*:}" 0 verso/Back-EN.png -o "site/verso/${size%%:*}.webp"

@@ -45,6 +45,9 @@ jobs:
       - name: Testes da fila do Dependabot
         run: .github/scripts/dependabot-queue.test.sh
 
+      - name: Testes do endereço das imagens
+        run: .github/scripts/endereco.test.sh
+
       - name: Testes da nitidez das imagens
         run: |
           sudo apt-get update -qq

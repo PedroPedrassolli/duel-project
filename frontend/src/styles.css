@@ -2178,7 +2178,23 @@ input[type="file"]::file-selector-button {
 }
 
 .my-deck h2 {
-  margin-top: 0;
+  margin: 0 0 0.75rem;
+}
+
+.room-decks {
+  display: grid;
+  gap: 1rem;
+  max-height: 60dvh;
+  margin: -0.25rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+}
+
+.deck-options-title {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }
 
 .rooms-page {
@@ -3161,10 +3177,35 @@ dialog {
 }
 
 .recipe-missing {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0.5rem 0 0;
-  padding: 0 0 0 1.25rem;
+  margin-top: 0.75rem;
+
+  summary {
+    padding: 0.5rem 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0 0 0 1.25rem;
+  }
+}
+
+.recipe-dialog {
+  .era-tabs {
+    margin: 0 0 0.75rem;
+  }
+
+  .actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0.75rem -1rem -1rem;
+    padding: 0.75rem 1rem 1rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
 }
 
 .deck-dialog h2 {

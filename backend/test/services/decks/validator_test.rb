@@ -13,8 +13,8 @@ class Decks::ValidatorTest < ActiveSupport::TestCase
 
   def main_deck(copies: 2, ids: 1..20) = ids.map { |id| entry(id, "main", copies) }
 
-  def errors(entries, banlist: {}, collection: self.collection)
-    Decks::Validator.new(entries:, cards:, banlist:, collection:).errors
+  def errors(entries, banlist: {}, collection: self.collection, max_era: nil)
+    Decks::Validator.new(entries:, cards:, banlist:, collection:, max_era:).errors
   end
 
   it "aceita um Main de 40 cartas, sem Extra" do
@@ -58,6 +58,23 @@ class Decks::ValidatorTest < ActiveSupport::TestCase
 
     assert_includes Decks::Validator.build(user, rows).errors, "Monstro Proibido está proibida."
     assert_not_includes Decks::Validator.build(user, rows, banlist: false).errors, "Monstro Proibido está proibida."
+  end
+
+  it "com limite de época, vale a carta mais nova do deck, no Main ou no Extra; sem limite, vale tudo" do
+    cards[1].era = "5ds"
+    cards[100].era = "arcv"
+    deck = main_deck
+    with_extra = deck + [ entry(100, "extra", 1) ]
+
+    _(errors(with_extra)).must_be_empty
+    _(errors(with_extra, max_era: "arcv")).must_be_empty
+    _(errors(deck, max_era: "5ds")).must_be_empty
+    _(errors(deck, max_era: "gx")).must_equal [ "O deck tem carta do 5D's, e a sala só aceita até o GX." ]
+    _(errors(with_extra, max_era: "zexal")).must_equal [ "O deck tem carta do Arc-V, e a sala só aceita até o ZEXAL." ]
+  end
+
+  it "deck vazio passa pelo limite de época e só ouve que faltam cartas" do
+    _(errors([], max_era: "gx")).must_equal [ "O Main Deck precisa ter de 40 a 60 cartas (tem 0)." ]
   end
 
   it "só aceita as cartas que o jogador tem, somando as seções" do

@@ -17,6 +17,8 @@ import { HANDS, handName, roundText } from "./opening.ts";
 import { decisionChip, duelChip, expiryText } from "./times.ts";
 import { preloadDuelPage } from "../duel/preload.ts";
 import { queryKeys } from "../queryKeys.ts";
+import { eraLimitProblem, eraLimitText, fitsEraLimit } from "../eras/eras.ts";
+import { DeckOptions } from "./DeckOptions.tsx";
 import { BusyButton } from "../BusyButton.tsx";
 
 export function RoomPage() {
@@ -134,14 +136,16 @@ function WaitingRoom({ code }: { code: string }) {
   }
   const me = data.players.find((player) => player.user_id === user.id);
   const owner = data.owner_id === user.id;
+  const limit = data.max_era;
   const chosenDeck = deckId || String(me?.deck_id ?? "");
   const deck = decks.data?.find((item) => String(item.id) === chosenDeck);
   const notReady =
     me && !me.ready
       ? !chosenDeck
         ? "Escolha um deck para ficar pronto."
-        : deck && deckSizeProblem(deck.counts)
+        : deck && (eraLimitProblem(deck.era, limit) ?? deckSizeProblem(deck.counts))
       : undefined;
+  const noneFits = limit && decks.data && !decks.data.some((item) => fitsEraLimit(item.era, limit));
   const full = data.players.length >= data.seats;
   const deckErrors = ready.error instanceof ApiError ? (ready.error.fields.deck ?? []) : [];
 
@@ -155,6 +159,7 @@ function WaitingRoom({ code }: { code: string }) {
       <h1>Sala {code}</h1>
       <p className="room-options">
         <span>{data.public ? "Pública" : "Privada"}</span>
+        {limit && <span className="era-limit">{eraLimitText(limit)}</span>}
         <span>{data.banlist ? "Banlist do jogo" : "Sem banlist"}</span>
         <span>{data.destiny_draw ? "Saque do Destino ligado" : "Saque do Destino desligado"}</span>
         <span>{decisionChip(data.decision_seconds)}</span>
@@ -201,17 +206,19 @@ function WaitingRoom({ code }: { code: string }) {
             <label htmlFor="room-deck">Deck</label>
             <select
               id="room-deck"
+              aria-describedby={noneFits ? "no-deck-fits" : undefined}
               value={chosenDeck}
               disabled={me.ready}
               onChange={(event) => setDeckId(event.target.value)}
             >
               <option value="">Escolha um deck</option>
-              {decks.data?.map((deck) => (
-                <option key={deck.id} value={deck.id}>
-                  {deck.name}
-                </option>
-              ))}
+              <DeckOptions decks={decks.data ?? []} limit={limit} />
             </select>
+            {noneFits && (
+              <p id="no-deck-fits" className="hint">
+                Nenhum dos seus decks vale aqui. <Link to="/decks">Montar outro deck</Link>
+              </p>
+            )}
           </div>
           <p className="actions">
             <BusyButton

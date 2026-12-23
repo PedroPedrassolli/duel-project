@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { request, type Avatar } from "../api.ts";
 import { POLL_MS } from "../realtime/poll.ts";
 import type { RealtimeMode } from "../realtime/useRealtime.ts";
+import type { EraId } from "../eras/eras.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type RoomSummary = {
@@ -14,6 +15,7 @@ export type RoomSummary = {
   destiny_draw: boolean;
   decision_seconds: number | null;
   duel_minutes: number | null;
+  max_era?: EraId | null;
 };
 
 export type RoomList = { open: RoomSummary[]; mine: Room | null };
@@ -55,6 +57,7 @@ export type Room = {
   destiny_draw: boolean;
   decision_seconds: number | null;
   duel_minutes: number | null;
+  max_era?: EraId | null;
   status: "waiting" | "dueling";
   owner_id: number;
   seats: number;
@@ -66,7 +69,7 @@ export type Room = {
 
 export type RoomFlags = { public: boolean; banlist: boolean; destiny_draw: boolean };
 
-export type RoomOptions = RoomFlags & Pick<Room, "decision_seconds" | "duel_minutes">;
+export type RoomOptions = RoomFlags & Pick<Room, "decision_seconds" | "duel_minutes" | "max_era">;
 
 export function useRoom(code: string, mode: RealtimeMode, enabled: boolean) {
   return useQuery({

@@ -14,6 +14,7 @@ class FixedValuesTest < ActiveSupport::TestCase
     [ "rooms", "status" ] => %w[waiting dueling],
     [ "rooms", "decision_seconds" ] => Matches::Clock::DECISIONS.keys,
     [ "rooms", "duel_minutes" ] => Matches::Clock::DUELS,
+    [ "rooms", "max_era" ] => Card::ERAS,
     [ "matches", "status" ] => %w[dueling finished],
     [ "matches", "decision_seconds" ] => Matches::Clock::DECISIONS.keys,
     [ "matches", "duel_minutes" ] => Matches::Clock::DUELS,

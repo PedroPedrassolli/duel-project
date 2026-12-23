@@ -36,7 +36,11 @@ jogadores enquanto a partida não começa.
    o jogador está (`room`: código, se é o dono e a situação), para o aviso de qualquer tela.
 6. **O deck escolhido só aparece para o dono dele.** Os outros veem se já escolheu e se está
    pronto. Para ficar pronto, o deck precisa valer com as regras da sala: a banlist do jogo
-   ou nenhuma (`Decks::Validator.for(deck, banlist:)`), além da coleção do jogador.
+   ou nenhuma e o limite de época que o dono escolheu ao criar (`rooms.max_era`; vazio é sem
+   limite), além da coleção do jogador. A época do deck é a da carta mais nova do Main e do Extra
+   (`Decks::Era`). `Room#deck_errors` confere tudo isso quando o jogador fica pronto e de novo
+   quando o duelo começa (`Matches::Start`), porque o deck pode ter mudado; na revanche os dois
+   ficam prontos outra vez, então passam pela mesma conferência (GXP-351).
 7. **Só o dono tira alguém da sala**, antes de o duelo começar; quem saiu recebe
    `room.kicked`. Sem tempo real, a tela percebe na consulta seguinte que o jogador não está
    mais na sala e volta para a lista com o mesmo aviso (GXP-163).

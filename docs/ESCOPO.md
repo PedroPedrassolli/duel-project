@@ -135,7 +135,7 @@
 | Sala 1x1 | Pública ou privada (código) | Um duelo |
 | Personagens | Escolher um personagem já liberado (3.10) | Um duelo |
 
-- Opções da sala: banlist (do jogo ou sem banlist), Destiny Draw ligado/desligado e tempo por turno.
+- Opções da sala: banlist (do jogo ou sem banlist), Destiny Draw ligado/desligado, tempo por turno e limite de época (GXP-351): sem limite por padrão, ou decks só de DM e GX, até o 5D's ou até o ZEXAL. A época do deck é a da carta mais nova do Main e do Extra.
 - Sala: revanche com um clique; o dono expulsa jogadores antes de começar. Convite de amigo chega dentro do app.
 - Uma sala por jogador, como no Master Duel (GXP-155): a sua fica no topo da lista de salas (mesmo privada), com o código para copiar, e um aviso em todas as telas leva de volta a ela. Criar outra, entrar em outra ou duelar contra personagem pergunta antes se apaga a sala (dono) ou sai dela (membro); com duelo em andamento, pede para terminar ou desistir. Sala parada por 24 horas fecha sozinha.
 - Sem fila automática e sem dupla (20/11/2026): com poucos jogadores, a fila quase nunca acharia alguém.

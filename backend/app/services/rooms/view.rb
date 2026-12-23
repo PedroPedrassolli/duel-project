@@ -5,7 +5,7 @@ module Rooms
       room.slice(:code, :public, :mode, :banlist, :destiny_draw, :status, :owner_id)
           .merge(seats: room.seats, players: players(room, viewer_id), match_id: dueling_match_id(room), expires_at: room.expires_at,
                  opening: Opening.new(room).view(seat)).compact
-          .merge(room.slice(:decision_seconds, :duel_minutes))
+          .merge(room.slice(:decision_seconds, :duel_minutes, :max_era))
     end
 
     def self.players(room, viewer_id)
@@ -22,7 +22,8 @@ module Rooms
 
     def self.summary(room, players, owner_avatar)
       { code: room.code, owner: room.owner.nickname, owner_avatar:, players:, seats: room.seats,
-        banlist: room.banlist, destiny_draw: room.destiny_draw, decision_seconds: room.decision_seconds, duel_minutes: room.duel_minutes }
+        banlist: room.banlist, destiny_draw: room.destiny_draw, decision_seconds: room.decision_seconds, duel_minutes: room.duel_minutes,
+        max_era: room.max_era }
     end
   end
 end

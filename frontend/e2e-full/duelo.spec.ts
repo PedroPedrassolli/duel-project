@@ -12,7 +12,7 @@ async function ready(page: Page) {
   await page.getByRole("button", { name: "Estou pronto" }).click();
 }
 
-test("duelo 1x1: sala com código, os dois prontos, jogadas, desistência, resultado e replay", async ({
+test("duelo 1x1: sala com limite de época, os dois prontos, jogadas, desistência, resultado e replay", async ({
   browser,
 }) => {
   const jaden = await player(browser, "jaden@example.com");
@@ -20,6 +20,7 @@ test("duelo 1x1: sala com código, os dois prontos, jogadas, desistência, resul
 
   await jaden.getByRole("link", { name: "Jogar" }).first().click();
   await jaden.getByRole("link", { name: "Criar ou entrar" }).click();
+  await jaden.getByLabel("Limite de época").selectOption("Decks até o 5D's");
   await jaden.getByRole("button", { name: "Criar sala" }).click();
   const title = jaden.getByRole("heading", { level: 1 });
   await expect(title).toHaveText(/^Sala [A-Z2-9]{6}$/);
@@ -28,8 +29,14 @@ test("duelo 1x1: sala com código, os dois prontos, jogadas, desistência, resul
   await syrus.goto("/salas");
   await syrus.getByLabel("Código da sala").fill(code);
   await syrus.getByRole("button", { name: "Ir para a sala" }).click();
+  await expect(syrus.getByRole("heading", { name: `Sala ${code}` })).toBeVisible();
+  await expect(syrus.getByText("Decks até o 5D's", { exact: true })).toBeVisible();
   await syrus.getByRole("button", { name: "Entrar na sala" }).click();
   await expect(syrus.getByRole("list", { name: "Lugares" })).toContainText("Jaden");
+
+  await syrus.getByLabel("Deck", { exact: true }).selectOption({ label: "Deck do Arc-V (Arc-V)" });
+  await expect(syrus.getByRole("button", { name: "Estou pronto" })).toBeDisabled();
+  await expect(syrus.getByText(/^Este deck tem carta do Arc-V/)).toBeVisible();
 
   await ready(jaden);
   await ready(syrus);

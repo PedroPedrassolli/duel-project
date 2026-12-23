@@ -5,6 +5,7 @@ import {
   byGroup,
   nextCharacter,
   pickGroup,
+  recipeStatus,
   rematchCharacter,
   trailOf,
   type Character,
@@ -102,4 +103,11 @@ test("com as eras, a trilha aberta é a pedida ou a do próximo desafio; sem ela
     zexal: "0 de 0",
     arcv: "0 de 0",
   });
+});
+
+test("a receita diz se a pessoa tem o deck inteiro ou quantas cartas faltam", () => {
+  const status = (owned: number) => recipeStatus({ id: "chumley", cards: 45, owned });
+  assert.deepEqual(status(45), { ok: true, label: "Completo" });
+  assert.deepEqual(status(44), { ok: false, label: "Falta 1 carta" });
+  assert.deepEqual(status(0), { ok: false, label: "Faltam 45 cartas" });
 });

@@ -14,7 +14,8 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
     "shop#show" => -> { api_shop_path }, "shop#converter" => -> { converter_api_shop_path },
     "shop#converter_group" => -> { converter_group_api_shop_path(10, era: "arcv") }, "missions#index" => -> { api_missions_path },
     "daily_missions#index" => -> { api_daily_missions_path }, "characters#index" => -> { api_characters_path },
-    "characters/recipes#show" => -> { api_recipe_path(old_character.id) }, "matches#index" => -> { api_matches_path },
+    "characters/recipes#index" => -> { recipes_api_characters_path }, "characters/recipes#show" => -> { api_recipe_path(old_character.id) },
+    "matches#index" => -> { api_matches_path },
     "rooms#index" => -> { api_rooms_path }, "decks#index" => -> { api_decks_path }, "decks#show" => -> { api_deck_path(deck) },
     "decks#export" => -> { export_api_deck_path(deck, format: "ydk") }
   }.freeze

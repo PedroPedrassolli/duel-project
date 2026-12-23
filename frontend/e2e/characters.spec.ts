@@ -89,7 +89,9 @@ test("o deck do personagem vencido vira receita: diz o que falta antes de criar,
 
   await expect(page.getByRole("button", { name: /Usar como receita/ })).toHaveCount(1);
   await page.getByRole("button", { name: "Usar como receita o deck de Chumley" }).click();
-  const dialog = page.getByRole("dialog", { name: "Receita: Deck de Chumley" });
+  const dialog = page.getByRole("dialog", { name: "Copiar o deck de Chumley" });
+  await expect(dialog).toContainText("Deck de Chumley. O deck novo leva as cartas");
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
   await expect(dialog.getByRole("status")).toHaveText("Você tem 42 de 45 cartas desse deck.");
   await expect(
     dialog.getByRole("list", { name: "Faltam 3 cartas" }).getByRole("listitem"),

@@ -7,10 +7,7 @@ async function player(browser: Browser, email: string) {
   return page;
 }
 
-async function ready(page: Page) {
-  await page.getByRole("radio").first().check();
-  await page.getByRole("button", { name: "Estou pronto" }).click();
-}
+const ready = (page: Page) => page.getByRole("button", { name: "Estou pronto" }).click();
 
 test("duelo 1x1: sala com limite de época, os dois prontos, jogadas, desistência, resultado e replay", async ({
   browser,
@@ -34,12 +31,14 @@ test("duelo 1x1: sala com limite de época, os dois prontos, jogadas, desistênc
   await syrus.getByRole("button", { name: "Entrar na sala" }).click();
   await expect(syrus.getByRole("list", { name: "Lugares" })).toContainText("Jaden");
 
-  await syrus
-    .getByRole("group", { name: "Passam do limite de época" })
-    .getByRole("radio", { name: /^Deck do Arc-V/ })
-    .check();
-  await expect(syrus.getByRole("button", { name: "Estou pronto" })).toBeDisabled();
-  await expect(syrus.getByText(/^Este deck tem carta do Arc-V/)).toBeVisible();
+  await syrus.getByRole("button", { name: "Trocar deck" }).click();
+  const choice = syrus.getByRole("dialog");
+  await choice.getByRole("button", { name: "Arc-V 1 deck" }).click();
+  await expect(choice.getByRole("radio", { name: /^Deck do Arc-V/ })).toBeChecked();
+  await expect(choice.getByRole("button", { name: "Usar este deck" })).toBeDisabled();
+  await expect(choice.getByText(/^Este deck tem carta do Arc-V/)).toBeVisible();
+  await choice.getByRole("button", { name: /^DM e GX/ }).click();
+  await choice.getByRole("button", { name: "Usar este deck" }).click();
 
   await ready(jaden);
   await ready(syrus);

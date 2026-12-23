@@ -94,6 +94,14 @@ async function mockRoom(page: Page, room: Room = ROOM) {
   return { set: (next: Room) => (current = next) };
 }
 
+async function pickDeck(page: Page, name: RegExp) {
+  await page.getByRole("button", { name: "Trocar deck" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radio", { name }).check();
+  await dialog.getByRole("button", { name: "Usar este deck" }).click();
+  await expect(dialog).toHaveCount(0);
+}
+
 test.beforeEach(async ({ page }) => mockSession(page, { loggedIn: true }));
 
 test("mostra os lugares e as opções, e fica pronto com um deck", async ({ page }) => {
@@ -113,40 +121,94 @@ test("mostra os lugares e as opções, e fica pronto com um deck", async ({ page
   await expect(page.getByText("Duelo de 60 min")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "a cada 2 segundos" })).toBeVisible();
 
-  const decks = page.getByRole("group", { name: "Seu deck" });
-  await expect(decks.getByRole("radio")).toHaveCount(3);
-  await expect(decks.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(decks.locator(".deck-option").first()).toHaveText("Heróis40 no Main✓ Válido");
-  await decks.getByRole("radio", { name: /^Heróis/ }).check();
+  const mine = page.getByRole("region", { name: "Seu deck Heróis" });
+  await expect(mine).toContainText("✓ Válido40 no Main");
   await page.getByRole("button", { name: "Estou pronto" }).click();
   await expect(seats.getByRole("listitem").first()).toContainText("Pronto");
   await expect(page.getByRole("button", { name: "Não estou pronto" })).toBeVisible();
-  await expect(decks.getByRole("radio", { name: /^Heróis/ })).toBeChecked();
-  await expect(decks.getByRole("radio", { name: /^Vazio/ })).toBeDisabled();
+  const change = mine.getByRole("button", { name: "Trocar deck" });
+  await expect(change).toBeDisabled();
+  await expect(change).toHaveAccessibleDescription(/toque antes em “Não estou pronto”/);
 
   await expectAccessible(page);
 });
 
-test("sem deck ou com deck incompleto, 'Estou pronto' desativa e diz o que falta", async ({
-  page,
-}) => {
+test("o deck da sala é escolhido na mesma janela das outras telas (GXP-357)", async ({ page }) => {
+  await mockRoom(page);
+  await page.route("**/api/decks", (route) =>
+    route.fulfill({
+      json: {
+        data: DECKS.map((deck) =>
+          deck.id === 9 ? { ...deck, cover: [46986414], last_used_at: "2026-12-20" } : deck,
+        ),
+      },
+    }),
+  );
+  await page.goto("/salas/ABC234");
+  const mine = page.getByRole("region", { name: /^Seu deck/ });
+  await expect(mine).toHaveAccessibleName("Seu deck Proibidas");
+  await expect(mine.locator(".art-head-image img")).toHaveAttribute("src", /46986414/);
+  await expect(mine.getByRole("radio")).toHaveCount(0);
+
+  await mine.getByRole("button", { name: "Trocar deck" }).click();
+  const dialog = page.getByRole("dialog", { name: "Duelar com Proibidas" });
+  await expect(dialog.getByText("Vale a banlist do jogo.")).toBeVisible();
+  const decks = dialog.getByRole("group", { name: "Seu deck" });
+  await expect(decks.locator(".deck-option").first()).toHaveText("Heróis40 no Main✓ Válido");
+  await expect(decks.getByRole("radio")).toHaveCount(3);
+  await expect(decks.getByRole("radio", { checked: true })).toHaveAccessibleName(/^Proibidas/);
+  await expect(dialog.getByRole("group", { name: "Época" })).toHaveCount(0);
+  await expectAccessible(page);
+
+  await decks.getByRole("radio", { name: /^Heróis/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(mine).toHaveAccessibleName("Seu deck Proibidas");
+
+  await pickDeck(page, /^Heróis/);
+  await expect(mine).toHaveAccessibleName("Seu deck Heróis");
+  await expect(mine.getByRole("button", { name: "Trocar deck" })).toBeFocused();
+  const sent = page.waitForRequest("**/api/rooms/ABC234/ready");
+  await page.getByRole("button", { name: "Estou pronto" }).click();
+  expect((await sent).postDataJSON()).toEqual({ deck_id: "7", ready: true });
+});
+
+test("deck incompleto: a janela não deixa usar, e a sala diz o que falta", async ({ page }) => {
   await mockRoom(page);
   await page.goto("/salas/ABC234");
-  const ready = page.getByRole("button", { name: "Estou pronto" });
-  await expect(ready).toBeDisabled();
-  await expect(page.getByText("Escolha um deck para ficar pronto.")).toBeVisible();
-
-  const empty = page.getByRole("radio", { name: /^Vazio/ });
+  await page.getByRole("button", { name: "Trocar deck" }).click();
+  const dialog = page.getByRole("dialog");
+  const empty = dialog.getByRole("radio", { name: /^Vazio/ });
   await expect(empty).toHaveAccessibleName("Vazio 3 no Main Faltam 37 cartas");
   await empty.check();
-  await expect(ready).toBeDisabled();
+  const use = dialog.getByRole("button", { name: "Usar este deck" });
+  await expect(use).toBeDisabled();
+  await expect(use).toHaveAccessibleDescription(
+    "O Main Deck tem 3 cartas: precisa ter de 40 a 60.",
+  );
+
+  await page.route("**/api/decks", (route) =>
+    route.fulfill({ json: { data: DECKS.filter((deck) => deck.id === 8) } }),
+  );
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Estou pronto" })).toBeDisabled();
   await expect(page.getByText("O Main Deck tem 3 cartas: precisa ter de 40 a 60.")).toBeVisible();
+});
+
+test("sem nenhum deck, a sala leva para montar um", async ({ page }) => {
+  await mockRoom(page);
+  await page.route("**/api/decks", (route) => route.fulfill({ json: { data: [] } }));
+  await page.goto("/salas/ABC234");
+  const mine = page.getByRole("region", { name: "Seu deck Nenhum deck" });
+  await expect(mine.getByRole("link", { name: "Monte um deck" })).toHaveAttribute("href", "/decks");
+  await expect(mine.getByRole("button", { name: "Estou pronto" })).toBeDisabled();
+  await expect(mine.getByRole("button", { name: "Trocar deck" })).toHaveCount(0);
 });
 
 test("deck que o servidor recusa na sala mostra o que falta", async ({ page }) => {
   await mockRoom(page);
   await page.goto("/salas/ABC234");
-  await page.getByRole("radio", { name: /^Proibidas/ }).check();
+  await pickDeck(page, /^Proibidas/);
   await page.getByRole("button", { name: "Estou pronto" }).click();
 
   const alert = page.getByRole("alert");
@@ -394,34 +456,70 @@ test("quem vai entrar vê o limite de época na lista e na sala, antes de escolh
   await expect(page.getByText("Decks só de DM e GX")).toBeVisible();
 });
 
-test("na sala com limite, os decks saem separados entre os que valem e os que passam dele", async ({
+test("na sala com limite, a janela separa os decks por época e diz quais passam dele", async ({
   page,
 }) => {
   await mockRoom(page, { ...ROOM, max_era: "5ds" });
   await page.route("**/api/decks", (route) => route.fulfill({ json: { data: ERA_DECKS } }));
   await page.goto("/salas/ABC234");
+  const mine = page.getByRole("region", { name: /^Seu deck/ });
+  await expect(mine).toContainText("✓ Válido40 no MainDM e GX");
 
-  const allowed = page.getByRole("group", { name: "Valem nesta sala" });
-  await expect(allowed.locator(".deck-option")).toHaveText([
-    /^Heróis.*DM e GX✓ Válido$/,
-    /^Sincro.*5D's✓ Válido$/,
+  await mine.getByRole("button", { name: "Trocar deck" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Decks até o 5D's. Vale a banlist do jogo.")).toBeVisible();
+  const eras = dialog.getByRole("group", { name: "Época" });
+  await expect(eras.getByRole("button")).toHaveText([/1 deck$/, /1 deck$/, /0 decks$/, /1 deck$/]);
+  await expect(dialog.locator(".deck-option")).toHaveText([/^Heróis.*DM e GX✓ Válido$/]);
+
+  await eras.getByRole("button", { name: "Arc-V 1 deck" }).click();
+  await expect(dialog.locator(".deck-option")).toHaveText([
+    /^Olhos Ímpares.*Arc-VPassa do limite$/,
   ]);
-  const newer = page.getByRole("group", { name: "Passam do limite de época" });
-  await expect(newer.locator(".deck-option")).toHaveText([/^Olhos Ímpares.*Arc-VPassa do limite$/]);
-
-  await newer.getByRole("radio", { name: /^Olhos Ímpares/ }).check();
-  const ready = page.getByRole("button", { name: "Estou pronto" });
-  await expect(ready).toBeDisabled();
-  await expect(ready).toHaveAccessibleDescription(
+  const use = dialog.getByRole("button", { name: "Usar este deck" });
+  await expect(use).toBeDisabled();
+  await expect(use).toHaveAccessibleDescription(
     "Este deck tem carta do Arc-V, e a sala só aceita até o 5D's.",
   );
   await expectAccessible(page);
 
-  await allowed.getByRole("radio", { name: /^Sincro/ }).check();
-  await ready.click();
+  await eras.getByRole("button", { name: "ZEXAL 0 decks" }).click();
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
+  await expect(use).toHaveCount(0);
+  await expect(dialog.getByText("Você não tem deck da época ZEXAL.")).toBeVisible();
+
+  await eras.getByRole("button", { name: "5D's 1 deck" }).click();
+  await expect(dialog).toHaveAccessibleName("Duelar com Sincro");
+  await use.click();
+  await expect(mine).toHaveAccessibleName("Seu deck Sincro");
+  await page.getByRole("button", { name: "Estou pronto" }).click();
   await expect(page.getByRole("button", { name: "Não estou pronto" })).toBeVisible();
   await expect(page.getByText("Nenhum dos seus decks vale aqui.")).toHaveCount(0);
 });
+
+for (const [width, height] of [
+  [360, 739],
+  [1280, 800],
+] as const) {
+  test(`em ${width}px, trocar de época não tira as abas do lugar (GXP-357)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await mockRoom(page);
+    const many = Array.from({ length: 12 }, (_, id) => ({ ...ERA_DECKS[0], id: id + 40 }));
+    await page.route("**/api/decks", (route) =>
+      route.fulfill({ json: { data: [...many, ERA_DECKS[1]] } }),
+    );
+    await page.goto("/salas/ABC234");
+    await page.getByRole("button", { name: "Trocar deck" }).click();
+    const eras = page.getByRole("dialog").getByRole("group", { name: "Época" });
+    const top = async () => Math.round((await eras.boundingBox())?.y ?? 0);
+    await expect(eras.getByRole("button", { name: "DM e GX 12 decks" })).toBeVisible();
+    const start = await top();
+    for (const name of ["5D's 1 deck", "ZEXAL 0 decks", "DM e GX 12 decks"]) {
+      await eras.getByRole("button", { name }).click();
+      expect(await top(), name).toBe(start);
+    }
+  });
+}
 
 test("sem nenhum deck dentro do limite, a sala avisa e leva para os decks", async ({ page }) => {
   await mockRoom(page, { ...ROOM, max_era: "gx" });

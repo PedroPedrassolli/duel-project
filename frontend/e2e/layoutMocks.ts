@@ -553,10 +553,6 @@ const PLACE_PROMPT = {
 };
 
 const MANY_DECKS = {
-  "/api/rooms/ABC234": {
-    ...ROOM,
-    players: [{ ...ROOM.players[0], ready: true, deck_chosen: true, deck_id: 7 }],
-  },
   "/api/decks": Array.from({ length: 50 }, (_, index) => ({
     ...DECK,
     id: index + 7,
@@ -564,6 +560,10 @@ const MANY_DECKS = {
     counts: { main: index % 2 ? 40 : 12, extra: 15 },
     valid: index % 2 === 1,
   })),
+};
+const READY_ROOM = {
+  ...ROOM,
+  players: [{ ...ROOM.players[0], ready: true, deck_chosen: true, deck_id: 7 }],
 };
 
 const OWNED_CARDS = [
@@ -700,10 +700,21 @@ export const STATES: OpenState[] = [
     },
   },
   {
-    name: "Sala com 50 decks e o jogador pronto",
+    name: "Sala com o jogador pronto",
+    path: "/salas/ABC234",
+    overrides: { ...MANY_DECKS, "/api/rooms/ABC234": READY_ROOM },
+    open: (page) => expect(page.getByRole("button", { name: "Não estou pronto" })).toBeVisible(),
+  },
+  {
+    name: "Sala escolhendo entre 50 decks",
     path: "/salas/ABC234",
     overrides: MANY_DECKS,
-    open: (page) => expect(page.getByRole("button", { name: "Não estou pronto" })).toBeVisible(),
+    open: async (page) => {
+      await page.getByRole("button", { name: "Trocar deck" }).click();
+      await expect(page.getByRole("dialog").getByRole("radio")).toHaveCount(50);
+      await page.getByRole("radio").first().check();
+      await expect(page.getByRole("button", { name: "Usar este deck" })).toBeDisabled();
+    },
   },
   {
     name: "Deck testando a mão",

@@ -452,8 +452,8 @@ test("com a lista comprida, o botão de criar fica à vista, encostado no fim da
   expect(await dialog.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeGreaterThan(0);
   const gap = () =>
     dialog.evaluate((box) => {
-      const actions = box.querySelector(".actions")!.getBoundingClientRect();
-      return box.getBoundingClientRect().bottom - actions.bottom;
+      const foot = box.querySelector(".picker-foot")!.getBoundingClientRect();
+      return box.getBoundingClientRect().bottom - foot.bottom;
     });
   expect(await gap()).toBeCloseTo(0, 0);
   await dialog.evaluate((box) => box.scrollTo(0, box.scrollHeight));

@@ -36,7 +36,7 @@ jobs:
 
       - name: Fotos de antes
         run: |
-          git fetch -q --depth=1 origin 054f797
+          git fetch -q --depth=1 origin 054f7971016d82f97b4e0d86d96a2d48b60dca1d
           git checkout -q FETCH_HEAD -- src
           FOTO=antes npx playwright test -c fotos/playwright.config.ts || true
           git checkout -q HEAD -- src

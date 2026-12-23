@@ -2178,6 +2178,7 @@ input[type="file"]::file-selector-button {
 }
 
 .my-deck {
+  margin-bottom: 1rem;
   padding: 1rem;
   border: 1px solid rgb(114 98 226 / 0.55);
   border-radius: var(--radius);
@@ -2199,8 +2200,8 @@ input[type="file"]::file-selector-button {
     }
   }
 
-  > :last-child {
-    margin-bottom: 0;
+  > .actions ~ * {
+    margin: 0.75rem 0 0;
   }
 }
 
@@ -3224,7 +3225,12 @@ dialog {
 
 .picker-dialog {
   .era-tabs {
+    position: sticky;
+    top: 0.75rem;
+    z-index: 1;
     margin: 0 0 0.75rem;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 0.75rem var(--color-surface);
   }
 
   &:has(.era-tabs, .deck-options) {
@@ -3244,6 +3250,26 @@ dialog {
   &:modal {
     @media (width >= 40rem) {
       margin-top: calc((100dvh - min(85dvh, 44rem)) / 2);
+    }
+  }
+
+  &:modal:has(.era-tabs) {
+    @media (width < 40rem) {
+      display: flex;
+      flex-direction: column;
+      height: 78dvh;
+
+      > * {
+        flex: none;
+      }
+
+      > :nth-last-child(2) {
+        margin-bottom: 0.75rem;
+      }
+
+      > .picker-foot {
+        margin-top: auto;
+      }
     }
   }
 }

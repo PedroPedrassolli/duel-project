@@ -210,7 +210,7 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   e o `CLOUDFLARE_ACCOUNT_ID` também ficam só no GitHub, para o workflow *Imagens das cartas*.
   Os do Brevo (`BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY` e `MAIL_FROM`) vão no GitHub. A `BACKUP_PASSPHRASE` fica só no
   GitHub: é a senha que criptografa o backup semanal (veja o README). O `SLACK_WEBHOOK_URL`
-  (webhook de entrada do Slack para o #gx-project) fica no GitHub (secret): sem ele,
+  (webhook de entrada do Slack para o #duel-project) fica no GitHub (secret): sem ele,
   o report de problema fica só no admin (ADR 0017). Quem usa cada um, como trocar e o que
   fazer se um vazar: [docs/SEGREDOS.md](docs/SEGREDOS.md).
 - **Tabela nova no banco**: o Supabase publica o schema `public` na API de dados dele. O

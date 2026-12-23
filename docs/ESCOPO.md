@@ -1,6 +1,6 @@
 # Duel Project: especificação (versão pública)
 
-> Repo `gx-project` (público, AGPL-3.0) · Jira `GXP` · Slack `#gx-project` · Rails 8 API + React.
+> Repo `duel-project` (público, AGPL-3.0) · Jira `GXP` · Slack `#duel-project` · Rails 8 API + React.
 > Objetivo: as cartas, as regras e a economia de um jogo portátil de 2008 (aqui chamado de
 > **jogo de referência**), com duelos online entre amigos e contra personagens do anime
 > controlados pelo computador, e melhorias pontuais.
@@ -306,7 +306,7 @@ saiu na conferência: pede cartão para ativar e cobra o excedente (ADR 0004).
 - **GitHub:** CI, `dependabot.yml`, template de PR, `auto-merge.yml`, `jira.yml`, `uptime.yml` (a cada 4 h), backup semanal e limpeza diária.
 - **Cloud Run:** `cloud-run.yml` publica a cada merge na `main` ([CLOUD_RUN.md](CLOUD_RUN.md)).
 - **Jira:** um épico por fase e um card por PR, com transições automáticas.
-- **Slack:** `#gx-project` com o CI da `main`, PRs e o aviso de report de problema novo (webhook, ADR 0017).
+- **Slack:** `#duel-project` com o CI da `main`, PRs e o aviso de report de problema novo (webhook, ADR 0017).
 - **Figma/FigJam:** diagrama de arquitetura; telas do duelo, da loja e do Deck Edit antes da F3.
 - **Resumo semanal** agendado, incluindo o uso dos planos gratuitos.
 

@@ -2,10 +2,7 @@ module Decks
   class ReadyDecks
     FILE = Rails.root.join("db/seeds/jogo/decks_prontos.yml")
 
-    def self.for(user)
-      new(Characters::Roster.shown_to(user).map { |character| character.deck.card_names } + official)
-    end
-
+    def self.for(user) = new(Characters::Roster.shown_to(user).map { |character| character.deck.card_names } + official)
     def self.official = @official ||= YAML.safe_load_file(FILE).pluck("cartas").freeze
 
     def initialize(decks)
@@ -23,10 +20,9 @@ module Decks
       (mine & theirs).size / Math.sqrt(mine.size * theirs.size)
     end
 
-    def best_for(names, among:)
-      candidates = names.flat_map { |name| decks_with(name) }.uniq
-      candidates = @decks.each_index.to_a if candidates.empty?
-      @decks[candidates.max_by { |index| [ @decks[index].sum { |name| among.fetch(name, 0) }, -index ] }]
+    def best_for(names, worth:)
+      decks = names.flat_map { |name| decks_with(name) }.uniq.map { |index| @decks[index] }
+      (decks.presence || @decks).max_by { |deck| deck.sum { |name| worth.fetch(name, 0) } }
     end
 
     private

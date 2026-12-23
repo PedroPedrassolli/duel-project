@@ -1,39 +1,33 @@
 module Decks
   module Quality
-    HELPFUL = {
-      /add (?:up to )?\d.{0,120}? (?:from your Deck )?to your hand/i => 2,
-      /draw \d/i => 2,
-      /Special Summon \d/i => 2,
-      /destroy (?:it|that|all|both|\d|1|up to)/i => 1,
-      /negate/i => 1,
-      /banish (?:it|that|all|\d)/i => 1
-    }.freeze
-    WEAK = {
-      /\AEquip/i => -2,
-      /gain \d+ (?:LP|Life Points)/i => -1,
-      /pay|discard 1|Tribute 1/i => -0.5,
-      /cannot attack/i => -1
-    }.freeze
-    EASY = /You can Special Summon this card (?:\(from your hand\)|from your hand)|You can Normal Summon this card without Tribut|Special Summon (?:it|this card) from your hand/i
+    HELPFUL = { /add .{0,140}? to your hand/im => 3, /draw \d/i => 3, /Special Summon (?:\d|it|that)/i => 1,
+                /destroy (?:it|that|all|both|\d|1|up to)/i => 1, /banish (?:it|that|all|\d)/i => 1 }.freeze
+    WEAK = { /\A(?:You can )?(?:gain|increase your) .{0,30}(?:LP|Life Points)/i => -2, /cannot attack/i => -1 }.freeze
+    WITHOUT_TRIBUTE = /You can (?:Special Summon this card \(?from your hand|Normal Summon this card without Tribut)/i
+    BY_TRIBUTING = /from your hand\)? by Tribut/i
+    USELESS_EQUIP = 1
+    TWO_TRIBUTES = 7
 
     module_function
 
     def of(card)
-      text = card.text.to_s
-      points = card.card_type == "Monster" && !card.monster_types.include?("Effect") ? 0 : effect(text)
-      return points + (points.zero? ? -1 : 0) unless card.card_type == "Monster"
+      return effect(card) + body(card) if card.card_type == "Monster"
 
-      points + body(card)
+      effect(card) - (card.property == "Equip" ? USELESS_EQUIP : 0)
+    end
+
+    def effect(card)
+      return 0 if card.card_type == "Monster" && card.monster_types.exclude?("Effect")
+
+      HELPFUL.merge(WEAK).sum { |pattern, points| card.text.to_s.match?(pattern) ? points : 0 }.clamp(-3, 5)
     end
 
     def body(card)
-      return (card.attack.to_i - 1000) / 400.0 if easy_to_summon?(card)
+      return (card.attack.to_i - 1000) / 400.0 unless tribute?(card)
 
-      ((card.attack.to_i - 2000) / 800.0).clamp(-2, 1) - (card.level > 6 ? 3 : 1)
+      ((card.attack.to_i - 2000) / 800.0).clamp(-2, 1) - (card.level.to_i >= TWO_TRIBUTES ? 3 : 1)
     end
 
-    def effect(text) = (HELPFUL.sum { |pattern, value| text.match?(pattern) ? value : 0 } + WEAK.sum { |pattern, value| text.match?(pattern) ? value : 0 }).clamp(-3, 4)
-
-    def easy_to_summon?(card) = card.level.to_i < 5 || card.text.to_s.match?(EASY)
+    def tribute?(card) = card.level.to_i > 4 && !(card.text.to_s.match?(WITHOUT_TRIBUTE) && !card.text.match?(BY_TRIBUTING))
   end
 end

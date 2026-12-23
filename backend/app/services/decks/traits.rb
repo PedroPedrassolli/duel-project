@@ -6,9 +6,11 @@ module Decks
     RACE = /\b(?:#{RACES.join("|")})\b/
     ATTRIBUTE = /\b(?:#{ATTRIBUTES.join("|")})\b/
     QUOTED = /"([^"]+)"/
+    TOKEN = /tokens?\z/i
     WITHOUT_FUSION_SPELL = /not use "Polymerization"/
     AGAINST = /opponent|destroy|cannot|negate|except/i
-    FAMILY_MASK = 0xfff
+    SENTENCE = /(?<=[.;:])\s/
+    FAMILY = 0xfff
 
     attr_reader :card, :quoted, :families, :races, :attributes, :materials
 
@@ -19,27 +21,31 @@ module Decks
 
     def initialize(card, setcodes)
       @card = card
-      @families = setcodes.map { |code| code & FAMILY_MASK }.uniq
+      @families = setcodes.map { |code| code & FAMILY }.uniq
       text = card.text.to_s.sub(WITHOUT_FUSION_SPELL, "")
-      @quoted = text.scan(QUOTED).flatten.uniq.reject { |term| term == card.name || term.match?(/tokens?\z/i) }
-      helped = text.gsub(QUOTED, "").split(/(?<=[.;:])\s/).grep_v(AGAINST).join(" ")
+      @quoted = text.scan(QUOTED).flatten.uniq.reject { |term| term == card.name || term.match?(TOKEN) }
+      helped = text.gsub(QUOTED, "").split(SENTENCE).grep_v(AGAINST).join(" ")
       @races = helped.scan(RACE).uniq
       @attributes = helped.scan(ATTRIBUTE).uniq
       @materials = text.lines.first.to_s if extra?
     end
 
     def name = card.name
-    def monster? = card.card_type == "Monster"
+    def kind = card.card_type
+    def monster? = kind == "Monster"
     def extra? = card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES)
     def section = extra? ? "extra" : "main"
     def type?(type) = card.monster_types.include?(type)
-    def high_level? = monster? && !extra? && !Quality.easy_to_summon?(card)
     def quality = @quality ||= Quality.of(card)
+    def tribute? = monster? && !extra? && Quality.tribute?(card)
+    def field? = card.property == "Field"
     def fusion_spell? = !monster? && card.text.to_s.include?("Fusion Summon")
     def needs_fusion_spell? = type?("Fusion") && !card.text.to_s.match?(WITHOUT_FUSION_SPELL)
 
-    def mentions?(other) = quoted.any? { |term| term == other.name || (term.length > 2 && other.name.include?(term)) }
+    def ritual? = type?("Ritual") || card.property == "Ritual"
+    def partner?(other) = extra? ? materials.include?(%("#{other.name}")) : ritual? && other.ritual? && (names?(other) || other.names?(self))
     def names?(other) = quoted.include?(other.name)
+    def mentions?(other) = quoted.any? { |term| term == other.name || (term.length > 2 && other.name.include?(term)) }
     def asks_for?(other) = other.monster? && (races.include?(other.card.race) || attributes.include?(other.card.card_attribute))
   end
 end

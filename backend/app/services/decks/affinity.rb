@@ -6,19 +6,21 @@ module Decks
     ASKED_FOR = 3
     SAME_RACE = 2
     SAME_ATTRIBUTE = 1
-    MATERIAL = 6
     FUSION_SPELL = 10
+    MATERIAL = 6
     OTHER_SCALE = 3
+    LOW_SCALE = 4
 
     def initialize(ready)
       @ready = ready
     end
 
     def between(one, other)
-      named(one, other) + family(one, other) + same_deck(one, other) + kind(one, other) + summon(one, other) + summon(other, one)
+      named(one, other) + family(one, other) + kind(one, other) + summon(one, other) + summon(other, one) +
+        (SAME_DECK * @ready.closeness(one.name, other.name))
     end
 
-    def related?(seed, other) = (named(seed, other) + family(seed, other)).positive? || seed.asks_for?(other)
+    def theme?(seed, other) = (named(seed, other) + family(seed, other)).positive? || seed.asks_for?(other)
 
     private
 
@@ -27,8 +29,6 @@ module Decks
     def family(one, other)
       one.families.intersect?(other.families) || one.mentions?(other) || other.mentions?(one) ? FAMILY : 0
     end
-
-    def same_deck(one, other) = SAME_DECK * @ready.closeness(one.name, other.name)
 
     def kind(one, other)
       asked = one.asks_for?(other) || other.asks_for?(one) ? ASKED_FOR : 0
@@ -40,13 +40,17 @@ module Decks
     def summon(target, helper)
       return FUSION_SPELL if target.needs_fusion_spell? && helper.fusion_spell?
       return 0 if helper.extra? || !helper.monster?
+      return MATERIAL if material?(target, helper)
 
-      level = helper.card.level.to_i
-      return MATERIAL if target.type?("Xyz") && level == target.card.level
-      return MATERIAL if target.type?("Synchro") && helper.type?("Tuner") && level < target.card.level.to_i
-      return OTHER_SCALE if target.card.scale && helper.card.scale && (target.card.scale > 4) != (helper.card.scale > 4)
-
-      0
+      other_scale?(target.card, helper.card) ? OTHER_SCALE : 0
     end
+
+    def material?(target, helper)
+      return helper.card.level == target.card.level if target.type?("Xyz")
+
+      target.type?("Synchro") && helper.type?("Tuner") && helper.card.level.to_i < target.card.level.to_i
+    end
+
+    def other_scale?(card, other) = card.scale && other.scale && (card.scale > LOW_SCALE) != (other.scale > LOW_SCALE)
   end
 end

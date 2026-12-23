@@ -1,98 +1,96 @@
 module Decks
   class AutoBuild
+    class Refused < StandardError; end
+
     SIZE = 40
-    TARGETS = { "Monster" => 21, "Spell" => 13, "Trap" => 6 }.freeze
-    STAPLES = { "Monster" => 1, "Spell" => 6, "Trap" => 3 }.freeze
-    STAPLE_SHARE = 0.08
-    HIGH_LEVELS = 4
-    CORE = 8
-    MIN_THEME = 5
-    IN_ANCHOR = 8
-    LIMITS = { "forbidden" => 0, "limited" => 1, "semi_limited" => 2 }.freeze
-    LONELY = 10
+    TARGETS = { "Monster" => 22, "Spell" => 12, "Trap" => 6 }.freeze
+    STAPLES = { "Monster" => 2, "Spell" => 8, "Trap" => 4 }.freeze
+    STAPLE_SHARE = 0.05
+    TRIBUTES = 4
+    QUALITY = 1.5
+    POPULARITY = 20
+    ALONE = 10
 
     def initialize(user, rows)
-      @user = user
-      @ready = ReadyDecks.for(user)
-      @affinity = Affinity.new(@ready)
       @given = rows
+      @stock = Stock.new(user)
+      @ready = ReadyDecks.for(user)
     end
+
+    def call = { cards: rows }
 
     def rows
-      main = pick_main(core)
+      main = pick_main(theme.core)
       main = pick_main(main.keys)
-      extra = pick_extra(main)
-      main.merge(extra).map { |traits, copies| { card_id: traits.card.id, section: traits.section, quantity: copies, destiny: destiny.include?(traits.card.id) } }
-    end
-
-    def core
-      @core ||= begin
-        near = (pool - seeds.keys).select { |traits| close_to_seeds(traits) >= Affinity::ASKED_FOR }
-                                  .sort_by { |traits| [ -close_to_seeds(traits) - traits.quality, traits.name ] }
-        extra, main = near.partition(&:extra?)
-        seeds.keys + (anchor.any? ? anchor.max_by(CORE, &:quality) : main.first(CORE) + extra.first(2))
+      main.merge(pick_extra(main)).map do |traits, copies|
+        { card_id: traits.card.id, section: traits.section, quantity: copies, destiny: destiny.include?(traits.card.id) }
       end
     end
 
-    def anchor
-      @anchor ||= if own_theme? then []
-      else
-        names = @ready.best_for(seeds.keys.map(&:name), among: pool.to_h { |traits| [ traits.name, traits.quality.clamp(0, 3) + 1 ] })
-        pool.select { |traits| names.include?(traits.name) && !seeds.key?(traits) }
-      end
-    end
-
-    def own_theme?
-      return true if (pool - seeds.keys).count { |traits| seeds.keys.any? { |seed| @affinity.related?(seed, traits) } } >= MIN_THEME
-
-      seeds.keys.any?(&:monster?) && seeds.keys.none? { |seed| @ready.share(seed.name).positive? }
-    end
-
-    def seeds = @seeds ||= @given.to_h { |row| [ by_id.fetch(row[:card_id]), row[:quantity] ] }
-
-    def theme(traits) = (@theme ||= {})[traits] ||= close_to_seeds(traits) + average(core, traits) + (anchor.include?(traits) ? IN_ANCHOR : 0)
+    def core = theme.core
 
     private
 
+    def seeds
+      @seeds ||= @given.to_h do |row|
+        [ @stock.find(row[:card_id]) || raise(Refused, "Escolha cartas que você tem."), row[:quantity] ]
+      end.presence || raise(Refused, "Escolha uma carta para montar o deck em volta dela.")
+    end
+
+    def theme = @theme ||= Theme.new(seeds.keys, @stock.playable, @ready)
     def destiny = @destiny ||= @given.select { |row| row[:destiny] }.pluck(:card_id)
-    def close_to_seeds(traits) = (@close ||= {})[traits] ||= average(seeds.keys, traits)
-    def average(group, traits) = group.sum { |other| other == traits ? 0 : @affinity.between(other, traits) } / group.size.to_f
-
-    def score(traits, around) = theme(traits) + traits.quality + (20 * @ready.share(traits.name)) - (lonely?(traits, around) ? LONELY : 0)
-
-    def lonely?(traits, around)
-      return true if traits.fusion_spell? && around.none?(&:needs_fusion_spell?) && core.none?(&:needs_fusion_spell?)
-
-      traits.quoted.any? && around.none? { |other| other != traits && traits.mentions?(other) }
-    end
-
-    def newer?(traits)
-      @era ||= seeds.keys.map { |seed| Card::ERAS.index(seed.card.era) }.max
-      Card::ERAS.index(traits.card.era) > @era
-    end
-
-    def staples
-      @staples ||= pool.reject { |traits| traits.extra? || newer?(traits) || traits.fusion_spell? || @ready.share(traits.name) < STAPLE_SHARE }
-                       .sort_by { |traits| [ -@ready.share(traits.name), traits.name ] }.group_by { |traits| traits.card.card_type }
-    end
 
     def pick_main(around)
       picked = seeds.reject { |traits, _copies| traits.extra? }
-      STAPLES.each { |type, target| fill(picked, staples.fetch(type, []), count(picked, type) + target) { count(picked, type) } }
-      candidates = pool.reject(&:extra?).reject { |traits| newer?(traits) && theme(traits) < Affinity::FAMILY }.sort_by { |traits| [ -score(traits, around), traits.name ] }
-      TARGETS.each { |type, target| fill(picked, candidates.select { |traits| traits.card.card_type == type }, target) { count(picked, type) } }
-      fill(picked, candidates, SIZE) { picked.values.sum }
+      fill(picked, partners, SIZE) { picked.values.sum }
+      STAPLES.each { |kind, amount| fill(picked, staples(around).select { |traits| traits.kind == kind }, count(picked, kind) + amount) { count(picked, kind) } }
+      best = candidates.sort_by { |traits| [ -score(traits, around), traits.name ] }
+      TARGETS.each { |kind, amount| fill(picked, best.select { |traits| traits.kind == kind }, amount) { count(picked, kind) } }
+      fill(picked, best, SIZE) { picked.values.sum }
       picked
     end
 
-    def count(picked, type) = picked.sum { |traits, copies| traits.card.card_type == type ? copies : 0 }
+    def partners
+      @partners ||= begin
+        needed = @stock.playable.reject(&:extra?).select { |traits| seeds.keys.any? { |seed| seed.partner?(traits) } }
+        spells = seeds.keys.any?(&:needs_fusion_spell?) ? @stock.playable.select(&:fusion_spell?).max_by(1) { |traits| theme.points(traits) + @ready.share(traits.name) } : []
+        (needed + spells).uniq.sort_by(&:name)
+      end
+    end
 
-    def fill(picked, candidates, target)
-      candidates.each do |traits|
-        room = [ target - yield, SIZE - picked.values.sum ].min
+    def candidates
+      @candidates ||= theme.candidates.reject { |traits| traits.extra? || (newer?(traits) && theme.points(traits) < Affinity::FAMILY) }
+    end
+
+    def staples(around)
+      popular = @stock.playable.select { |traits| @ready.share(traits.name) >= STAPLE_SHARE && !traits.extra? && !newer?(traits) }
+      popular.reject { |traits| alone?(traits, around) }.sort_by { |traits| [ -@ready.share(traits.name), traits.name ] }
+    end
+
+    def score(traits, around)
+      theme.points(traits) + (QUALITY * traits.quality) + (POPULARITY * @ready.share(traits.name)) - (alone?(traits, around) ? ALONE : 0)
+    end
+
+    def alone?(traits, around)
+      others = around - [ traits ]
+      return others.none?(&:needs_fusion_spell?) if traits.fusion_spell?
+      return others.none?(&:field?) if traits.card.text.to_s.include?("Field Spell") && !traits.field?
+      return others.none? { |other| traits.mentions?(other) } if traits.quoted.any?
+
+      !traits.monster? && (traits.races + traits.attributes).any? && others.none? { |other| traits.asks_for?(other) }
+    end
+
+    def newer?(traits) = Card::ERAS.index(traits.card.era) > era
+    def era = @era ||= seeds.keys.map { |seed| Card::ERAS.index(seed.card.era) }.max
+    def count(picked, kind) = picked.sum { |traits, copies| traits.kind == kind ? copies : 0 }
+
+    def fill(picked, cards, amount)
+      cards.each do |traits|
+        room = [ amount - yield, SIZE - picked.values.sum ].min
         break if room <= 0
-        room = [ room, HIGH_LEVELS - picked.sum { |other, copies| other.high_level? ? copies : 0 } ].min if traits.high_level?
-        copies = [ room, copies_of(traits) - picked.fetch(traits, 0) ].min
+
+        room = [ room, TRIBUTES - picked.sum { |other, copies| other.tribute? ? copies : 0 } ].min if traits.tribute?
+        copies = [ room, @stock.copies(traits) - picked.fetch(traits, 0) ].min
         picked[traits] = picked.fetch(traits, 0) + copies if copies.positive?
       end
     end
@@ -100,27 +98,10 @@ module Decks
     def pick_extra(main)
       picks = ExtraPicks.new(main)
       picked = seeds.select { |traits, _copies| traits.extra? }
-      candidates = pool.select(&:extra?).reject { |traits| picked.key?(traits) }.select { |traits| picks.possible?(traits) }
-      candidates.sort_by { |traits| [ -theme(traits) - traits.quality, traits.name ] }.each do |traits|
-        room = Validator::SIZES["extra"].max - picked.values.sum
-        break if room <= 0
-
-        picked[traits] = 1
-      end
+      possible = theme.candidates.select { |traits| traits.extra? && picks.possible?(traits) }
+      best = possible.sort_by { |traits| [ -theme.points(traits) - traits.quality, traits.name ] }
+      best.first([ Validator::SIZES["extra"].max - picked.values.sum, 0 ].max).each { |traits| picked[traits] = 1 }
       picked
     end
-
-    def copies_of(traits) = [ @owned.fetch(traits.card.id), LIMITS.fetch(@banlist[traits.card.id], Validator::MAX_COPIES) ].min
-
-    def pool
-      @pool ||= begin
-        @owned = @user.collection_cards.pluck(:card_id, :quantity).to_h
-        cards = Card.shown_to(@user).where(id: @owned.keys).to_a
-        @banlist = BanlistEntry.joins(:banlist).where(banlists: { name: Catalog::Importer::DEFAULT_BANLIST }).pluck(:card_id, :status).to_h
-        Traits.of(cards).reject { |traits| copies_of(traits).zero? }
-      end
-    end
-
-    def by_id = @by_id ||= pool.index_by { |traits| traits.card.id }
   end
 end

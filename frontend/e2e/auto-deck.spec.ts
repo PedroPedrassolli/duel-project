@@ -88,7 +88,8 @@ test("escolhe uma carta da coleção, vê o deck montado em volta dela e cria", 
   await expectAccessible(page);
   await dialog(page).getByRole("button", { name: "Mago Negro (3 cópias)" }).click();
   await expect(page.getByText("The ultimate wizard.")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").last().getByRole("button", { name: "Fechar" }).click();
+  await expect(page.getByText("The ultimate wizard.")).toBeHidden();
   await dialog(page).getByRole("button", { name: "Criar este deck" }).click();
 
   await expect(page).toHaveURL(/\/decks\/7$/);

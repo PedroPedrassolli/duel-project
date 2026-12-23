@@ -39,15 +39,25 @@ sites de jogadores.
 7. **Época:** carta mais nova que a escolhida só entra se tiver ligação direta com ela, para o deck
    continuar servindo nas salas com limite de época sempre que der.
 8. **Sem fingir** (`Decks::BuildReport`): a resposta diz quantas cartas combinam, quais faltam para a
-   escolhida funcionar e se o deck saiu fraco. Fraco é a nota média das cartas abaixo de -0,25: nos
-   1.319 duelos da medição, decks abaixo disso venceram 19%, e os outros, 49%.
+   escolhida funcionar e se o deck saiu fraco. Fraco é a nota média das cartas abaixo de -0,5: nos
+   2.623 duelos da medição, decks abaixo disso venceram 15%, e os outros, 47%.
 
 ## Medições (23/12/2026)
 
 O mesmo computador joga dos dois lados contra os decks dos personagens da época da carta. As cartas
 escolhidas foram sorteadas de novo a cada rodada, para não ajustar a conta às mesmas cartas.
 
-MEDICOES
+| Coleção | Deck automático | Deck sorteado em volta da mesma carta |
+| --- | --- | --- |
+| Todas as cartas, 3 de cada | 330 de 524 (63%) | 27 de 192 (14%) |
+| Três coleções do tamanho das de hoje (85, 183 e 494 cartas) | 448 de 899 (50%) | 70 de 288 (24%) |
+| Deck inicial e mais 40 cartas quaisquer | 113 de 240 (47%) | 41 de 120 (34%) |
+| Deck inicial e mais 900 cartas quaisquer de todas as épocas | 93 de 240 (39%) | 22 de 120 (18%) |
+| **Total** | **984 de 1.903 (52%)** | **160 de 720 (22%)** |
+
+Para comparar, os decks dos personagens, feitos à mão, venceram 98 de 186 entre si (53%), e o deck
+inicial venceu 57 de 120 (48%). Com o computador que ensaia (ADR 0027) dos dois lados, o deck
+automático venceu 29 de 48 (60%). Todos saíram válidos, com 40 cartas.
 
 Os pesos das cartas vieram desses duelos: o que mais ajudou foi comprar e buscar cartas, ter
 monstros suficientes e ataque alto. O que mais atrapalhou foi carta que cita outra ausente.
@@ -56,6 +66,8 @@ monstros suficientes e ataque alto. O que mais atrapalhou foi carta que cita out
 
 - Montar custa de 0,1 a 0,5 s com coleções como as de hoje e 1 a 1,5 s com as 8.408 cartas. Há limite
   de 20 montagens por minuto por IP.
+- Carta de época nova numa coleção quase toda antiga perde mais (uns 30%): os personagens da época
+  dela são mais fortes que as cartas em volta.
 - O computador não joga como uma pessoa. Um deck de sequência longa pode ser melhor na mão de um
   jogador do que a medida mostra, e o de monstros fortes, pior.
 - Carta ou personagem novo entra na conta sozinho. Quando saírem cartas novas, rode

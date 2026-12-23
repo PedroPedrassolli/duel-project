@@ -44,7 +44,7 @@ export function BuiltDeck({ name, built, cards, language, saving, onSave }: Prop
           onSelect={setReading}
         />
       ))}
-      <p className="actions">
+      <p className="actions build-actions">
         <BusyButton type="button" className="cta" busy={saving} onClick={onSave}>
           Criar este deck
         </BusyButton>

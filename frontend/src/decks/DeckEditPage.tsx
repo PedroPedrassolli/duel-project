@@ -433,6 +433,7 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
               language={language}
               selected={selected}
               onSelect={setSelected}
+              editable
             />
           ))}
         </section>

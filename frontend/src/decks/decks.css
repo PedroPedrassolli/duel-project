@@ -58,6 +58,10 @@
   margin-bottom: 0.75rem;
 }
 
+.duel-dialog .build-actions > button {
+  text-align: center;
+}
+
 .chest-new {
   display: flex;
   flex-wrap: wrap;

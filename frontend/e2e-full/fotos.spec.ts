@@ -7,7 +7,7 @@ const SIZES = [
 ] as const;
 
 test.describe.configure({ mode: "serial" });
-test.setTimeout(120_000);
+test.setTimeout(60_000);
 
 for (const [place, width, height] of SIZES) {
   const photo = async (page: Page, name: string) => {
@@ -31,6 +31,7 @@ for (const [place, width, height] of SIZES) {
     await page.goto("/decks");
     await photo(page, "1-decks");
     await page.getByRole("button", { name: "Montar deck automático" }).click();
+    await expect(page.getByRole("list", { name: "Suas cartas" })).toBeVisible();
     await photo(page, "2-escolher");
     const dialog = await build(page, "Blue-Eyes White Dragon");
     await photo(page, "3-montado");

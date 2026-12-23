@@ -59,7 +59,7 @@ export function BuildDialog({ onCreated, onClose }: Props) {
             />
           )}
           {picked && !build.isPending && (
-            <p className="actions">
+            <p className="actions build-actions">
               <button
                 type="button"
                 className="secondary"

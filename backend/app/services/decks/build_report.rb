@@ -1,6 +1,6 @@
 module Decks
   class BuildReport
-    WEAK = -0.25
+    WEAK = -0.5
 
     def initialize(user, seeds:, picked:, theme:)
       @user = user

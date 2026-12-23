@@ -15,7 +15,7 @@ export function PlainDialog(props: {
       className="duel-dialog"
       closedby="any"
       aria-labelledby={props.id}
-      onClose={props.onClose}
+      onClose={(event) => event.target === event.currentTarget && props.onClose()}
     >
       {props.open && (
         <>

@@ -43,7 +43,13 @@ export function useDeck(id: number) {
 
 export type CreatedDeck = { data: Deck; meta?: { warnings: string[] } };
 
-export type BuiltDeck = { cards: DeckRow[]; warning?: string };
+export type BuiltDeck = {
+  cards: DeckRow[];
+  matching: number;
+  weak: boolean;
+  stuck: number[];
+  missing: number[];
+};
 
 export const completeDeck = async (cards: DeckRow[]) =>
   (await request<{ data: BuiltDeck }>("POST", "/api/decks/build", { cards })).data;

@@ -16,6 +16,8 @@ import { CardPanel } from "../catalog/CardPanel.tsx";
 import { useCardLanguage } from "../catalog/language.ts";
 import { useCollection } from "../collection/api.ts";
 import { useDeck, type Deck, completeDeck, saveDeck, deleteDeck } from "./api.ts";
+import { BuildNotes } from "./BuildNotes.tsx";
+import { buildNotes } from "./buildNotes.ts";
 import { Chest } from "./Chest.tsx";
 import { SleevePicker } from "./SleevePicker.tsx";
 import { sleeveLook, type Sleeve } from "../sleeve.ts";
@@ -275,7 +277,7 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
           {undo && (
             <button
               type="button"
-              className="secondary"
+              className="secondary undo"
               aria-label={undoLabel}
               onClick={() => {
                 setRows(undo.rows);
@@ -316,7 +318,11 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
           ))}
         </ul>
       )}
-      {complete.data?.warning && <p className="hint build-warning">{complete.data.warning}</p>}
+      {complete.data && (
+        <BuildNotes
+          notes={buildNotes(complete.data, cards, language, "as cartas que você já tinha posto")}
+        />
+      )}
       {complete.error && (
         <p role="alert" className="form-error deck-error">
           {complete.error instanceof ApiError

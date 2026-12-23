@@ -6,6 +6,8 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { useCatalog, NO_PACKS } from "../catalog/api.ts";
 import { BusyButton } from "../BusyButton.tsx";
 import type { BuiltDeck as Built } from "./api.ts";
+import { BuildNotes } from "./BuildNotes.tsx";
+import { buildNotes } from "./buildNotes.ts";
 import { DeckSection } from "./DeckSection.tsx";
 import { TypeCounts } from "./TypeCounts.tsx";
 import { sectionCount, typeCounts } from "./deck.ts";
@@ -30,7 +32,7 @@ export function BuiltDeck({ name, built, cards, language, saving, onSave }: Prop
         counts={typeCounts(built.cards, cards, "main")}
         extra={sectionCount(built.cards, "extra")}
       />
-      {built.warning && <p className="hint build-warning">{built.warning}</p>}
+      <BuildNotes notes={buildNotes(built, cards, language, name)} />
       {(["main", "extra"] as const).map((section) => (
         <DeckSection
           key={section}

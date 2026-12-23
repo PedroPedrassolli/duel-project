@@ -104,6 +104,9 @@ for (const [width, height] of SIZES) {
     await shot(page, "copiar-faltam", width);
     await page.getByRole("button", { name: "ZEXAL 0 de" }).click();
     await shot(page, "copiar-vazio", width);
+    await page.route("**/api/characters", (route) =>
+      route.fulfill({ json: { data: { characters: characters.map((each) => ({ ...each, status: "beaten" })) } } }),
+    );
     await page.goto("/personagens?epoca=5ds&duelar=yusei");
     await page.getByRole("dialog").waitFor();
     await shot(page, "robos", width);

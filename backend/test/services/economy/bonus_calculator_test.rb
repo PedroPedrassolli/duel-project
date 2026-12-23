@@ -13,7 +13,7 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
   def dp(**changes) = Economy::BonusCalculator.lines(stats(**changes)).to_h { |line| [ line[:key], line[:dp] ] }.except(*PRIZES)
   def labels(**changes) = Economy::BonusCalculator.lines(stats(**changes)).pluck(:label)
 
-  it "os prêmios do GX Project: 300 para todo duelo e mais 200 para quem vence, no começo da lista" do
+  it "os prêmios do Duel Project: 300 para todo duelo e mais 200 para quem vence, no começo da lista" do
     win = Economy::BonusCalculator.lines(stats)
     assert_equal [ [ "prize", "Prêmio do duelo", 300 ], [ "win_prize", "Prêmio da vitória", 200 ] ], win.first(2).map(&:values)
     assert_equal [ [ "prize", 300 ] ], Economy::BonusCalculator.lines(stats(result: :loss)).first(2).map { |line| line.values_at(:key, :dp) }.first(1)

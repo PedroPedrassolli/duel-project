@@ -21,7 +21,7 @@ As decisões por trás disto estão no [ADR 0020](adr/0020-infraestrutura.md).
 
 Não são segredos (ficam como variável comum): `DATABASE_HOST`, `DATABASE_USER`, `ORACLE_HOST`, `ORACLE_SSH_PUBLIC_KEY` e
 `APP_HOST` (variáveis do GitHub) e o `APP_URL`, que o workflow do *Cloud Run* põe como
-`https://gx-project.cloud.run` para os links dos e-mails e do Slack saírem com o endereço curto.
+`https://duel-project.cloud.run` para os links dos e-mails e do Slack saírem com o endereço curto.
 
 O Google Cloud não guarda chave nenhuma do GitHub: o *Cloud Run* entra pelo Workload Identity
 Federation, só a partir dos repositórios do Pedro. Os segredos saem dos secrets do GitHub e vão

@@ -35,7 +35,9 @@ fim, e o jogo continua no ar enquanto isso.
    magias. O canto só vira zona de Pêndulo quando algum deck do duelo tem carta Pêndulo, e isso fica
    gravado na partida: duelo em andamento e replay antigo não mudam.
 8. **O nome Duel Project** (decisão do Pedro em 22/12) entrou no dia da abertura, no site inteiro, nos
-   e-mails e no manifesto. O endereço `gx-project.cloud.run`, o repositório e o Jira ficam como estão.
+   e-mails e no manifesto. No mesmo dia, o endereço mudou também (GXP-348). Ficam com o
+   nome antigo a chave GXP do Jira, que está nas branches e nas automações, e o site de imagens
+   `gx-project-imagens`, porque o Cloudflare Pages não renomeia.
 9. **Quatro trilhas de personagens**, uma por época, todas abertas desde o começo. Vencer com um deck
    mais antigo que o do personagem paga 50% a mais por época de diferença; o admin muda essa parte,
    de 0 a 200%, junto da chave.

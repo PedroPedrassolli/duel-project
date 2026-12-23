@@ -23,7 +23,7 @@ oficial quebrado (frases sem sentido).
 3. **O português oficial continua valendo onde existe.** A exceção são os 29 quebrados, marcados
    com `substitui: true`.
 4. **A tela avisa quando o português é nosso.** A carta guarda isso (`text_pt_unofficial`) e o
-   catálogo e o duelo mostram "Tradução não oficial, feita pelo GX Project."
+   catálogo e o duelo mostram "Tradução não oficial, feita pelo Duel Project."
 
 ## Consequências
 

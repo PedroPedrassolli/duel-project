@@ -1,3 +1,4 @@
+import { useCardRange } from "../brand.ts";
 import { CardImage } from "../catalog/CardImage.tsx";
 
 const FAN = [21844576, 35809262, 58932615];
@@ -5,7 +6,7 @@ const FAN = [21844576, 35809262, 58932615];
 export function AuthCall() {
   return (
     <div className="sign-in-call">
-      <p className="sign-in-headline">Duele com as cartas da era GX</p>
+      <p className="sign-in-headline">Duele com as cartas {useCardRange()}</p>
       <p className="lead">
         Monte seu deck e enfrente os personagens do anime ou os seus amigos, direto no navegador.
       </p>

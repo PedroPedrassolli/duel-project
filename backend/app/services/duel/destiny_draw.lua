@@ -1,4 +1,4 @@
--- Destiny Draw do GX Project, com a regra do jogo de referência, que mantém o sistema do
+-- Destiny Draw do Duel Project, com a regra do jogo de referência, que mantém o sistema do
 -- jogo anterior da série (Yugipedia: "Destiny Draw (rule)" e as páginas dos dois jogos):
 -- * o lado está em apuros quando tem PV até 4000, o oponente controla monstro e nenhum
 --   monstro do lado tem ATK maior que o do monstro mais forte do oponente;

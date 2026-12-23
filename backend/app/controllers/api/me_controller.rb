@@ -3,7 +3,7 @@ class Api::MeController < Api::BaseController
 
   def export
     send_data JSON.pretty_generate(Accounts::DataExport.new(current_user).as_json),
-              filename: "gx-project-meus-dados.json", type: "application/json"
+              filename: "duel-project-meus-dados.json", type: "application/json"
   end
 
   DP_PAGE = 20

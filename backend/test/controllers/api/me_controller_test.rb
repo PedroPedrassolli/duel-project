@@ -29,7 +29,7 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
       end
 
       assert_response :success
-      _(response.headers["Content-Disposition"]).must_include "filename=\"gx-project-meus-dados.json\""
+      _(response.headers["Content-Disposition"]).must_include "filename=\"duel-project-meus-dados.json\""
       file = JSON.parse(response.body)
       _(file["exported_at"]).must_equal "2026-11-08T12:00:00.000-03:00"
       _(file["account"].keys).must_equal %w[email email_verified_at nickname age_group role terms_accepted_at created_at level dp_earned

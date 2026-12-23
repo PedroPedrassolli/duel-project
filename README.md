@@ -4,14 +4,13 @@ Duelos de cartas online, no navegador do computador ou do celular: 1x1 com amigo
 públicas ou com código, ou contra os personagens do anime, que o computador controla. São mais de
 8 mil cartas, do primeiro anime até o Arc-V, que se misturam no mesmo deck. As regras (Master
 Rule 1, com o Pêndulo nas pontas) e a economia (DP por duelo, pacotes e desafios) seguem um jogo
-portátil de 2008, com algumas mudanças. Até as novas eras abrirem, ele se chamava GX Project, e o
-endereço e o repositório continuam com esse nome.
+portátil de 2008, com algumas mudanças. Até 23/12/2026 ele se chamava GX Project.
 
 > **Projeto de fã, sem fins lucrativos.** Yu-Gi-Oh! é marca registrada da Konami. Este
 > projeto não tem ligação com a Konami nem é aprovado por ela. Das cartas, usamos só as imagens
 > e o verso; não usamos arte, música ou logotipos dos jogos.
 
-**Situação:** no ar em https://gx-project.cloud.run, com todas as fases do escopo
+**Situação:** no ar em https://duel-project.cloud.run, com todas as fases do escopo
 prontas (F0 a F7). O que entra agora são ajustes pedidos depois dos testes com jogadores.
 
 ## O que dá para fazer
@@ -59,8 +58,8 @@ React (Caddy) ──HTTP /api──▶ Rails 8.1 API (mesmo serviço do Cloud Ru
   ([ADR 0007](docs/adr/0007-api-do-catalogo.md)). As imagens ficam num projeto só delas no
   Cloudflare Pages, publicado pelo workflow *Imagens das cartas*.
 - **Contas** ([ADR 0008](docs/adr/0008-contas-e-sessao.md)): cadastro a partir dos 13 anos,
-  com aceite dos [termos](https://gx-project.cloud.run/termos) e da
-  [política de privacidade](https://gx-project.cloud.run/privacidade), e confirmação de
+  com aceite dos [termos](https://duel-project.cloud.run/termos) e da
+  [política de privacidade](https://duel-project.cloud.run/privacidade), e confirmação de
   e-mail.
 - **Tudo em planos gratuitos**, sem cartão: Google Cloud Run (em São Paulo), Supabase
   Free, Ably Free, Cloudflare Pages, Brevo Free e GitHub Actions em repositório público (CI e
@@ -133,7 +132,7 @@ armadilhas conhecidas estão no [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [AGPL-3.0](LICENSE). Se você rodar uma versão modificada num servidor, precisa oferecer o
 código-fonte a quem usa (o site põe o link na página de
-[termos](https://gx-project.cloud.run/termos)).
+[termos](https://duel-project.cloud.run/termos)).
 
 - Engine: [ygopro-core](https://github.com/edo9300/ygopro-core) (edo9300, AGPL-3.0).
 - Scripts das cartas: [CardScripts](https://github.com/ProjectIgnis/CardScripts) (Project Ignis, AGPL-3.0).

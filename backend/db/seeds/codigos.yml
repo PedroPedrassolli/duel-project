@@ -1,4 +1,4 @@
-# Códigos secretos do GX Project, montados com os símbolos do botão "Código secreto" da loja.
+# Códigos secretos do Duel Project, montados com os símbolos do botão "Código secreto" da loja.
 # Cada código vale uma vez por conta: libera os pacotes de jogo/disponibilidade.yml que têm
 # { regra: codigo, codigo: <id> } e paga o prêmio só na primeira vez.
 #   premio.dp: DP no extrato, com o motivo "Código secreto" (não conta para o nível);

@@ -4,7 +4,7 @@ module Realtime
   class AblyPublisher
     class Error < StandardError; end
     HOST = "main.realtime.ably.net".freeze
-    CLIENT_ID = "gx-project-server".freeze
+    CLIENT_ID = "duel-project-server".freeze
     CONNECTION = :ably_connection
 
     def initialize(key)

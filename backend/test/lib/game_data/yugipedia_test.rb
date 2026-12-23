@@ -15,7 +15,7 @@ describe GameData::Yugipedia do
   it "busca páginas pelo id e deixa de fora as que não existem" do
     body = { "query" => { "pages" => [ page(1, "Um", "texto"), { "pageid" => 2, "missing" => true } ] } }
     Net::HTTP.expects(:get_response).with do |uri, headers|
-      uri.query.include?("pageids=1%7C2") && headers["User-Agent"].start_with?("gx-project-dados")
+      uri.query.include?("pageids=1%7C2") && headers["User-Agent"].start_with?("duel-project-dados")
     end.returns(answer(body))
 
     pages = client.pages_by_id([ 1, 2 ])

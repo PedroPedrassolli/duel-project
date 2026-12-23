@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NOME: gx-project
+  NOME: duel-project
   SHAPE: VM.Standard.A1.Flex
   OCPUS: "2"
   MEMORIA_GB: "6"

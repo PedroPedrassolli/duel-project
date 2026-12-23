@@ -11,7 +11,7 @@ on:
 permissions: {}
 
 env:
-  SITE: https://gx-project.cloud.run
+  SITE: https://duel-project.cloud.run
 
 jobs:
   benchmark:

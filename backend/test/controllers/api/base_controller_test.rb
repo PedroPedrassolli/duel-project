@@ -22,7 +22,7 @@ class Api::BaseControllerTest < ActionDispatch::IntegrationTest
     post api_session_path, params: { email: "x@example.com", password: "errada123" }, headers: { "Origin" => "http://[" }, as: :json
     assert_response :forbidden
 
-    [ "https://gx-project.cloud.run", "http://www.example.com", nil ].each do |origin|
+    [ "https://duel-project.cloud.run", "http://www.example.com", nil ].each do |origin|
       post api_session_path, params: { email: "x@example.com", password: "errada123" }, headers: { "Origin" => origin }.compact, as: :json
       assert_response :unauthorized
     end

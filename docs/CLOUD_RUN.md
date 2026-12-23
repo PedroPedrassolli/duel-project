@@ -13,7 +13,7 @@ serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a m
   dispara o push). Ele monta
   a imagem do Rails (`backend/Dockerfile`) e a do Caddy com o front
   (`deploy/oracle/web.Dockerfile`), manda as duas para o Artifact Registry e publica o serviço
-  `gx-project` descrito em `deploy/cloudrun/servico.json`.
+  `duel-project` descrito em `deploy/cloudrun/servico.json`.
 - As duas imagens rodam juntas no mesmo serviço: o Caddy atende na porta 8080 e repassa
   `/api` e `/up` para o Rails em `localhost:3000`. O Caddy só sobe depois do `/up` do Rails.
 - Fica sempre uma instância ligada, para o jogo não demorar a acordar. Até 3 nos picos.
@@ -29,9 +29,17 @@ serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a m
   nenhum deles é segredo.
 - Os segredos são os mesmos do GitHub que a Oracle usa. Sem o secret `SECRET_KEY_BASE`, o
   workflow reaproveita o que já está no serviço, ou gera um na primeira vez.
-- O endereço é `https://gx-project.cloud.run`; o longo,
-  `https://gx-project-<número do projeto>.southamerica-east1.run.app`, também vale e é o que o
+- O endereço é `https://duel-project.cloud.run`; o longo,
+  `https://duel-project-<número do projeto>.southamerica-east1.run.app`, também vale e é o que o
   workflow confere logo depois de publicar.
+
+## Endereço antigo
+
+Até 23/12/2026 o jogo ficava em `https://gx-project.cloud.run`. O serviço antigo continua de pé só
+para levar cada página ao endereço novo, com o caminho e o que vem depois do `?`, porque há links em
+e-mails já mandados. É um Caddy sozinho (`deploy/cloudrun/endereco-antigo.json`), sem instância
+sempre ligada: parado, não gasta o crédito. Quem publica é o workflow *Endereços curtos*, com a opção
+*antigo*. O *Uptime* confere que ele leva ao lugar certo.
 
 ## Crédito do teste
 
@@ -42,7 +50,7 @@ GiB-segundo nas regiões mais baratas):
 
 | Serviço | vCPU | Memória |
 | --- | --- | --- |
-| `gx-project` (Caddy + Rails) | 2 | 1,5 GiB |
+| `duel-project` (Caddy + Rails) | 2 | 1,5 GiB |
 | portfólio (Caddy + Rails) | 2 | 1 GiB |
 | `simples-nacional` | 1 | 256 MiB |
 | `br-validators` | 1 | 256 MiB |
@@ -52,7 +60,7 @@ GiB-segundo nas regiões mais baratas):
   0,0000025 = **US$ 58 por mês, uns US$ 175 nos 90 dias**. São Paulo fica na segunda faixa de
   preço do Cloud Run, mais cara: a conta real fica acima disso.
 - O tempo atendendo pedidos custa quase 10 vezes mais por vCPU-segundo. Duas horas de duelo
-  por dia no `gx-project` somam uns US$ 9 por mês.
+  por dia no `duel-project` somam uns US$ 9 por mês.
 - O nível gratuito mensal (180 mil vCPU-segundos e 360 mil GiB-segundos) desconta só uns
   US$ 5 por mês.
 - Somando tudo, o teste fica perto dos US$ 300. Se o crédito acabar antes de 18/03/2027, os

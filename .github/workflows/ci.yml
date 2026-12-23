@@ -248,6 +248,19 @@ jobs:
           grep -qi "^content-encoding: gzip" <<< "$rota"
           grep -qi "^cache-control: no-cache" <<< "$rota"
 
+      - name: Conferir que o endereço antigo leva ao novo
+        run: |
+          set -euo pipefail
+          jq -r '.spec.template.spec.containers[0].args[]' deploy/cloudrun/endereco-antigo.json > argumentos
+          mapfile -t argumentos < argumentos
+          docker run -d --name antigo -p 8081:8080 --entrypoint caddy caddy:2 "${argumentos[@]}"
+          for _ in $(seq 1 30); do
+            curl -s -o /dev/null http://localhost:8081/ && break
+            sleep 1
+          done
+          resposta=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:8081/nova-senha?token=abc")
+          [ "$resposta" = "308 https://duel-project.cloud.run/nova-senha?token=abc" ]
+
       - name: Diagnóstico (se falhar)
         if: failure()
         run: |

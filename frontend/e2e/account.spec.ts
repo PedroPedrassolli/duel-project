@@ -55,6 +55,32 @@ test("no computador, a chamada com três cartas fica ao lado do formulário; no 
   await expectAccessible(page);
 });
 
+test("com as novas eras abertas, a chamada fala das cartas até o Arc-V e cabe ao lado do formulário", async ({
+  page,
+}) => {
+  await mockSession(page, { new_eras: true });
+  await page.goto("/entrar");
+  const main = page.getByRole("main");
+  const headline = main.getByText("Duele com as cartas do primeiro anime até o Arc-V");
+  const panel = main.getByRole("region", { name: "Entrar" });
+  await expect(headline).toBeVisible();
+
+  for (const width of [1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const call = await headline.boundingBox();
+    const form = await panel.boundingBox();
+    expect((call?.x ?? 0) + (call?.width ?? 0)).toBeLessThanOrEqual((form?.x ?? 0) + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(main.getByRole("button", { name: "Entrar" })).toBeInViewport();
+  await expect(main.getByRole("link", { name: "Criar conta" })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("mostra o erro do login e fica na página", async ({ page }) => {
   await mockSession(page);
   await page.goto("/entrar");

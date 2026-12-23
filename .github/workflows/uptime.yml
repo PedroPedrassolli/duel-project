@@ -17,7 +17,8 @@ permissions:
   contents: read
 
 env:
-  SITE: https://gx-project.cloud.run
+  SITE: https://duel-project.cloud.run
+  ANTIGO: https://gx-project.cloud.run
 
 jobs:
   check:
@@ -67,6 +68,10 @@ jobs:
           expect /up 200
           expect /up/engine 200 '"ok":true'
           expect /up/db 200 "ok"
+
+          destino=$(curl --silent --max-time 30 --retry 3 --retry-all-errors --output /dev/null \
+            --write-out "%{redirect_url}" "$ANTIGO/entrar" || true)
+          [ "$destino" = "$SITE/entrar" ] || problems+="- \`$ANTIGO\`: não leva ao endereço novo"$'\n'
 
           headers=$(curl --silent --max-time 30 --head "$SITE/" || true)
           for header in content-security-policy strict-transport-security x-content-type-options cross-origin-opener-policy; do

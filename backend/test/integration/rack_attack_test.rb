@@ -154,6 +154,16 @@ class RackAttackTest < ActionDispatch::IntegrationTest
     end
   end
 
+  it "barra o 21º deck automático do mesmo IP dentro de 1 minuto" do
+    at_noon do
+      20.times { post build_api_decks_path }
+      _(response.status).must_equal 401
+
+      post build_api_decks_path
+      _(response.status).must_equal 429
+    end
+  end
+
   it "barra a 61ª escrita de deck do mesmo IP dentro de 1 minuto, e a 11ª exportação da conta na hora" do
     at_noon do
       30.times { post validate_api_decks_path, as: :json }

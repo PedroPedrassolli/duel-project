@@ -81,6 +81,7 @@ Rails.application.routes.draw do
     resources :decks, only: %i[index show create update destroy] do
       collection do
         post :validate
+        post :build
         post :import
       end
       get :export, on: :member

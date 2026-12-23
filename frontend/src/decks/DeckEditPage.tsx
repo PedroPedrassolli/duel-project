@@ -15,16 +15,20 @@ import { type CardSummary, type Pack, useCatalog } from "../catalog/api.ts";
 import { CardPanel } from "../catalog/CardPanel.tsx";
 import { useCardLanguage } from "../catalog/language.ts";
 import { useCollection } from "../collection/api.ts";
-import { useDeck, type Deck, saveDeck, deleteDeck } from "./api.ts";
+import { useDeck, type Deck, completeDeck, saveDeck, deleteDeck } from "./api.ts";
+import { BuildNotes } from "./BuildNotes.tsx";
+import { buildNotes } from "./buildNotes.ts";
 import { Chest } from "./Chest.tsx";
 import { SleevePicker } from "./SleevePicker.tsx";
 import { sleeveLook, type Sleeve } from "../sleeve.ts";
 import { DeckCardPanel } from "./DeckCardPanel.tsx";
 import { DeckSection } from "./DeckSection.tsx";
 import { TestHand } from "./TestHand.tsx";
+import { TypeCounts } from "./TypeCounts.tsx";
 import { allowDrop, droppedCard } from "./drag.ts";
 import {
   HAND_SIZE,
+  SECTIONS,
   deckErrors,
   editDeck,
   goesToExtra,
@@ -118,7 +122,7 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
     name !== deck.name ||
     (sleeve.sleeve ?? "original") !== (deck.sleeve ?? "original") ||
     JSON.stringify(rows) !== JSON.stringify(deck.cards);
-  const [undo, setUndo] = useState<{ rows: DeckRow[]; cardId: number } | null>(null);
+  const [undo, setUndo] = useState<{ rows: DeckRow[]; cardId?: number } | null>(null);
   const leaving = useRef(false);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -144,12 +148,24 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
       navigate("/decks");
     },
   });
+  const complete = useMutation({
+    mutationFn: () => completeDeck(rows),
+    onSuccess: ({ cards: completed }) => {
+      setUndo({ rows });
+      setRows(completed);
+      setSelected(0);
+    },
+  });
   const edit = (change: DeckEdit) => {
+    complete.reset();
     setUndo(change.type === "remove" ? { rows, cardId: change.cardId } : null);
     setRows((old) => editDeck(old, change));
   };
-  const undoneCard = undo ? cards.get(undo.cardId) : undefined;
+  const undoneCard = undo?.cardId ? cards.get(undo.cardId) : undefined;
   const undoneName = undoneCard ? displayName(undoneCard, language) : "";
+  const undoLabel = undoneCard
+    ? `Desfazer: voltar ${undoneName} para o deck`
+    : "Desfazer: tirar as cartas que o jogo pôs";
   const drop = (cardId: number) => {
     const card = cards.get(cardId);
     if (card) edit({ type: "add", cardId, section: goesToExtra(card) ? "extra" : "main" });
@@ -209,6 +225,16 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
           </p>
         </div>
         <div className="deck-tools">
+          <BusyButton
+            type="button"
+            className="secondary"
+            busy={complete.isPending}
+            disabled={rows.length === 0 || mainCount >= SECTIONS.main.min}
+            aria-describedby={rows.length === 0 ? "complete-reason" : undefined}
+            onClick={() => complete.mutate()}
+          >
+            Completar sozinho
+          </BusyButton>
           <button
             type="button"
             className="secondary"
@@ -252,11 +278,12 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
           {undo && (
             <button
               type="button"
-              className="secondary"
-              aria-label={`Desfazer: voltar ${undoneName} para o deck`}
+              className="secondary undo"
+              aria-label={undoLabel}
               onClick={() => {
                 setRows(undo.rows);
                 setUndo(null);
+                complete.reset();
               }}
             >
               Desfazer
@@ -264,7 +291,9 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
           )}
           <span role="status" className="visually-hidden">
             {undo
-              ? `Saiu uma cópia de ${undoneName}.`
+              ? undoneCard
+                ? `Saiu uma cópia de ${undoneName}.`
+                : `O jogo completou o deck: ${mainCount} no Main e ${extraCount} no Extra.`
               : save.isSuccess && !unsaved
                 ? "Deck salvo."
                 : ""}
@@ -272,6 +301,11 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
         </div>
         <TypeCounts counts={typeCounts(rows, cards, "main")} extra={extraCount} />
         <LevelCounts tiers={levelCounts(rows, cards)} />
+        {rows.length === 0 && (
+          <span id="complete-reason" className="visually-hidden">
+            Para o jogo completar o deck, ponha pelo menos uma carta.
+          </span>
+        )}
         {mainCount < HAND_SIZE && (
           <span id="test-hand-reason" className="visually-hidden">
             Para testar a mão, ponha pelo menos {HAND_SIZE} cartas no Main Deck.
@@ -284,6 +318,18 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
             <li key={error}>{error}</li>
           ))}
         </ul>
+      )}
+      {complete.data && (
+        <BuildNotes
+          notes={buildNotes(complete.data, cards, language, "as que você já tinha posto")}
+        />
+      )}
+      {complete.error && (
+        <p role="alert" className="form-error deck-error">
+          {complete.error instanceof ApiError
+            ? complete.error.message
+            : "Sem conexão. Tente de novo."}
+        </p>
       )}
       {save.error && (
         <p role="alert" className="form-error deck-error">
@@ -388,6 +434,7 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
               language={language}
               selected={selected}
               onSelect={setSelected}
+              editable
             />
           ))}
         </section>
@@ -431,25 +478,6 @@ function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: Edito
         />
       )}
     </main>
-  );
-}
-
-const TYPES = [
-  { type: "Monster", one: "monstro", many: "monstros", frame: "effect" },
-  { type: "Spell", one: "magia", many: "magias", frame: "spell" },
-  { type: "Trap", one: "armadilha", many: "armadilhas", frame: "trap" },
-] as const;
-
-function TypeCounts({ counts, extra }: { counts: ReturnType<typeof typeCounts>; extra: number }) {
-  return (
-    <ul className="type-counts" aria-label="Monstros, magias e armadilhas">
-      {TYPES.map(({ type, one, many, frame }) => (
-        <li key={type} className={`frame-${frame}`}>
-          {counts[type]} {counts[type] === 1 ? one : many}
-        </li>
-      ))}
-      <li className="frame-fusion">{extra} no Extra</li>
-    </ul>
   );
 }
 

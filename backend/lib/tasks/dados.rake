@@ -39,6 +39,15 @@ namespace :dados do
     puts coverage.summary
   end
 
+  desc "Refaz a lista dos decks prontos da Konami, de onde a montagem automática aprende (passe a pasta data/cards do yaml-yugi)"
+  task :decks_prontos, [ :pasta ] => :environment do |_task, arguments|
+    seeds = Rails.root.join("db/seeds/jogo")
+    names = %w[cartas.yml novas_eras.yml].flat_map { |file| YAML.safe_load_file(seeds.join(file)).pluck("nome") }
+    decks = GameData::OfficialDecks.new(source: GameData::NewEras.read(arguments.fetch(:pasta)), names:)
+    File.write(seeds.join("decks_prontos.yml"), decks.file)
+    puts decks.summary
+  end
+
   desc "Mostra as frases de efeito e as fichas das cartas do jogo que ainda não têm português"
   task portugues: :environment do
     portuguese = GameData::Portuguese.new(Card.pluck(:engine_code))

@@ -11,6 +11,7 @@ import {
   type CreatedDeck,
   type DeckSummary,
 } from "./api.ts";
+import { BuildDialog } from "./BuildDialog.tsx";
 import { deckStatus, lastUsedDeck } from "./deck.ts";
 import { imageUrl } from "../catalog/cards.ts";
 import { PlainDialog } from "../PlainDialog.tsx";
@@ -31,6 +32,7 @@ export function DecksPage() {
   const [content, setContent] = useState("");
   const [copying, setCopying] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [building, setBuilding] = useState(false);
 
   const open = ({ data, meta }: CreatedDeck) => {
     client.invalidateQueries({ queryKey: queryKeys.decks });
@@ -89,6 +91,14 @@ export function DecksPage() {
           <button
             type="button"
             className="secondary"
+            onClick={() => setBuilding(true)}
+            {...limitProps}
+          >
+            Montar deck automático
+          </button>
+          <button
+            type="button"
+            className="secondary"
             onClick={() => setImporting(true)}
             {...limitProps}
           >
@@ -141,6 +151,7 @@ export function DecksPage() {
         </ul>
       )}
 
+      {building && <BuildDialog onCreated={open} onClose={() => setBuilding(false)} />}
       {copying && <RecipeDialog onClose={() => setCopying(false)} />}
 
       <PlainDialog

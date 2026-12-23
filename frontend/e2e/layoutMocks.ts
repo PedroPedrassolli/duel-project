@@ -566,7 +566,69 @@ const MANY_DECKS = {
   })),
 };
 
+const OWNED_CARDS = [
+  ...CARDS,
+  ...Array.from({ length: 30 }, (_, index) => ({
+    id: index + 10,
+    name: `Black Luster Soldier - Envoy of the Beginning ${index + 1}`,
+    name_pt: `Soldado do Lustro Negro - Emissário do Princípio ${index + 1}`,
+    card_type: ["Monster", "Spell", "Trap"][index % 3],
+    monster_types: index === 27 ? ["Fusion"] : [],
+  })),
+];
+
+const BUILD = {
+  "/api/cards": OWNED_CARDS,
+  "/api/collection": {
+    data: OWNED_CARDS.map((card) => ({ card_id: card.id, quantity: 3 })),
+    meta: { total: { owned: 33, cards: 33, percent: 100 }, packs: [] },
+  },
+  "/api/decks/7": { ...DECK, cards: DECK.cards.slice(0, 1) },
+  "/api/decks/build": {
+    cards: OWNED_CARDS.map((card) => ({
+      card_id: card.id,
+      section: card.id === 37 ? "extra" : "main",
+      quantity: 1,
+      destiny: false,
+    })),
+    matching: 4,
+    weak: true,
+    stuck: [10],
+    missing: [11, 12, 13],
+  },
+};
+
+const buildDeck = async (page: Page) => {
+  await page.getByRole("button", { name: "Montar deck automático" }).click();
+  await page.getByRole("button", { name: "Mago Negro" }).click();
+  await expect(page.getByRole("button", { name: "Criar este deck" })).toBeVisible();
+};
+
 export const STATES: OpenState[] = [
+  {
+    name: "Montar deck automático escolhendo a carta",
+    path: "/decks",
+    overrides: BUILD,
+    open: async (page) => {
+      await page.getByRole("button", { name: "Montar deck automático" }).click();
+      await expect(page.getByRole("button", { name: "Mostrar mais" })).toBeAttached();
+    },
+  },
+  {
+    name: "Montar deck automático com o deck pronto e todos os avisos",
+    path: "/decks",
+    overrides: BUILD,
+    open: buildDeck,
+  },
+  {
+    name: "Deck completado sozinho, com os avisos e o Desfazer",
+    path: "/decks/7",
+    overrides: BUILD,
+    open: async (page) => {
+      await page.getByRole("button", { name: "Completar sozinho" }).click();
+      await expect(page.getByRole("list", { name: "O que saber deste deck" })).toBeVisible();
+    },
+  },
   {
     name: "Fim do duelo com o resultado aberto",
     path: "/duelo/5",

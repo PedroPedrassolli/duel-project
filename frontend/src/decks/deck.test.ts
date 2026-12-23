@@ -19,6 +19,7 @@ import {
   type DeckRow,
   extraGroups,
   goesToExtra,
+  startingRows,
 } from "./deck.ts";
 import { newestEra } from "../eras/eras.ts";
 
@@ -356,4 +357,18 @@ test("a época do deck é a da carta mais nova dele; sem época, nenhuma", () =>
   const card = (era?: string): CardSummary => ({ id: 1, name: "Carta", era });
   assert.equal(newestEra([card("gx"), card("zexal"), undefined, card("5ds")]), "zexal");
   assert.equal(newestEra([card(), undefined]), undefined);
+});
+
+test("a montagem começa com todas as cópias que a pessoa pode usar, e uma só no Extra", () => {
+  const start = (id: number, owned: number) => {
+    const card = cards.get(id);
+    assert.ok(card);
+    return startingRows(card, owned);
+  };
+  assert.deepEqual(start(1, 2), [{ card_id: 1, section: "main", quantity: 2, destiny: false }]);
+  assert.equal(start(1, 5)[0]?.quantity, 3);
+  assert.equal(start(51, 3)[0]?.quantity, 1);
+  assert.deepEqual(start(100, 3), [
+    { card_id: 100, section: "extra", quantity: 1, destiny: false },
+  ]);
 });

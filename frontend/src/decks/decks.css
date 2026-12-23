@@ -15,7 +15,7 @@
 }
 
 .deck-errors {
-  margin: 0;
+  margin: 0 0 1rem;
   padding: 0.5rem 0.75rem 0.5rem 1.75rem;
   border: 1px solid #ff9d9d;
   border-radius: 6px;
@@ -496,9 +496,7 @@
   grid-template-areas:
     "art title close"
     "art facts facts"
-    "buttons buttons buttons"
-    "reason reason reason"
-    "destiny destiny destiny";
+    "buttons buttons buttons";
   grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   gap: 0.5rem 0.75rem;
   align-items: start;
@@ -519,7 +517,7 @@
 
   @media (width >= 60rem) {
     right: max(var(--gutter), calc((100vw - 80rem) / 2 + var(--gutter)));
-    bottom: var(--gutter);
+    bottom: calc(var(--tabbar-h) + 4rem);
     left: auto;
     grid-template-columns: 5rem minmax(0, 1fr) auto;
     width: 25rem;
@@ -539,7 +537,7 @@
 
 @media (width >= 60rem) {
   .deck-side:has(.deck-card-panel) .chest {
-    padding-bottom: 15rem;
+    padding-bottom: 20rem;
   }
 }
 
@@ -562,11 +560,11 @@
   }
 
   .hint {
-    grid-area: reason;
+    grid-column: 1 / -1;
   }
 
   .choice.destiny {
-    grid-area: destiny;
+    grid-column: 1 / -1;
     justify-self: start;
   }
 }

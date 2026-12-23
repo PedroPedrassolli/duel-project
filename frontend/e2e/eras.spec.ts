@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible, mockSession } from "./support.ts";
 import { mockApi } from "./layoutMocks.ts";
-import { ERA_DATA, ERA_MATCH, ERA_MATERIALS } from "./eraMocks.ts";
+import { ERA_DATA, ERA_MATCH, ERA_MATERIALS, RECIPES } from "./eraMocks.ts";
 
 test("com a chave fechada, nenhuma tela de cartas fala das novas eras", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
@@ -357,6 +357,38 @@ test("as missões Fora de época ficam num grupo só delas, e os desafios novos 
   await expect(challenges.getByRole("listitem")).toHaveCount(3);
   await challenges.getByLabel("Só os que faltam").check();
   await expect(challenges.getByRole("listitem")).toHaveCount(2);
+  await expectAccessible(page);
+});
+
+test("quem copiar sai separado por época, com quantos a pessoa venceu em cada uma (GXP-354)", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, new_eras: true });
+  await mockApi(page, 0, { ...ERA_DATA, ...RECIPES });
+  await page.goto("/decks");
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+
+  const dialog = page.getByRole("dialog");
+  const eras = dialog.getByRole("group", { name: "Época" });
+  await expect(eras.getByRole("button")).toHaveText([/0 de 1$/, /2 de 3$/, /0 de 1$/, /1 de 2$/]);
+  await expect(dialog).toHaveAccessibleName("Copiar o deck de Trudge");
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await dialog.getByRole("radio", { name: /^Leo/ }).check();
+  await expect(dialog).toHaveAccessibleName("Copiar o deck de Leo");
+
+  await eras.getByRole("button", { name: "Arc-V 1 de 2" }).click();
+  await expect(dialog.getByRole("radio")).toHaveCount(1);
+  await expect(dialog).toHaveAccessibleName("Copiar o deck de Yuya");
+  await expectAccessible(page);
+
+  await eras.getByRole("button", { name: "ZEXAL 0 de 1" }).click();
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Criar o deck" })).toHaveCount(0);
+  await expect(dialog).toContainText("nenhum personagem da época ZEXAL");
+  await expect(dialog.getByRole("link", { name: "Personagens" })).toHaveAttribute(
+    "href",
+    "/personagens?epoca=zexal",
+  );
   await expectAccessible(page);
 });
 

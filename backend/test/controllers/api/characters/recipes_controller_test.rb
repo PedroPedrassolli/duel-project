@@ -17,6 +17,20 @@ class Api::Characters::RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  it "a lista de receitas pede login e só traz quem a pessoa já venceu, com o que ela tem de cada deck (GXP-354)" do
+    get recipes_api_characters_path
+    assert_response :unauthorized
+
+    log_in
+    get recipes_api_characters_path
+    assert_equal [], response.parsed_body["data"]
+
+    jaden.character_wins.create!(character: "chumley", wins: 1)
+    get recipes_api_characters_path
+    assert_response :ok
+    assert_equal [ { "id" => "chumley", "cards" => 45, "owned" => 0 } ], response.parsed_body["data"]
+  end
+
   it "antes de vencer, nem a conferência nem a receita: o deck do personagem não vira spoiler" do
     log_in
 

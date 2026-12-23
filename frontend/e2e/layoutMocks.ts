@@ -351,6 +351,12 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
       "/api/rooms/ABC234": ROOM,
       "/api/matches/5": MATCH,
       "/api/characters": { characters: CHARACTERS },
+      "/api/characters/recipes": [{ id: "personagem-0", cards: 45, owned: 44 }],
+      "/api/characters/personagem-0/recipe": {
+        cards: 45,
+        owned: 44,
+        missing: [{ card_id: 1, quantity: 1, packs: [] }],
+      },
       "/api/challenges": { done: 1, total: 104, challenges: CHALLENGES },
       "/api/admin/vitals": [VITALS],
       "/api/me/profile": {
@@ -546,6 +552,20 @@ const PLACE_PROMPT = {
   },
 };
 
+const MANY_DECKS = {
+  "/api/rooms/ABC234": {
+    ...ROOM,
+    players: [{ ...ROOM.players[0], ready: true, deck_chosen: true, deck_id: 7 }],
+  },
+  "/api/decks": Array.from({ length: 50 }, (_, index) => ({
+    ...DECK,
+    id: index + 7,
+    name: `Deck com um nome de quarenta letras n.º ${index + 1}`,
+    counts: { main: index % 2 ? 40 : 12, extra: 15 },
+    valid: index % 2 === 1,
+  })),
+};
+
 const OWNED_CARDS = [
   ...CARDS,
   ...Array.from({ length: 30 }, (_, index) => ({
@@ -670,6 +690,20 @@ export const STATES: OpenState[] = [
         .click();
       await expect(page.getByRole("button", { name: "Tirar uma" }).first()).toBeVisible();
     },
+  },
+  {
+    name: "Copiar deck de personagem",
+    path: "/decks",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+      await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
+    },
+  },
+  {
+    name: "Sala com 50 decks e o jogador pronto",
+    path: "/salas/ABC234",
+    overrides: MANY_DECKS,
+    open: (page) => expect(page.getByRole("button", { name: "Não estou pronto" })).toBeVisible(),
   },
   {
     name: "Deck testando a mão",

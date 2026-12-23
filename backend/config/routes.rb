@@ -38,6 +38,7 @@ Rails.application.routes.draw do
     resources :bug_reports, only: :create
     resources :vitals, only: :create
     resources :characters, only: :index do
+      get "recipes" => "characters/recipes#index", on: :collection, as: :recipes
       member do
         post :duels, action: :duel
         resource :recipe, only: %i[show create], module: :characters

@@ -366,63 +366,116 @@ test("no celular, os decks ficam um embaixo do outro e o Novo deck tracejado cri
   await expect(page).toHaveURL("/decks/7");
 });
 
-test("copia o deck de um personagem vencido pela tela de decks, com o que falta antes de criar", async ({
-  page,
-}) => {
+async function mockBeaten(page: Page) {
   const character = (id: string, name: string, deckName: string, status: string) => ({
     id,
-    name,
     position: 1,
+    name,
     description: "",
     group: { id: "alunos", name: "Alunos da Academia", short: "Alunos" },
     deck: deckName,
-    bonus: 40,
+    level: 1,
+    bonus: 60,
     wins: status === "beaten" ? 1 : 0,
     status,
   });
+  const characters = [
+    character("chumley", "Chumley", "Oz Show", "beaten"),
+    character("syrus", "Syrus", "Roid Rush", "unlocked"),
+    character("zane", "Zane", "Cyberdark", "beaten"),
+  ];
   await page.route("**/api/characters", (route) =>
-    route.fulfill({
-      json: {
-        data: {
-          characters: [
-            character("chumley", "Chumley", "Oz Show", "beaten"),
-            character("syrus", "Syrus", "Roid Rush", "unlocked"),
-          ],
-        },
-      },
-    }),
+    route.fulfill({ json: { data: { characters } } }),
   );
   const missing = [{ card_id: 1, quantity: 2, packs: [{ id: 10, name: "Pacote dos Magos" }] }];
-  await page.route("**/api/characters/chumley/recipe", (route) =>
-    route.request().method() === "GET"
-      ? route.fulfill({ json: { data: { cards: 45, owned: 43, missing } } })
-      : route.fulfill({
-          status: 201,
-          json: { data: { deck_id: 8, name: "Oz Show (Chumley)", missing } },
-        }),
+  const recipes = [
+    { id: "chumley", cards: 45, owned: 43, missing, name: "Oz Show (Chumley)" },
+    { id: "zane", cards: 40, owned: 40, missing: [], name: "Cyberdark (Zane)" },
+  ];
+  await page.route("**/api/characters/recipes", (route) =>
+    route.fulfill({
+      json: { data: recipes.map(({ id, cards, owned }) => ({ id, cards, owned })) },
+    }),
   );
+  for (const { id, cards, owned, missing, name } of recipes) {
+    await page.route(`**/api/characters/${id}/recipe`, (route) =>
+      route.request().method() === "GET"
+        ? route.fulfill({ json: { data: { cards, owned, missing } } })
+        : route.fulfill({ status: 201, json: { data: { deck_id: 8, name, missing } } }),
+    );
+  }
+}
+
+test("copia o deck de um personagem vencido pela tela de decks, com o que falta antes de criar", async ({
+  page,
+}) => {
+  await mockBeaten(page);
   await page.goto("/decks");
 
   await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
-  const dialog = page.getByRole("dialog", { name: "Copiar deck de personagem" });
-  const choice = dialog.getByLabel("Personagem vencido");
-  await expect(choice.locator("option")).toHaveText(["Escolha um deck", "Chumley: Oz Show"]);
-  await expect(dialog.getByRole("button", { name: "Criar o deck" })).toHaveCount(0);
-  await choice.selectOption("chumley");
-
-  await expect(dialog.getByRole("status")).toHaveText("Você tem 43 de 45 cartas desse deck.");
-  await expect(dialog.getByRole("list", { name: "Faltam 2 cartas" })).toContainText(
-    "2 cópias, sai em Pacote dos Magos",
+  const dialog = page.getByRole("dialog", { name: "Copiar o deck de Chumley" });
+  const choice = dialog.getByRole("group", { name: "Personagem vencido" });
+  await expect(choice.getByRole("radio")).toHaveCount(2);
+  await expect(choice.getByRole("radio", { checked: true })).toHaveAccessibleName(
+    "Chumley Oz Show 43 de 45 cartas Faltam 2 cartas",
   );
+  await expect(choice.getByRole("radio", { name: /^Zane/ })).toHaveAccessibleName(
+    "Zane Cyberdark 40 de 40 cartas ✓ Completo",
+  );
+  await expect(dialog.getByRole("group", { name: "Época" })).toHaveCount(0);
+  const missingList = dialog.getByRole("list", { name: "Faltam 2 cartas" });
+  await expect(missingList).toBeHidden();
+  await dialog.getByText("Faltam 2 cartas", { exact: true }).last().click();
+  await expect(missingList).toContainText("2 cópias, sai em Pacote dos Magos");
   await expectAccessible(page);
   await dialog.getByRole("button", { name: "Criar o deck" }).click();
 
   await expect(dialog.getByRole("status")).toHaveText("Deck criado: Oz Show (Chumley).");
-  await expect(choice).toBeDisabled();
+  await expect(choice).toHaveCount(0);
+  await expect(missingList).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Abrir no Deck Edit" })).toHaveAttribute(
     "href",
     "/decks/8",
   );
+});
+
+test("com a lista comprida, o botão de criar fica à vista, encostado no fim da janela", async ({
+  page,
+}) => {
+  await mockBeaten(page);
+  await page.setViewportSize({ width: 360, height: 480 });
+  await page.goto("/decks");
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+  const create = page.getByRole("button", { name: "Criar o deck" });
+  await expect(create).toBeInViewport({ ratio: 1 });
+  const dialog = page.getByRole("dialog");
+  expect(await dialog.evaluate((box) => box.scrollHeight - box.clientHeight)).toBeGreaterThan(0);
+  const gap = () =>
+    dialog.evaluate((box) => {
+      const actions = box.querySelector(".actions")!.getBoundingClientRect();
+      return box.getBoundingClientRect().bottom - actions.bottom;
+    });
+  expect(await gap()).toBeCloseTo(0, 0);
+  await dialog.evaluate((box) => box.scrollTo(0, box.scrollHeight));
+  expect(await gap()).toBeCloseTo(0, 0);
+});
+
+test("trocar de personagem na lista troca o nome, o que falta e o deck que vai ser criado", async ({
+  page,
+}) => {
+  await mockBeaten(page);
+  await page.goto("/decks");
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+  await page.getByRole("radio", { name: /^Zane/ }).check();
+
+  const dialog = page.getByRole("dialog", { name: "Copiar o deck de Zane" });
+  await expect(dialog.getByText(/^Falta/)).toHaveCount(1);
+  const created = page.waitForRequest(
+    (request) => request.method() === "POST" && request.url().endsWith("/characters/zane/recipe"),
+  );
+  await dialog.getByRole("button", { name: "Criar o deck" }).click();
+  await created;
+  await expect(dialog.getByRole("status")).toHaveText("Deck criado: Cyberdark (Zane).");
 });
 
 test("sem personagem vencido, o diálogo diz como liberar a cópia", async ({ page }) => {
@@ -432,8 +485,9 @@ test("sem personagem vencido, o diálogo diz como liberar a cópia", async ({ pa
   await page.goto("/decks");
 
   await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
-  const dialog = page.getByRole("dialog", { name: "Copiar deck de personagem" });
+  const dialog = page.getByRole("dialog", { name: "Copiar o deck de um personagem" });
   await expect(dialog).toContainText("Você ainda não venceu nenhum personagem.");
+  await expect(dialog.getByRole("button", { name: "Criar o deck" })).toHaveCount(0);
   await expect(dialog.getByRole("link", { name: "Personagens" })).toHaveAttribute(
     "href",
     "/personagens",

@@ -1,5 +1,5 @@
 import type { CardSummary } from "../src/catalog/api.ts";
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { DECK, DETAIL, MATCH, PACKS, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
@@ -120,6 +120,38 @@ export const ERA_CHARACTERS = [
   }),
 ];
 
+const BEATEN_CHARACTERS = [
+  ...ERA_CHARACTERS.slice(0, 1),
+  rival("trudge", "Trudge", "5ds", 1, { wins: 2, status: "beaten" }),
+  rival("leo", "Leo", "5ds", 2, { wins: 1, status: "beaten", signature: ERA_CARDS[1] }),
+  rival("akiza", "Akiza", "5ds", 3, {}),
+  rival("bronk", "Bronk", "zexal", 1, { signature: ERA_CARDS[2] }),
+  rival("yuya", "Yuya", "arcv", 1, { wins: 1, status: "beaten" }),
+  rival("leo_akaba", "Leo Akaba", "arcv", 2, {}),
+];
+export const RECIPES = {
+  "/api/characters": { characters: BEATEN_CHARACTERS },
+  "/api/characters/recipes": ["trudge", "leo", "yuya"].map((id, index) => ({
+    id,
+    cards: 40,
+    owned: 40 - index * 20,
+  })),
+  ...Object.fromEntries(
+    ["trudge", "leo", "yuya"].map((id, index) => [
+      `/api/characters/${id}/recipe`,
+      {
+        cards: 40,
+        owned: 40 - index * 20,
+        missing: ERA_CARDS.map((card) => ({
+          card_id: card.id,
+          quantity: index * 5,
+          packs: [{ id: 1, name: "Casa Mal-Assombrada" }],
+        })),
+      },
+    ]),
+  ),
+};
+
 const PACK_NAMES: [string, string, string | null][] = [
   ["Beginner Monsters", "gx", null],
   ["Armadilhas da Cidade 2", "5ds", null],
@@ -234,6 +266,7 @@ export const ERA_DATA = {
       ],
     },
   },
+  ...RECIPES,
   "/api/characters": { characters: ERA_CHARACTERS },
   "/api/decks": [
     { ...DECK, counts: { main: 40, extra: 2 }, valid: true, era: "arcv" },
@@ -357,13 +390,46 @@ export const ERA_MATERIALS = {
   },
 };
 
+const copyDeck = async (page: Page) => {
+  await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
+  await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
+};
+
 export const ERA_STATES: OpenState[] = [
+  {
+    name: "Copiar deck de personagem, com as épocas",
+    path: "/decks",
+    overrides: { ...ERA_DATA, ...RECIPES },
+    open: copyDeck,
+  },
+  {
+    name: "Copiar deck de personagem vendo o que falta",
+    path: "/decks",
+    overrides: { ...ERA_DATA, ...RECIPES },
+    open: async (page) => {
+      await copyDeck(page);
+      await page.getByRole("button", { name: "Arc-V 1 de 2" }).click();
+      await page.locator("summary", { hasText: "Faltam 40 cartas" }).click();
+      await expect(page.getByRole("list", { name: "Faltam 40 cartas" })).toBeVisible();
+      await page.getByRole("dialog").evaluate((dialog) => dialog.scrollTo(0, 0));
+    },
+  },
+  {
+    name: "Copiar deck de personagem numa época sem vitória",
+    path: "/decks",
+    overrides: { ...ERA_DATA, ...RECIPES },
+    open: async (page) => {
+      await copyDeck(page);
+      await page.getByRole("button", { name: "ZEXAL 0 de 1" }).click();
+      await expect(page.getByText("nenhum personagem da época ZEXAL")).toBeVisible();
+    },
+  },
   {
     name: "Sala com um deck acima do limite de época",
     path: "/salas/ABC234",
     overrides: ERA_DATA,
     open: async (page) => {
-      await page.getByLabel("Deck", { exact: true }).selectOption("7");
+      await page.getByRole("radio", { name: /^Heróis/ }).check();
       await expect(page.getByText("e a sala só aceita DM e GX.")).toBeVisible();
     },
   },

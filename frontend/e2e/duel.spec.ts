@@ -849,7 +849,16 @@ test("do resultado, volta para a sala reaberta sem cair de novo na mesa", async 
   await page.route("**/api/rooms/ABC234", (route) => route.fulfill({ json: { data: room } }));
   await page.route("**/api/decks", (route) =>
     route.fulfill({
-      json: { data: [{ id: 7, name: "Heróis", updated_at: "2026-11-14T12:00:00Z" }] },
+      json: {
+        data: [
+          {
+            id: 7,
+            name: "Heróis",
+            updated_at: "2026-11-14T12:00:00Z",
+            counts: { main: 40, extra: 0 },
+          },
+        ],
+      },
     }),
   );
   await page.goto("/salas/ABC234");
@@ -937,7 +946,16 @@ test("revanche: um clique deixa pronto com o mesmo deck e volta para a sala", as
   await page.route("**/api/rooms/ABC234", (route) => route.fulfill({ json: { data: room } }));
   await page.route("**/api/decks", (route) =>
     route.fulfill({
-      json: { data: [{ id: 7, name: "Heróis", updated_at: "2026-11-14T12:00:00Z" }] },
+      json: {
+        data: [
+          {
+            id: 7,
+            name: "Heróis",
+            updated_at: "2026-11-14T12:00:00Z",
+            counts: { main: 40, extra: 0 },
+          },
+        ],
+      },
     }),
   );
 

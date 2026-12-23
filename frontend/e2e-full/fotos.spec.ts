@@ -6,6 +6,7 @@ const SIZES = [
   ["computador", 1280, 860],
 ] as const;
 
+test.skip(!process.env.FOTOS);
 test.describe.configure({ mode: "serial" });
 test.setTimeout(60_000);
 
@@ -53,6 +54,8 @@ for (const [place, width, height] of SIZES) {
     await page.goto("/decks");
     await page.getByRole("button", { name: "Criar deck novo" }).click();
     await expect(page).toHaveURL(/\/decks\/\d+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
     const chest = page.getByRole("button", { name: "Baú", exact: true });
     if (await chest.isVisible()) await chest.click();
     await page.getByRole("searchbox").first().fill("Trap Hole");

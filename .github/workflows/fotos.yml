@@ -55,7 +55,7 @@ jobs:
               user.collection_cards.upsert_all(ids.map { |id| { card_id: id, quantity: 3, obtained_at: Time.current, seen_at: Time.current } }, unique_by: %i[user_id card_id])
             end'
           cd ../frontend
-          npx playwright test -c playwright.full.config.ts fotos
+          FOTOS=1 npx playwright test -c playwright.full.config.ts fotos
       - name: Guardar na branch
         if: always()
         working-directory: .
@@ -66,4 +66,5 @@ jobs:
           git config user.email pedropedrassolli@outlook.com
           git add -f frontend/fotos
           git commit -m "GXP-352: Fotos das telas para conferir"
+          git pull -q --rebase "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gxp-352-deck-automatico
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gxp-352-deck-automatico

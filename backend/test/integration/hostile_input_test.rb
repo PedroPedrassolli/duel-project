@@ -86,7 +86,7 @@ class HostileInputTest < ActionDispatch::IntegrationTest
     when "POST /api/matches/:id/responses" then { "seq" => match.responses.count, "response" => { "command" => "end" } }
     when "POST /api/matches/:id/emotes" then { "emote" => "gg" }
     when "POST /api/matches/:id/settings" then { "chain_mode" => "auto" }
-    when %r{\A(POST|PATCH|PUT) /api/decks(/:id|/validate)?\z} then { "name" => "Deck", "cards" => [ { "card_id" => card.id, "quantity" => 1 } ] }
+    when %r{\A(POST|PATCH|PUT) /api/decks(/:id|/validate|/build)?\z} then { "name" => "Deck", "cards" => [ { "card_id" => card.id, "quantity" => 1 } ] }
     when "POST /api/decks/import" then { "kind" => "text", "name" => "Deck", "content" => "3 Armed Ninja" }
     when "POST /api/rooms/:code/ready" then { "ready" => true, "deck_id" => jaden.decks.first.id }
     when %r{\APOST /api/characters/}

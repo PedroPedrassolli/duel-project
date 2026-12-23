@@ -21,7 +21,19 @@ export function CardTile({
   missing?: boolean;
   priority?: boolean;
 }) {
-  const ban = card.banlist && <span className="badge">{label(BANLIST, card.banlist)}</span>;
+  const ban = card.banlist && (
+    <span className="badge">
+      {card.banlist === "semi_limited" ? (
+        <>
+          Semi
+          <wbr />
+          limitada
+        </>
+      ) : (
+        label(BANLIST, card.banlist)
+      )}
+    </span>
+  );
   const className = `card-tile frame-${frame(card)}${missing ? " missing" : ""}`;
   const content = (
     <>

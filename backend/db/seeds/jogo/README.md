@@ -26,6 +26,7 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V, escondidas até a chave do admin abrir (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
+| `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles quais cartas jogam juntas (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
 | `impressoes.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata e 2 do anime mostram (escrito à mão) | — |
 | `artistas.yml` | a carta em HD que um artista montou para 39 cartas que só existem no anime e no jogo: autor, página e endereço da imagem (escrito à mão) | — |
@@ -54,7 +55,8 @@ não estão no ar, das cartas do pool e das fichas que elas criam.
 
 - Os dados vêm do [yaml-yugi](https://github.com/DawnbrandBots/yaml-yugi), que organiza os da
   Yugipedia (CC BY-SA) com os números da Konami. Clone o repositório e rode
-  `bin/rails "dados:novas_eras[/caminho/yaml-yugi/data/cards]"`.
+  `bin/rails "dados:novas_eras[/caminho/yaml-yugi/data/cards]"`. Os decks prontos saem da mesma pasta,
+  com `bin/rails "dados:decks_prontos[/caminho/yaml-yugi/data/cards]"`.
 - A era sai do número da carta na Konami: até 7.935 é do tempo do jogo, até 9.574 é 5D's, até
   11.209 é ZEXAL e até 13.033 é Arc-V. Todo monstro Pêndulo é do Arc-V. As 4 cartas Cyberse que
   saíram no fim dele já são do VRAINS e ficam fora.

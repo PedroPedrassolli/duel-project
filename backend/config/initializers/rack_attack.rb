@@ -71,6 +71,10 @@ Rack::Attack.throttle("decks por IP", limit: 60, period: 1.minute) do |request|
   client_ip.call(request) if !request.get? && request.path.start_with?("/api/decks")
 end
 
+Rack::Attack.throttle("montagem de deck por IP", limit: 20, period: 1.minute) do |request|
+  client_ip.call(request) if request.post? && request.path == "/api/decks/build"
+end
+
 Rack::Attack.throttle("exportação da conta por IP", limit: 10, period: 1.hour) do |request|
   client_ip.call(request) if request.get? && request.path == "/api/me/export"
 end

@@ -17,6 +17,19 @@ export function goesToExtra(card: CardSummary) {
   return (card.monster_types ?? []).some((type) => EXTRA_DECK_TYPES.includes(type));
 }
 
+export function startingRows(card: CardSummary, owned: number): DeckRow[] {
+  const limit = card.banlist ? BANLIST_COPIES[card.banlist] : MAX_COPIES;
+  const extra = goesToExtra(card);
+  return [
+    {
+      card_id: card.id,
+      section: extra ? "extra" : "main",
+      quantity: extra ? 1 : Math.min(owned, limit),
+      destiny: false,
+    },
+  ];
+}
+
 export function sectionCount(rows: DeckRow[], section: Section) {
   return rows.filter((row) => row.section === section).reduce((sum, row) => sum + row.quantity, 0);
 }

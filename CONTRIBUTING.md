@@ -44,6 +44,7 @@ mudar o projeto sem quebrar nada.
 | `backend` | `bin/rails dados:jogo` | Baixa de novo da Yugipedia os dados do jogo para `db/seeds/jogo` (uns 3 minutos; veja o README da pasta). Se o inglês de uma carta mudar, o teste dos dados aponta a tradução do `traducoes.yml` que precisa ser refeita |
 | `backend` | `bin/rails dados:cobertura` | Cruza o pool com os scripts da engine e as imagens do YGOPRODeck (depois de atualizar a engine ou os dados) |
 | `backend` | `bin/rails "dados:novas_eras[pasta]"` | Monta o `novas_eras.yml` com as cartas até o Arc-V; a pasta é a `data/cards` de um clone do yaml-yugi |
+| `backend` | `bin/rails "dados:decks_prontos[pasta]"` | Refaz o `decks_prontos.yml`, de onde a montagem automática aprende quais cartas jogam juntas; a pasta é a mesma |
 | `backend` | `bin/rails catalogo:importar` | Grava no banco o catálogo dos YAML (cartas, pacotes, banlist e conversor); pode rodar de novo |
 | `backend` | `bin/rails banco:fechar_api` | Liga o RLS em toda tabela e tira os privilégios dos papéis da API de dados do Supabase; o workflow *Banco de produção* roda depois das migrações |
 | `frontend` | `npm test` / `npm run lint` / `npm run typecheck` / `npm run format:check` | Unitários, ESLint, tipos e Prettier |

@@ -454,9 +454,7 @@
   grid-template-areas:
     "art title close"
     "art facts facts"
-    "buttons buttons buttons"
-    "reason reason reason"
-    "destiny destiny destiny";
+    "buttons buttons buttons";
   grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   gap: 0.5rem 0.75rem;
   align-items: start;
@@ -520,11 +518,11 @@
   }
 
   .hint {
-    grid-area: reason;
+    grid-column: 1 / -1;
   }
 
   .choice.destiny {
-    grid-area: destiny;
+    grid-column: 1 / -1;
     justify-self: start;
   }
 }

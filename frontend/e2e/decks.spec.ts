@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectAccessible, mockSession, apiError, mockCatalog } from "./support.ts";
+import { spinnerProblems } from "./layoutCheck.ts";
 
 const cards = [
   {
@@ -661,7 +662,7 @@ test("no celular, Deck e Baú ficam em abas, a do deck conta o Main e a carta ab
   await expect(panel).toBeInViewport();
   const sheet = await panel.boundingBox();
   const tabbar = await page.getByRole("navigation", { name: "Principal" }).boundingBox();
-  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThanOrEqual((tabbar?.y ?? 0) + 1);
+  expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeCloseTo(tabbar?.y ?? 0, 0);
   const report = await page.getByRole("button", { name: "Reportar problema" }).boundingBox();
   const covered = await page.evaluate(
     ({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest(".deck-card-panel")),
@@ -685,6 +686,62 @@ test("no celular, Deck e Baú ficam em abas, a do deck conta o Main e a carta ab
 
   await expectAccessible(page);
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [360, 739],
+  [1280, 800],
+] as const) {
+  test(`enquanto salva, o giro fica dentro do botão, que não muda de tamanho, em ${width}x${height} (report 15)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.route("**/api/decks/7", (route) =>
+      route.request().method() === "PATCH" ? undefined : route.fallback(),
+    );
+    await page.goto("/decks/7");
+    await rename(page, "Heróis do Jaden");
+    const save = page.locator(".deck-tools .cta");
+    const before = await save.boundingBox();
+    await save.click();
+
+    await expect(save).toHaveAttribute("aria-busy", "true");
+    await expect(save).toHaveAccessibleName("Salvando…");
+    await expect(save.locator(".spinner")).toBeVisible();
+    expect(await spinnerProblems(page)).toEqual([]);
+    const after = await save.boundingBox();
+    expect(after?.height).toBe(before?.height);
+    if (width < 960) expect(after?.width).toBe(before?.width);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(save.locator(".spinner")).toBeHidden();
+    const text = await save.evaluate((button) => button.scrollWidth - button.clientWidth);
+    expect(text, "Salvando… dentro do botão").toBeLessThanOrEqual(0);
+  });
+}
+
+for (const name of ["Mago Negro", "Elemental HERO Flame Wingman", "Pote da Ganância"]) {
+  test(`com ${name} escolhida, o painel encosta no menu e acaba logo depois da última opção (report 15)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 739 });
+    await page.goto("/decks/7");
+    await page
+      .getByRole("region", { name: "Deck", exact: true })
+      .getByRole("button", { name: new RegExp(`^${name}`) })
+      .click();
+    const gaps = await cardPanel(page, name).evaluate((panel) => {
+      const options = [...panel.querySelectorAll("button, .hint, .destiny")];
+      const last = Math.max(...options.map((option) => option.getBoundingClientRect().bottom));
+      const box = panel.getBoundingClientRect();
+      const menu = document.querySelector(".mainnav")!.getBoundingClientRect();
+      const padding = parseFloat(getComputedStyle(panel).paddingBottom);
+      return { inside: box.bottom - last - padding, below: menu.top - box.bottom };
+    });
+    expect(gaps.inside, "vão dentro do painel").toBeCloseTo(0, 0);
+    expect(gaps.below, "vão entre o painel e o menu").toBeCloseTo(0, 0);
+  });
+}
 
 test("no limite de 50 decks, criar e importar desativam e a página diz por quê", async ({
   page,

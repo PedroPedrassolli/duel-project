@@ -65,6 +65,26 @@ export function reportButtonProblems(page: Page) {
   });
 }
 
+export function spinnerProblems(page: Page) {
+  return page.evaluate(() => {
+    const found: string[] = [];
+    for (const spinner of document.querySelectorAll(".spinner")) {
+      const inner = spinner.getBoundingClientRect();
+      const button = spinner.closest("button");
+      const outer = button?.getBoundingClientRect();
+      if (!outer || inner.width === 0) continue;
+      if (
+        inner.left < outer.left ||
+        inner.right > outer.right ||
+        inner.top < outer.top ||
+        inner.bottom > outer.bottom
+      )
+        found.push(`giro fora do botão: ${button?.textContent}`);
+    }
+    return found;
+  });
+}
+
 export function boxProblems(page: Page) {
   return page.evaluate(() => {
     const found = new Set<string>();
@@ -214,6 +234,7 @@ export async function layoutProblems(page: Page) {
   return [
     ...(await pageProblems(page)),
     ...(await boxProblems(page)),
+    ...(await spinnerProblems(page)),
     ...(await reportButtonProblems(page)),
   ];
 }

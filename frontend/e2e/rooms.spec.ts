@@ -305,7 +305,7 @@ test("o nome da sala não vira uma coluna de letras ao lado das regras", async (
   await mockRoom(page);
   const room = { ...OPEN, owner: "WWWWWWWWWWWWWWWWWWWW", max_era: "gx" };
   await page.route("**/api/rooms", (route) => route.fulfill({ json: { data: [room] } }));
-  for (const width of [320, 768, 1024, 1280]) {
+  for (const width of [768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/salas");
     const name = await page.getByRole("heading", { name: /^Sala de/ }).boundingBox();

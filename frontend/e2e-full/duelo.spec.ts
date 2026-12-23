@@ -29,6 +29,7 @@ test("duelo 1x1: sala com limite de época, os dois prontos, jogadas, desistênc
   await syrus.goto("/salas");
   await syrus.getByLabel("Código da sala").fill(code);
   await syrus.getByRole("button", { name: "Ir para a sala" }).click();
+  await expect(syrus.getByRole("heading", { name: `Sala ${code}` })).toBeVisible();
   await expect(syrus.getByText("Decks até o 5D's", { exact: true })).toBeVisible();
   await syrus.getByRole("button", { name: "Entrar na sala" }).click();
   await expect(syrus.getByRole("list", { name: "Lugares" })).toContainText("Jaden");

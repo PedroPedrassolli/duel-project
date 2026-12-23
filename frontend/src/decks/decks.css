@@ -15,7 +15,7 @@
 }
 
 .deck-errors {
-  margin: 0;
+  margin: 0 0 1rem;
   padding: 0.5rem 0.75rem 0.5rem 1.75rem;
   border: 1px solid #ff9d9d;
   border-radius: 6px;
@@ -475,7 +475,7 @@
 
   @media (width >= 60rem) {
     right: max(var(--gutter), calc((100vw - 80rem) / 2 + var(--gutter)));
-    bottom: var(--gutter);
+    bottom: calc(var(--tabbar-h) + 4rem);
     left: auto;
     grid-template-columns: 5rem minmax(0, 1fr) auto;
     width: 25rem;
@@ -495,7 +495,7 @@
 
 @media (width >= 60rem) {
   .deck-side:has(.deck-card-panel) .chest {
-    padding-bottom: 15rem;
+    padding-bottom: 20rem;
   }
 }
 

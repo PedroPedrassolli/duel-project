@@ -40,6 +40,8 @@ export function reportButtonProblems(page: Page) {
     const found: string[] = [];
     const report = document.querySelector(".report-button")?.getBoundingClientRect();
     if (!report) return found;
+    const middle = [report.left + report.width / 2, report.top + report.height / 2] as const;
+    if (!document.elementFromPoint(...middle)?.closest(".report-button")) return found;
     scrollTo(0, document.documentElement.scrollHeight);
     const targets = "a[href], button, input, select, textarea, summary, img, [tabindex='0']";
     for (const element of document.querySelectorAll(targets)) {

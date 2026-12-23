@@ -3243,7 +3243,7 @@ dialog {
     background: linear-gradient(
       0deg,
       var(--color-surface) 8%,
-      rgb(11 13 34 / 0.55) 60%,
+      rgb(11 13 34 / 0.8) 50%,
       rgb(11 13 34 / 0.25)
     );
     content: "";
@@ -3253,6 +3253,10 @@ dialog {
     display: grid;
     gap: 0.15rem;
     margin: 0;
+  }
+
+  .hero-kicker {
+    color: var(--color-arcane);
   }
 }
 
@@ -3283,7 +3287,7 @@ dialog {
   line-height: 1.1;
 }
 
-.deck-dialog-close {
+button.deck-dialog-close {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;

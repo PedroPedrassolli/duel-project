@@ -3,13 +3,18 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 source_dir=vendor/engine/ygopro-core
-build_dir=vendor/engine/build
+build_dir=${1:-vendor/engine/build}
 
 if [ ! -f "$source_dir/lua/src/lapi.c" ]; then
   echo "Faltam os fontes da engine. Rode: git submodule update --init --recursive --depth 1" >&2
   exit 1
 fi
 
-[ -d "$build_dir" ] || meson setup "$build_dir" "$source_dir" -Ddefault_library=shared --buildtype=release
-ninja -C "$build_dir"
+[ -f "$build_dir/core/build.ninja" ] || meson setup "$build_dir/core" "$source_dir" -Ddefault_library=static --buildtype=release
+ninja -C "$build_dir/core"
+g++ -std=c++17 -O2 -Wall -Wextra -fPIC -c ext/engine/arena.cpp -o "$build_dir/arena.o"
+g++ -shared -static-libstdc++ -static-libgcc -Wl,--version-script=ext/engine/exports.map \
+  -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free \
+  "$build_dir/arena.o" -Wl,--whole-archive "$build_dir/core/libocgcore.a" -Wl,--no-whole-archive "$build_dir/core/lua/liblua.a" \
+  -o "$build_dir/libocgcore.so"
 echo "Engine pronta: $build_dir/libocgcore.so"

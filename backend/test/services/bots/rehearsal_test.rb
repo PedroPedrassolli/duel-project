@@ -20,14 +20,14 @@ class Bots::RehearsalTest < ActiveSupport::TestCase
   end
 
   it "com o tempo do turno esgotado, ensaia uma vez só" do
-    session.expects(:rehearse).once.returns(Bots::Rehearsal::Result.new(score: 1, steps: []))
+    rehearsal.expects(:play).once.returns(Bots::Rehearsal::Result.new(score: 1, steps: []))
 
     assert_empty rehearsal.best_steps(deadline: later(-1))
   end
 
   it "de vários ensaios, fica com o que deixou a mesa melhor" do
     results = [ 3, 9, 5 ].map { |score| Bots::Rehearsal::Result.new(score:, steps: [ score ]) }
-    session.stubs(:rehearse).returns(*results)
+    rehearsal.stubs(:play).returns(*results)
 
     assert_equal [ 9 ], rehearsal.best_steps(deadline: later(60))
   end

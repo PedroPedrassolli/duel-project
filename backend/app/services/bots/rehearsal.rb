@@ -22,10 +22,13 @@ module Bots
 
     def best_steps(deadline:)
       results = []
-      RUNS.times do
-        break if results.any? && late?(deadline)
+      @session.rehearse do |engine, messages|
+        RUNS.times do
+          break if results.any? && late?(deadline)
 
-        results << @session.rehearse { |engine, messages| play(engine, messages) }
+          Duel::Arena.rewind
+          results << play(engine, messages)
+        end
       end
       results.max_by(&:score).steps
     end

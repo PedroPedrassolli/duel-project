@@ -10,6 +10,7 @@ module Duel
       @seed = seed
       @decks = decks
       @responses = responses.dup
+      @version = @responses.reduce("") { |version, response| next_version(version, response) }
       @cache = cache
       @rules = rules
       @finished = false
@@ -23,40 +24,40 @@ module Duel
     end
 
     def respond(response)
-      engine = @cache.take(@id, version) || rebuild
+      engine = @cache.take(@id, @version) || rebuild
       engine.respond(response)
       messages = engine.advance
       if messages.first&.type == MessageParser::RETRY
-        @cache.put(@id, version, engine)
+        @cache.put(@id, @version, engine)
         raise InvalidResponse, "a engine recusou a resposta"
       end
 
       @responses << response
+      @version = next_version(@version, response)
       keep(engine, messages)
     end
 
     def finished? = @finished
 
     def with_engine
-      engine = @cache.take(@id, version) || rebuild
+      engine = @cache.take(@id, @version) || rebuild
       yield engine
     ensure
-      @cache.put(@id, version, engine) if engine
+      @cache.put(@id, @version, engine) if engine
     end
 
     def rehearse
-      engine, messages = replayed
-      engine.shuffle_decks
-      yield engine, messages
-    ensure
-      engine&.close
+      Arena.open do
+        engine, messages = replayed
+        engine.shuffle_decks
+        Arena.save
+        yield engine, messages
+      end
     end
 
     private
 
-    def version
-      Digest::SHA256.digest(@responses.map { |response| [ response.bytesize ].pack("L<") + response }.join)
-    end
+    def next_version(version, response) = Digest::SHA256.digest(version + response)
 
     def rebuild = replayed.first
 
@@ -73,7 +74,7 @@ module Duel
     def keep(engine, messages)
       win = messages.index { |message| message.type == MessageParser::WIN }
       @finished = !win.nil?
-      @finished ? engine.close : @cache.put(@id, version, engine)
+      @finished ? engine.close : @cache.put(@id, @version, engine)
       win ? messages[..win] : messages
     end
   end

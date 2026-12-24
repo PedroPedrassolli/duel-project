@@ -94,6 +94,14 @@ partir do Rails.
     Ruby (`blocking: true` no FFI), e os outros pedidos andam enquanto a engine pensa. Cada duelo tem a
     sua engine, que sai do cache enquanto está em uso, e os leitores de carta e de script já têm trava
     própria. O tempo das ações não mudou.
+15. **Voltar a mesa no ensaio (GXP-365, 24/12/2026):** o computador ensaia o turno várias vezes a partir
+    do mesmo ponto (ADR 0027), e a engine não sabe voltar atrás. Antes, cada ensaio refazia o duelo
+    inteiro. Agora a biblioteca é ligada com o nosso `ext/engine/arena.cpp`, que troca o `malloc` e o
+    `new` só dentro dela: enquanto uma `Duel::Arena` está aberta na thread, tudo o que o duelo guarda
+    fica num bloco só. Guardar a mesa é copiar esse bloco (uns 3 MB, 1,6 ms) e voltar é copiar de volta
+    (0,3 ms). Fora da arena a memória é a de sempre, e os fontes da engine não mudam: os submódulos
+    continuam no mesmo commit. Cinco duelos com os dois lados ensaiando foram de 56,5 s para 9,5 s de
+    processador, com os mesmos vencedores nos mesmos turnos.
 
 ## Números do GXP-3 (07/11/2026)
 

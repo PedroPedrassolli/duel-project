@@ -81,7 +81,7 @@ module Duel
       raise Error, "a engine recusou o duelo (código #{result})" unless result.zero?
 
       @handle = handle.read_pointer
-      ObjectSpace.define_finalizer(self, self.class.finalizer(@handle))
+      ObjectSpace.define_finalizer(self, self.class.finalizer(@handle)) unless Arena.open?
       as_current do
         %w[constant.lua utility.lua].each { |name| load_base_script(name) }
         load_script(GROUP_SEARCH_SCRIPT, "group_search.lua")

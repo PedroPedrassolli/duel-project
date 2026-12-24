@@ -13,7 +13,7 @@ runs:
       id: cache
       with:
         path: backend/vendor/engine/build/libocgcore.so
-        key: engine-${{ runner.os }}-${{ steps.version.outputs.core }}-${{ hashFiles('backend/bin/build-engine') }}
+        key: engine-${{ runner.os }}-${{ steps.version.outputs.core }}-${{ hashFiles('backend/bin/build-engine', 'backend/ext/engine/*') }}
 
     - name: Compilar a engine
       if: steps.cache.outputs.cache-hit != 'true'

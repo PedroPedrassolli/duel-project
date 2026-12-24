@@ -1,0 +1,4 @@
+{
+  global: OCG_*; arena_*;
+  local: *;
+};

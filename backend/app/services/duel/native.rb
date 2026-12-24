@@ -69,6 +69,10 @@ module Duel
     attach_function :set_response, :OCG_DuelSetResponse, [ :pointer, :buffer_in, :uint32 ], :void
     attach_function :load_script, :OCG_LoadScript, [ :pointer, :buffer_in, :uint32, :string ], :int
     attach_function :query_location, :OCG_DuelQueryLocation, [ :pointer, :pointer, QueryInfo.by_ref ], :pointer
+    attach_function :arena_open, [ :size_t ], :int
+    attach_function :arena_save, [], :size_t
+    attach_function :arena_rewind, [], :void
+    attach_function :arena_close, [], :void
     attach_function :query_field, :OCG_DuelQueryField, [ :pointer, :pointer ], :pointer
   end
 end

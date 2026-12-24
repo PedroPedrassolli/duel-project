@@ -11,6 +11,7 @@ import { SignInFirst } from "../SignInFirst.tsx";
 import { buyPacks, markPacksSeen, useRetryKey, useShop, type ShopPack } from "./api.ts";
 import { Opening, type Opened } from "./Opening.tsx";
 import { PackCover } from "./PackCover.tsx";
+import { packTheme } from "./packTheme.ts";
 import { SecretCode } from "./SecretCode.tsx";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { ShopFilters } from "./ShopFilters.tsx";
@@ -32,7 +33,6 @@ import { BusyButton } from "../BusyButton.tsx";
 import "./shop.css";
 
 const FIRST_COVERS = 2;
-const THEMES = 8;
 const PATTERNS = 4;
 const NO_MATCHES = new Map<number, string[]>();
 
@@ -177,7 +177,7 @@ export function ShopPage() {
           const position = positions.get(pack.id) ?? pack.id;
           const classes = [
             "pack-tile",
-            `pack-theme-${position % THEMES}`,
+            packTheme(position),
             `pack-pattern-${position % PATTERNS}`,
             !pack.available && "locked",
             pack.new && pack.available && "is-new",
@@ -190,7 +190,7 @@ export function ShopPage() {
                 <PackCover
                   image={covers.get(pack.id)}
                   name={pack.name}
-                  cards={pack.cards_per_pack}
+                  label={`${pack.cards_per_pack} cartas`}
                   locked={!pack.available}
                   priority={index < FIRST_COVERS}
                 />

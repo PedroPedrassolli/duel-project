@@ -52,12 +52,43 @@ test("com 125 pacotes, o filtro e a coleção separam os pacotes por época", as
   await expect(groups.nth(1)).toHaveAttribute("label", "5D's");
   await expect(groups.nth(1).locator("option")).toHaveCount(3);
 
-  await page.goto("/colecao");
-  await page.getByText("Por pacote").click();
-  const packs = page.locator("details");
-  await expect(packs.getByRole("heading")).toHaveText(["DM e GX", "5D's", "ZEXAL", "Arc-V"]);
-  await expect(packs.getByRole("list").nth(2).getByRole("listitem")).toHaveCount(2);
+  await page.goto("/colecao/pacotes");
+  const eras = page.getByRole("group", { name: "Época" });
+  const shelf = page.locator(".pack-shelf").getByRole("listitem");
+  await expect(eras.getByRole("button")).toHaveText([
+    /14,3%$/,
+    /30,5%$/,
+    /5,5%$/,
+    /1,2%$/,
+    /0,2%$/,
+  ]);
+  await expect(shelf).toHaveCount(7);
+  await eras.getByRole("button", { name: "5D's 5,5%" }).click();
+  await expect(shelf).toHaveCount(3);
+  await expect(page).toHaveURL(/epoca=5ds/);
   await expectAccessible(page);
+});
+
+test("escolher um pacote no filtro tira a época, que o pacote já define (GXP-362)", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/colecao");
+  const eras = page.getByRole("group", { name: "Época" });
+  await eras.getByRole("button", { name: "Arc-V" }).click();
+  await expect(page).toHaveURL(/epoca=arcv/);
+
+  await page.getByRole("button", { name: "Filtros", exact: true }).click();
+  await page.getByLabel("Pacote").selectOption("Armadilhas da Cidade 2");
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/colecao?pacote=2");
+  await expect(eras).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Armadilhas da Cidade 2" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(eras).toBeVisible();
+  await expect(page).toHaveURL("/colecao");
 });
 
 test("os textos chegam por época: os do começo antes do toque, os da época nova no toque", async ({

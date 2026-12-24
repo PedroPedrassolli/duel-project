@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import type { CardSummary, Pack } from "../src/catalog/api.ts";
-import { mockSession } from "../e2e/support.ts";
+import { PLAYER, mockSession } from "../e2e/support.ts";
 import { mockApi } from "../e2e/layoutMocks.ts";
 import { ERA_DATA } from "../e2e/eraMocks.ts";
 
@@ -51,6 +51,18 @@ function collection(size: string) {
 
 export async function prepare(page: Page, size: string) {
   await mockSession(page, { loggedIn: true, new_eras: true });
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      json: {
+        user: { ...PLAYER, email_verified: true },
+        csrf_token: "x",
+        duel: null,
+        room: null,
+        maintenance: {},
+        new_eras: true,
+      },
+    }),
+  );
   await mockApi(page, 0, {
     ...ERA_DATA,
     "/api/cards": cards,

@@ -89,16 +89,17 @@ melhor, 96%. Com cerca de 430 cartas de uma época só, uma busca de 5 mil duelo
 
 **Resultado com todas as cartas**, com cartas escolhidas sorteadas e a banlist de 2017:
 
-| Época da carta | Antes (825 duelos) | Agora (832 duelos) |
+| Época da carta | Antes (825 duelos) | Agora (1.664 duelos) |
 | --- | --- | --- |
-| GX | 55% | 81% |
-| 5D's | 63% | 80% |
-| ZEXAL | 60% | 78% |
-| Arc-V | 53% | 73% |
-| **Total** | **58%** | **78%** |
+| GX | 55% | 78% |
+| 5D's | 63% | 81% |
+| ZEXAL | 60% | 79% |
+| Arc-V | 53% | 70% |
+| **Total** | **58%** | **77%** |
 
-Quando a escolhida é um monstro forte, o deck vence 89%. Com 3.000 cartas a montagem foi de 46% para 64%,
-e com 1.300, de 43% para 54%. O Arc-V fica atrás porque o computador joga mal o Pêndulo: decks em volta de
+Quando a escolhida é um monstro forte, o deck vence 86% de 360 duelos (93% em GX), e 11 das 40 cartas
+testadas passam de 90%. Com 3.000 cartas a montagem vence cerca de 70%, e com 1.300, cerca de 60%; antes,
+46% e 43%. O Arc-V fica atrás porque o computador joga mal o Pêndulo: decks em volta de
 um monstro Pêndulo venceram 40%.
 
 **O conjunto, e não cada carta (GXP-363).** O Pedro lembrou que forte é o grupo de cartas, não a carta.

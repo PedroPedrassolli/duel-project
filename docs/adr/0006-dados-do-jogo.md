@@ -83,8 +83,8 @@ pela API do MediaWiki.
      à mão em `impressoes.yml`; a do passcode traz o texto de hoje, com outro efeito. Na carta do
      anime é a impressão de mesmo nome, se houver (12 cartas, como Clear Wall e Toon Kingdom,
      mesmo com outro texto: o Pedro pediu imagem HD no lugar do recorte da tela do jogo), a
-     impressão de prêmio do `impressoes.yml` (2 cartas), a carta montada que o YGOPRODeck
-     guarda pelo código da engine (8 cartas) ou a que um artista do DeviantArt montou em HD
+     impressão de prêmio ou a carta do Duel Links do `impressoes.yml` (3 cartas), a montada que o
+     YGOPRODeck guarda pelo código da engine (7 cartas) ou a que um artista do DeviantArt montou em HD
      (39 cartas, no `artistas.yml`, com o autor e a página). Essas 39 quase todas nunca foram
      impressas em inglês, e a do YGOPRODeck era uma cópia pequena e ampliada, borrada. O
      DeviantArt recusa o pedido do workflow à página, então o arquivo guarda o endereço da
@@ -96,12 +96,20 @@ pela API do MediaWiki.
      imagem trocada ganha um número novo, porque o navegador guarda cada endereço por um ano: a
      do YGOPRODeck é o código da engine mais 200 milhões, e as outras saem do nome do arquivo ou
      do endereço (a partir de 400 milhões), então trocar a imagem já troca o número.
+     A carta em inglês do Duel Links (arquivo com `DULI` na Yugipedia, 960 px) entra no lugar da
+     impressão quando diz o mesmo que o texto da época (GXP-359). Ela não aparece na galeria:
+     procure pelo nome do arquivo. Várias trazem o efeito de hoje, como a *Goyo Guardian* e a
+     *Crystal Slicer*, e essas ficam com a impressão menor;
+   - a imagem da ficha é a do YGOPRODeck, ou a `imagem` do `fichas.yml`. A que só tem o desenho
+     (`arte`, do Master Duel) é montada em HD pelo `imagens.yml`, com o nome e o texto em português
+     (`.github/scripts/ficha.sh`).
 
    O texto pré-errata que o BabelCDB traz não serve: não tem licença e é reescrito no
    formato de hoje. Comparar com ele para escolher a versão errou em casos como *Darkness
    Approaches*, por isso a escolha é pela data.
 10. **O que roda fora do app não carrega o Rails** (antes em comentários; ADR 0021): o
-    `GameData::Pool`, o `GameData::Auxiliary` e o `GameData::Pictures` funcionam só com Ruby, porque o `bin/prune-scripts` roda no
+    `GameData::Pool`, o `GameData::Auxiliary`, o `GameData::Pictures` e o `GameData::Tokens`
+    funcionam só com Ruby, porque o `bin/prune-scripts` roda no
     build do container e o `bin/image-codes`, no workflow das imagens, os dois sem o app.
 
 ## Consequências

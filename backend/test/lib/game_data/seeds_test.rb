@@ -118,7 +118,16 @@ describe "dados do jogo de referência" do
   end
 
   it "não mostra na pré-errata a reimpressão de 25 anos, que traz o efeito de hoje, menos na Recycle, que não mudou" do
-    _(load("impressoes.yml").select { |_name, file| file.include?("25thAnniversary") }.keys).must_equal [ "Recycle" ]
+    _(load("impressoes.yml").select { |_name, file| file.to_s.include?("25thAnniversary") }.keys).must_equal [ "Recycle" ]
+  end
+
+  it "mostra em HD, com o texto certo, as cartas que estavam pequenas ou diferentes do jogo" do
+    pictures = GameData::Pool.pictures(Rails.root.join("db/seeds/jogo"))
+    duel_links = %w[AlienInfiltrator CyberBlader DarknessApproaches EmissaryoftheAfterlife Metalmorph Ojamandala SplendidVenus WulfLightswornBeast ZeroSprite]
+    sources = duel_links.map { |name| "#{name}-DULI-EN-VG.png" } + [ 79853073 ]
+
+    _(sources.map { |source| [ GameData::Pictures.code(source), GameData::Pictures.url(source) ] } - pictures).must_be_empty
+    _(load("artistas.yml").pluck("nome")).must_include "Lorelei, the Symphonic Arsenal"
   end
 
   it "não repete o número da imagem em cartas diferentes" do

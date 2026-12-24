@@ -99,10 +99,11 @@ jobs:
           CARTAS: ${{ inputs.cartas }}
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -q webp imagemagick > /dev/null
+          sudo apt-get install -y -q webp imagemagick fonts-linuxlibertine > /dev/null
           option=()
           [ "$CARTAS" = novas ] && option=(--novas)
           (cd backend && bundle exec bin/image-codes "${option[@]}") > cartas.txt
+          (cd backend && bundle exec bin/image-codes --montar) > montar.txt
           mkdir -p originais site/cards/p site/cards/m site/cards/g
           published() {
             for size in g m p; do
@@ -118,6 +119,8 @@ jobs:
               echo "$code" >> falhas.txt
               return 0
             fi
+            drawing=$(awk -F '\t' -v code="$code" '$1 == code' montar.txt)
+            [ -z "$drawing" ] || .github/scripts/ficha.sh "originais/$code" "$(cut -f 2 <<< "$drawing")" "$(cut -f 3 <<< "$drawing")"
             .github/scripts/nitidez.sh "originais/$code" > /dev/null || echo "$code" >> ampliadas.txt
             width=$(identify -format '%w' "originais/$code")
             for size in g:813 m:268 p:112; do

@@ -103,7 +103,9 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   Cloudflare Pages as imagens do pool e das fichas, em WebP nos tamanhos p, m e g. Com
   `cartas: novas`, publica as das novas eras no segundo site, `duel-project-imagens`. A imagem
   que já está no ar vem do próprio site; só a nova vem da origem (YGOPRODeck, Yugipedia ou o
-  artista do `artistas.yml`), devagar. Imagem ampliada na origem para o workflow antes de
+  artista do `artistas.yml`), devagar. A ficha que só tem o desenho é montada ali (`ficha.sh`), com o
+  nome e o texto do `fichas.yml`. Trocou imagens? Publique antes do merge, pela branch, com as
+  antigas ainda na lista: o merge já grava os números novos. Imagem ampliada na origem para o workflow antes de
   publicar (`nitidez.sh`): escolha outra. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e
   `CLOUDFLARE_ACCOUNT_ID`.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o

@@ -19,8 +19,8 @@ export function TermsPage() {
           Konami nem aprovação dela; Yu-Gi-Oh! é marca registrada da Konami. Os dados das cartas vêm
           da Yugipedia (CC BY-SA); as imagens, do YGOPRODeck e da Yugipedia, com o verso; e 39
           cartas do anime são montagens de artistas do DeviantArt: AlanMac95, benux69, exile0025,
-          florinu123, Gena97Random, grezar, JAM4077, LigerrFanArt, manticoreGreltin125 e
-          The-KC-Express.
+          florinu123, Gena97Random, grezar, JAM4077, LigerrFanArt, manticoreGreltin125,
+          The-KC-Express e YuaraSerenah.
         </li>
         <li>
           <strong>Quem pode criar conta.</strong> Quem tem 13 anos ou mais. Quem tem menos de 18

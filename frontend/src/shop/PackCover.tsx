@@ -11,7 +11,7 @@ export function PackCover({
   priority,
 }: {
   image: number | undefined;
-  name: string;
+  name?: string;
   label: string;
   locked?: boolean;
   priority: boolean;
@@ -32,7 +32,7 @@ export function PackCover({
             />
           )}
         </span>
-        <span className="pack-name">{name}</span>
+        {name && <span className="pack-name">{name}</span>}
       </span>
       {locked && <LockIcon className="pack-lock" />}
     </span>

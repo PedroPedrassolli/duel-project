@@ -87,7 +87,9 @@ export function CatalogFilters(props: Props) {
       aria-label={props.title}
       onSubmit={(event) => event.preventDefault()}
     >
-      {props.eras && <EraTabs value={filters.era} onChange={(era) => onChange({ era })} />}
+      {props.eras && props.pack === "" && (
+        <EraTabs value={filters.era} onChange={(era) => onChange({ era })} />
+      )}
       <div className="filter-bar">
         <div className="search-field">
           <label htmlFor="q" className="visually-hidden">
@@ -153,7 +155,14 @@ export function CatalogFilters(props: Props) {
               onChange={(value) => onChange({ [key]: value })}
             />
           ))}
-          <PackField packs={props.packs} value={props.pack} onChange={props.onPack} />
+          <PackField
+            packs={props.packs}
+            value={props.pack}
+            onChange={(pack) => {
+              props.onPack(pack);
+              if (pack !== "") onChange({ era: "" });
+            }}
+          />
           <Field
             id="sort"
             title="Ordenar por"

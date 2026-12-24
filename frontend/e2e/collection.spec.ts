@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { expectAccessible, mockSession, mockCatalog } from "./support.ts";
+import { expect, test, type Page } from "@playwright/test";
+import { apiError, expectAccessible, mockSession, mockCatalog } from "./support.ts";
 
 const cards = [
   {
@@ -103,27 +103,22 @@ test("mostra só as cartas do jogador, com as cópias e o progresso", async ({ p
   await page.getByRole("button", { name: "Tenho" }).click();
   await expect(results.getByRole("status")).toHaveText("2 cartas");
 
-  await page.getByText("Por pacote").click();
-  await expect(page.getByRole("listitem").filter({ hasText: "Pack A" })).toHaveText(
-    "Pack A 1 de 2 (50%)",
-  );
-  const packs = page.locator("details").getByRole("listitem");
-  const first = await packs.nth(0).boundingBox();
-  const second = await packs.nth(1).boundingBox();
-  expect(second?.y ?? 0).toBeGreaterThan((first?.y ?? 0) + (first?.height ?? 0) - 1);
+  await page.getByRole("button", { name: "Faltam" }).click();
+  await expect(results.getByRole("status")).toHaveText("1 carta");
+  await expect(missing).toHaveClass(/missing/);
+  await expect(page).toHaveURL("/colecao?ver=faltam");
 
   await expectAccessible(page);
 });
 
-test("tocar num pacote do progresso mostra as cartas dele, com as que faltam (GXP-286)", async ({
-  page,
-}) => {
+async function mockPacks(page: Page) {
   await mockSession(page, { loggedIn: true });
   await mockCatalog(page, {
     cards,
     packs: [
-      { id: 10, name: "Pack A" },
-      { id: 11, name: "Pack B" },
+      { id: 10, name: "Pacote Alfa", position: 1 },
+      { id: 11, name: "Pacote Beta", position: 2 },
+      { id: 12, name: "Pacote Ômega", position: 3 },
     ],
   });
   await page.route(/\/api\/cards\?pack=10$/, (route) =>
@@ -136,20 +131,105 @@ test("tocar num pacote do progresso mostra as cartas dele, com as que faltam (GX
       },
     }),
   );
-  await page.route("**/api/collection", (route) => route.fulfill({ json: collection }));
-  await page.goto("/colecao");
+  await page.route("**/api/collection", (route) =>
+    route.fulfill({
+      json: {
+        ...collection,
+        meta: {
+          ...collection.meta,
+          packs: [
+            { id: 10, owned: 1, cards: 2, percent: 50.0 },
+            { id: 11, owned: 0, cards: 1, percent: 0.0 },
+            { id: 12, owned: 1, cards: 1, percent: 100.0 },
+          ],
+        },
+      },
+    }),
+  );
+}
 
-  await page.getByText("Por pacote").click();
-  const packA = page.getByRole("button", { name: /^Pack A/ });
-  await packA.click();
-  await expect(packA).toHaveAttribute("aria-pressed", "true");
-  await expect(page).toHaveURL(/pacote=10/);
-  await expect(page.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+test("Por pacote abre a estante, com o que falta em cada um e os completos no fim (GXP-362)", async ({
+  page,
+}) => {
+  await mockPacks(page);
+  await page.goto("/colecao");
+  await page.getByRole("link", { name: "Por pacote" }).click();
+
+  await expect(page).toHaveURL("/colecao/pacotes");
+  await expect(page).toHaveTitle(/^Coleção por pacote/);
+  const shelf = page.locator(".pack-shelf").getByRole("link");
+  await expect(shelf).toHaveCount(3);
+  await expect(shelf.nth(0)).toHaveAccessibleName(/^Pacote Alfa Falta 1\s?, 1 de 2 cartas$/);
+  await expect(shelf.nth(1)).toHaveAccessibleName(/^Pacote Beta Falta 1/);
+  await expect(shelf.nth(2)).toHaveAccessibleName(/^Pacote Ômega Completo/);
+  await expect(shelf.nth(0).locator("progress")).toHaveAttribute("value", "1");
+  const status = page.getByRole("search").getByRole("status");
+  await expect(status).toHaveText("3 pacotes, 1 completo");
+  await expectAccessible(page);
+
+  await page.getByLabel("Ordenar").selectOption("Ordem do jogo");
+  await expect(page).toHaveURL("/colecao/pacotes?ordem=jogo");
+  await page.getByLabel("Buscar pacote").fill("omega");
+  await expect(shelf).toHaveCount(1);
+  await expect(status).toHaveText("1 pacote, 1 completo");
+  await page.getByLabel("Buscar pacote").fill("dragão");
+  await expect(shelf).toHaveCount(0);
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(shelf).toHaveCount(3);
+  await expect(page).toHaveURL("/colecao/pacotes");
+});
+
+test("o pacote aberto diz qual é e quanto falta, e o Faltam mostra só as cartas que faltam (GXP-362)", async ({
+  page,
+}) => {
+  await mockPacks(page);
+  await page.goto("/colecao/pacotes");
+  await page.getByRole("link", { name: /^Pacote Alfa/ }).click();
+
+  await expect(page).toHaveURL("/colecao?pacote=10&ver=todas");
+  const open = page.getByRole("region", { name: "Pacote Alfa" });
+  await expect(open).toContainText("Você tem 1 de 2 (50%)");
+  await expect(open).toContainText("Falta 1");
+  await expect(open.getByRole("link", { name: "Ver na loja" })).toHaveAttribute(
+    "href",
+    "/loja?busca=Pacote%20Alfa",
+  );
   const results = page.getByRole("region", { name: "Cartas da coleção" });
   await expect(results.getByRole("status")).toHaveText("2 cartas");
+  await page.getByRole("button", { name: "Faltam" }).click();
+  await expect(results.getByRole("status")).toHaveText("1 carta");
   await expect(results.getByRole("button", { name: /Pote da Ganância/ })).toHaveClass(/missing/);
+  await expectAccessible(page);
 
-  await packA.click();
-  await expect(packA).toHaveAttribute("aria-pressed", "false");
-  await expect(results.getByRole("status")).toHaveText("3 cartas");
+  await page.getByRole("link", { name: "Cartas", exact: true }).click();
+  await expect(page).toHaveURL("/colecao");
+  await expect(open).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Tenho" })).toHaveAttribute("aria-pressed", "true");
+  await expect(results.getByRole("status")).toHaveText("2 cartas");
+});
+
+test("quem volta para a estante cai no pacote que tinha aberto (GXP-362)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 400 });
+  await mockPacks(page);
+  await page.goto("/colecao/pacotes?ordem=jogo");
+  const omega = page.getByRole("link", { name: /^Pacote Ômega/ });
+  await omega.click();
+  await page.getByRole("link", { name: "Todos os pacotes" }).click();
+  await expect(omega).toBeFocused();
+  await expect(omega).toBeInViewport();
+
+  await omega.click();
+  await expect(page).toHaveURL(/pacote=12/);
+  await page.goBack();
+  await expect(page).toHaveURL("/colecao/pacotes#pacote-12");
+  await expect(omega).toBeFocused();
+});
+
+test("sem conexão, a estante avisa e deixa tentar de novo", async ({ page }) => {
+  await mockPacks(page);
+  await page.route("**/api/collection", (route) => route.fulfill(apiError(500, "Falhou.")));
+  await page.goto("/colecao/pacotes");
+  await expect(page.getByRole("alert")).toContainText("Não deu para carregar a coleção.");
+  await expect(page.getByRole("button", { name: "Tentar de novo" })).toBeVisible();
+  await expect(page.getByRole("search").getByRole("status")).toHaveCount(0);
 });

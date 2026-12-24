@@ -21,21 +21,23 @@ export function OpenPack({ pack, progress }: { pack: Pack; progress: Progress })
         name={pack.name}
         art={{ image: pack.cover_image }}
       />
-      <p className="open-pack-count">
-        <span>Você tem {progressText(progress)}</span> <strong>{missingText(progress)}</strong>
-      </p>
-      <progress value={progress.owned} max={progress.cards} aria-hidden="true" />
-      <p className="open-pack-links">
-        <Link
-          className="cta secondary"
-          to={`/colecao/pacotes${pack.era ? `?epoca=${pack.era}` : ""}#pacote-${pack.id}`}
-        >
-          Todos os pacotes
-        </Link>
-        <Link className="cta secondary" to={`/loja?busca=${encodeURIComponent(pack.name)}`}>
-          Ver na loja
-        </Link>
-      </p>
+      <div className="open-pack-info">
+        <p className="open-pack-count">
+          <span>Você tem {progressText(progress)}</span> <strong>{missingText(progress)}</strong>
+        </p>
+        <progress value={progress.owned} max={progress.cards} aria-hidden="true" />
+        <p className="open-pack-links">
+          <Link
+            className="cta secondary"
+            to={`/colecao/pacotes${pack.era ? `?epoca=${pack.era}` : ""}#pacote-${pack.id}`}
+          >
+            Todos os pacotes
+          </Link>
+          <Link className="cta secondary" to={`/loja?busca=${encodeURIComponent(pack.name)}`}>
+            Ver na loja
+          </Link>
+        </p>
+      </div>
     </section>
   );
 }

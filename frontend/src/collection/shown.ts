@@ -8,5 +8,5 @@ export type Shown = keyof typeof SHOWN;
 
 export function shownFromQuery(query: URLSearchParams): Shown {
   const value = query.get("ver") ?? "";
-  return value in SHOWN ? (value as Shown) : "";
+  return Object.hasOwn(SHOWN, value) ? (value as Shown) : "";
 }

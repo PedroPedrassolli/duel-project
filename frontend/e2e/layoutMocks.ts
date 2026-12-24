@@ -492,6 +492,7 @@ export const PAGES: [string, string, boolean | "admin"][] = [
   ["/jogar", "Jogar", true],
   ["/cartas?carta=1", "Cartas", true],
   ["/colecao", "Coleção", true],
+  ["/colecao/pacotes", "Coleção por pacote", true],
   ["/decks", "Decks", true],
   ["/decks/7", "Deck", true],
   ["/loja", "Loja", true],

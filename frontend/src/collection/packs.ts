@@ -18,7 +18,7 @@ export function shelfFilters(params: URLSearchParams): ShelfFilters {
   return {
     q: params.get("busca") ?? "",
     era: isEra(era) ? era : "",
-    sort: sort in SHELF_SORTS ? (sort as ShelfFilters["sort"]) : "",
+    sort: Object.hasOwn(SHELF_SORTS, sort) ? (sort as ShelfFilters["sort"]) : "",
   };
 }
 

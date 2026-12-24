@@ -13,16 +13,3 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 medir/procurar.py
-  medir:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        parte: [8, 24, 40, 56]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: timeout 60 sudo apt-get update -qq; timeout 100 sudo apt-get install -y -q webp imagemagick > /dev/null
-      - run: medir/medir.sh ${{ matrix.parte }}

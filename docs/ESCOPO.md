@@ -22,7 +22,7 @@
 ### 1.1 Visão geral
 - Saiu para PSP em 2008. Classificação PEGI 7 / CERO A.
 - **3.501 cartas.** O pool vai até *Crossroads of Chaos*, inclui os dois primeiros sets de Duel Terminal e os Starter/Structure Decks anteriores a jul/2008. Tem Monstros Sincro e cartas originais do anime.
-- Regras: **Master Rule (MR1)** do OCG. Banlist padrão: versão alterada da lista de março de 2008, com um ajuste nosso (GXP-217, 06/12/2026): cada carta permite pelo menos as cópias que o personagem que mais a usa tem no deck, para os decks dos personagens servirem de receita (20 cartas mudaram, como Breaker the Magical Warrior sem limite e Mirror Force semi-limitada).
+- Regras: **Master Rule (MR1)** do OCG. A banlist dele era uma versão alterada da lista de março de 2008; a nossa é a oficial do OCG de 1º de janeiro de 2017 (GXP-360; ADR 0029), e cada carta permite pelo menos as cópias que o personagem que mais a usa tem no deck, para os decks dos personagens servirem de receita.
 - Tipos de duelo: **Single, Tag e Match.** Existe duelo em rede local (com bônus próprio) e, segundo guias, troca de cartas entre jogadores.
 - Fora do duelo: história com parceiros, minigames, galeria, reconhecimento de UMD, cartas e receitas por DLC. **Nada disso entra no Duel Project**, exceto o que está na seção 2.
 
@@ -400,7 +400,7 @@ Fonte: Yugipedia (página de bônus e desafios do jogo de referência). Fórmula
 5. Tabela do conversor de cartas (grupo por quantidade). Feito: `conversor.yml`.
 6. Os 104 desafios com as condições. Feito: `desafios.yml` (texto original em inglês).
 7. Regra de subida de nível. Não achado: vale a regra provisória (3.5); pergunta no Anexo C.
-8. Banlist padrão. Feito: `banlist.yml`.
+8. Banlist padrão. Feito; desde 24/12/2026 o `banlist.yml` traz a oficial de janeiro de 2017 (ADR 0029).
 9. Condição exata do Destiny Draw e se ele vem ligado por padrão. Feito: regra pela Yugipedia (ADR 0001); ligado por padrão, confirmado pelo Pedro.
 10. LP do Tag Duel. Feito: 8000, configurável, confirmado pelo Pedro. (O Tag saiu do escopo em 20/11/2026.)
 

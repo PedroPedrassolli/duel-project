@@ -133,12 +133,12 @@ describe Catalog::Importer do
     _(ConverterGroup.find_by!(amount: 11).cards.pluck(:engine_code)).must_equal [ 110 ]
   end
 
-  it "a banlist junta as cartas das novas eras, e o personagem novo que usa mais cópias também afrouxa a dele" do
+  it "a banlist acha as cartas das novas eras, e o personagem novo que usa mais cópias também afrouxa a dele" do
     Dir.mktmpdir do |dir|
       FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), dir)
       cards = %w[Utopia Raigeki].each_with_index.map { |nome, index| { "nome" => nome, "era" => "zexal", "passcode" => 990 + index, "tipo" => "Monster", "pagina" => 33 + index } }
-      deck = { "principal" => [ { "nome" => "Raigeki", "quantidade" => 2 } ], "extra" => [] }
-      { "novas_eras" => cards, "banlist_novas_eras" => { "cartas" => [ { "nome" => "Utopia", "status" => "proibida" }, { "nome" => "Raigeki", "status" => "limitada" } ] },
+      deck = { "principal" => [ { "nome" => "Raigeki", "quantidade" => 1 } ], "extra" => [ { "nome" => "Raigeki", "quantidade" => 1 } ] }
+      { "novas_eras" => cards, "banlist" => { "fonte" => 1, "cartas" => { "Trap Hole" => "limitada", "Utopia" => "proibida", "Raigeki" => "limitada" }.map { |nome, status| { "nome" => nome, "status" => status } } },
         "novos_personagens" => { "personagens" => [ { "deck" => deck } ] } }.each { |name, data| File.write("#{dir}/#{name}.yml", data.to_yaml) }
       Catalog::Importer.new(dir).run
     end
@@ -161,6 +161,18 @@ describe Catalog::Importer do
       assert_equal [ "semi_limited" ], status.call(1, 2)
       assert_equal [], status.call(3)
     end
+  end
+
+  it "na banlist, a carta que joga com o texto antigo segue a situação dela, e não a da lista oficial" do
+    Dir.mktmpdir do |dir|
+      FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), dir)
+      File.write("#{dir}/banlist.yml", { "fonte" => 1, "cartas" => [ { "nome" => "Trap Hole", "status" => "limitada" } ],
+                                         "texto_antigo" => [ { "nome" => "Trap Hole", "status" => "proibida" }, { "nome" => "Cyril", "status" => "proibida" } ] }.to_yaml)
+      Catalog::Importer.new(dir).run
+    end
+
+    _(Banlist.find_by!(name: "Padrão do jogo").entries.to_h { |entry| [ entry.card.name, entry.status ] })
+      .must_equal({ "Trap Hole" => "forbidden", "Cyril" => "forbidden" })
   end
 
   it "pode rodar de novo: mantém os ids e apaga o que saiu dos arquivos" do

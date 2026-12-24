@@ -45,9 +45,8 @@ fim, e o jogo continua no ar enquanto isso.
 10. **Os pacotes novos saem de um arquivo de temas** (`temas_dos_pacotes.yml`), escrito à mão: cada
    carta fica no primeiro pacote em que a família dela cabe. A raridade segue a impressa, com as
    mesmas partes dos pacotes do jogo, para o sorteio e a garantia de Ultra rara valerem igual.
-11. **A banlist padrão ganha as cartas novas que estão na lista oficial (TCG) de março de 2017**
-   (`banlist_novas_eras.yml`), a última antes das cartas Link. As de hoje não mudam. Como sempre, ela
-   só vale nas salas com banlist, e afrouxa para o deck de cada personagem caber nela.
+11. **A banlist padrão ganha as cartas novas que estão na lista oficial (TCG) de março de 2017.** Trocada em
+   24/12/2026 pela de janeiro de 2017, uma só para cartas antigas e novas (ADR 0029).
 12. **Robôs duelam toda noite** (*Robôs da noite*, `robos.yml`): 1.000 duelos com cartas sorteadas de
    todas as épocas. A chave só abre para todos depois de 7 noites seguidas sem trava. A primeira rodada
    (22/12/2026) achou 3 duelos com problema, corrigidos no GXP-341: um ataque repetido sem fim, a

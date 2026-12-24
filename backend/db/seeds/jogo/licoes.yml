@@ -14,7 +14,7 @@ licoes:
       - fala: "O campo do oponente está vazio. O ataque vai direto nos PV dele, com o ATK inteiro."
         jogada: { atacar: "Gene-Warped Warwolf" }
         sozinho: true
-    fim: "2000 de ATK contra 2000 PV: o duelo acaba quando os PV chegam a zero."
+    fim: "Com os PV em zero, o duelo acaba. Num duelo comum, quem começa só ataca a partir do segundo turno."
 
   - id: ataque-e-defesa
     trilha: basico

@@ -116,7 +116,6 @@ function PackLink({ pack, priority }: { pack: ShelfPack; priority: boolean }) {
     >
       <PackCover
         image={pack.cover_image}
-        name={pack.name}
         label={`${Math.floor((pack.owned * 100) / pack.cards)}%`}
         priority={priority}
       />

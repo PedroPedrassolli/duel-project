@@ -5,6 +5,7 @@ test.beforeEach(async ({ page }) => mockSession(page));
 
 const NEEDS_ACCOUNT = [
   "/colecao",
+  "/colecao/pacotes",
   "/loja",
   "/loja/conversor",
   "/desafios",

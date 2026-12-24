@@ -52,11 +52,20 @@ test("com 125 pacotes, o filtro e a coleção separam os pacotes por época", as
   await expect(groups.nth(1)).toHaveAttribute("label", "5D's");
   await expect(groups.nth(1).locator("option")).toHaveCount(3);
 
-  await page.goto("/colecao");
-  await page.getByText("Por pacote").click();
-  const packs = page.locator("details");
-  await expect(packs.getByRole("heading")).toHaveText(["DM e GX", "5D's", "ZEXAL", "Arc-V"]);
-  await expect(packs.getByRole("list").nth(2).getByRole("listitem")).toHaveCount(2);
+  await page.goto("/colecao/pacotes");
+  const eras = page.getByRole("group", { name: "Época" });
+  const shelf = page.locator(".pack-shelf").getByRole("listitem");
+  await expect(eras.getByRole("button")).toHaveText([
+    /14,3%$/,
+    /30,5%$/,
+    /5,5%$/,
+    /1,2%$/,
+    /0,2%$/,
+  ]);
+  await expect(shelf).toHaveCount(7);
+  await eras.getByRole("button", { name: "5D's 5,5%" }).click();
+  await expect(shelf).toHaveCount(3);
+  await expect(page).toHaveURL(/epoca=5ds/);
   await expectAccessible(page);
 });
 

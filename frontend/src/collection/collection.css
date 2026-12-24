@@ -35,7 +35,7 @@
   text-decoration: none;
 
   &.missing .pack-foil {
-    filter: grayscale(1) brightness(0.55);
+    filter: grayscale(1) brightness(0.65);
   }
 
   &.missing .shelf-name {
@@ -43,8 +43,14 @@
   }
 
   .pack-foil {
+    aspect-ratio: auto;
     width: 100%;
+    padding: 0.55rem 0.5rem 0.75rem;
     rotate: none;
+  }
+
+  .pack-count {
+    margin-inline: -0.5rem;
   }
 
   .pack-cover {
@@ -69,15 +75,15 @@
 
 .shelf-pack,
 .open-pack {
-  > progress {
+  progress {
     height: 0.3rem;
   }
 
-  > progress::-webkit-progress-value {
+  progress::-webkit-progress-value {
     background: var(--pack);
   }
 
-  > progress::-moz-progress-bar {
+  progress::-moz-progress-bar {
     background: var(--pack);
   }
 
@@ -98,6 +104,26 @@
   border-radius: var(--radius);
   background: var(--color-surface);
   box-shadow: inset 0 0 0 1px var(--color-border);
+
+  .art-head {
+    min-height: 5.5rem;
+  }
+
+  @media (width >= 48rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: 1.5rem;
+
+    .art-head {
+      min-height: 8.5rem;
+      margin: -1rem 0 -1rem -1rem;
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+  }
+}
+
+.open-pack-info {
+  align-self: center;
 }
 
 .open-pack-count {
@@ -105,25 +131,18 @@
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
   justify-content: space-between;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.35rem;
 }
 
 .open-pack-links {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 0.5rem;
-  margin: 1rem 0 0;
+  margin: 0.75rem 0 0;
 
   .cta {
+    flex: auto;
     padding-inline: 0.5rem;
-    text-align: center;
-  }
-
-  @media (width >= 40rem) {
-    display: flex;
-
-    .cta {
-      padding-inline: 1.25rem;
-    }
+    font-size: 0.9375rem;
+    white-space: nowrap;
   }
 }

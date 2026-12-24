@@ -1,0 +1,43 @@
+
+Running 39 tests using 4 workers
+
+[1/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga invocar-e-atacar no computador
+[2/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga invocar-e-atacar no celular
+[3/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga ataque-e-defesa no celular
+[4/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga ataque-e-defesa no computador
+[5/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga magias-e-armadilhas no celular
+[6/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga magias-e-armadilhas no computador
+[7/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga tributo no celular
+[8/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga tributo no computador
+[9/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga corrente no celular
+[10/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga corrente no computador
+[11/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga fusao no celular
+[12/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga fusao no computador
+[13/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga ritual no celular
+[14/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga ritual no computador
+[15/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga sincro no celular
+[16/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga sincro no computador
+[17/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga sincro-de-sincro no celular
+[18/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga sincro-de-sincro no computador
+[19/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga xyz no celular
+[20/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga xyz no computador
+[21/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga subir-a-classe no celular
+[22/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga subir-a-classe no computador
+[23/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga pendulo no celular
+[24/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga pendulo no computador
+[25/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga pendulo-volta no celular
+[26/39] [chromium] › fotos/licoes.spec.ts:143:5 › joga pendulo-volta no computador
+[27/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto lista
+[28/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto jogar
+[29/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto passo
+[30/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto acoes
+[31/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto extra
+[32/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto escolha
+[33/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto xyz
+[34/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto pendulo
+[35/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto errou
+[36/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto sozinho
+[37/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto fim
+[38/39] [chromium] › fotos/licoes.spec.ts:253:3 › foto fim-visitante
+[39/39] [chromium] › fotos/licoes.spec.ts:275:1 › celular deitado
+  39 passed (1.2m)

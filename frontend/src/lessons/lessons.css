@@ -146,8 +146,8 @@
 
   ol {
     display: grid;
+    grid-auto-rows: 1fr;
     gap: 0.5rem;
-    align-content: start;
     margin: 0;
     padding: 0.25rem 0.75rem 0.75rem;
     list-style: none;
@@ -193,7 +193,6 @@
     @media (width >= 64rem) {
       ol {
         grid-template-columns: repeat(5, 1fr);
-        align-content: stretch;
       }
     }
   }

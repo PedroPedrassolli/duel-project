@@ -231,6 +231,11 @@ const SCREENS: {
     },
   },
   {
+    name: "sozinho",
+    path: "/aprender/magias-e-armadilhas",
+    reach: (page) => playUntil(page, "magias-e-armadilhas", 8),
+  },
+  {
     name: "fim",
     path: "/aprender/sincro",
     done: 7,

@@ -20,6 +20,12 @@ export function routeTitle(brand: string, matches: UIMatch[]) {
 
 export function focusHeading() {
   if (!navigated) return;
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) {
+    target.scrollIntoView({ block: "center" });
+    target.focus({ preventScroll: true });
+    return;
+  }
   const heading = document.querySelector<HTMLElement>("main h1");
   if (!heading) return;
   heading.tabIndex = -1;

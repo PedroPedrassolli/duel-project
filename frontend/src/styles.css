@@ -843,7 +843,8 @@ progress::-moz-progress-bar {
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 0.25rem;
   max-width: 22rem;
   margin: 0.5rem 0 0;
@@ -1889,64 +1890,6 @@ button[aria-busy="true"] {
 .progress progress {
   width: 100%;
   height: 0.5rem;
-}
-
-.pack-progress-box {
-  margin: 1rem 0 0;
-
-  summary {
-    min-height: 2.75rem;
-    align-content: center;
-    font-family: var(--font-title);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  h3 {
-    margin: 1rem 0 0.5rem;
-    color: var(--color-muted);
-    font-size: 0.9375rem;
-  }
-}
-
-.pack-progress {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 32rem;
-  margin: 0.25rem 0 0;
-  padding: 0;
-  list-style: none;
-
-  button {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 1rem;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-    font-size: 0.875rem;
-    text-align: start;
-  }
-
-  button > span:nth-child(2) {
-    color: var(--color-muted);
-  }
-
-  button[aria-pressed="true"] {
-    border-color: var(--color-primary);
-    box-shadow: inset 0 0 0 1px var(--color-primary);
-  }
-
-  progress {
-    width: 100%;
-    height: 0.35rem;
-  }
 }
 
 input[type="file"]::file-selector-button {
@@ -3012,7 +2955,7 @@ dialog {
   overflow-x: auto;
   scrollbar-width: none;
 
-  button {
+  :is(button, a) {
     display: inline-flex;
     flex: none;
     gap: 0.45rem;
@@ -3025,6 +2968,7 @@ dialog {
     color: var(--color-text);
     font-family: var(--font-title);
     font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
   }
 
@@ -3032,7 +2976,7 @@ dialog {
     border-color: rgb(114 98 226 / 0.7);
   }
 
-  button[aria-pressed="true"] {
+  :is(button[aria-pressed="true"], a[aria-current]) {
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-on-primary);
@@ -4530,9 +4474,6 @@ button.picker-close {
 }
 
 .era-tabs {
-  grid-template-columns: none;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
   max-width: none;
   margin: 0;
 

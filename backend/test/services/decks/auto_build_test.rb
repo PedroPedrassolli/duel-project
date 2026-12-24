@@ -8,7 +8,8 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
              "Elemental HERO Bubbleman" => 1, "Elemental HERO Flame Wingman" => 1, "Polymerization" => 1 }.freeze
   MACHINA = %w[Gearframe Fortress Peacekeeper Soldier Sniper Defender Force].map { |name| "Machina #{name}" }.freeze
   CRYSTALS = [ "Topaz Tiger", "Sapphire Pegasus", "Amber Mammoth", "Cobalt Eagle", "Amethyst Cat", "Ruby Carbuncle", "Emerald Tortoise" ].map { |name| "Crystal Beast #{name}" }.freeze
-  STRONGEST = [ "Cyber Dragon", "Thunder King Rai-Oh", "Mirror Force", "Bottomless Trap Hole" ].freeze
+  STRONGEST = [ "Cyber Dragon", "Thunder King Rai-Oh", "Breaker the Magical Warrior", "Mirror Force", "Bottomless Trap Hole", "Smashing Ground" ].freeze
+  STRONG = [ "Archfiend Soldier", "Luster Dragon", "Gemini Elf", "Mechanicalchaser", *STRONGEST ].freeze
 
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
 
@@ -118,13 +119,22 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal [ 1, nil ], xyz.values_at("Number 39: Utopia", "Number 6: Chronomaly Atlandis")
   end
 
-  it "o tema forte fica inteiro, e o que não vence sozinho recebe as cartas mais fortes" do
-    own(user, starter.merge(MACHINA.index_with(3), CRYSTALS.index_with(3), STRONGEST.index_with(3)))
-    machina, crystals = copies(build(row("Machina Gearframe", 3))), copies(build(row("Crystal Beast Topaz Tiger", 3)))
+  it "monta o deck da família inteira e o do núcleo dela com as cartas mais fortes, e fica com o melhor" do
+    whole, core = [ [], STRONG ].map do |others|
+      user.collection_cards.delete_all
+      own(user, starter.merge(CRYSTALS.index_with(3), others.index_with(3)))
+      copies(build(row("Crystal Beast Topaz Tiger", 3)))
+    end
 
-    assert_operator (MACHINA & machina.keys).size, :>=, 6
-    assert_operator machina.values_at(*MACHINA).compact.sum, :>, crystals.values_at(*CRYSTALS).compact.sum
-    assert_empty STRONGEST - crystals.keys
+    assert_equal 21, whole.values_at(*CRYSTALS).sum
+    assert_operator core.values_at(*CRYSTALS).compact.sum, :<, 18
+    assert_empty STRONGEST - core.keys
+  end
+
+  it "a carta que impede a escolhida de entrar em campo fica de fora" do
+    own(user, starter.merge("Number 39: Utopia" => 1, "Numeral Hunter" => 3, "Gagaga Magician" => 3))
+
+    assert_nil copies(build(row("Number 39: Utopia", section: "extra")))["Numeral Hunter"]
   end
 
   it "a magia só entra quando tem o que fazer no deck" do

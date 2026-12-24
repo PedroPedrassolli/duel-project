@@ -4,6 +4,7 @@ module Decks
     CORE_EXTRA = 2
     ENOUGH = 18
     FULL = 24
+    FAMILY = 12
     IN_BASE = 8
     CLOSEST = 800
     GROUP = 12
@@ -28,12 +29,17 @@ module Decks
     def candidates = @points.keys
     def matches?(traits) = @near.fetch(traits, 0) >= Affinity::ASKED_FOR
     def own?(traits) = @base.include?(traits) || linked?(traits)
-    def strong?(traits) = strong_seeds.any? { |seed| seed == traits || @affinity.linked?(seed, traits) }
+    def family?(traits) = @seeds.include?(traits) || linked?(traits)
+
+    def family_deck?
+      return false unless @seeds.all? { |seed| seed.monster? && !seed.needs_all? }
+
+      @stock.playable.sum { |traits| traits.monster? && !traits.extra? && family?(traits) ? @stock.copies(traits) : 0 } >= FAMILY
+    end
 
     private
 
     def linked?(traits) = @seeds.any? { |seed| @affinity.linked?(seed, traits) }
-    def strong_seeds = @strong_seeds ||= @seeds.select { |seed| seed.families.intersect?(StrongThemes.families) }
     def own = @own ||= @cards.select { |traits| @seeds.any? { |seed| @affinity.theme?(seed, traits) } }
     def own_theme? = own.sum { |traits| traits.monster? && !traits.extra? ? @stock.copies(traits) : 0 } >= ENOUGH
 

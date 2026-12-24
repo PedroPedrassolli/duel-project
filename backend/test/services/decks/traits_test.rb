@@ -67,6 +67,14 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     refute traits("Kozmo Farmgirl").summons?(traits("Dark Magician"))
   end
 
+  it "sabe qual carta impede a outra de entrar em campo" do
+    hunter, kristya = traits("Numeral Hunter"), traits("Archlord Kristya")
+
+    assert_equal([ true, false, false ], [ "Number 39: Utopia", "Junk Warrior", "Dark Magician" ].map { |name| hunter.forbids?(traits(name)) })
+    assert_equal([ true, false ], [ "Junk Warrior", "Dark Magician" ].map { |name| kristya.forbids?(traits(name)) })
+    refute traits("Thunder Sea Horse").forbids?(traits("Junk Warrior"))
+  end
+
   it "sabe quais cartas vencem o duelo juntas" do
     exodia = traits("Exodia the Forbidden One")
 

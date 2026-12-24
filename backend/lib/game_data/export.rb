@@ -13,8 +13,6 @@ module GameData
 
     RARITIES = { "Ultra Rare" => "ultra_rara", "Super Rare" => "super_rara", "Rare" => "rara",
                  "Common" => "comum" }.freeze
-    STATUSES = { "Forbidden" => "proibida", "Limited" => "limitada",
-                 "Semi-Limited" => "semi_limitada" }.freeze
     LICENSE = "# Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.".freeze
 
     def initialize(client)
@@ -25,8 +23,7 @@ module GameData
       {
         "cartas.yml" => cards_file, "pacotes.yml" => packs_file,
         "deck_inicial.yml" => initial_deck_file, "conversor.yml" => converter_file,
-        "desafios.yml" => challenges_file, "banlist.yml" => banlist_file,
-        "extras.yml" => extras_file
+        "desafios.yml" => challenges_file, "extras.yml" => extras_file
       }
     end
 
@@ -100,7 +97,7 @@ module GameData
     def initial_deck = Wikitext.set_list(page(INITIAL_DECK).text)
     def side_deck = Wikitext.set_list(Wikitext.section(page(INITIAL_DECK).text, "Side Deck"))
     def converter = Wikitext.converter_groups(page(CONVERTER).text)
-    def banlist = Wikitext.limitation_list(page(BANLIST).text)
+    def banlist_titles = Wikitext.limitation_list(page(BANLIST).text).pluck(:title)
     def dlc = Wikitext.linked_items(page(DLC).text, "Downloadable cards")
     def prizes = Wikitext.set_list(page(MINIGAME_PRIZES).text).pluck(:title)
     def discs = Wikitext.disc_cards(page(UMD).text)
@@ -111,7 +108,7 @@ module GameData
 
     def pack_titles = packs.flat_map { |pack| pack[:cards].pluck(:title) }
 
-    def list_titles = (initial_deck + side_deck).pluck(:title) + converter.values.flatten + banlist.pluck(:title) + extra_titles
+    def list_titles = (initial_deck + side_deck).pluck(:title) + converter.values.flatten + banlist_titles + extra_titles
     def extra_titles = dlc + prizes + discs.map(&:last)
 
     def card_pages
@@ -271,12 +268,6 @@ module GameData
       document([ "Os desafios, com o texto original em inglês." ],
                [ "fonte: #{page(CHALLENGES).revision}", "desafios:",
                  *items.map { |item| "  - #{flow(numero: item[:number], texto: item[:text])}" } ])
-    end
-
-    def banlist_file
-      document([ "Banlist padrão do jogo de referência." ],
-               [ "fonte: #{page(BANLIST).revision}", "cartas:",
-                 *banlist.map { |item| "  - #{flow(reference(item[:title]).merge(status: STATUSES.fetch(item[:status])))}" } ])
     end
 
     def extras_file

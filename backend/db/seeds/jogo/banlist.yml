@@ -1,119 +1,169 @@
-# Banlist padrão do jogo de referência.
-# Gerado por `bin/rails dados:jogo`: não edite à mão.
-# Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
-fonte: 5630058
+# Banlist padrão do jogo: a lista oficial do OCG de 1º de janeiro de 2017 (ADR 0029). Vale nas salas com
+# banlist e na montagem de decks. Escrita à mão a partir da Yugipedia (CC BY-SA), "January 2017 Lists", e da
+# página da Konami do Japão. Na importação, cada carta passa a permitir as cópias que o personagem que
+# mais a usa tem no deck.
+# fonte: revisão da página (yugipedia.com/index.php?oldid=N).
+fonte: 5830253
 cartas:
-  - { nome: "Breaker the Magical Warrior", passcode: 71413901, status: "proibida" }
-  - { nome: "Black Luster Soldier - Envoy of the Beginning", passcode: 72989439, status: "proibida" }
-  - { nome: "Chaos Emperor Dragon - Envoy of the End", passcode: 82301904, status: "proibida" }
-  - { nome: "Chaos Sorcerer", passcode: 9596126, status: "proibida" }
-  - { nome: "Cyber Jar", passcode: 34124316, status: "proibida" }
-  - { nome: "Cyber-Stein", passcode: 69015963, status: "proibida" }
-  - { nome: "Fiber Jar", passcode: 78706415, status: "proibida" }
-  - { nome: "Magical Scientist", passcode: 34206604, status: "proibida" }
-  - { nome: "Magician of Faith", passcode: 31560081, status: "proibida" }
-  - { nome: "Makyura the Destructor", passcode: 21593977, status: "proibida" }
-  - { nome: "Sinister Serpent", passcode: 8131171, status: "proibida" }
-  - { nome: "Tribe-Infecting Virus", passcode: 33184167, status: "proibida" }
-  - { nome: "Tsukuyomi", passcode: 34853266, status: "proibida" }
-  - { nome: "Victory Dragon", passcode: 44910027, status: "proibida" }
-  - { nome: "Witch of the Black Forest", passcode: 78010363, status: "proibida" }
-  - { nome: "Yata-Garasu", passcode: 3078576, status: "proibida" }
-  - { nome: "Thousand-Eyes Restrict", passcode: 63519819, status: "proibida" }
-  - { nome: "Berserker Soul", passcode: 15381252, status: "proibida" }
-  - { nome: "Butterfly Dagger - Elma", passcode: 69243953, status: "proibida" }
-  - { nome: "Change of Heart", passcode: 4031928, status: "proibida" }
-  - { nome: "Confiscation", passcode: 17375316, status: "proibida" }
-  - { nome: "Dark Hole", passcode: 53129443, status: "proibida" }
-  - { nome: "Delinquent Duo", passcode: 44763025, status: "proibida" }
-  - { nome: "Graceful Charity", passcode: 79571449, status: "proibida" }
-  - { nome: "Harpie's Feather Duster", passcode: 18144506, status: "proibida" }
-  - { nome: "Illusion Gate", passcode: 33017964, status: "proibida" }
-  - { nome: "Last Will", passcode: 85602018, status: "proibida" }
-  - { nome: "Metamorphosis", passcode: 46411259, status: "proibida" }
-  - { nome: "Mirage of Nightmare", passcode: 41482598, status: "proibida" }
-  - { nome: "Painful Choice", passcode: 74191942, status: "proibida" }
-  - { nome: "Sabatiel - The Philosopher's Stone", passcode: 80831721, status: "proibida" }
-  - { nome: "Pot of Greed", passcode: 55144522, status: "proibida" }
-  - { nome: "Raigeki", passcode: 12580477, status: "proibida" }
-  - { nome: "Snatch Steal", passcode: 45986603, status: "proibida" }
-  - { nome: "Temple of the Kings", passcode: 29762407, status: "proibida" }
-  - { nome: "The Forceful Sentry", passcode: 42829885, status: "proibida" }
-  - { nome: "Call of the Haunted", passcode: 97077563, status: "proibida" }
-  - { nome: "Exchange of the Spirit", passcode: 17484499, status: "proibida" }
-  - { nome: "Imperial Order", passcode: 61740673, status: "proibida" }
-  - { nome: "Last Turn", passcode: 28566710, status: "proibida" }
-  - { nome: "Ring of Destruction", passcode: 83555666, status: "proibida" }
-  - { nome: "Sixth Sense", passcode: 3280747, status: "proibida" }
-  - { nome: "Time Seal", passcode: 35316708, status: "proibida" }
-  - { nome: "Card Trooper", passcode: 85087012, status: "limitada" }
-  - { nome: "D.D. Warrior Lady", passcode: 7572887, status: "limitada" }
-  - { nome: "Dark Magician of Chaos", passcode: 40737112, status: "limitada" }
-  - { nome: "Dandylion", passcode: 15341821, status: "limitada" }
-  - { nome: "Destiny HERO - Disk Commander", passcode: 56570271, status: "limitada" }
-  - { nome: "Elemental HERO Stratos", passcode: 40044918, status: "limitada" }
-  - { nome: "Exodia the Forbidden One", passcode: 33396948, status: "limitada" }
-  - { nome: "Gorz the Emissary of Darkness", passcode: 44330098, status: "limitada" }
-  - { nome: "Green Baboon, Defender of the Forest", passcode: 46668237, status: "limitada" }
-  - { nome: "Left Arm of the Forbidden One", passcode: 7902349, status: "limitada" }
-  - { nome: "Left Leg of the Forbidden One", passcode: 44519536, status: "limitada" }
-  - { nome: "Marshmallon", passcode: 31305911, status: "limitada" }
-  - { nome: "Morphing Jar", passcode: 33508719, status: "limitada" }
-  - { nome: "Neo-Spacian Grand Mole", passcode: 80344569, status: "limitada" }
-  - { nome: "Night Assailant", passcode: 16226786, status: "limitada" }
-  - { nome: "Raiza the Storm Monarch", passcode: 73125233, status: "limitada" }
-  - { nome: "Right Arm of the Forbidden One", passcode: 70903634, status: "limitada" }
-  - { nome: "Right Leg of the Forbidden One", passcode: 8124921, status: "limitada" }
-  - { nome: "Sangan", passcode: 26202165, status: "limitada" }
-  - { nome: "Snipe Hunter", passcode: 84290642, status: "limitada" }
-  - { nome: "Spirit Reaper", passcode: 23205979, status: "limitada" }
-  - { nome: "Treeborn Frog", passcode: 12538374, status: "limitada" }
-  - { nome: "Twin-Headed Behemoth", passcode: 43586926, status: "limitada" }
-  - { nome: "Advanced Ritual Art", passcode: 46052429, status: "limitada" }
-  - { nome: "Brain Control", passcode: 87910978, status: "limitada" }
-  - { nome: "Card Destruction", passcode: 72892473, status: "limitada" }
-  - { nome: "Chain Strike", passcode: 91623717, status: "limitada" }
-  - { nome: "Dimension Fusion", passcode: 23557835, status: "limitada" }
-  - { nome: "Fissure", passcode: 66788016, status: "limitada" }
-  - { nome: "Future Fusion", passcode: 77565204, status: "limitada" }
-  - { nome: "Giant Trunade", passcode: 42703248, status: "limitada" }
-  - { nome: "Gold Sarcophagus", passcode: 75500286, status: "limitada" }
-  - { nome: "Happy Marriage", numero_interno: 5180, status: "limitada" }
-  - { nome: "Heavy Storm", passcode: 19613556, status: "limitada" }
-  - { nome: "Level Limit - Area B", passcode: 3136426, status: "limitada" }
-  - { nome: "Limiter Removal", passcode: 23171610, status: "limitada" }
-  - { nome: "Megamorph", passcode: 22046459, status: "limitada" }
-  - { nome: "Monster Reborn", passcode: 83764718, status: "limitada" }
-  - { nome: "Mystical Space Typhoon", passcode: 5318639, status: "limitada" }
-  - { nome: "Nobleman of Crossout", passcode: 71044499, status: "limitada" }
-  - { nome: "Overload Fusion", passcode: 3659803, status: "limitada" }
-  - { nome: "Premature Burial", passcode: 70828912, status: "limitada" }
-  - { nome: "Scapegoat", passcode: 73915051, status: "limitada" }
-  - { nome: "Smashing Ground", passcode: 97169186, status: "limitada" }
-  - { nome: "Swords of Revealing Light", passcode: 72302403, status: "limitada" }
-  - { nome: "United We Stand", passcode: 56747793, status: "limitada" }
-  - { nome: "Ceasefire", passcode: 36468556, status: "limitada" }
-  - { nome: "Crush Card Virus", passcode: 57728570, status: "limitada" }
-  - { nome: "Gravity Bind", passcode: 85742772, status: "limitada" }
-  - { nome: "Jurassic Impact", passcode: 65430834, status: "limitada" }
-  - { nome: "Magic Cylinder", passcode: 62279055, status: "limitada" }
-  - { nome: "Mind Crush", passcode: 15800838, status: "limitada" }
-  - { nome: "Mirror Force", passcode: 44095762, status: "limitada" }
-  - { nome: "Ojama Trio", passcode: 29843091, status: "limitada" }
-  - { nome: "The Transmigration Prophecy", passcode: 46652477, status: "limitada" }
-  - { nome: "Torrential Tribute", passcode: 53582587, status: "limitada" }
-  - { nome: "Trap Dustshoot", passcode: 64697231, status: "limitada" }
-  - { nome: "Ultimate Offering", passcode: 80604091, status: "limitada" }
-  - { nome: "Wall of Revealing Light", passcode: 17078030, status: "limitada" }
-  - { nome: "Cyber Dragon", passcode: 70095154, status: "semi_limitada" }
-  - { nome: "Destiny HERO - Malicious", passcode: 9411399, status: "semi_limitada" }
-  - { nome: "Light and Darkness Dragon", passcode: 47297616, status: "semi_limitada" }
-  - { nome: "Manticore of Darkness", passcode: 77121851, status: "semi_limitada" }
-  - { nome: "Mask of Darkness", passcode: 28933734, status: "semi_limitada" }
-  - { nome: "Necroface", passcode: 28297833, status: "semi_limitada" }
-  - { nome: "Book of Moon", passcode: 14087893, status: "semi_limitada" }
-  - { nome: "Foolish Burial", passcode: 81439173, status: "semi_limitada" }
-  - { nome: "Mage Power", passcode: 83746708, status: "semi_limitada" }
-  - { nome: "Magical Stone Excavation", passcode: 98494543, status: "semi_limitada" }
-  - { nome: "Reinforcement of the Army", passcode: 32807846, status: "semi_limitada" }
-  - { nome: "Royal Decree", passcode: 51452091, status: "semi_limitada" }
+  - { nome: "Blaster, Dragon Ruler of Infernos", status: "proibida" }
+  - { nome: "Butterfly Dagger - Elma", status: "proibida" }
+  - { nome: "Card of Safe Return", status: "proibida" }
+  - { nome: "Change of Heart", status: "proibida" }
+  - { nome: "Cold Wave", status: "proibida" }
+  - { nome: "Confiscation", status: "proibida" }
+  - { nome: "Cyber Jar", status: "proibida" }
+  - { nome: "Delinquent Duo", status: "proibida" }
+  - { nome: "Destiny HERO - Disk Commander", status: "proibida" }
+  - { nome: "Dimension Fusion", status: "proibida" }
+  - { nome: "El Shaddoll Construct", status: "proibida" }
+  - { nome: "Elder Entity Norden", status: "proibida" }
+  - { nome: "Fiber Jar", status: "proibida" }
+  - { nome: "Fishborg Blaster", status: "proibida" }
+  - { nome: "Giant Trunade", status: "proibida" }
+  - { nome: "Graceful Charity", status: "proibida" }
+  - { nome: "Heavy Storm", status: "proibida" }
+  - { nome: "Last Turn", status: "proibida" }
+  - { nome: "Last Will", status: "proibida" }
+  - { nome: "Lavalval Chain", status: "proibida" }
+  - { nome: "Level Eater", status: "proibida" }
+  - { nome: "Life Equalizer", status: "proibida" }
+  - { nome: "Magical Scientist", status: "proibida" }
+  - { nome: "Majespecter Unicorn - Kirin", status: "proibida" }
+  - { nome: "Makyura the Destructor", status: "proibida" }
+  - { nome: "Mass Driver", status: "proibida" }
+  - { nome: "Metamorphosis", status: "proibida" }
+  - { nome: "Mind Master", status: "proibida" }
+  - { nome: "Mirage of Nightmare", status: "proibida" }
+  - { nome: "Number 16: Shock Master", status: "proibida" }
+  - { nome: "Painful Choice", status: "proibida" }
+  - { nome: "Performage Damage Juggler", status: "proibida" }
+  - { nome: "Performage Plushfire", status: "proibida" }
+  - { nome: "Performapal Monkeyboard", status: "proibida" }
+  - { nome: "Pot of Greed", status: "proibida" }
+  - { nome: "Premature Burial", status: "proibida" }
+  - { nome: "Raigeki", status: "proibida" }
+  - { nome: "Redox, Dragon Ruler of Boulders", status: "proibida" }
+  - { nome: "Return from the Different Dimension", status: "proibida" }
+  - { nome: "Royal Oppression", status: "proibida" }
+  - { nome: "Sixth Sense", status: "proibida" }
+  - { nome: "Snatch Steal", status: "proibida" }
+  - { nome: "Spellbook of Judgment", status: "proibida" }
+  - { nome: "Substitoad", status: "proibida" }
+  - { nome: "Tellarknight Ptolemaeus", status: "proibida" }
+  - { nome: "Tempest, Dragon Ruler of Storms", status: "proibida" }
+  - { nome: "The Forceful Sentry", status: "proibida" }
+  - { nome: "Tidal, Dragon Ruler of Waterfalls", status: "proibida" }
+  - { nome: "Time Seal", status: "proibida" }
+  - { nome: "Trap Dustshoot", status: "proibida" }
+  - { nome: "Tribe-Infecting Virus", status: "proibida" }
+  - { nome: "Ultimate Offering", status: "proibida" }
+  - { nome: "Victory Dragon", status: "proibida" }
+  - { nome: "Wind-Up Hunter", status: "proibida" }
+  - { nome: "Witch of the Black Forest", status: "proibida" }
+  - { nome: "Yata-Garasu", status: "proibida" }
+  - { nome: "Armageddon Knight", status: "limitada" }
+  - { nome: "Blaze Fenix, the Burning Bombardment Bird", status: "limitada" }
+  - { nome: "Brain Control", status: "limitada" }
+  - { nome: "Brionac, Dragon of the Ice Barrier", status: "limitada" }
+  - { nome: "Burial from a Different Dimension", status: "limitada" }
+  - { nome: "Card Destruction", status: "limitada" }
+  - { nome: "Ceasefire", status: "limitada" }
+  - { nome: "Cyber-Stein", status: "limitada" }
+  - { nome: "Dante, Traveler of the Burning Abyss", status: "limitada" }
+  - { nome: "Dark Armed Dragon", status: "limitada" }
+  - { nome: "Dark Hole", status: "limitada" }
+  - { nome: "Deep Sea Diva", status: "limitada" }
+  - { nome: "Dewloren, Tiger King of the Ice Barrier", status: "limitada" }
+  - { nome: "Divine Wind of Mist Valley", status: "limitada" }
+  - { nome: "Draco Face-Off", status: "limitada" }
+  - { nome: "Dragon Ravine", status: "limitada" }
+  - { nome: "Elemental HERO Shadow Mist", status: "limitada" }
+  - { nome: "Elemental HERO Stratos", status: "limitada" }
+  - { nome: "Emergency Teleport", status: "limitada" }
+  - { nome: "Exodia the Forbidden One", status: "limitada" }
+  - { nome: "Fire Formation - Tenki", status: "limitada" }
+  - { nome: "Foolish Burial", status: "limitada" }
+  - { nome: "Future Fusion", status: "limitada" }
+  - { nome: "Genex Ally Birdman", status: "limitada" }
+  - { nome: "Goyo Guardian", status: "limitada" }
+  - { nome: "Harpie's Feather Duster", status: "limitada" }
+  - { nome: "Ignister Prominence, the Blasting Dracoslayer", status: "limitada" }
+  - { nome: "Imperial Order", status: "limitada" }
+  - { nome: "Infernity Launcher", status: "limitada" }
+  - { nome: "Left Arm of the Forbidden One", status: "limitada" }
+  - { nome: "Left Leg of the Forbidden One", status: "limitada" }
+  - { nome: "Limiter Removal", status: "limitada" }
+  - { nome: "Luster Pendulum, the Dracoslayer", status: "limitada" }
+  - { nome: "Magical Explosion", status: "limitada" }
+  - { nome: "Mask Change II", status: "limitada" }
+  - { nome: "Monster Reborn", status: "limitada" }
+  - { nome: "Morphing Jar", status: "limitada" }
+  - { nome: "Necroface", status: "limitada" }
+  - { nome: "Nekroz Cycle", status: "limitada" }
+  - { nome: "Nekroz of Brionac", status: "limitada" }
+  - { nome: "Nekroz of Unicore", status: "limitada" }
+  - { nome: "Night Assailant", status: "limitada" }
+  - { nome: "One Day of Peace", status: "limitada" }
+  - { nome: "One for One", status: "limitada" }
+  - { nome: "PSY-Framelord Omega", status: "limitada" }
+  - { nome: "Pantheism of the Monarchs", status: "limitada" }
+  - { nome: "Pendulum Call", status: "limitada" }
+  - { nome: "Performapal Pendulum Sorcerer", status: "limitada" }
+  - { nome: "Performapal Skullcrobat Joker", status: "limitada" }
+  - { nome: "Pot of Avarice", status: "limitada" }
+  - { nome: "Preparation of Rites", status: "limitada" }
+  - { nome: "Primal Seed", status: "limitada" }
+  - { nome: "Reasoning", status: "limitada" }
+  - { nome: "Red-Eyes Darkness Metal Dragon", status: "limitada" }
+  - { nome: "Reinforcement of the Army", status: "limitada" }
+  - { nome: "Rescue Cat", status: "limitada" }
+  - { nome: "Right Arm of the Forbidden One", status: "limitada" }
+  - { nome: "Right Leg of the Forbidden One", status: "limitada" }
+  - { nome: "Ring of Destruction", status: "limitada" }
+  - { nome: "Saqlifice", status: "limitada" }
+  - { nome: "Scarm, Malebranche of the Burning Abyss", status: "limitada" }
+  - { nome: "Shurit, Strategist of the Nekroz", status: "limitada" }
+  - { nome: "Solemn Judgment", status: "limitada" }
+  - { nome: "Solemn Warning", status: "limitada" }
+  - { nome: "Soul Charge", status: "limitada" }
+  - { nome: "Speedroid Terrortop", status: "limitada" }
+  - { nome: "Summoner Monk", status: "limitada" }
+  - { nome: "Super Polymerization", status: "limitada" }
+  - { nome: "Symbol of Heritage", status: "limitada" }
+  - { nome: "T.G. Hyper Librarian", status: "limitada" }
+  - { nome: "Toadally Awesome", status: "limitada" }
+  - { nome: "Tour Guide From the Underworld", status: "limitada" }
+  - { nome: "Trishula, Dragon of the Ice Barrier", status: "limitada" }
+  - { nome: "Union Hangar", status: "limitada" }
+  - { nome: "Vanity's Emptiness", status: "limitada" }
+  - { nome: "Wavering Eyes", status: "limitada" }
+  - { nome: "Artifact Moralltach", status: "semi_limitada" }
+  - { nome: "Atlantean Dragoons", status: "semi_limitada" }
+  - { nome: "Black Luster Soldier - Envoy of the Beginning", status: "semi_limitada" }
+  - { nome: "Chain Strike", status: "semi_limitada" }
+  - { nome: "D/D Lamia", status: "semi_limitada" }
+  - { nome: "D/D Swirl Slime", status: "semi_limitada" }
+  - { nome: "Dandylion", status: "semi_limitada" }
+  - { nome: "Domain of the True Monarchs", status: "semi_limitada" }
+  - { nome: "Evigishki Gustkraken", status: "semi_limitada" }
+  - { nome: "Magician of Faith", status: "semi_limitada" }
+  - { nome: "Monster Gate", status: "semi_limitada" }
+  - { nome: "Reborn Tengu", status: "semi_limitada" }
+  - { nome: "Wisdom-Eye Magician", status: "semi_limitada" }
+# Aqui estas jogam com o texto antigo (motivo "pre_errata" no cobertura.yml). A lista oficial só as liberou
+# junto com um texto novo, mais fraco; com o antigo, todas estavam proibidas. Vale esta situação, não a de cima.
+texto_antigo:
+  - { nome: "Brain Control", status: "proibida" }
+  - { nome: "Brionac, Dragon of the Ice Barrier", status: "proibida" }
+  - { nome: "Chaos Emperor Dragon - Envoy of the End", status: "proibida" }
+  - { nome: "Crush Card Virus", status: "proibida" }
+  - { nome: "Dark Magician of Chaos", status: "proibida" }
+  - { nome: "Exchange of the Spirit", status: "proibida" }
+  - { nome: "Future Fusion", status: "proibida" }
+  - { nome: "Goyo Guardian", status: "proibida" }
+  - { nome: "Imperial Order", status: "proibida" }
+  - { nome: "Rescue Cat", status: "proibida" }
+  - { nome: "Ring of Destruction", status: "proibida" }
+  - { nome: "Sangan", status: "proibida" }
+  - { nome: "Sinister Serpent", status: "proibida" }
+  - { nome: "Temple of the Kings", status: "proibida" }

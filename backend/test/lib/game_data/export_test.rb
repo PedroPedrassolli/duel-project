@@ -130,7 +130,7 @@ describe GameData::Export do
     _(packs[3]["inclui"]).must_equal({ "todos_os_pacotes" => true })
   end
 
-  it "grava o deck inicial, o conversor, os desafios, a banlist e os extras" do
+  it "grava o deck inicial, o conversor, os desafios e os extras, sem mexer na banlist, que é escrita à mão" do
     _(files["deck_inicial.yml"]).must_equal({
       "fonte" => [ GameData::Export::INITIAL_DECK, GameData::Export::GAME ],
       "principal" => [ { "nome" => "Card One", "passcode" => 2_134_346, "quantidade" => 2 } ],
@@ -139,7 +139,7 @@ describe GameData::Export do
     })
     _(files["conversor.yml"]["grupos"][10]).must_include "Card One"
     _(files["desafios.yml"]["desafios"]).must_equal [ { "numero" => 1, "texto" => "Won the Match." } ]
-    _(files["banlist.yml"]["cartas"]).must_equal [ { "nome" => "Card One", "passcode" => 2_134_346, "status" => "limitada" } ]
+    _(files.keys).wont_include "banlist.yml"
     _(files["extras.yml"]["dlc"]["cartas"]).must_equal [ "Missing Card" ]
     _(files["extras.yml"]["minigame"]["cartas"]).must_equal [ "Game Card" ]
     _(files["extras.yml"]["umd"]).must_equal({ "fonte" => GameData::Export::UMD, "primeiro_jogo" => [ "Card One" ],

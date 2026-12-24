@@ -73,6 +73,15 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
     run_turn([ [ 1, GEMINI_ELF, HAND, 0, DOWN ] ], opening:) { |result, _engine| assert_equal %w[summon end], commands(result) }
   end
 
+  it "para o ensaio que não acaba nunca, e dá nota à mesa como ela está" do
+    stub_const(Bots::TurnRun, :MAX_ANSWERS, 6) do
+      run_turn([ [ 1, GEMINI_ELF, HAND, 0, DOWN ] ]) do |result, engine|
+        assert_equal [ "summon", Bots::TableScore.call(engine, 1) ], [ commands(result).first, result.score ]
+        assert_equal 8000, engine.query_field.second[:lp]
+      end
+    end
+  end
+
   it "para o ensaio quando a engine não aceita nenhuma resposta" do
     Bots::TrialPlayer.any_instance.stubs(:select_idlecmd).returns({ command: "voar" })
     Bots::Player.any_instance.stubs(:choose).returns({ command: "voar" })

@@ -1,6 +1,6 @@
 module Bots
   class TurnRun
-    MAX_PROMPTS = 300
+    MAX_ANSWERS = 1000
     WIN = 1_000_000
     AUTOMATIC = Matches::ChainRules.new(Hash.new(Matches::ChainRules::Seat.new(chain_mode: "auto", bot: true)), [])
 
@@ -10,6 +10,7 @@ module Bots
       @team = @turn_team = rehearsal.team
       @first_turn = @turn = turn
       @phase = phase
+      @answers = 0
       options = { random: rehearsal.random, codes: rehearsal.codes }
       @rules = rehearsal.rules(@team)
       @me = TrialPlayer.new(rules: @rules, daring:, **options)
@@ -36,17 +37,16 @@ module Bots
     private
 
     def next_question
-      MAX_PROMPTS.times do
-        return if @winner || @turn > @first_turn + 1
-
+      until over?
         prompt = Duel::MessageParser.prompt(@messages.last)
         automatic = AUTOMATIC.answer(prompt)
         return prompt.merge(hint: Duel::MessageParser.select_hint(@messages, prompt)) unless automatic
 
         respond(automatic)
       end
-      nil
     end
+
+    def over? = @winner || @turn > @first_turn + 1 || @answers >= MAX_ANSWERS
 
     def planned(opening, prompt)
       while (move = opening.first)
@@ -83,6 +83,7 @@ module Bots
     end
 
     def respond(bytes)
+      @answers += 1
       @engine.respond(bytes)
       messages = @engine.advance
       return false if messages.first&.type == Duel::MessageParser::RETRY

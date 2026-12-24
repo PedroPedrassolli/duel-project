@@ -445,9 +445,9 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert_operator chumley.skill, :<, 3
   end
 
-  it "o personagem de um grupo que ensaia o turno joga com o computador que ensaia" do
+  it "o personagem que ensaia o turno joga com o computador que ensaia" do
     character = Characters::Roster.find("chumley")
-    Characters::Roster.stubs(:find).with("chumley").returns(character.with(group: character.group.with(rehearses: true)))
+    Characters::Roster.stubs(:find).with("chumley").returns(character.with(rehearses: true))
     Bots::Planner.any_instance.expects(:choose).at_least_once.returns({ command: "end" })
 
     match = bot_match

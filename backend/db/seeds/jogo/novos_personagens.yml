@@ -3,6 +3,7 @@
 # Decks montados à mão com as cartas que cada um usa no anime; o formato é o do personagens.yml.
 # grupos: era é a trilha; ensaia diz se o computador ensaia o turno antes de jogar (ADR 0027).
 # premio: DP de cada vitória contra o personagem.
+# computador e ensaia, num personagem, valem no lugar dos do grupo dele.
 grupos:
   - { id: satelite, nome: "Satélite e Neo Domino", curto: "Satélite", computador: 2, era: "5ds", ensaia: true }
   - { id: marcados, nome: "Os marcados pelo dragão", curto: "Marcados", computador: 3, era: "5ds", ensaia: true }
@@ -17,6 +18,7 @@ personagens:
     descricao: "Segurança do Setor. Guardiões que prendem os seus monstros."
     carta_simbolo: "Goyo Guardian"
     premio: 700
+    computador: 1
     deck:
       nome: "Setor de Segurança"
       nivel: 4
@@ -55,6 +57,8 @@ personagens:
     descricao: "Fadas que gastam os seus ataques sem perder a calma."
     carta_simbolo: "Ancient Fairy Dragon"
     premio: 800
+    computador: 1
+    ensaia: false
     deck:
       nome: "Mundo dos Espíritos"
       nivel: 4
@@ -805,6 +809,7 @@ personagens:
     descricao: "Samurais pesados e nenhuma magia no deck."
     carta_simbolo: "Superheavy Samurai Warlord Susanowo"
     premio: 1000
+    computador: 1
     deck:
       nome: "Samurai Superpesado"
       nivel: 5

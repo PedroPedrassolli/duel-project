@@ -7,9 +7,7 @@ module Characters
     Deck = Data.define(:name, :level, :source, :swaps, :main, :extra) do
       def card_names = (main.keys + extra.keys).uniq
     end
-    Character = Data.define(:id, :position, :name, :group, :description, :signature, :prize, :upcoming, :deck) do
-      def skill = group.skill
-      def rehearses = group.rehearses
+    Character = Data.define(:id, :position, :name, :group, :description, :signature, :prize, :upcoming, :deck, :skill, :rehearses) do
       def era = group.era
       def victory_bonus = prize || (position * (FIRST_MULTIPLIER + position - 1))
     end
@@ -48,7 +46,8 @@ module Characters
 
     def character(data, group, position)
       Character.new(id: data["id"], position:, name: data["nome"], group:, description: data["descricao"], signature: data["carta_simbolo"],
-                    prize: data["premio"], upcoming: group.era != Card::ERAS.first, deck: deck(data["deck"]))
+                    prize: data["premio"], upcoming: group.era != Card::ERAS.first, deck: deck(data["deck"]),
+                    skill: data.fetch("computador", group.skill), rehearses: data.fetch("ensaia", group.rehearses))
     end
 
     def deck(data)

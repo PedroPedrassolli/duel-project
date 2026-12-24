@@ -7,6 +7,7 @@ RUN apt-get update -qq \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY bin/build-engine bin/
+COPY ext/engine ext/engine
 COPY vendor/engine/ygopro-core vendor/engine/ygopro-core
 RUN bin/build-engine
 

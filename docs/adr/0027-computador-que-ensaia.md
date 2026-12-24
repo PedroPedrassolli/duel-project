@@ -31,7 +31,8 @@ daria milhares de linhas, que quebrariam a cada carta nova.
 ## Medições (22/12/2026)
 
 - Os mesmos 180 duelos: 93 vitórias (52%), nenhum travou e nenhum erro da engine.
-- Uns 11 s de processador por duelo inteiro.
+- Uns 11 s de processador por duelo inteiro. Em 24/12 (GXP-365), voltar a mesa em vez de refazer o duelo
+  a cada ensaio deixou o processador seis vezes menor, com as mesmas jogadas.
 - Outro pedido atendido ao mesmo tempo que um ensaio quase não espera: a mediana ficou em 2,3 ms e o
   p95 passou de 2,5 para 2,9 ms, porque cada chamada da engine é curta.
 

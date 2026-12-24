@@ -150,7 +150,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   scripts do pool (`bin/prune-scripts`) e o cache do Bootsnap pronto; o jemalloc entra pelo
   `LD_PRELOAD`. O Ruby acompanha o `.ruby-version` (a CI confere). O `bin/build-engine`
   compila a engine (g++, ninja e meson 1.12 ou mais novo) no `bin/setup`, na CI e no
-  container.
+  container, e liga com ela o `ext/engine/arena.cpp`, que deixa o ensaio do computador voltar a
+  mesa atrás (ADR 0001, item 15).
 
 ## Planos gratuitos (não estourar é obrigatório)
 

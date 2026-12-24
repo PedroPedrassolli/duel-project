@@ -1,15 +1,22 @@
 # Nome e texto em português das fichas que as cartas do pool colocam na mesa (ADR 0014).
 # A chave é o código da ficha na engine. O nome é o que aparece no texto em português da carta que cria a ficha.
 # Escrito à mão. O teste dos dados avisa quando uma ficha nova aparece e ainda não está aqui.
+# Sem `imagem` nem `arte`, a ficha mostra a do YGOPRODeck, pelo código dela (GXP-359).
+# `imagem`: o arquivo da Yugipedia, ou o código de outra ficha com a mesma carta em HD. Vale também
+#   para as cópias da ficha com outro desenho, que apontam para ela na engine.
+# `arte`: só o desenho, do Master Duel; o imagens.yml monta a carta com o nome e o texto daqui
+#   (`.github/scripts/ficha.sh`). A Ficha de Wyvern não tem desenho em cores e usa o da Guivre.
 34479659:
   nome: "Ficha de Jacaré"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Jacaré Negro\"."
+  arte: "AlligatorToken-MADU-EN-VG-artwork.png"
 44052075:
   nome: "Ficha de Mecanismo Antigo"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Catapulta do Mecanismo Antigo\"."
 53770667:
   nome: "Ficha de Reencarnação do Armamento"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Reencarnação do Armamento\"."
+  arte: "ArmamentReincarnationToken-MADU-EN-VG-artwork.png"
 22493812:
   nome: "Ficha de Formiga Soldado"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Multiplicação de Formigas\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
@@ -19,12 +26,14 @@
 31600514:
   nome: "Ficha de Louva-a-deus Bebê"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Louva-a-deus Predador\"."
+  arte: "BabyMantisToken-MADU-EN-VG-artwork.png"
 10389143:
   nome: "Ficha de Águia de Batalha"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Número 42: Tomahawk das Galáxias\". É destruída na Fase Final do turno em que foi invocada."
 67284108:
   nome: "Ficha de Ovelha Negra"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Fantasma Expiatório\"."
+  imagem: 67284108
 9925983:
   nome: "Ficha Asanegra - Crista Negra"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Vingança da Asa Negra\"."
@@ -55,6 +64,7 @@
 52768391:
   nome: "Ficha de Senhor das Trevas"
   texto: "Invocada por Invocação-Especial pelo efeito de \"O Criador Sombrio\"."
+  arte: "LordofDarknessToken-MADU-EN-VG-artwork.png"
 8198621:
   nome: "Ficha de Alma Negra"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Dragão Draconecro Alma-Infernal\"."
@@ -67,6 +77,7 @@
 53855410:
   nome: "Ficha de Doppel"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Guerreiro Doppel\"."
+  imagem: 53855410
 28355719:
   nome: "Ficha de Homem-Duplicado"
   texto: "Invocada por Invocação-Especial pelo efeito de \"HERÓI do Destino - Homem-Duplicado\"."
@@ -76,6 +87,7 @@
 64583601:
   nome: "Ficha de Dragão"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Dragão dos Desejos\"."
+  arte: "DragonToken-MADU-EN-VG-artwork.png"
 40844553:
   nome: "Ficha Einherjar"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Valquíria do Ascendente Nórdico\"."
@@ -88,12 +100,14 @@
 64382840:
   nome: "Ficha de Eva"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Reticulante Zeta\"."
+  imagem: 64382840
 75524093:
   nome: "Ficha do Mal"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Garra Maligna\"."
 23116809:
   nome: "Ficha de Bola de Fogo"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Goka, o Piro da Malícia\"."
+  imagem: "FireballToken-DULI-EN-VG.png"
 15341822:
   nome: "Ficha de Felpa"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Dente-de-leão\". Não pode ser oferecida como Tributo para uma Invocação-Tributo no turno em que foi invocada."
@@ -115,6 +129,7 @@
 11050416:
   nome: "Ficha Hipo"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Hipo Carnaval\". Não pode ser oferecida como Tributo. Enquanto houver uma Ficha Hipo numa Zona de Monstros, você não pode invocar monstros do Deck Adicional por Invocação-Especial."
+  imagem: 11050416
 82994510:
   nome: "Ficha de Cavalinha"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Cavalinha\". Quando é destruída em batalha com um monstro Planta, quem a controla envia 1 carta da mão para o Cemitério."
@@ -124,6 +139,7 @@
 88477150:
   nome: "Ficha de Pilar de Gelo"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Pilares Gêmeos de Gelo\"."
+  arte: "IcePillarToken-MADU-EN-VG-artwork.png"
 34822851:
   nome: "Ficha Infernoide"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Expansão do Vácuo\"."
@@ -139,6 +155,7 @@
 17228909:
   nome: "Ficha de Jurraovo"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Mundo Perdido\"."
+  imagem: "JurraeggToken-DULI-EN-VG.png"
 39972130:
   nome: "Ficha de Guaxinim Kagemusha"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Número 64: Ronin Guaxinim Sandayu\". Quando é invocada, o ATK dela passa a ser igual ao ATK atual do monstro com o maior ATK no campo (à sua escolha, em caso de empate)."
@@ -163,6 +180,7 @@
 42427231:
   nome: "Ficha de Máquina"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Division\"."
+  arte: "MachineToken-MADU-EN-VG-artwork.png"
 74983882:
   nome: "Ficha de Milho"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Milho Doce\"."
@@ -172,9 +190,11 @@
 32446631:
   nome: "Ficha de Manipulador"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Número C43: Alto Manipulador do Caos\". Quando é invocada, o ATK e a DEF dela passam a ser iguais à metade dos PV atuais do oponente."
+  arte: "ManipulatorToken-MADU-EN-VG-artwork.png"
 31533705:
   nome: "Ficha de Besta Fantasma Mecha"
   texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
+  imagem: "MechaPhantomBeastToken-DULI-EN-VG.png"
 22110648:
   nome: "Ficha de Besta Fantasma Mecha"
   texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
@@ -283,6 +303,7 @@
 69550260:
   nome: "Ficha de Velocidaroide"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Ovo de Aranha\"."
+  arte: "SpeedroidToken-MADU-EN-VG-artwork.png"
 56051649:
   nome: "Ficha de Aranha"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Ovo de Aranha\"."
@@ -301,6 +322,7 @@
 19280590:
   nome: "Ficha de Asa de Tellus"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Tellus, o Anjo Menor\"."
+  arte: "TellusWingToken-MADU-EN-VG-artwork.png"
 14089429:
   nome: "Ficha de Opção Trovejante"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Trovão Azul T-45\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
@@ -337,6 +359,7 @@
 18905770:
   nome: "Ficha de Wyvern"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Guivre\"."
+  arte: "https://images.ygoprodeck.com/images/cards_cropped/18905769.jpg"
 10000050:
   nome: "Dragão Lendário Timaeus"
   texto: "Um dos três Dragões Lendários."

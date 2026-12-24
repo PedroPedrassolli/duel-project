@@ -25,4 +25,17 @@ describe Duel::CardSummary do
     _(Duel::CardSummary.call(511000005)).wont_include :image
     _(Duel::CardSummary.call(1)).must_be_nil
   end
+
+  it "dá à cópia da ficha com outro desenho o nome em português da ficha, e a própria imagem" do
+    _(Duel::CardSummary.call(73915053).values_at(:name_pt, :image)).must_equal [ "Ficha de Ovelha", 73915053 ]
+  end
+
+  it "mostra na ficha pequena ou sem imagem a carta escolhida no fichas.yml, e nas cópias dela também" do
+    sheep = [ 67284108, 67284109, 67284110, 67284111 ].map { |code| Duel::CardSummary.call(code)[:image] }
+    mecha = [ 31533705, 22110648, 904186 ].map { |code| Duel::CardSummary.call(code)[:image] }
+
+    _(sheep.uniq).must_equal [ 67284108 ]
+    _(mecha.uniq).must_equal [ GameData::Pictures.code("MechaPhantomBeastToken-DULI-EN-VG.png") ]
+    _(Duel::CardSummary.call(42427231)[:image]).must_equal GameData::Pictures.code("MachineToken-MADU-EN-VG-artwork.png")
+  end
 end

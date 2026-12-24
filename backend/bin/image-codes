@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 require_relative "../lib/game_data/pool"
 require_relative "../lib/game_data/auxiliary"
+require_relative "../lib/game_data/tokens"
 
 backend = File.expand_path("..", __dir__)
 seeds = File.join(backend, "db/seeds/jogo")
@@ -11,7 +12,13 @@ if ARGV.first == "--novas"
   exit
 end
 
+if ARGV.first == "--montar"
+  puts GameData::Tokens.drawings(seeds).map { |drawing| drawing.join("\t") }
+  exit
+end
+
 engine = File.join(backend, "vendor/engine")
 auxiliary = GameData::Auxiliary.codes(scripts: File.join(engine, "CardScripts"), database: File.join(engine, "BabelCDB/cards.cdb"),
                                       pool: GameData::Pool.codes(seeds))
-lines.call(GameData::Pool.pictures(seeds) + auxiliary.map { |code| [ code, GameData::Pictures.url(code) ] })
+auxiliary -= GameData::Tokens.redrawn(seeds)
+lines.call(GameData::Pool.pictures(seeds) + GameData::Tokens.pictures(seeds) + auxiliary.map { |code| [ code, GameData::Pictures.url(code) ] })

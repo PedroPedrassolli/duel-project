@@ -33,11 +33,17 @@ module Duel
 
       card_type = CARD_TYPES.find { |bit, _| card.type.anybits?(bit) }&.last
       details = card_type == "Monster" ? monster(card) : { property: property(card.type) }
-      { code:, name:, card_type:, **details, text:, **portuguese(code), image: (code if code <= LAST_OFFICIAL) }.compact
+      { code:, name:, card_type:, **details, text:, **portuguese(code, original(card)), image: image(code, original(card)) }.compact
     end
 
-    def portuguese(code)
-      token = Portuguese.token(code)
+    def original(card) = (card.alias_code if card.type.anybits?(TOKEN))
+
+    def image(code, original)
+      GameData::Pictures.code(GameData::Tokens.image_source(Portuguese.tokens, code, original)) if code <= LAST_OFFICIAL
+    end
+
+    def portuguese(code, original)
+      token = Portuguese.token(code) || Portuguese.token(original)
       token ? { name_pt: token["nome"], text_pt: token["texto"], text_pt_unofficial: true } : {}
     end
 

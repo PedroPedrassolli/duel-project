@@ -68,6 +68,7 @@
 }
 
 .shelf-name {
+  text-wrap: balance;
   font-weight: 600;
   overflow-wrap: anywhere;
 }

@@ -79,7 +79,9 @@ function Collection() {
     return <SignInFirst title="Coleção" reason="para ver a sua coleção" />;
   }
 
-  if (user && collection.isPending) return <CollectionLoading />;
+  if (user && (collection.isPending || (pack !== "" && catalog.isPending))) {
+    return <CollectionLoading />;
+  }
 
   const meta = collection.data?.meta;
   const packOpen = catalog.data?.packs.find((item) => String(item.id) === pack);

@@ -69,6 +69,28 @@ test("com 125 pacotes, o filtro e a coleção separam os pacotes por época", as
   await expectAccessible(page);
 });
 
+test("escolher um pacote no filtro tira a época, que o pacote já define (GXP-362)", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, ERA_DATA);
+  await page.goto("/colecao");
+  const eras = page.getByRole("group", { name: "Época" });
+  await eras.getByRole("button", { name: "Arc-V" }).click();
+  await expect(page).toHaveURL(/epoca=arcv/);
+
+  await page.getByRole("button", { name: "Filtros", exact: true }).click();
+  await page.getByLabel("Pacote").selectOption("Armadilhas da Cidade 2");
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/colecao?pacote=2");
+  await expect(eras).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Armadilhas da Cidade 2" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await expect(eras).toBeVisible();
+  await expect(page).toHaveURL("/colecao");
+});
+
 test("os textos chegam por época: os do começo antes do toque, os da época nova no toque", async ({
   page,
 }) => {

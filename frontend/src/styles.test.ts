@@ -39,14 +39,14 @@ test("as folhas de estilo não repetem o mesmo seletor em duas regras, nem de um
 
 test("a folha da mesa só é importada pelas telas do duelo e do replay", () => {
   const importers = [
-    "./duel/DuelPage.tsx",
+    "./duel/DuelTable.tsx",
     "./duel/ReplayPage.tsx",
     "./main.tsx",
     "./App.tsx",
   ].filter((file) =>
     readFileSync(new URL(file, import.meta.url), "utf8").includes('import "./duel.css";'),
   );
-  assert.deepEqual(importers, ["./duel/DuelPage.tsx", "./duel/ReplayPage.tsx"]);
+  assert.deepEqual(importers, ["./duel/DuelTable.tsx", "./duel/ReplayPage.tsx"]);
 });
 
 test("a folha dos decks só é importada pela lista de decks e pelo Deck Edit", () => {

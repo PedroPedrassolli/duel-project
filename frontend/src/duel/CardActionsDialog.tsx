@@ -25,6 +25,7 @@ export function CardActionsDialog(
           <header className="duel-dialog-header">
             <h2 id="card-actions-title">{name}</h2>
           </header>
+          {props.tip && <p className="lesson-tip">{props.tip}</p>}
           <div className="card-actions-body">
             <CardImage card={data} size="m" width={134} height={196} />
             <p className="actions">

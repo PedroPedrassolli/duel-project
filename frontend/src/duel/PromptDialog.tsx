@@ -76,6 +76,7 @@ export function PromptDialog(
           Ver a mesa
         </button>
       </header>
+      {props.tip && <p className="lesson-tip">{props.tip}</p>}
       {props.chain.length > 0 && (
         <ChainStack
           chain={props.chain}

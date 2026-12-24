@@ -42,6 +42,16 @@ export function PlayPage() {
         </li>
         <li>
           <PlayDoor
+            kicker="Lições na mesa"
+            title="Aprender"
+            text="Do primeiro ataque à Invocação-Pêndulo, uma lição curta para cada mecânica."
+            to="/aprender"
+            action="Ver as lições"
+            art={46986414}
+          />
+        </li>
+        <li>
+          <PlayDoor
             kicker="Com os amigos"
             title="Salas"
             text="Crie uma sala e mande o código, ou entre numa sala aberta. Para uma melhor de 3, é só jogar a revanche."

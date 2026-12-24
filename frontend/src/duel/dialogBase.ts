@@ -8,6 +8,7 @@ export type DialogBase = {
   language: Language;
   pending: boolean;
   error?: string;
+  tip?: string;
   onAnswer: Answer;
   onCard: (code: number) => void;
 };

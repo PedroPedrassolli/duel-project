@@ -89,12 +89,12 @@ export const packsQuery = queryOptions({
   staleTime: HOUR,
 });
 
-export function useCatalog({ prefetchDetails = true } = {}) {
+export function useCatalog({ prefetchDetails = true, enabled = true } = {}) {
   const client = useQueryClient();
   useEffect(() => {
-    void restoreCatalog(client);
-  }, [client]);
-  const catalog = useQuery(catalogQuery);
+    if (enabled) void restoreCatalog(client);
+  }, [client, enabled]);
+  const catalog = useQuery({ ...catalogQuery, enabled });
   const ready = prefetchDetails && catalog.isSuccess;
   const firstEra = catalog.data?.firstEra;
   useEffect(() => {

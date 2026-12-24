@@ -30,8 +30,13 @@ export type TurnBarState = {
 
 type Options = { title?: string; offline: boolean; playback: boolean };
 
-export function turnBar(state: MatchState, names: string[], options: Options): TurnBarState {
-  const bar = barFor(state, names, options);
+export function turnBar(
+  state: MatchState,
+  names: string[],
+  options: Options,
+  wanted?: string,
+): TurnBarState {
+  const bar = wantedFirst(barFor(state, names, options), wanted);
   if (!options.offline || state.status === "finished") return bar;
   return {
     ...bar,
@@ -100,4 +105,11 @@ function guidance(prompt: Prompt) {
   return commands(prompt).length > 0
     ? "Toque numa carta que brilha para jogar."
     : "Nenhuma carta pode ser jogada agora.";
+}
+
+function wantedFirst(bar: TurnBarState, wanted?: string): TurnBarState {
+  const found = bar.more.find((item) => item.command === wanted);
+  if (!found || bar.main.kind !== "phase") return bar;
+  const more = [bar.main.command, ...bar.more.filter((item) => item !== found)];
+  return { ...bar, main: { kind: "phase", command: found }, more };
 }

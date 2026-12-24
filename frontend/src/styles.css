@@ -4423,8 +4423,12 @@ button.picker-close {
     display: grid;
   }
 
-  @media (width >= 56rem) {
-    grid-template-columns: 1.45fr 1fr 1fr;
+  @media (width >= 48rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (width >= 72rem) {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
   }
 }
 

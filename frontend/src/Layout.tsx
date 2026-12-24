@@ -31,7 +31,7 @@ export function Layout() {
   const { pathname } = useLocation();
   const matches = useMatches();
   const [firstPath] = useState(pathname);
-  const inDuel = /^\/duelo\/\d+$/.test(pathname);
+  const inDuel = /^\/(duelo\/\d+|aprender\/[\w-]+)$/.test(pathname);
   const topbar = useHeaderHeight();
   if (pathname !== firstPath) markNavigation();
   const [waitedForSession, setWaitedForSession] = useState(false);

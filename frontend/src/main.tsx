@@ -71,6 +71,12 @@ const RoomsPage = lazy(() =>
 );
 const RoomPage = lazy(() => import("./rooms/RoomPage.tsx").then((m) => ({ default: m.RoomPage })));
 const DuelPage = lazy(() => import("./duel/DuelPage.tsx").then((m) => ({ default: m.DuelPage })));
+const LessonsPage = lazy(() =>
+  import("./lessons/LessonsPage.tsx").then((m) => ({ default: m.LessonsPage })),
+);
+const LessonPage = lazy(() =>
+  import("./lessons/LessonPage.tsx").then((m) => ({ default: m.LessonPage })),
+);
 const ReplayPage = lazy(() =>
   import("./duel/ReplayPage.tsx").then((m) => ({ default: m.ReplayPage })),
 );
@@ -133,6 +139,8 @@ const router = createBrowserRouter(
       <Route index element={<App />} />
       <Route path="cartas" handle={{ title: "Cartas" }} element={<Catalog />} />
       <Route path="jogar" handle={{ title: "Jogar" }} element={<PlayPage />} />
+      <Route path="aprender" handle={{ title: "Aprender" }} element={<LessonsPage />} />
+      <Route path="aprender/:id" handle={{ title: "Lição" }} element={<LessonPage />} />
       <Route path="colecao" handle={{ title: "Coleção" }} element={<CollectionPage />} />
       <Route path="loja" handle={{ title: "Loja" }} element={<ShopPage />} />
       <Route

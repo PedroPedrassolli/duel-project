@@ -11,11 +11,12 @@ module Matches
     UNSEEN_EVENTS = %w[chain_solving note].freeze
     KEPT_NOTES = %w[control note].freeze
 
-    def initialize(match, cache: Duel::Session::CACHE)
+    def initialize(match, cache: Duel::Session::CACHE, board: nil, opponent: nil)
       @match = match
       decks = match.players.map { |player| player.deck.deep_symbolize_keys }
       @session = Duel::Session.new(id: "match-#{match.id}", seed: match.seed, decks:, cache:,
-                                   responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw, pendulum: match.pendulum)
+                                   responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw, pendulum: match.pendulum, board:)
+      @opponent = opponent
     end
 
     class NotYourTurn < StandardError; end
@@ -29,6 +30,10 @@ module Matches
       spend_turn_time(team)
       settle(answer(team, Duel::ResponseEncoder.encode(@match.prompt["type"], choice)))
     end
+
+    def open_lesson = play(@session.start)
+
+    def follow_lesson(team, choice) = play(answer(team, Duel::ResponseEncoder.encode(@match.prompt["type"], choice)))
 
     def expired?(now = Time.current)
       @match.dueling? && ((@match.deadline_at && now > @match.deadline_at) || (@match.ends_at && now > @match.ends_at))
@@ -84,6 +89,16 @@ module Matches
     def catalog = @catalog ||= Catalog::Snapshot.current(upcoming: @match.new_eras?)
 
     def settle(messages)
+      play(messages)
+      start_clock if @match.dueling?
+      @match.save!
+      return if @match.dueling?
+
+      reward
+      reopen_room
+    end
+
+    def play(messages)
       frames = Frames.new if @match.bot
       @bot_moved = false
       @bot_answers = 0
@@ -95,12 +110,6 @@ module Matches
         break unless messages
       end
       @match.frames = frames.list if frames
-      start_clock if @match.dueling?
-      @match.save!
-      return if @match.dueling?
-
-      reward
-      reopen_room
     end
 
     def start_clock
@@ -353,6 +362,8 @@ module Matches
     end
 
     def bot(team)
+      return @opponent if @opponent
+
       @bots ||= {}
       @bots[team] ||= begin
         player = @match.players.find { |item| item.team == team }

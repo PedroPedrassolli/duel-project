@@ -10,6 +10,7 @@ export function TurnActions(props: {
   pending: boolean;
   error?: string;
   title?: string;
+  phase?: string;
   onAnswer: (response: Record<string, unknown>) => void;
   onAllCommands: () => void;
   onRespond: () => void;
@@ -35,7 +36,7 @@ export function TurnActions(props: {
           <BusyButton
             key={item.command}
             type="button"
-            className={item.command === "end" ? "secondary" : "cta"}
+            className={phaseClass(item.command, props.phase)}
             busy={props.pending && tapped === item.command}
             disabled={props.pending}
             onClick={() => {
@@ -89,4 +90,9 @@ export function TurnActions(props: {
 
 function NormalSummonNote({ text }: { text?: string }) {
   return text ? <p className="turn-note">{text}</p> : null;
+}
+
+function phaseClass(command: string, wanted?: string): string {
+  const main = wanted ? command === wanted : command !== "end";
+  return main ? "cta" : "secondary";
 }

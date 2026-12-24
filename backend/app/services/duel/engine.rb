@@ -3,6 +3,7 @@ module Duel
     class Error < StandardError; end
     MODE_MR1 = 853_760
     PENDULUM_CORNERS = 0x800
+    ATTACK_FIRST_TURN = 0x02
     STATUS_END = 0
     STATUS_CONTINUE = 2
     LOCATION_DECK = 0x01
@@ -61,12 +62,14 @@ module Duel
 
     attr_reader :status, :errors, :deck_reversed
 
-    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false)
+    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false, board: nil)
       raise ArgumentError, "são 2 decks (1x1) ou 4 (Tag), não #{decks.size}" unless [ 2, 4 ].include?(decks.size)
 
       @seed = seed
       @decks = decks
       @flags = pendulum ? MODE_MR1 | PENDULUM_CORNERS : MODE_MR1
+      @flags |= ATTACK_FIRST_TURN if board
+      @board = board
       @starting_lp = starting_lp
       @destiny_draw = destiny_draw
       @errors = []
@@ -149,9 +152,9 @@ module Duel
       Native::DuelOptions.new.tap do |options|
         @seed.each_with_index { |value, index| options[:seed][index] = value }
         options[:flags] = @flags
-        %i[team1 team2].each do |team|
-          options[team][:starting_lp] = @starting_lp
-          options[team][:starting_draw_count] = 5
+        %i[team1 team2].each_with_index do |team, index|
+          options[team][:starting_lp] = @board ? @board[:lp][index] : @starting_lp
+          options[team][:starting_draw_count] = @board ? 0 : 5
           options[team][:draw_count_per_turn] = 1
         end
         options[:card_reader] = CARD_READER
@@ -188,21 +191,22 @@ module Duel
         deck.fetch(:main).each { |code| new_card(team, duelist, code, LOCATION_DECK) }
         deck.fetch(:extra, []).each { |code| new_card(team, duelist, code, LOCATION_EXTRA) }
       end
+      @board&.fetch(:cards)&.each { |card| new_card(card[:team], 0, card[:code], card[:location], **card.slice(:sequence, :position)) }
     end
 
     def duelist_index(team, position)
       team.zero? ? position : (position + 1) % (@decks.size / 2)
     end
 
-    def new_card(team, duelist, code, location)
+    def new_card(team, duelist, code, location, sequence: 0, position: POS_FACEDOWN_DEFENSE)
       info = Native::NewCardInfo.new
       info[:team] = team
       info[:duelist] = duelist
       info[:code] = code
       info[:con] = team
       info[:loc] = location
-      info[:seq] = 0
-      info[:pos] = POS_FACEDOWN_DEFENSE
+      info[:seq] = sequence
+      info[:pos] = position
       Native.new_card(@handle, info)
     end
 

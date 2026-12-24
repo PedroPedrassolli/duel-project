@@ -1,0 +1,387 @@
+licoes:
+  - id: invocar-e-atacar
+    trilha: basico
+    nome: "Invocar e atacar"
+    resumo: "Invocação-Normal, Fase de Batalha e ataque direto."
+    pv: [ 8000, 2000 ]
+    mesa:
+      voce: { deck: [ "Gene-Warped Warwolf" ] }
+    passos:
+      - fala: "Você comprou uma carta. O objetivo é zerar os Pontos de Vida (PV) do oponente. Toque no Lobo na sua mão e escolha Invocar."
+        jogada: { invocar: "Gene-Warped Warwolf" }
+      - fala: "É uma Invocação-Normal por turno. O ATK dele é 2000, e atacar só vale na Fase de Batalha: vá para ela."
+        jogada: { fase: batalha }
+      - fala: "O campo do oponente está vazio. O ataque vai direto nos PV dele, com o ATK inteiro."
+        jogada: { atacar: "Gene-Warped Warwolf" }
+        sozinho: true
+    fim: "2000 de ATK contra 2000 PV: o duelo acaba quando os PV chegam a zero."
+
+  - id: ataque-e-defesa
+    trilha: basico
+    nome: "Ataque e defesa"
+    resumo: "A conta do dano, baixar um monstro e deixar o oponente bater."
+    pv: [ 8000, 600 ]
+    mesa:
+      voce: { monstros: [ "Luster Dragon" ], deck: [ "Mystical Elf" ] }
+      oponente: { monstros: [ "Celtic Guardian" ], deck: [ "Vorse Raider" ] }
+    passos:
+      - fala: "Entre dois monstros em ataque, o menor ATK perde, e o dono dele leva a diferença. Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Seu Dragão tem 1900, o Guardião tem 1400. Ataque com o Dragão do Brilho."
+        jogada: { atacar: "Luster Dragon" }
+      - fala: "Escolha o alvo: o Guardião Celta."
+        jogada: { escolher: [ "Celtic Guardian" ] }
+      - fala: "1900 menos 1400: 500 de dano. Você ainda não usou a Invocação-Normal, então vá para a Fase Principal 2."
+        jogada: { fase: principal2 }
+      - fala: "A Elfa Mística tem só 800 de ATK, mas 2000 de DEF. Toque nela e escolha Baixar: ela entra virada, em defesa."
+        jogada: { baixar_monstro: "Mystical Elf" }
+      - fala: "Encerre o turno. O oponente não sabe qual é a carta virada."
+        jogada: { fase: fim }
+    oponente:
+      - { invocar: "Vorse Raider" }
+      - { fase: batalha }
+      - { atacar: "Vorse Raider" }
+      - { escolher: [ "Mystical Elf" ] }
+    fim: "Ele atacou com 1900 uma DEF de 2000 e levou os 100 de diferença. Defender também vence duelo."
+
+  - id: magias-e-armadilhas
+    trilha: basico
+    nome: "Magias e armadilhas"
+    resumo: "A magia vale na hora; a armadilha espera o turno do oponente."
+    pv: [ 8000, 3600 ]
+    mesa:
+      voce: { monstros: [ "La Jinn the Mystical Genie of the Lamp" ], mao: [ "Fissure" ], deck: [ "Mirror Force", "Mystical Elf" ] }
+      oponente: { monstros: [ "Summoned Skull" ], mao: [ "Vorse Raider" ] }
+    passos:
+      - fala: "A Caveira tem 2500 de ATK, mais que o seu Gênio. A carta verde é uma Magia: toque na Fissura e escolha Ativar."
+        jogada: { ativar: "Fissure" }
+      - fala: "Caminho livre. Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Ataque direto com La Jinn."
+        jogada: { atacar: "La Jinn the Mystical Genie of the Lamp" }
+      - fala: "Depois da batalha vem a Fase Principal 2, boa hora para preparar a defesa."
+        jogada: { fase: principal2 }
+      - fala: "A carta roxa é uma Armadilha: ela não vale no turno em que entra. Escolha Baixar na Força do Espelho."
+        jogada: { baixar: "Mirror Force" }
+      - fala: "Encerre o turno. A armadilha fica pronta no turno dele."
+        jogada: { fase: fim }
+      - fala: "Ele atacou, e a sua armadilha pode responder. Ative a Força do Espelho."
+        jogada: { ativar: "Mirror Force" }
+      - fala: "Campo vazio de novo. Termine o duelo: primeiro, a batalha."
+        jogada: { fase: batalha }
+      - fala: "Falta só o ataque."
+        jogada: { atacar: "La Jinn the Mystical Genie of the Lamp" }
+        sozinho: true
+    oponente:
+      - { invocar: "Vorse Raider" }
+      - { fase: batalha }
+      - { atacar: "Vorse Raider" }
+      - { escolher: [ "La Jinn the Mystical Genie of the Lamp" ] }
+    fim: "Magia abre caminho no seu turno; armadilha protege no turno dele."
+
+  - id: tributo
+    trilha: basico
+    nome: "Invocação-Tributo"
+    resumo: "Monstro de Nível 5 ou mais pede tributo."
+    pv: [ 8000, 600 ]
+    mesa:
+      voce: { monstros: [ "Celtic Guardian" ], deck: [ "Summoned Skull" ] }
+      oponente: { monstros: [ "Luster Dragon" ] }
+    passos:
+      - fala: "Conte as estrelas: Nível 5 ou 6 pede 1 tributo, 7 ou mais pede 2. A Caveira Invocada é Nível 6. Escolha Invocar."
+        jogada: { invocar: "Summoned Skull" }
+      - fala: "O tributo sai do seu campo e vai para o Cemitério. Escolha o Guardião Celta."
+        jogada: { escolher: [ "Celtic Guardian" ] }
+      - fala: "Trocou 1400 de ATK por 2500. Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Agora o Dragão dele é o menor. Ataque com a Caveira."
+        jogada: { atacar: "Summoned Skull" }
+        sozinho: true
+      - fala: "Escolha o alvo: o Dragão do Brilho."
+        jogada: { escolher: [ "Luster Dragon" ] }
+    fim: "A Invocação-Tributo conta como a Invocação-Normal do turno: escolha bem o monstro."
+
+  - id: corrente
+    trilha: basico
+    nome: "Corrente"
+    resumo: "Responder a uma carta com outra, e resolver de trás para a frente."
+    pv: [ 8000, 1900 ]
+    mesa:
+      voce: { monstros: [ "Vorse Raider" ], magias: [ "Seven Tools of the Bandit" ], deck: [ "Fissure" ] }
+      oponente: { magias: [ "Sakuretsu Armor" ] }
+    passos:
+      - fala: "O oponente tem uma carta virada. Você também: ela pode responder à dele. Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Ataque direto com o Ginete Vorse e veja o que ele faz."
+        jogada: { atacar: "Vorse Raider" }
+      - fala: "Ele ativou a Armadura Sakuretsu, que destrói o seu monstro. Responda com as Sete Ferramentas do Bandido: isso forma uma Corrente."
+        jogada: { ativar: "Seven Tools of the Bandit" }
+    oponente:
+      - { ativar: "Sakuretsu Armor" }
+      - { escolher: [ "Vorse Raider" ] }
+    fim: "A Corrente resolve de trás para a frente: a sua carta negou a dele antes de ela funcionar."
+
+  - id: fusao
+    trilha: gx
+    nome: "Invocação-Fusão"
+    resumo: "Polimerização, as matérias e um monstro do Deck Adicional."
+    pv: [ 8000, 2100 ]
+    mesa:
+      voce: { mao: [ "Elemental HERO Avian", "Elemental HERO Burstinatrix" ], deck: [ "Polymerization" ], extra: [ "Elemental HERO Flame Wingman" ] }
+      oponente: { monstros: [ "La Jinn the Mystical Genie of the Lamp" ] }
+    passos:
+      - fala: "O Homem-Alado das Chamas espera no Deck Adicional. Ele nasce de Aviário e Burstinatrix, que estão na sua mão. Ative a Polimerização."
+        jogada: { ativar: "Polymerization" }
+      - fala: "Escolha quem vai nascer da Fusão."
+        jogada: { escolher: [ "Elemental HERO Flame Wingman" ] }
+      - fala: "Agora as matérias. Elas podem vir da mão ou do campo, e vão para o Cemitério."
+        jogada: { escolher: [ "Elemental HERO Avian" ] }
+      - fala: "Falta a segunda matéria."
+        jogada: { escolher: [ "Elemental HERO Burstinatrix" ] }
+      - fala: "Escolha a posição: ataque."
+        jogada: { posicao: ataque }
+      - fala: "2100 de ATK sem gastar a Invocação-Normal. Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Quando ele destrói um monstro, o oponente leva também o ATK desse monstro. Ataque La Jinn."
+        jogada: { atacar: "Elemental HERO Flame Wingman" }
+        sozinho: true
+      - fala: "Escolha La Jinn como alvo."
+        jogada: { escolher: [ "La Jinn the Mystical Genie of the Lamp" ] }
+    fim: "300 da batalha e mais 1800 do efeito. Fusão troca várias cartas por uma bem mais forte."
+
+  - id: ritual
+    trilha: gx
+    nome: "Invocação-Ritual"
+    resumo: "A magia certa, o monstro na mão e tributos que somam o Nível."
+    pv: [ 8000, 500 ]
+    mesa:
+      voce: { mao: [ "Black Luster Soldier", "Luster Dragon" ], monstros: [ "Celtic Guardian" ], deck: [ "Black Luster Ritual" ] }
+      oponente: { monstros: [ "Summoned Skull" ] }
+    passos:
+      - fala: "O monstro de Ritual fica na mão, não no Deck Adicional, e pede a magia dele. Ative o Ritual do Lustro Negro."
+        jogada: { ativar: "Black Luster Ritual" }
+      - fala: "Escolha o Soldado do Lustro Negro, de Nível 8."
+        jogada: { escolher: [ "Black Luster Soldier" ] }
+      - fala: "Os tributos precisam somar 8 Níveis, da mão ou do campo. Escolha o Dragão do Brilho (4) e o Guardião Celta (4)."
+        jogada: { escolher: [ "Luster Dragon", "Celtic Guardian" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "3000 contra 2500. Termine o duelo."
+        jogada: { atacar: "Black Luster Soldier" }
+        sozinho: true
+      - fala: "O alvo é a Caveira Invocada."
+        jogada: { escolher: [ "Summoned Skull" ] }
+    fim: "No Ritual, o monstro começa na mão, e os tributos somam o Nível dele."
+
+  - id: sincro
+    trilha: 5ds
+    nome: "Invocação-Sincro"
+    resumo: "Um Regulador mais outros monstros, com a soma exata dos Níveis."
+    pv: [ 8000, 900 ]
+    mesa:
+      voce: { deck: [ "Junk Synchron" ], cemiterio: [ "Speed Warrior" ], extra: [ "Junk Warrior" ] }
+      oponente: { monstros: [ "Celtic Guardian" ] }
+    passos:
+      - fala: "Sincro pede um Regulador. A Sucata Sincron é um, de Nível 3. Escolha Invocar."
+        jogada: { invocar: "Junk Synchron" }
+      - fala: "Ela traz de volta um monstro de Nível 2 ou menos do seu Cemitério. Use o efeito."
+        jogada: { responder: sim }
+      - fala: "Escolha o Guerreiro Veloz, de Nível 2."
+        jogada: { escolher: [ "Speed Warrior" ] }
+      - fala: "3 mais 2 dá 5, o Nível exato do Guerreiro Sucata. Toque no Deck Adicional e invoque."
+        jogada: { invocar_especial: "Junk Warrior" }
+      - fala: "Primeiro o Regulador."
+        jogada: { escolher: [ "Junk Synchron" ] }
+      - fala: "Depois o monstro que completa a soma."
+        jogada: { escolher: [ "Speed Warrior" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "2300 contra 1400. Ataque."
+        jogada: { atacar: "Junk Warrior" }
+        sozinho: true
+      - fala: "O alvo é o Guardião Celta."
+        jogada: { escolher: [ "Celtic Guardian" ] }
+    fim: "Um Regulador mais outros monstros, com a soma igual ao Nível do Sincro: nem mais, nem menos."
+
+  - id: sincro-de-sincro
+    trilha: 5ds
+    nome: "Sincro com Sincro"
+    resumo: "O Sincro também serve de matéria para um maior."
+    pv: [ 8000, 800 ]
+    mesa:
+      voce: { monstros: [ "Stardust Dragon", "Formula Synchron" ], extra: [ "Shooting Star Dragon" ], deck: [ "Fissure" ] }
+      oponente: { monstros: [ "Dark Magician" ] }
+    passos:
+      - fala: "A Fórmula Sincron é Sincro e Regulador ao mesmo tempo: Nível 2. O Dragão da Poeira Estelar é Nível 8. Invoque o Sincro de Nível 10."
+        jogada: { invocar_especial: "Shooting Star Dragon" }
+      - fala: "Escolha o Regulador."
+        jogada: { escolher: [ "Formula Synchron" ] }
+      - fala: "E o Dragão da Poeira Estelar."
+        jogada: { escolher: [ "Stardust Dragon" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Ele tem um efeito opcional, mas agora não precisa. Não ative."
+        jogada: { passar: sim }
+      - fala: "Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "3300 contra 2500. Termine o duelo."
+        jogada: { atacar: "Shooting Star Dragon" }
+        sozinho: true
+      - fala: "O alvo é o Mago Negro."
+        jogada: { escolher: [ "Dark Magician" ] }
+    fim: "No 5D's, o turno cresce em degraus: um Sincro pode ser matéria do próximo."
+
+  - id: xyz
+    trilha: zexal
+    nome: "Invocação-Xyz"
+    resumo: "Monstros do mesmo Nível viram matéria, e a matéria paga o efeito."
+    pv: [ 8000, 1000 ]
+    mesa:
+      voce: { mao: [ "Gogogo Golem" ], deck: [ "Goblindbergh" ], extra: [ "Kachi Kochi Dragon" ] }
+      oponente: { monstros: [ "Celtic Guardian", "La Jinn the Mystical Genie of the Lamp" ] }
+    passos:
+      - fala: "Xyz pede monstros do mesmo Nível. O Goblindbergh é Nível 4: escolha Invocar."
+        jogada: { invocar: "Goblindbergh" }
+      - fala: "Ele chama outro monstro de Nível 4 ou menos da sua mão. Use o efeito."
+        jogada: { responder: sim }
+      - fala: "Escolha o Golem Gogogo, também de Nível 4."
+        jogada: { escolher: [ "Gogogo Golem" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Dois monstros de Nível 4 fazem um Xyz de Classe 4. Toque no Deck Adicional e invoque o Dragão Kachi Kochi."
+        jogada: { invocar_especial: "Kachi Kochi Dragon" }
+      - fala: "Escolha o Goblindbergh como primeira matéria."
+        jogada: { escolher: [ "Goblindbergh" ] }
+      - fala: "E o Golem Gogogo como segunda. As duas ficam embaixo dele."
+        jogada: { escolher: [ "Gogogo Golem" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Ataque com o Dragão Kachi Kochi."
+        jogada: { atacar: "Kachi Kochi Dragon" }
+      - fala: "Comece pelo Guardião Celta."
+        jogada: { escolher: [ "Celtic Guardian" ] }
+      - fala: "Ele destruiu um monstro. Solte uma matéria para atacar outra vez."
+        jogada: { responder: sim }
+      - fala: "Solte o Goblindbergh."
+        jogada: { escolher: [ "Goblindbergh" ] }
+      - fala: "Falta La Jinn, o Gênio. Ataque outra vez."
+        jogada: { atacar: "Kachi Kochi Dragon" }
+        sozinho: true
+      - fala: "O alvo é La Jinn."
+        jogada: { escolher: [ "La Jinn the Mystical Genie of the Lamp" ] }
+    fim: "Xyz não soma Níveis: junta monstros iguais, e a matéria embaixo dele é a munição."
+
+  - id: subir-a-classe
+    trilha: zexal
+    nome: "Subir a Classe"
+    resumo: "Um Xyz em cima de outro, gastando matéria para virar o jogo."
+    pv: [ 800, 1000 ]
+    mesa:
+      voce: { monstros: [ "Goblindbergh", "Gogogo Golem" ], extra: [ "Number 39: Utopia", "Number C39: Utopia Ray" ], deck: [ "Fissure" ] }
+      oponente: { monstros: [ "Blue-Eyes White Dragon" ] }
+    passos:
+      - fala: "Você está com 800 PV contra um Dragão de 3000. Comece pelo Utopia, com dois monstros de Nível 4."
+        jogada: { invocar_especial: "Number 39: Utopia" }
+      - fala: "Escolha o Goblindbergh."
+        jogada: { escolher: [ "Goblindbergh" ] }
+      - fala: "E o Golem Gogogo."
+        jogada: { escolher: [ "Gogogo Golem" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "O Raio Utopia nasce em cima do Utopia, sem precisar de mais nada. Invoque."
+        jogada: { invocar_especial: "Number C39: Utopia Ray" }
+      - fala: "A matéria dele é o próprio Utopia."
+        jogada: { escolher: [ "Number 39: Utopia" ] }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Com 1000 PV ou menos, cada matéria solta dá 500 de ATK a ele e tira 1000 do Dragão. Ative o efeito."
+        jogada: { ativar: "Number C39: Utopia Ray" }
+      - fala: "Solte o Goblindbergh."
+        jogada: { escolher: [ "Goblindbergh" ] }
+      - fala: "Escolha o Dragão Branco de Olhos Azuis."
+        jogada: { escolher: [ "Blue-Eyes White Dragon" ] }
+      - fala: "Dava para soltar outra, mas uma basta. Não ative."
+        jogada: { passar: sim }
+      - fala: "Agora são 3000 contra 2000. Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Vire o jogo: ataque com o Raio Utopia."
+        jogada: { atacar: "Number C39: Utopia Ray" }
+        sozinho: true
+      - fala: "O alvo é o Dragão Branco de Olhos Azuis."
+        jogada: { escolher: [ "Blue-Eyes White Dragon" ] }
+    fim: "O Xyz de cima leva as matérias do de baixo. Quanto pior a sua situação, mais forte o Raio Utopia."
+
+  - id: pendulo
+    trilha: arcv
+    nome: "Escalas e Pêndulo"
+    resumo: "Duas escalas abrem a porta para vários monstros de uma vez."
+    pv: [ 8000, 2300 ]
+    mesa:
+      voce: { mao: [ "Timegazer Magician", "Odd-Eyes Pendulum Dragon", "Performapal Whip Snake" ], deck: [ "Stargazer Magician" ] }
+      oponente: { monstros: [ "Luster Dragon" ] }
+    passos:
+      - fala: "A carta Pêndulo é monstro e magia ao mesmo tempo. Coloque o Mago Observador das Estrelas na Zona de Pêndulo: a escala dele é 1."
+        jogada: { ativar: "Stargazer Magician" }
+      - fala: "Agora o outro canto: o Mago Observador do Tempo, de escala 8."
+        jogada: { ativar: "Timegazer Magician" }
+      - fala: "Entre 1 e 8 cabem os Níveis de 2 a 7. Toque numa das escalas e faça a Invocação-Pêndulo."
+        jogada: { invocar_especial: "Stargazer Magician" }
+      - fala: "Escolha o Dragão Pêndulo de Olhos Anômalos."
+        jogada: { escolher: [ "Odd-Eyes Pendulum Dragon" ] }
+      - fala: "E a Cobra-chicote junto, na mesma invocação."
+        jogada: { escolher: [ "Performapal Whip Snake" ] }
+      - fala: "Os dois entram juntos. Coloque o Dragão em ataque."
+        jogada: { posicao: ataque }
+      - fala: "E a Cobra-chicote também."
+        jogada: { posicao: ataque }
+      - fala: "Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "Comece pelo Dragão Pêndulo de Olhos Anômalos."
+        jogada: { atacar: "Odd-Eyes Pendulum Dragon" }
+      - fala: "O alvo é o Dragão do Brilho."
+        jogada: { escolher: [ "Luster Dragon" ] }
+      - fala: "O dano do seu Dragão é dobrado, e o campo ficou vazio. Termine com a Cobra-chicote."
+        jogada: { atacar: "Performapal Whip Snake" }
+        sozinho: true
+    fim: "Uma vez por turno, a Invocação-Pêndulo traz da mão quantos monstros couberem entre as escalas."
+
+  - id: pendulo-volta
+    trilha: arcv
+    nome: "O Pêndulo volta"
+    resumo: "O monstro Pêndulo destruído vai para o Deck Adicional e volta."
+    pv: [ 8000, 1200 ]
+    mesa:
+      voce: { monstros: [ "Odd-Eyes Pendulum Dragon" ], mao: [ "Dragonpulse Magician" ], deck: [ "Dragonpit Magician" ] }
+      oponente: { mao: [ "Luster Dragon" ], deck: [ "Raigeki" ] }
+    passos:
+      - fala: "Monte as escalas antes de tudo. Coloque o Mago do Pulso do Dragão, de escala 1, na Zona de Pêndulo."
+        jogada: { ativar: "Dragonpulse Magician" }
+      - fala: "E o Mago do Fosso do Dragão, de escala 8."
+        jogada: { ativar: "Dragonpit Magician" }
+      - fala: "Encerre o turno e veja o que acontece com o seu Dragão."
+        jogada: { fase: fim }
+      - fala: "Olhe o seu Deck Adicional: o Dragão está lá, com a face para cima. Faça a Invocação-Pêndulo de novo."
+        jogada: { invocar_especial: "Dragonpulse Magician" }
+      - fala: "Escolha o Dragão Pêndulo de Olhos Anômalos."
+        jogada: { escolher: [ "Odd-Eyes Pendulum Dragon" ] }
+      - fala: "Só ele desta vez. Conclua."
+        jogada: { pronto: sim }
+      - fala: "Coloque em ataque."
+        jogada: { posicao: ataque }
+      - fala: "Vá para a Fase de Batalha."
+        jogada: { fase: batalha }
+      - fala: "O Dragão voltou, e o dano dele em batalha é dobrado. Ataque."
+        jogada: { atacar: "Odd-Eyes Pendulum Dragon" }
+        sozinho: true
+      - fala: "O alvo é o Dragão do Brilho."
+        jogada: { escolher: [ "Luster Dragon" ] }
+    oponente:
+      - { ativar: "Raigeki" }
+      - { invocar: "Luster Dragon" }
+    fim: "O monstro Pêndulo destruído no campo não some: ele espera no Deck Adicional a próxima Invocação-Pêndulo."

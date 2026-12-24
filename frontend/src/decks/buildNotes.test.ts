@@ -51,12 +51,12 @@ test("avisa quando a coleção não dá um deck inteiro ou forte", () => {
 
 test("conta quantas cartas combinam quando são poucas", () => {
   assert.deepEqual(notes({ matching: 0 }), [
-    "Nenhuma outra carta sua combina com Paladino Negro. O resto do deck são as melhores que você tem.",
+    "Nenhuma outra carta do deck combina com Paladino Negro. As outras são as mais fortes que você tem.",
   ]);
   assert.deepEqual(notes({ matching: 1 }), [
-    "Só 1 carta do deck combina com Paladino Negro. As outras são as melhores que você tem.",
+    "Só 1 carta do deck combina com Paladino Negro. As outras são as mais fortes que você tem.",
   ]);
   assert.deepEqual(notes({ matching: 6 }), [
-    "Só 6 cartas do deck combinam com Paladino Negro. As outras são as melhores que você tem.",
+    "Só 6 cartas do deck combinam com Paladino Negro. As outras são as mais fortes que você tem.",
   ]);
 });

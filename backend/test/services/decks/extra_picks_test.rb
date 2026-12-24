@@ -21,6 +21,13 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
     assert possible?(contact, avian, burst)
   end
 
+  it "a Fusão que outra carta invoca pede essa carta" do
+    koga = traits("Masked HERO Koga", types: %w[Fusion], text: "Must be Special Summoned with \"Mask Change\".")
+
+    assert possible?(koga, traits("Mask Change", type: "Spell", types: []))
+    refute possible?(koga, polymerization)
+  end
+
   it "o Sincro pede níveis que somam, com um ou dois monstros além do Tuner" do
     junk = traits("Junk Warrior", types: %w[Synchro], level: 5, text: "1 Tuner + 1 or more non-Tuner monsters")
     stardust = traits("Stardust Dragon", types: %w[Synchro], level: 8, text: "1 Tuner + 1 or more non-Tuner monsters")
@@ -41,6 +48,14 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
     refute possible?(utopia, ones.first)
     assert possible?(warrior, *ones)
     refute possible?(warrior, traits("Fera 1", level: 4, race: "Beast"), traits("Fera 2", level: 4, race: "Beast"))
+  end
+
+  it "o Regulador e o outro material têm que ser do tipo que o Sincro pede" do
+    trident = traits("Trident Dragion", types: %w[Synchro], level: 5, text: "1 Dragon Tuner + 1 or more non-Tuner Dragon monsters")
+    dragon = traits("Dragão", level: 2, race: "Dragon")
+
+    refute possible?(trident, tuner, dragon)
+    assert possible?(trident, traits("Regulador Dragão", types: %w[Tuner], level: 3, race: "Dragon"), dragon)
   end
 
   it "o que pede outro monstro do Extra Deck ou um atributo ausente fica de fora" do

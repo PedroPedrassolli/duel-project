@@ -17,17 +17,20 @@ module Decks
     def matching = @picked.sum { |traits, copies| @theme.matches?(traits) ? copies : 0 }
     def weak? = @main.sum { |traits, copies| traits.quality * copies } < WEAK * @main.values.sum
 
-    def stuck
-      picks = ExtraPicks.new(@main)
-      @seeds.select { |seed| seed.extra? ? !picks.possible?(seed) : absent(seed).any? }
-    end
+    def stuck = @seeds.select { |seed| stuck?(seed) }
+    def missing = Card.shown_to(@user).where(name: stuck.flat_map { |seed| absent(seed) }).order(:name).pluck(:id)
 
-    def missing = Card.shown_to(@user).where(name: @seeds.flat_map { |seed| absent(seed) }).order(:name).pluck(:id)
+    def stuck?(seed)
+      return !ExtraPicks.new(@main).possible?(seed) if seed.extra?
+
+      seed.ritual? ? others(seed).none? { |other| seed.partner?(other) } : absent(seed).any?
+    end
 
     def absent(seed)
-      others = @main.keys - [ seed ]
-      gone = seed.needed.reject { |term| others.any? { |other| other.name.include?(term) } }
+      gone = seed.needed.reject { |term| others(seed).any? { |other| other.name.include?(term) } }
       seed.needs_all? || gone == seed.needed ? gone : []
     end
+
+    def others(seed) = @main.keys - [ seed ]
   end
 end

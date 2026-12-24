@@ -1,0 +1,65 @@
+module Decks
+  class Partners
+    FROM_HAND = /from (?:your|either|their) (?:hand|Deck)/
+    CHOICES = 40
+    SCALES = 1
+    RITUALS = 2
+    XYZ_MATERIALS = 3
+
+    def initialize(seeds, stock, ready, theme)
+      @seeds = seeds
+      @main = stock.reject(&:extra?)
+      @ready = ready
+      @theme = theme
+    end
+
+    def to_a = (fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
+
+    def fusion_spells(fusions)
+      useful = @main.select { |spell| spell.fusion_spell? && spell.card.text.match?(FROM_HAND) && fusions.any? { |fusion| spell.fuses?(fusion) } }
+      useful.sort_by do |spell|
+        [ spell.card.property == "Normal" ? 0 : 1, spell.fuses.names.any? ? 0 : 1, -@ready.share(spell.name), spell.name ]
+      end
+    end
+
+    private
+
+    def winning_set
+      heads = @main.select { |traits| @seeds.any? { |seed| traits.wins_with?(seed) || (seed == traits && @main.any? { |other| seed.wins_with?(other) }) } }
+      heads + @main.select { |traits| heads.any? { |head| head.wins_with?(traits) } }
+    end
+
+    def rituals = @seeds.select(&:ritual?).flat_map { |seed| best(@main.select { |other| seed.partner?(other) }).first(RITUALS) }
+
+    def fusion_materials
+      extra_seeds("Fusion").flat_map { |seed| Materials.new(seed).pieces(monsters).flat_map { |amount, choices| best(choices).first(amount) } }
+    end
+
+    def xyz_materials
+      extra_seeds("Xyz").flat_map do |seed|
+        materials = Materials.new(seed)
+        best(monsters.select { |traits| traits.card.level == seed.card.level && materials.accepts?(traits) }).first(XYZ_MATERIALS)
+      end
+    end
+
+    def synchro_pieces
+      extra_seeds("Synchro").flat_map do |seed|
+        materials = Materials.new(seed)
+        tuners, others = [ :tuner?, :other? ].map { |piece| best(monsters.select { |traits| materials.public_send(piece, traits) }).first(CHOICES) }
+        pairs = tuners.product(others).select { |tuner, other| tuner.card.level + other.card.level == seed.card.level }
+        pairs.max_by { |pair| pair.sum { |traits| worth(traits) } }.to_a
+      end
+    end
+
+    def scales
+      @seeds.select { |seed| seed.card.scale }.flat_map do |seed|
+        best(@main.select { |other| other.card.scale && Affinity.other_scale?(seed.card, other.card) }).first(SCALES)
+      end
+    end
+
+    def extra_seeds(type) = @seeds.select { |seed| seed.type?(type) }
+    def monsters = @monsters ||= @main.select(&:monster?)
+    def best(cards) = cards.sort_by { |traits| [ -worth(traits), traits.name ] }
+    def worth(traits) = @theme.points(traits) + traits.quality
+  end
+end

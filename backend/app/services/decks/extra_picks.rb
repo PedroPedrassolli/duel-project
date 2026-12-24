@@ -5,38 +5,34 @@ module Decks
 
     def initialize(main)
       @main = main
-      @monsters = main.select { |traits, _copies| traits.monster? }
+      @monsters = main.select { |traits, _copies| traits.monster? && !traits.extra? }
     end
 
     def possible?(target)
+      return @main.any? { |traits, _copies| traits.name == target.summoned_by } if target.summoned_by
       return false if target.materials.match?(OTHER_EXTRA) || !materials_in_deck?(target)
 
-      if target.type?("Fusion") then !target.needs_fusion_spell? || @main.any? { |traits, _copies| traits.fusion_spell? }
-      elsif target.type?("Synchro") then synchro?(target.card.level)
+      if target.type?("Fusion") then !target.needs_fusion_spell? || @main.any? { |traits, _copies| traits.fusion_spell? && traits.fuses?(target) }
+      elsif target.type?("Synchro") then synchro?(target)
       else xyz?(target)
       end
     end
 
-    def materials_in_deck?(target)
-      names = target.materials.scan(Traits::QUOTED).flatten
-      kinds = target.materials.gsub(Traits::QUOTED, "")
-      names.all? { |name| @monsters.any? { |traits, _copies| traits.name.include?(name) } } &&
-        kinds.scan(Traits::RACE).all? { |race| @monsters.any? { |traits, _copies| traits.card.race == race } } &&
-        kinds.scan(Traits::ATTRIBUTE).all? { |attribute| @monsters.any? { |traits, _copies| traits.card.card_attribute == attribute } }
-    end
+    def materials_in_deck?(target) = Materials.new(target).in?(@monsters.keys)
 
     private
 
-    def synchro?(level)
-      tuners, others = @monsters.partition { |traits, _copies| traits.type?("Tuner") }.map { |rows| rows.map { |traits, _copies| traits.card.level }.uniq }
+    def synchro?(target)
+      materials = Materials.new(target)
+      tuners = @monsters.keys.select { |traits| materials.tuner?(traits) }.map { |traits| traits.card.level }
+      others = @monsters.keys.select { |traits| materials.other?(traits) }.map { |traits| traits.card.level }.uniq
       others += others.combination(2).map(&:sum)
-      tuners.any? { |tuner| others.include?(level - tuner) }
+      tuners.any? { |tuner| others.include?(target.card.level - tuner) }
     end
 
     def xyz?(target)
-      races = target.materials.scan(Traits::RACE)
-      fitting = @monsters.select { |traits, _copies| traits.card.level == target.card.level && (races.empty? || races.include?(traits.card.race)) }
-      fitting.sum(&:last) >= MIN_XYZ_MATERIALS
+      materials = Materials.new(target)
+      @monsters.sum { |traits, copies| traits.card.level == target.card.level && materials.accepts?(traits) ? copies : 0 } >= MIN_XYZ_MATERIALS
     end
   end
 end

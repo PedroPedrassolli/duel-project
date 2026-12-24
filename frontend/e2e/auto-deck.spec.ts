@@ -114,7 +114,7 @@ test("avisa o que falta e o que está fraco, e deixa escolher outra carta", asyn
     "Falta na sua coleção: Caçador de Dragões. Dark Paladin depende disso para funcionar.",
     "Suas cartas só dão para 3 das 40 do Main Deck.",
     "Este deck ainda sai fraco. Abra mais pacotes e monte de novo.",
-    "Nenhuma outra carta sua combina com Dark Paladin. O resto do deck são as melhores que você tem.",
+    "Nenhuma outra carta do deck combina com Dark Paladin. As outras são as mais fortes que você tem.",
   ]);
   expect(asked).toEqual([[row(3, 1, "extra")]]);
   await expectAccessible(page);
@@ -145,7 +145,7 @@ test("no editor, completa o deck começado, e o Desfazer volta como estava", asy
   expect(asked).toEqual([deck.cards]);
   await expect(complete).toBeDisabled();
   await expect(page.getByRole("list", { name: "O que saber deste deck" })).toHaveText(
-    "Só 3 cartas do deck combinam com as que você já tinha posto. As outras são as melhores que você tem.",
+    "Só 3 cartas do deck combinam com as que você já tinha posto. As outras são as mais fortes que você tem.",
   );
   await expect(page.getByText("O jogo completou o deck: 40 no Main e 0 no Extra.")).toBeAttached();
   await expect(page.getByRole("button", { name: "Salvar", exact: true })).toBeEnabled();

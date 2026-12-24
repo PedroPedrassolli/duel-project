@@ -20,6 +20,8 @@ module Decks
         (SAME_DECK * @ready.closeness(one.name, other.name))
     end
 
+    def self.other_scale?(card, other) = card.scale && other.scale && (card.scale > LOW_SCALE) != (other.scale > LOW_SCALE)
+
     def linked?(one, other) = (named(one, other) + family(one, other)).positive?
     def theme?(seed, other) = linked?(seed, other) || seed.asks_for?(other)
 
@@ -43,7 +45,7 @@ module Decks
       return 0 if helper.extra? || !helper.monster?
       return MATERIAL if material?(target, helper)
 
-      other_scale?(target.card, helper.card) ? OTHER_SCALE : 0
+      self.class.other_scale?(target.card, helper.card) ? OTHER_SCALE : 0
     end
 
     def material?(target, helper)
@@ -51,7 +53,5 @@ module Decks
 
       target.type?("Synchro") && helper.type?("Tuner") && helper.card.level.to_i < target.card.level.to_i
     end
-
-    def other_scale?(card, other) = card.scale && other.scale && (card.scale > LOW_SCALE) != (other.scale > LOW_SCALE)
   end
 end

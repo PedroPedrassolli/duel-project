@@ -76,12 +76,12 @@ class Bots::PlannerTest < ActiveSupport::TestCase
     assert_equal %i[a a a a pela_regra pela_regra a], ([ 1, 1, 1, 1, 1, 1, 3 ].map { |turn| planner.choose(idle(1, turn:)) })
   end
 
-  it "quem joga o melhor que sabe ensaia 40 vezes, e os outros, 12" do
+  it "quem joga o melhor que sabe ensaia 40 vezes, o nível do meio, 12, e o mais fácil, 5" do
     seen = []
     Bots::Rehearsal.stubs(:new).with { |runs:, **| seen << runs }
     [ 1, 2, 3 ].each { |skill| Bots::Planner.new(session:, **options, skill:) }
 
-    assert_equal [ 12, 12, 40 ], seen
+    assert_equal [ 5, 12, 40 ], seen
   end
 
   it "quando o duelo sai diferente do ensaio, ensaia de novo a partir do que faltava jogar" do

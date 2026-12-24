@@ -15,9 +15,16 @@ describe Characters::Roster do
     _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 18 + [ 3 ] * 4
   end
 
-  it "do GX, ensaiam o turno os professores, os chefes e as lendas, que são o fim da trilha; das outras eras, todos" do
+  it "do GX, ensaiam o turno os professores, os chefes e as lendas, que são o fim da trilha; das outras eras, todos menos a Luna" do
     _(roster.select(&:rehearses)).must_equal roster.last(11)
-    _((everyone - roster).reject(&:rehearses)).must_be_empty
+    _((everyone - roster).reject(&:rehearses).map(&:id)).must_equal %w[luna]
+  end
+
+  it "nas outras eras, o Trudge, a Luna e o Gong, do começo das trilhas, jogam no nível mais fácil, e a Luna nem ensaia" do
+    easiest = (everyone - roster).select { |character| character.skill == 1 }
+
+    _(easiest.to_h { |character| [ character.id, character.rehearses ] }).must_equal({ "trudge" => true, "luna" => false, "gong" => true })
+    _((everyone - roster - easiest).select { |character| character.skill != character.group.skill || !character.rehearses }).must_be_empty
   end
 
   it "tem uma trilha para cada era nova, escondida, cada uma com o próprio começo e fim" do

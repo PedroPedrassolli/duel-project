@@ -61,35 +61,56 @@ sempre com os mesmos decks, as mesmas mãos e os dois lados.
 
 1. **Cada ensaio vai até o fim do turno seguinte do oponente** (`Bots::TurnRun`): a fase principal, a
    batalha e a volta. A nota (`Bots::TableScore`) é a da mesa que sobra, e vencer vale mais que tudo.
-2. **O nível do grupo diz quantos ensaios cabem num plano** (`Bots::Planner::RUNS`): 40 no nível 3, que
-   joga o melhor que sabe, e 12 no nível 2. Assim os primeiros personagens de cada época continuam perto
-   da força que tinham. Com 120 ensaios ele não venceu mais. O primeiro ensaio segue as regras simples, um
-   terço mistura regra e sorteio, e os outros mudam uma jogada do melhor até ali. Os ataques são sempre
-   pela regra: repetir os do melhor ensaio deixava parado um monstro que podia atacar. O que faz caber é
-   voltar a mesa em vez de refazer o duelo (ADR 0001, item 15).
+2. **O nível diz quantos ensaios cabem num plano** (`Bots::Planner::RUNS`): 40 no nível 3, que joga o
+   melhor que sabe, 12 no nível 2 e 5 no nível 1. Assim os primeiros personagens de cada época continuam
+   perto da força que tinham. Com 120 ensaios ele não venceu mais. O primeiro ensaio segue as regras
+   simples, um terço mistura regra e sorteio, e os outros mudam uma jogada do melhor até ali. Os ataques
+   são sempre pela regra: repetir os do melhor ensaio deixava parado um monstro que podia atacar. O que
+   faz caber é voltar a mesa em vez de refazer o duelo (ADR 0001, item 15).
 3. **Continua sem trapaça.** `Bots::Glance` mostra ao computador a mesma mesa que a tela mostra ao
    jogador. No ensaio, além de embaralhar os decks, `rehearsal.lua` troca cada monstro virado do oponente
    e uma carta da mão dele por um monstro comum, de força média. O oponente do ensaio
    (`Bots::QuietRival`) invoca essa carta, ataca com o que está à vista e não ativa nada.
 4. **No GX, ensaiam os professores, os chefes e as lendas**, que são o fim da trilha. Os alunos, os
    Cavaleiros das Sombras e os rivais seguem as regras simples, para não assustar quem está começando.
-   Ligar um grupo é pôr `ensaia: true` nele no `personagens.yml`.
+   Ligar um grupo é pôr `ensaia: true` nele no `personagens.yml`. Um personagem pode ter `computador` e
+   `ensaia` próprios, que valem no lugar dos do grupo: o Trudge e o Gong, primeiros da trilha deles, e a
+   Luna, a segunda, jogam no nível 1, e a Luna nem ensaia.
 5. **Tentamos e tiramos:** ensaiar também se vale ativar uma armadilha no turno do oponente. Em 166
    duelos não mudou o resultado, então quem responde é a regra de sempre.
 
 **Medições (24/12/2026).** Pares de personagens da mesma época que se vencem mais ou menos meio a meio,
-com os mesmos decks e mãos, dos dois lados. Vitórias contra o computador das regras simples de antes:
+com os mesmos decks e mãos, dos dois lados. Vitórias contra o computador das regras simples de antes, em
+300 duelos por época e versão, com margem de 4 a 5 pontos:
 
-| Época | Ensaio antigo | Novo, nível 2 (12 ensaios) | Novo, nível 3 (40 ensaios) |
-| --- | --- | --- | --- |
-| GX | não ensaiava (50%) | não medido | 61% de 312 |
-| 5D's | 73% de 37 | 75% de 40 | 80% de 309 |
-| ZEXAL | 64% de 55 | 70% de 40 | 79% de 309 |
-| Arc-V | 76% de 45 | 80% de 40 | 84% de 309 |
+| Época | Ensaio antigo | Ensaio novo, nível 3 |
+| --- | --- | --- |
+| GX | não ensaiava (50%) | 67% |
+| 5D's | 63% | 76% |
+| ZEXAL | 70% | 81% |
+| Arc-V | 71% | 79% |
+| **Média** | **64%** | **75%** |
+
+No nível 2, o computador venceu 70% nos mesmos duelos em que o antigo vencia 70%: ficou onde estava.
 
 Quanto vale cada parte: a batalha dentro do ensaio, 9 pontos; o turno seguinte do oponente, 7; a escolha
-nova de ataque, sozinha, 2. O duelo inteiro gasta 2,3 s de
-processador no nível 3 e 0,9 s no 2, contra 3,6 s antes.
+nova de ataque, sozinha, 2. A Invocação-Pêndulo faz diferença: em 132 duelos com decks de Pêndulo, ele
+vence 80% (antes, 71%), e 53% se não puder fazê-la. Com o do Yuya, são 86% com ela e 32% sem.
+
+**No servidor** (1 processador, 5 pessoas jogando ao mesmo tempo, cada uma pensando 1 s): a vez do
+computador leva 0,3 s na mediana, como antes, e a pior levou 1,4 s (antes, 0,9 s). A memória foi até
+300 MB de 1 GB. O duelo inteiro gasta 2,3 s de processador no nível 3 e 0,9 s no 2, contra 3,6 s antes.
+
+**Para quem está começando:** vitórias do deck inicial, jogado por um computador simples que erra de
+propósito, nas mesmas mãos. No começo das trilhas novas, só estes três passaram da margem no nível 2:
+
+| Personagem | Ensaio antigo | Nível 2 (300 mãos) | Como ficou (500 mãos) |
+| --- | --- | --- | --- |
+| Trudge | 19% | 11% | 17% |
+| Luna | 53% | 26% | 46% |
+| Gong | 50% | 38% | 55% |
+
+A margem é de 4 a 7 pontos. Heartland e Maiami, com 100 mãos por personagem, ficaram a 1 ponto do que eram.
 
 **O que já existe pronto**, e por que não usamos direto:
 

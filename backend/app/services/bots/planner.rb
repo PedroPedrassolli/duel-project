@@ -2,7 +2,7 @@ module Bots
   class Planner < Player
     SECONDS_PER_TURN = 3
     MAX_PLANS = 4
-    RUNS = { 1 => 12, 2 => 12, 3 => 40 }.freeze
+    RUNS = { 1 => 5, 2 => 12, 3 => 40 }.freeze
 
     def initialize(session:, **options)
       super(**options)

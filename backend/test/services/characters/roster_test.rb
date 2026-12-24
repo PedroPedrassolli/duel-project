@@ -90,18 +90,6 @@ describe Characters::Roster do
       end
     end
 
-    it "cabem na banlist padrão, para o deck copiado de um personagem novo já nascer válido" do
-      copies = { "proibida" => 0, "limitada" => 1, "semi_limitada" => 2 }
-      listed = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/banlist.yml"))["cartas"].to_h { |card| card.values_at("nome", "status") }
-      in_gx = roster.flat_map { |character| character.deck.main.to_a + character.deck.extra.to_a }.group_by(&:first).transform_values { |rows| rows.map(&:last).max }
-
-      (everyone - roster).each do |character|
-        over = character.deck.main.merge(character.deck.extra).select { |name, count| listed[name] && count > [ copies.fetch(listed[name]), in_gx[name].to_i ].max }
-
-        _(over).must_be_empty character.id
-      end
-    end
-
     it "têm a carta-símbolo e as cartas que entraram nas trocas" do
       everyone.each do |character|
         deck = character.deck

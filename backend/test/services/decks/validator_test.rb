@@ -113,7 +113,9 @@ class Decks::ValidatorStarterDeckTest < ActiveSupport::TestCase
     names = (deck["principal"] + deck["side"]).map { |card| card["nome"] }
     cards = seed("cartas").select { |card| names.include?(card["nome"]) }
       .to_h { |card| [ card["passcode"], Card.new(id: card["passcode"], name: card["nome"], monster_types: card["tipos"].to_a) ] }
-    banlist = seed("banlist")["cartas"].to_h { |card| [ card["passcode"], Catalog::Importer::STATUSES[card["status"]] ] }
+    banlist = Catalog::DefaultBanlist.new(SEEDS).statuses.slice(*names).to_h do |name, status|
+      [ cards.values.find { |card| card.name == name }.id, Catalog::Importer::STATUSES.fetch(status) ]
+    end
     entries = deck["principal"].map do |row|
       Decks::Entry.new(row["passcode"], "main", row["quantidade"], deck["destiny"].include?(row["nome"]))
     end

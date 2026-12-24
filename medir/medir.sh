@@ -8,10 +8,10 @@ one() {
   rm "$file"
 }
 export -f one
-xargs -P 6 -I{} bash -c 'one "$1" "$2"' _ {} "$work" < medir/publicadas.txt > tudo.txt
+xargs -P 6 -I{} bash -c 'one "$1" "$2"' _ {} "$work" < <(awk -v p="$1" 'NR%16==p' medir/publicadas.txt) > tudo.txt
 echo "::group::histograma"
-awk '$1=="MEDIDA"{print $2"x"$3}' tudo.txt | sort | uniq -c | sort -rn | head -60
-awk '$1=="MEDIDA"{print "n"int($4/5)*5}' tudo.txt | sort | uniq -c
+awk '$1=="MEDIDA"{print $2"x"$3}' tudo.txt | sort | uniq -c | sort -rn | sed 's/^/TAM /'
+awk '$1=="MEDIDA"{print "n"int($4/5)*5}' tudo.txt | sort | uniq -c | sed 's/^/NIT /'
 echo "::endgroup::"
 grep FALTA tudo.txt || true
 awk '$1=="MEDIDA" && ($2<800 || $4<45)' tudo.txt | sort -k2n | sed 's/^/PEQUENA /'

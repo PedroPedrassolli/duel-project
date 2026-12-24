@@ -104,6 +104,7 @@ jobs:
           [ "$CARTAS" = novas ] && option=(--novas)
           (cd backend && bundle exec bin/image-codes "${option[@]}") > cartas.txt
           (cd backend && bundle exec bin/image-codes --montar) > montar.txt
+          cat medir/antigas.txt >> cartas.txt
           mkdir -p originais site/cards/p site/cards/m site/cards/g
           published() {
             for size in g m p; do

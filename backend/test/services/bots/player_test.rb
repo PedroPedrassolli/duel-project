@@ -205,6 +205,21 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(prompt.merge(selectable: []), mine:, theirs:))).must_equal({ index: -1 })
     end
 
+    it "paga o custo que podia recusar quando a única saída é atacar" do
+      attackers = side(0, monsters: [ monster(CYBER_DRAGON, atk: 2100), monster(GEMINI_ELF, atk: 1900) ])
+      attack = battle(attackable: [ card(CYBER_DRAGON, location: 0x04) ], to_m2: false, to_ep: false)
+      tribute = { type: "select_unselect_card", player: 0, finishable: true, cancelable: true, min: 1, max: 1, hint: 500,
+                  selectable: [ card(GEMINI_ELF, location: 0x04, sequence: 1) ], unselectable: [] }
+      player = bot
+      answers = Array.new(Bots::Player::MAX_ATTACKS + 1) do
+        player.choose(table(attack, mine: attackers, phase: "battle"))
+        player.choose(table(tribute, mine: attackers, phase: "battle"))
+      end
+
+      _(answers).must_equal([ { index: -1 } ] * Bots::Player::MAX_ATTACKS + [ { index: 0 } ])
+      _(player.choose(table(tribute, mine: attackers, turn: 9))).must_equal({ index: -1 })
+    end
+
     it "oferece como Tributo os mais fracos" do
       prompt = { type: "select_tribute", player: 0, cancelable: false, min: 2, max: 2,
                  cards: [ card(GEMINI_ELF, location: 0x04, release_param: 1), card(STONE, location: 0x04, sequence: 1, release_param: 1),

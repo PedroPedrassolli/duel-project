@@ -91,6 +91,7 @@ module Bots
       @actions = 0
       @activated.clear
       @attacks.clear
+      @cornered = false
     end
 
     def select_idlecmd(prompt)
@@ -180,6 +181,7 @@ module Bots
 
     def select_battlecmd(prompt)
       index, target = best_attack(prompt[:attackable])
+      @cornered = index.nil? && !prompt[:to_m2] && !prompt[:to_ep]
       if index
         @target = target
         @attacks[prompt[:attackable][index][:sequence]] += 1
@@ -232,7 +234,7 @@ module Bots
     end
 
     def select_unselect_card(prompt)
-      return { index: -1 } if prompt[:finishable] || prompt[:selectable].empty?
+      return { index: -1 } if prompt[:selectable].empty? || (prompt[:finishable] && !@cornered)
 
       { index: prompt[:selectable].each_index.max_by { |i| score(prompt[:selectable][i], prompt[:hint]) } }
     end

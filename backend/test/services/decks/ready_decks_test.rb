@@ -13,9 +13,9 @@ class Decks::ReadyDecksTest < ActiveSupport::TestCase
     assert_equal [ 0, 0 ], [ ready.closeness("Avian", "Sangan"), ready.closeness("Avian", "Kuriboh") ]
   end
 
-  it "escolhe o deck da carta que o jogador mais consegue montar, ou o melhor de todos quando ela não está em nenhum" do
-    assert_equal %w[Avian Burstinatrix Polymerization], ready.best_for(%w[Avian], worth: { "Polymerization" => 1 })
-    assert_equal %w[Sangan], ready.best_for(%w[Kuriboh], worth: { "Sangan" => 2, "Polymerization" => -1 })
+  it "acha os decks que têm alguma das cartas" do
+    assert_equal [ %w[Polymerization Sangan], %w[Sangan] ], ready.decks_of(%w[Sangan Kuriboh])
+    assert_empty ready.decks_of(%w[Kuriboh])
   end
 
   it "junta os decks dos personagens que o jogador vê com os que a Konami vendeu" do

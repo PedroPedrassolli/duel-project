@@ -28,10 +28,23 @@ class Decks::TraitsTest < ActiveSupport::TestCase
 
     assert_equal [ "extra", "main" ], [ flame.section, traits("Polymerization").section ]
     assert_equal [ "Elemental HERO Avian", "Elemental HERO Burstinatrix" ], flame.needed
-    assert flame.partner?(traits("Elemental HERO Avian"))
     assert flame.needs_fusion_spell?
     assert traits("Polymerization").fusion_spell?
     refute traits("Elemental HERO Neos").needs_fusion_spell?
+  end
+
+  it "a magia de Fusão só serve para a Fusão que ela descreve" do
+    flame = traits("Elemental HERO Flame Wingman")
+
+    assert_equal [ true, true, false ], [ "Polymerization", "Vision Fusion", "Gem-Knight Fusion" ].map { |name| traits(name).fuses?(flame) }
+    refute traits("Dark Calling").fusion_spell?
+  end
+
+  it "a Fusão de contato e a que uma carta invoca não usam magia de Fusão" do
+    koga = traits("Masked HERO Koga")
+
+    assert_equal [ false, "Mask Change" ], [ koga.needs_fusion_spell?, koga.summoned_by ]
+    assert_equal [ false, false ], [ "Gladiator Beast Essedarii", "Gladiator Beast Gyzarus" ].map { |name| traits(name).needs_fusion_spell? }
   end
 
   it "junta o monstro de Ritual com a magia dele" do
@@ -40,6 +53,18 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     assert soldier.partner?(ritual)
     assert ritual.partner?(soldier)
     refute ritual.partner?(traits("Relinquished"))
+    assert traits("Earth Chant").partner?(soldier)
+    refute traits("Earth Chant").partner?(traits("Relinquished"))
+  end
+
+  it "sabe quem ela ajuda a invocar e de quantos alvos precisa" do
+    army, trade = traits("Reinforcement of the Army"), traits("Trade-In")
+
+    assert_equal [ true, false ], [ "Gearfried the Iron Knight", "Dark Magician" ].map { |name| army.wants?(traits(name)) }
+    assert_equal [ true, false ], [ "Dark Magician Girl", "Blue-Eyes White Dragon" ].map { |name| !trade.wants?(traits(name)) }
+    assert_equal [ 3, 6, 1 ], [ army, trade, traits("Sangan") ].map(&:enough)
+    assert traits("Kozmo Farmgirl").summons?(traits("Kozmo Sliprider"))
+    refute traits("Kozmo Farmgirl").summons?(traits("Dark Magician"))
   end
 
   it "sabe quais cartas vencem o duelo juntas" do

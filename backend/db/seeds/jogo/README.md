@@ -26,6 +26,8 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
 | `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles quais cartas jogam juntas (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
+| `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganha na montagem automática (escrito à mão a partir dos duelos de teste; ADR 0028) | — |
+| `temas_fortes.yml` | os temas que vencem quase puros, com o número da família deles na engine; a montagem automática mantém esses temas inteiros e completa os outros com as cartas mais fortes (escrito à mão a partir dos duelos de teste; ADR 0028) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
 | `impressoes.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata e 3 do anime mostram (escrito à mão) | — |
 | `artistas.yml` | a carta em HD que um artista montou para 39 cartas que só existem no anime e no jogo: autor, página e endereço da imagem (escrito à mão) | — |

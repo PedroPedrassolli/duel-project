@@ -34,11 +34,11 @@ export function buildNotes(
   }
   if (built.matching === 0) {
     notes.push(
-      `Nenhuma outra carta sua combina com ${chosen}. O resto do deck são as melhores que você tem.`,
+      `Nenhuma outra carta do deck combina com ${chosen}. As outras são as mais fortes que você tem.`,
     );
   } else if (built.matching < FEW) {
     notes.push(
-      `${built.matching === 1 ? "Só 1 carta do deck combina" : `Só ${built.matching} cartas do deck combinam`} com ${chosen}. As outras são as melhores que você tem.`,
+      `${built.matching === 1 ? "Só 1 carta do deck combina" : `Só ${built.matching} cartas do deck combinam`} com ${chosen}. As outras são as mais fortes que você tem.`,
     );
   }
   return notes;

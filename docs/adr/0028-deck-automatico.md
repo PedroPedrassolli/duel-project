@@ -1,7 +1,8 @@
 # ADR 0028: deck automático a partir de uma carta
 
 - **Data:** 23/12/2026
-- **Situação:** aceita (GXP-352).
+- **Situação:** aceita (GXP-352). A escolha das cartas mudou em 24/12/2026 (GXP-361): veja
+  "Mudança de 24/12/2026".
 
 ## Contexto
 
@@ -28,19 +29,27 @@ sites de jogadores.
    ajuda a raça ou o atributo da outra; têm a mesma raça ou atributo. O Extra Deck puxa os materiais e
    a magia de Fusão.
 3. **Decks prontos** (`Decks::ReadyDecks`): os dos personagens e 91 que a Konami vendeu
-   (`decks_prontos.yml`). Dizem também quais cartas servem em qualquer deck.
-4. **O tema** (`Decks::Theme`) são as cartas mais próximas da escolhida. Carta sem tema, como uma
-   armadilha comum, segue o deck pronto que o jogador mais consegue montar.
-5. **A ordem** (`Decks::AutoBuild`): a carta escolhida e o que ela precisa para funcionar (materiais,
-   par do Ritual, as partes da Exodia); as cartas boas de sempre; as melhores do tema até 22 monstros,
-   12 magias e 6 armadilhas; mais monstros quando faltam magias boas. No máximo 4 monstros que pedem
-   tributo. Carta que depende de outra que não está no deck perde pontos.
+   (`decks_prontos.yml`).
+4. **O tema** (`Decks::Theme`) são as cartas ligadas à escolhida. Quando elas não chegam a 18 monstros,
+   entra o grupo mais forte que combina com ela: um deck pronto, uma família ou uma raça.
+5. **A nota de cada carta** (`Decks::AutoBuild`) soma o quanto ela é do tema, a força dela
+   (`Decks::Quality`: ataque com que entra em campo, tributos, busca, compra, destruição e os defeitos)
+   e os pontos de quem serve em qualquer deck (`cartas_coringa.yml`).
+   - **Tema forte** (`temas_fortes.yml`): vence quase puro, então fica inteiro.
+   - **Os outros temas** ficam com as melhores cartas deles, e o resto do deck são as mais fortes que
+     o jogador tem.
+   - **Carta sem função não entra** (`Decks::Needs`): magia que busca Guerreiro num deck sem Guerreiros,
+     carta que cita outra ausente.
+   - **O que a carta escolhida precisa entra primeiro** (`Decks::Partners`): materiais e magia da Fusão,
+     par do Ritual, Regulador e níveis do Sincro, monstros do Xyz, a outra escala, as partes da Exodia.
+   - São 22 monstros e 18 magias e armadilhas, com até 9 armadilhas e 4 monstros que pedem tributo
+     (9 quando o deck os invoca sem tributo).
 6. **O Extra Deck** só leva o que o Main consegue invocar (`Decks::ExtraPicks`).
 7. **Época:** carta mais nova que a escolhida só entra se tiver ligação direta com ela, para o deck
    continuar servindo nas salas com limite de época sempre que der.
 8. **Sem fingir** (`Decks::BuildReport`): a resposta diz quantas cartas combinam, quais faltam para a
-   escolhida funcionar e se o deck saiu fraco. Fraco é a nota média das cartas abaixo de -0,5: nos
-   2.623 duelos da medição, decks abaixo disso venceram 15%, e os outros, 47%.
+   escolhida funcionar e se o deck saiu fraco. Fraco é a nota média das cartas abaixo de -0,5: em mais
+   de 19 mil duelos de teste, decks abaixo disso venceram 25%, e os outros, 57%.
 
 ## Medições (23/12/2026)
 
@@ -61,6 +70,43 @@ automático venceu 29 de 48 (60%). Todos saíram válidos, com 40 cartas.
 
 Os pesos das cartas vieram desses duelos: o que mais ajudou foi comprar e buscar cartas, ter
 monstros suficientes e ataque alto. O que mais atrapalhou foi carta que cita outra ausente.
+
+## Mudança de 24/12/2026
+
+O Pedro pediu para conferir se a montagem funciona em todas as épocas e para melhorar as cartas que ela
+põe no deck. O alvo dele: 80% de vitórias, e 90% quando a carta escolhida é forte.
+
+**O que estava errado.** A montagem funcionava em todas as épocas, mas dava ao tema o peso que era da
+força: cartas fracas entravam só por serem da mesma família. Também dava nota alta a monstro que ataca forte e se destrói depois, a quem só entra em campo com
+uma condição rara e a magia que buscava carta ausente.
+
+**O teto.** Escrevemos 22 decks fortes à mão, com todas as cartas. Eles venceram 74% dos 528 duelos, e o
+melhor, 96%. Com cerca de 430 cartas de uma época só, uma busca de 5 mil duelos não passou de 45% em GX,
+44% em 5D's, 37% em ZEXAL e 29% em Arc-V: com poucas cartas o limite é a coleção.
+
+**Resultado com todas as cartas**, com cartas escolhidas sorteadas e a banlist de 2017:
+
+| Época da carta | Antes | Agora |
+| --- | --- | --- |
+| GX | 56% | 82% |
+| 5D's | 69% | 82% |
+| ZEXAL | 56% | 81% |
+| Arc-V | 52% | 66% |
+| **Total** | **58%** | **77%** |
+
+Quando a escolhida é um monstro forte, o deck vence 89%. Com 3.000 cartas a montagem foi de 46% para 64%,
+e com 1.300, de 43% para 54%. O Arc-V fica atrás porque o computador joga mal o Pêndulo: decks em volta de
+um monstro Pêndulo venceram 40%.
+
+**Procuramos algo pronto** antes de seguir com a nossa conta:
+
+| Projeto | O que faz | Por que não serve |
+| --- | --- | --- |
+| ygopro-core (a nossa engine) | Joga o duelo | Não tem nada de montagem |
+| WindBot-Ignite | Joga com 33 listas fixas | Não monta deck |
+| ygo-random-deck-generator | Tema, apoio, cartas de sempre e conferência final, como a nossa | Não olha a coleção nem mede a força, e não tem licença |
+| yugioh-assistant | Preenche o modelo de um tema do formato atual | Os temas são de depois do Arc-V |
+| yugioh-deck-archive (MIT) | 599 decks de jogos e do anime | 180 deles, com os mesmos bots, venceram 36% |
 
 ## Consequências
 

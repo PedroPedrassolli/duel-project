@@ -1,25 +1,27 @@
 module Decks
   class Traits
-    RACES = [ "Beast-Warrior", "Winged Beast", "Divine-Beast", "Sea Serpent", "Spellcaster", "Aqua", "Beast", "Dinosaur", "Dragon", "Fairy",
-              "Fiend", "Fish", "Insect", "Machine", "Plant", "Psychic", "Pyro", "Reptile", "Rock", "Thunder", "Warrior", "Wyrm", "Zombie" ].freeze
-    ATTRIBUTES = %w[DARK EARTH FIRE LIGHT WATER WIND].freeze
-    RACE = /\b(?:#{RACES.join("|")})\b/
-    ATTRIBUTE = /\b(?:#{ATTRIBUTES.join("|")})\b/
-    QUOTED = /"([^"]+)"/
+    QUOTED = CardFilter::QUOTED
     TOKEN = /tokens?\z/i
     WINS = /\A[^.;]*win the Duel/i
     ALSO_CALLED = /\(This card is always treated as [^)]*\)/i
-    WITHOUT_FUSION_SPELL = /not use "Polymerization"/
+    FUSES = /Fusion Summon 1 (?![^.]*must be)([^.]*?)(?:Fusion Monster|from)/
+    RITES = /Ritual Summon ([^.]*?)(?:Ritual Monster|\.)/
+    WITHOUT_FUSION_SPELL = /not use "Polymerization"|Special Summoned \(from your Extra Deck\)/
+    SUMMONED_BY = /Must (?:first )?be Special Summoned (?:with|by) "([^"]+)"/
     SPECIAL_ONLY = /cannot be Normal Summoned/i
     AGAINST = /opponent|destroy|cannot|negate|except|lose/i
     KINDS = { "Ritual" => /Ritual (?:Monster|Spell|Summon)/, "Fusion" => /Fusion/, "Synchro" => /Synchro/, "Xyz" => /Xyz/, "Pendulum" => /Pendulum/,
               "Toon" => /Toon/, "Union" => /Union/, "Gemini" => /Gemini/, "Spirit" => /Spirit monster/, "Tuner" => /\bTuner/, "Field" => /Field Spell/ }.freeze
+    SUMMONS = /Special Summon ([^.;]*?"[^"]+"[^.;]*?) (?:monsters? )?(?:from your (?:hand|Deck)|, from)/
     SENTENCE = /(?<=[.;:])\s|, also /
+    FROM_DECK = /from your Deck/i
+    TARGETS = 3
+    MANY = 6
     FAMILY = 0xfff
     MOST_RACES = 4
     MOST_ATTRIBUTES = 2
 
-    attr_reader :card, :quoted, :families, :races, :attributes, :kinds, :materials
+    attr_reader :card, :quoted, :families, :kinds, :materials
 
     def self.of(cards)
       database = Duel::Engine.cards
@@ -29,31 +31,49 @@ module Decks
     def initialize(card, setcodes)
       @card = card
       @families = setcodes.map { |code| code & FAMILY }.uniq
-      text = card.text.to_s.sub(WITHOUT_FUSION_SPELL, "").sub(ALSO_CALLED, "")
+      text = card.text.to_s.gsub(WITHOUT_FUSION_SPELL, "").sub(ALSO_CALLED, "")
       @quoted = text.scan(QUOTED).flatten.uniq.reject { |term| term == card.name || term.match?(TOKEN) }
       helped = text.gsub(QUOTED, "").split(SENTENCE).grep_v(AGAINST).join(" ")
-      @races = few(helped.scan(RACE), MOST_RACES)
-      @attributes = few(helped.scan(ATTRIBUTE), MOST_ATTRIBUTES)
       @kinds = KINDS.select { |_kind, pattern| helped.match?(pattern) }.keys
+      @helps = CardFilter.new(helped)
       @materials = text.lines.first.to_s if extra?
     end
 
-    def few(terms, most) = terms.uniq.size > most ? [] : terms.uniq
+    def races = @helps.races.size > MOST_RACES ? [] : @helps.races
+    def attributes = @helps.attributes.size > MOST_ATTRIBUTES ? [] : @helps.attributes
     def name = card.name
     def kind = card.card_type
+    def race = card.race
     def era = Card::ERAS.index(card.era)
     def monster? = kind == "Monster"
     def extra? = card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES)
     def section = extra? ? "extra" : "main"
     def type?(type) = card.monster_types.include?(type)
     def kind?(kind) = type?(kind) || card.property == kind
+    def tuner? = type?("Tuner")
+    def trap? = kind == "Trap"
+    def field? = kind == "Spell" && card.property == "Field"
+    def equip? = card.property == "Equip"
     def quality = @quality ||= Quality.of(card)
-    def tribute? = Quality.tribute?(card)
-    def fusion_spell? = !monster? && card.text.to_s.include?("Fusion Summon")
-    def needs_fusion_spell? = type?("Fusion") && !card.text.to_s.match?(WITHOUT_FUSION_SPELL)
+    def alone = @alone ||= Quality.alone(card)
+    def tribute? = !ritual? && Quality.tribute?(card)
+    def ritual_monster? = type?("Ritual")
+    def fusion_spell? = !monster? && card.text.to_s.match?(FUSES)
+
+    def fuses = @fuses ||= CardFilter.new(card.text.to_s[FUSES, 1].to_s)
+    def fuses?(fusion) = fuses.accepts?(fusion)
+
+    def needs_fusion_spell? = type?("Fusion") && summoned_by.nil? && !card.text.to_s.match?(WITHOUT_FUSION_SPELL)
+    def summoned_by = card.text.to_s[SUMMONED_BY, 1]
 
     def ritual? = type?("Ritual") || card.property == "Ritual"
-    def partner?(other) = extra? ? materials.include?(%("#{other.name}")) : ritual? && other.ritual? && (names?(other) || other.names?(self))
+    def partner?(other) = ritual? && other.ritual? && monster? != other.monster? && (names?(other) || other.names?(self) || summons_ritual?(other) || other.summons_ritual?(self))
+
+    def summons_ritual?(monster)
+      which = card.text.to_s[RITES, 1]
+      !monster? && !which.nil? && CardFilter.new(which).accepts?(monster)
+    end
+
     def wins_with?(other) = card.text.to_s.match?(WINS) && mentions?(other)
     def needs_all? = extra? || type?("Ritual") || (monster? && card.text.to_s.match?(SPECIAL_ONLY))
     def needed
@@ -65,5 +85,16 @@ module Decks
     def names?(other) = quoted.include?(other.name)
     def mentions?(other) = quoted.any? { |term| term == other.name || (term.length > 2 && other.name.include?(term)) }
     def asks_for?(other) = other.monster? && (races.include?(other.card.race) || attributes.include?(other.card.card_attribute))
+
+    def picky? = races.any? || attributes.any? || levels?
+    def levels? = !monster? && !@helps.levels.nil? && !kinds.intersect?(Validator::EXTRA_DECK_TYPES)
+    def enough = monster? && !card.text.to_s.match?(Quality::WITH_COMPANY) ? 1 : (card.text.to_s.match?(FROM_DECK) ? TARGETS : MANY)
+    def summons?(other) = card.text.to_s.scan(SUMMONS).flatten.any? { |phrase| CardFilter.new(phrase).accepts?(other) }
+
+    def wants?(other)
+      return false unless other.monster? && (!levels? || @helps.levels.cover?(other.card.level.to_i))
+
+      (races.empty? || races.include?(other.card.race)) && (attributes.empty? || attributes.include?(other.card.card_attribute))
+    end
   end
 end

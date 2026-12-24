@@ -5,6 +5,8 @@ module Decks
     def self.for(user) = new(Characters::Roster.shown_to(user).map { |character| character.deck.card_names } + official)
     def self.official = @official ||= YAML.safe_load_file(FILE).pluck("cartas").freeze
 
+    attr_reader :decks
+
     def initialize(decks)
       @decks = decks
       @using = Hash.new { |hash, name| hash[name] = [] }
@@ -20,10 +22,7 @@ module Decks
       (mine & theirs).size / Math.sqrt(mine.size * theirs.size)
     end
 
-    def best_for(names, worth:)
-      decks = names.flat_map { |name| decks_with(name) }.uniq.map { |index| @decks[index] }
-      (decks.presence || @decks).max_by { |deck| deck.sum { |name| worth.fetch(name, 0) } }
-    end
+    def decks_of(names) = names.flat_map { |name| decks_with(name) }.uniq.map { |index| @decks[index] }
 
     private
 

@@ -6,6 +6,9 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   STARTER = YAML.safe_load_file(Decks::StarterDeck::FILE).fetch("principal").pluck("passcode").freeze
   HEROES = { "Elemental HERO Avian" => 2, "Elemental HERO Burstinatrix" => 2, "Elemental HERO Clayman" => 1, "Elemental HERO Sparkman" => 1,
              "Elemental HERO Bubbleman" => 1, "Elemental HERO Flame Wingman" => 1, "Polymerization" => 1 }.freeze
+  MACHINA = %w[Gearframe Fortress Peacekeeper Soldier Sniper Defender Force].map { |name| "Machina #{name}" }.freeze
+  CRYSTALS = [ "Topaz Tiger", "Sapphire Pegasus", "Amber Mammoth", "Cobalt Eagle", "Amethyst Cat", "Ruby Carbuncle", "Emerald Tortoise" ].map { |name| "Crystal Beast #{name}" }.freeze
+  STRONGEST = [ "Cyber Dragon", "Thunder King Rai-Oh", "Mirror Force", "Bottomless Trap Hole" ].freeze
 
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
 
@@ -113,6 +116,39 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
     assert_equal [ 1, nil, nil ], synchro.values_at("Junk Warrior", "Shooting Quasar Dragon", "Number 39: Utopia")
     assert_equal [ 1, nil ], xyz.values_at("Number 39: Utopia", "Number 6: Chronomaly Atlandis")
+  end
+
+  it "o tema forte fica inteiro, e o que não vence sozinho recebe as cartas mais fortes" do
+    own(user, starter.merge(MACHINA.index_with(3), CRYSTALS.index_with(3), STRONGEST.index_with(3)))
+    machina, crystals = copies(build(row("Machina Gearframe", 3))), copies(build(row("Crystal Beast Topaz Tiger", 3)))
+
+    assert_operator (MACHINA & machina.keys).size, :>=, 6
+    assert_operator machina.values_at(*MACHINA).compact.sum, :>, crystals.values_at(*CRYSTALS).compact.sum
+    assert_empty STRONGEST - crystals.keys
+  end
+
+  it "a magia só entra quando tem o que fazer no deck" do
+    own(user, starter.merge(MACHINA.index_with(3), "Trade-In" => 3, "Terraforming" => 3, "Fissure" => 3, "Mirror Force" => 3))
+    built = copies(build(row("Machina Gearframe", 3)))
+
+    assert_equal [ nil, nil, 3, 3 ], built.values_at("Trade-In", "Terraforming", "Fissure", "Mirror Force")
+  end
+
+  it "o tema forte leva a magia de Fusão dele quando tem os materiais" do
+    shaddolls = %w[Beast Dragon Falco Hedgehog Hound Squamata].map { |name| "Shaddoll #{name}" }
+    own(user, starter.merge(shaddolls.index_with(3), "El Shaddoll Winda" => 1, "Shaddoll Fusion" => 2, "Gem-Knight Fusion" => 2))
+    built = build(row("Shaddoll Beast", 3))
+
+    assert_equal [ 2, nil ], copies(built).values_at("Shaddoll Fusion", "Gem-Knight Fusion")
+    assert_includes copies(built, "extra"), "El Shaddoll Winda"
+  end
+
+  it "leva mais monstros grandes quando o deck os invoca sem tributo" do
+    kozmo = [ "Kozmo Farmgirl", "Kozmo Goodwitch", "Kozmo Sliprider", "Kozmo Forerunner", "Kozmo Dark Destroyer", "Kozmo Strawman", "Kozmo Soartroopers", "Kozmo Tincan" ]
+    own(user, starter.merge(kozmo.index_with(3)))
+    big = copies(build(row("Kozmo Farmgirl", 3))).sum { |name, quantity| name.start_with?("Kozmo") && Card.find_by!(name:).level > 4 ? quantity : 0 }
+
+    assert_operator big, :>, Decks::AutoBuild::TRIBUTES
   end
 
   it "com poucas cartas, entrega o que dá e avisa quando o deck fica fraco" do

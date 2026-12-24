@@ -1,4 +1,5 @@
-import json, re, subprocess, time, urllib.parse, urllib.request
+import json, re, time, urllib.parse, urllib.request
+from PIL import Image
 
 AGENT = "duel-project-imagens/1.0 (https://github.com/PedroPedrassolli/duel-project)"
 CARDS = """Sinister Serpent|Alien Infiltrator|Destiny HERO - Disk Commander|Rescue Cat|Lorelei, the Symphonic Arsenal|Makyura the Destructor|Ultimate Tyranno|Darkness Approaches|Senet Switch|Cyber Blader|Splendid Venus|Wulf, Lightsworn Beast|Cipher Soldier|Emissary of the Afterlife|Metalmorph|Tyr, the Vanquishing Warlord|Chaos Emperor Dragon - Envoy of the End|Goyo Guardian|Ojamandala|Last Machine Acid Virus|Crystal Slicer|Hot Sauce Bottle|Dizzy Tiger|Zero Sprite|Dark Psycho Eye|Jurraegg Token|Black Sheep Token|Doppel Token|Fireball Token|Eva Token|Mecha Phantom Beast Token|Baby Mantis Token|Alligator Token|Dragon Token|Speedroid Token|Hippo Token|Manipulator Token|Wyvern Token|Machine Token|Lord of Darkness Token|Armament Reincarnation Token|Ice Pillar Token""".split("|")
@@ -37,7 +38,7 @@ for name in CARDS:
 for code in TOKENS:
     try:
         open("carta.img", "wb").write(get(f"https://images.ygoprodeck.com/images/cards/{code}.jpg"))
-        print("DECK", code, subprocess.run(["identify", "-format", "%wx%h", "carta.img"], capture_output=True, text=True).stdout, flush=True)
+        print("DECK", code, Image.open("carta.img").size, flush=True)
     except Exception as error:
         print("DECK", code, error, flush=True)
     time.sleep(0.3)

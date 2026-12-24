@@ -41,7 +41,13 @@ jobs:
           ls -la fotos
 
       - name: Fotos
-        run: npx playwright test -c fotos/playwright.config.ts || true
+        run: |
+          npx playwright test -c fotos/playwright.config.ts depois || true
+          FOTO=depois npx playwright test -c fotos/playwright.config.ts tempo || true
+          git fetch -q --depth=1 origin main
+          rm -rf src && git checkout -q FETCH_HEAD -- src
+          FOTO=antes npx playwright test -c fotos/playwright.config.ts tempo || true
+          git checkout -q HEAD -- src
 
       - name: Guardar na branch gxp-362-fotos-resultado
         env:

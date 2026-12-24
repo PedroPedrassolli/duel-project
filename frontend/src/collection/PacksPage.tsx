@@ -4,6 +4,7 @@ import { useSession } from "../account/api.ts";
 import { useCatalog } from "../catalog/api.ts";
 import { currentQuery, replaceQuery } from "../catalog/query.ts";
 import { EraTabs } from "../eras/EraTabs.tsx";
+import { formatNumber } from "../format.ts";
 import { LoadError } from "../LoadError.tsx";
 import { PackCover } from "../shop/PackCover.tsx";
 import { PackSearch } from "../shop/PackSearch.tsx";
@@ -123,7 +124,7 @@ function PackLink({ pack, priority }: { pack: ShelfPack; priority: boolean }) {
       <span className="shelf-count">
         {missingText(pack)}
         <span className="visually-hidden">
-          , {pack.owned} de {pack.cards} cartas
+          , {formatNumber(pack.owned)} de {formatNumber(pack.cards)} cartas
         </span>
       </span>
       <progress value={pack.owned} max={pack.cards} aria-hidden="true" />

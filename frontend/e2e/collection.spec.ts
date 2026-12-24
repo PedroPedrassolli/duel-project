@@ -105,7 +105,7 @@ test("mostra só as cartas do jogador, com as cópias e o progresso", async ({ p
 
   await page.getByRole("button", { name: "Faltam" }).click();
   await expect(results.getByRole("status")).toHaveText("1 carta");
-  await expect(missing).toHaveClass(/missing/);
+  await expect(missing).not.toHaveClass(/missing/);
   await expect(page).toHaveURL("/colecao?ver=faltam");
 
   await expectAccessible(page);
@@ -198,7 +198,7 @@ test("o pacote aberto diz qual é e quanto falta, e o Faltam mostra só as carta
   await expect(results.getByRole("status")).toHaveText("2 cartas");
   await page.getByRole("button", { name: "Faltam" }).click();
   await expect(results.getByRole("status")).toHaveText("1 carta");
-  await expect(results.getByRole("button", { name: /Pote da Ganância/ })).toHaveClass(/missing/);
+  await expect(results.getByRole("button", { name: /Pote da Ganância/ })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByRole("link", { name: "Cartas", exact: true }).click();

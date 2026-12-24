@@ -10,6 +10,8 @@ module Duel
     PENDULUM = 0x1000000
     ZONES = { Query::MONSTERS => "monsters", Query::SPELLS => "spells" }.freeze
 
+    def self.phase_name(phase) = phase.anybits?(BATTLE) ? "battle" : PHASES[phase]
+
     def initialize(engine, viewer, catalog: Catalog::Snapshot.current)
       @engine = engine
       @viewer = viewer
@@ -18,7 +20,7 @@ module Duel
 
     def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [], hints: [])
       @hints = hints
-      view = { you: @viewer, pendulum: (true if @engine.pendulum?), turn:, turn_team:, phase: phase_name(phase), sides:, waiting_for: prompt_team,
+      view = { you: @viewer, pendulum: (true if @engine.pendulum?), turn:, turn_team:, phase: View.phase_name(phase), sides:, waiting_for: prompt_team,
                prompt: (mask(prompt) if prompt && prompt_team == @viewer),
                events: events.map { |event| Events.mask(event, @viewer) }, chain: chain.map { |link| with_text(link) } }.compact
       cards = engine_cards(view)
@@ -31,8 +33,6 @@ module Duel
     end
 
     private
-
-    def phase_name(phase) = phase.anybits?(BATTLE) ? "battle" : PHASES[phase]
 
     def engine_cards(view)
       codes = Set.new

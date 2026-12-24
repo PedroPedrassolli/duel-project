@@ -84,7 +84,7 @@ class Matches::BotDuelTest < ActiveSupport::TestCase
   end
 
   it "robôs com cartas sorteadas de todas as épocas terminam o duelo, contra os personagens e contra outro sorteio" do
-    Bots::Rehearsal.any_instance.stubs(:late?).returns(true)
+    Bots::Rehearsal.any_instance.stubs(:late?).returns(true) unless ENV.key?("DUELOS")
     fill_catalog
     first = Integer(ENV.fetch("SEMENTE", 1))
     problems = Array.new(Integer(ENV.fetch("DUELOS", 4))) { |index| first + index }.filter_map do |seed|

@@ -500,8 +500,8 @@ class Matches::GameTest < ActiveSupport::TestCase
 
   it "o computador que repete a mesma jogada sem fim desiste, e o pedido do jogador não fica preso" do
     stub_const(Matches::Game, :BOT_ANSWERS, 60) do
-      Bots::Player.any_instance.stubs(:plan_attack).returns([ 0, nil, 1 ])
-      match = bot_match(character: "yugi", deck: [ PANTHER_WARRIOR ] * 40)
+      Bots::Player.any_instance.stubs(:best_attack).returns([ 0 ])
+      match = bot_match(character: "titan", deck: [ PANTHER_WARRIOR ] * 40)
       game = Matches::Game.new(match)
       game.start!
       game.respond!(1, { command: "end" })

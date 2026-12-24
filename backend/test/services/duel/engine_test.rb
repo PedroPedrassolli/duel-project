@@ -113,6 +113,32 @@ class Duel::EngineTest < ActiveSupport::TestCase
     assert_equal [], Duel::Engine.load_errors(DECK)
   end
 
+  describe "#hide_from" do
+    let(:gemini_elf) { 69_140_098 }
+    let(:mirror_force) { 44_095_762 }
+    let(:duel) do
+      cards = [ 0, 1 ].flat_map do |team|
+        [ [ team, gemini_elf, Duel::Query::MONSTERS, 0, DuelPuzzle::FACE_UP_ATTACK ], [ team, gemini_elf, Duel::Query::MONSTERS, 1, DuelPuzzle::FACE_DOWN_DEFENSE ],
+          [ team, mirror_force, Duel::Query::HAND, 0, DuelPuzzle::FACE_DOWN_DEFENSE ] ]
+      end
+      DuelPuzzle.new(cards).start.tap(&:next_prompt)
+    end
+
+    def codes(team, location) = duel.query_location(team, location).compact.pluck(:code)
+
+    it "troca por um monstro comum o que o outro lado não mostrou: o virado e uma carta da mão" do
+      mine = [ Duel::Query::MONSTERS, Duel::Query::HAND ].map { |location| codes(1, location) }
+      duel.hide_from(1)
+      hidden = duel.query_location(0, Duel::Query::MONSTERS).second
+
+      assert_equal [ gemini_elf, Duel::Engine::STRANGER ], codes(0, Duel::Query::MONSTERS)
+      assert_equal [ 1400, 1500, DuelPuzzle::FACE_DOWN_DEFENSE ], hidden.values_at(:atk, :def, :position)
+      assert_equal 1, codes(0, Duel::Query::HAND).count(Duel::Engine::STRANGER)
+      assert_equal mine, ([ Duel::Query::MONSTERS, Duel::Query::HAND ].map { |location| codes(1, location) })
+      assert_empty duel.errors
+    end
+  end
+
   it "um passo demorado da engine não segura os outros pedidos do servidor" do
     slow = <<~LUA
       local effect = Effect.GlobalEffect()

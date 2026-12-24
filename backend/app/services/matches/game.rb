@@ -341,7 +341,7 @@ module Matches
       team = prompt[:player]
       return bot_gives_up(team, prompt) if (@bot_answers += 1) > BOT_ANSWERS
 
-      table = view(team)
+      table = @session.with_engine { |engine| Bots::Glance.view(engine, team, prompt:, events:, **moment) }
       choice = bot(team).choose(table)
       @bot_moved = true
       BOT_TRIES.times do
@@ -351,6 +351,8 @@ module Matches
       end
       bot_gives_up(team, prompt)
     end
+
+    def moment = { turn: @match.turn, turn_team: @match.turn_team, phase: Duel::View.phase_name(@match.phase) }
 
     def bot(team)
       @bots ||= {}

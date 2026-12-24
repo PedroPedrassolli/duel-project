@@ -2,46 +2,73 @@ require "test_helper"
 
 class Bots::RehearsalTest < ActiveSupport::TestCase
   GEMINI_ELF = 69_140_098
+  MYSTIC_TOMATO = 83_011_277
+  STARGAZER = 94_415_058
+  TIMEGAZER = 20_409_757
+  POLYMERIZATION = 24_094_653
+  HAND = Duel::Query::HAND
+  MZONE = Duel::Query::MONSTERS
+  UP = DuelPuzzle::FACE_UP_ATTACK
+  DOWN = DuelPuzzle::FACE_DOWN_DEFENSE
+  Result = Bots::Rehearsal::Result
 
-  let(:deck) { { main: [ GEMINI_ELF ] * 40, extra: [] } }
-  let(:session) { Duel::Session.new(id: "ensaio", seed: [ 1, 2, 3, 4 ], decks: [ deck, deck ], cache: Duel::EngineCache.new(4), destiny_draw: false) }
-  let(:rehearsal) { Bots::Rehearsal.new(session:, team: 0, random: Random.new(1), codes: [ GEMINI_ELF ]) }
-
-  before { session.start }
+  let(:useless) { Array.new(2) { { main: [ POLYMERIZATION ] * 40, extra: [] } } }
 
   def later(seconds) = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
 
-  it "devolve as jogadas que deixam a mesa melhor, sem mexer no duelo de verdade" do
-    steps = rehearsal.best_steps(deadline: later(60))
+  def rehearse(cards, turn: 2, deadline: later(60), old_steps: [], **options)
+    session = PuzzleSession.new(cards, turn:, decks: useless, **options)
+    rehearsal = Bots::Rehearsal.new(session:, runs: 40, team: session.turn_team, random: Random.new(1), codes: [ POLYMERIZATION ])
+    rehearsal.best_steps(old_steps, deadline:, turn:, phase: "main1")
+  end
 
-    assert_equal [ "summon" ], steps.filter_map { |step| step.choice[:command] }
-    assert_empty session.responses
-    assert_empty(session.with_engine { |engine| engine.query_location(0, Duel::Query::MONSTERS).compact })
+  def commands(steps) = steps.filter_map { |step| step.choice[:command] }
+
+  def openings(results)
+    seen = []
+    Bots::TurnRun.any_instance.stubs(:play).with { |opening| seen << opening }.returns(*results)
+    yield
+    seen
+  end
+
+  it "ensaia o turno inteiro: invoca, vai para a batalha e vence" do
+    assert_equal %w[summon battle attack], commands(rehearse([ [ 1, GEMINI_ELF, HAND, 0, DOWN ] ], starting_lp: 1900))
+  end
+
+  it "olha o turno seguinte do oponente: o monstro fraco entra em defesa, porque em ataque morreria" do
+    cards = [ [ 1, MYSTIC_TOMATO, HAND, 0, DOWN ], [ 0, GEMINI_ELF, MZONE, 0, UP ] ]
+
+    assert_equal %w[mset end], commands(rehearse(cards))
+  end
+
+  it "põe as duas escalas e faz a Invocação-Pêndulo" do
+    cards = [ STARGAZER, TIMEGAZER, GEMINI_ELF, GEMINI_ELF ].map { |code| [ 0, code, HAND, 0, DOWN ] }
+
+    assert_equal %w[activate activate spsummon], commands(rehearse(cards, turn: 1, pendulum: true)).first(3)
+  end
+
+  it "com tempo, ensaia o número de vezes pedido" do
+    assert_equal 40, openings([ Result.new(score: 1, steps: []) ]) { rehearse([]) }.size
   end
 
   it "com o tempo do turno esgotado, ensaia uma vez só" do
-    rehearsal.expects(:play).once.returns(Bots::Rehearsal::Result.new(score: 1, steps: []))
-
-    assert_empty rehearsal.best_steps(deadline: later(-1))
+    assert_equal 1, openings([ Result.new(score: 1, steps: []) ]) { rehearse([], deadline: later(-1)) }.size
   end
 
   it "de vários ensaios, fica com o que deixou a mesa melhor" do
-    results = [ 3, 9, 5 ].map { |score| Bots::Rehearsal::Result.new(score:, steps: [ score ]) }
-    rehearsal.stubs(:play).returns(*results)
+    results = [ 3, 9, 5 ].map { |score| Result.new(score:, steps: [ stub(move: stub(command?: true), score:) ]) }
 
-    assert_equal [ 9 ], rehearsal.best_steps(deadline: later(60))
+    openings(results) { assert_equal 9, rehearse([]).sole.score }
   end
 
-  it "jogada que não melhora a mesa não vale a pena: melhor ficar como está" do
-    Bots::TableScore.stubs(:call).returns(1000)
+  it "começa pelas jogadas do ensaio anterior e depois varia as do melhor: corta, tira uma ou põe outra no meio" do
+    first, answer, second = [ true, false, true ].map { |command| stub(command?: command) }
+    steps = [ first, answer, second ].map { |move| stub(move:) }
+    seen = openings([ Result.new(score: 1, steps:) ]) { rehearse([], old_steps: steps) }
+    free = Bots::Move::ANYTHING
 
-    assert_empty rehearsal.best_steps(deadline: later(60))
-  end
-
-  it "para o ensaio quando a engine não aceita nenhuma resposta" do
-    Bots::EagerPlayer.any_instance.stubs(:choose).returns({ command: "voar" })
-
-    assert_empty rehearsal.best_steps(deadline: later(-1))
+    assert_equal [ [ first, answer, second ], *[ [] ] * 13 ], seen.first(14)
+    assert_equal [ [], [ first, answer ], [ second ], [ free, first, answer, second ], [ first, answer, free, second ] ].to_set, seen.drop(14).to_set
   end
 
   it "a pergunta guardada diz o lugar da carta do outro, nunca qual é" do

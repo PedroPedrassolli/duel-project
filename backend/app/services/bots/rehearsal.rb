@@ -1,78 +1,57 @@
 module Bots
   class Rehearsal
-    Step = Data.define(:question, :choice)
+    Step = Data.define(:question, :move, :choice)
     Result = Data.define(:score, :steps)
-    RUNS = 12
-    GAIN = 1
-    MAX_PROMPTS = 220
-    MAX_MOVES = 25
-    LISTS = %i[summonable spsummonable activatable cards must selectable chains].freeze
+    DARING = 0.5
+    LISTS = %i[summonable spsummonable activatable attackable cards must selectable chains].freeze
 
     def self.question(prompt, team)
       cards = LISTS.map { |key| prompt[key]&.map { |card| card[:controller] == team ? card[:code] : card.values_at(:controller, :location, :sequence) } }
       [ prompt[:type].to_sym, cards, prompt[:options] ]
     end
 
-    def initialize(session:, team:, random:, codes:)
+    attr_reader :team, :random, :codes
+
+    def initialize(session:, runs:, team:, random:, codes:)
       @session = session
+      @runs = runs
       @team = team
-      @eager = EagerPlayer.new(random, codes)
-      @passive = PassivePlayer.new(random, codes)
+      @random = random
+      @codes = codes
     end
 
-    def best_steps(deadline:)
-      results = []
-      @session.rehearse do |engine, messages|
-        RUNS.times do
-          break if results.any? && late?(deadline)
-
+    def best_steps(old_steps, deadline:, **moment)
+      @session.rehearse(@team) do |engine, messages|
+        play = lambda do |opening, daring: DARING|
           Duel::Arena.rewind
-          results << play(engine, messages)
+          TurnRun.new(engine, messages, self, daring:, **moment).play(opening)
         end
+        best = play.call(old_steps.filter_map(&:move), daring: 0)
+        (1...@runs).each do |number|
+          break if late?(deadline)
+
+          result = play.call(number <= @runs / 3 ? [] : variation(best.steps.filter_map(&:move)))
+          best = result if result.score > best.score
+        end
+        best.steps
       end
-      results.max_by(&:score).steps
     end
+
+    def rules(team) = Player.new(team:, skill: 3, random: @random, codes: @codes)
 
     private
 
     def late?(deadline) = Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
 
-    def play(engine, messages)
-      best = Result.new(score: score(engine), steps: [])
-      steps = []
-      moves = 0
-      MAX_PROMPTS.times do
-        prompt = Duel::MessageParser.prompt(messages.last)
-        mine = prompt[:player] == @team
-        if mine && prompt[:type] == :select_idlecmd
-          best = [ best, Result.new(score: score(engine) - GAIN, steps: steps.dup) ].max_by(&:score)
-          moves += 1
-          break if moves > MAX_MOVES || @eager.moves(prompt).empty?
-        end
-        choice, messages = answer(engine, mine ? @eager : @passive, prompt)
-        break if choice.nil? || turn_over?(messages)
-
-        steps << Step.new(question: Rehearsal.question(prompt, @team), choice:) if mine
+    def variation(moves)
+      commands = moves.each_index.select { |index| moves[index].command? }
+      first = commands.sample(random: @random) || 0
+      after = commands.find { |index| index > first } || moves.size
+      case @random.rand(3)
+      when 0 then moves.first(first)
+      when 1 then moves.first(first) + moves.drop(after)
+      else moves.first(first) + [ Move::ANYTHING ] + moves.drop(first)
       end
-      best
     end
-
-    def turn_over?(messages)
-      messages.any? { |message| [ Duel::MessageParser::NEW_TURN, Duel::MessageParser::WIN ].include?(message.type) }
-    end
-
-    def answer(engine, player, prompt)
-      Matches::Game::BOT_TRIES.times do
-        choice = player.choose(prompt)
-        engine.respond(Duel::ResponseEncoder.encode(prompt[:type], choice))
-        messages = engine.advance
-        return [ choice, messages ] unless messages.first&.type == Duel::MessageParser::RETRY
-      rescue Duel::ResponseEncoder::InvalidChoice
-        next
-      end
-      nil
-    end
-
-    def score(engine) = TableScore.call(engine, @team)
   end
 end

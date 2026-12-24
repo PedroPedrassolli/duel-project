@@ -14,7 +14,8 @@ module Duel
     GROUP_SEARCH_SCRIPT = File.binread(File.join(__dir__, "group_search.lua")).freeze
     DESTINY_DRAW_SCRIPT = File.binread(File.join(__dir__, "destiny_draw.lua")).freeze
     DESTINY_DRAW_LP = 4000
-    SHUFFLE_DECKS = "for team = 0, 1 do pcall(Duel.ShuffleDeck, team) end".freeze
+    STRANGER = 40_640_057
+    REHEARSAL_SCRIPT = File.binread(File.join(__dir__, "rehearsal.lua")).freeze
     DESTINY_DRAW_QUESTION = 511_004_000 << 20
 
     class << self
@@ -109,7 +110,12 @@ module Duel
       Native.set_response(@handle, bytes, bytes.bytesize)
     end
 
-    def shuffle_decks = as_current { load_script(SHUFFLE_DECKS, "shuffle_decks.lua") }
+    def hide_from(team)
+      as_current do
+        load_script(REHEARSAL_SCRIPT, "rehearsal.lua")
+        load_script("GXRehearsal.hide(#{Integer(team)})", "rehearsal_setup.lua")
+      end
+    end
 
     def finished? = @status == STATUS_END
 

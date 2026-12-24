@@ -1,43 +1,57 @@
 module Bots
   module TableScore
-    FACE_UP_ATTACK = 0x1
-    FACE_UP_DEFENSE = 0x4
-    FACE_DOWN = 700
-    THEIR_FACE_DOWN = 900
-    THEIR_MONSTER = 600
-    HAND_CARD = 450
-    SPELL = 300
-    THEIR_SPELL = 500
-    LP_WEIGHT = 0.15
-    WINNING_ATTACK = 9000
+    ATTACK = 0x1
+    DEFENSE = 0x4
+    FACE_DOWN = 0x2 | 0x8
+    TRAP = 0x4
+    QUICKPLAY = 0x10000
+
+    STARTING_LP = 8000
+    LOW_LP = 1500
+    LP = 0.17
+    MISSING_LP = 0.2
+    ATTACK_POINTS = 0.12
+    STRONGEST = 0.3
+    DEFENSE_POINTS = 0.2
+    DEFENDER = 100
+    HIDDEN_MONSTER = 250
+    HAND_CARD = 100
+    OPEN_SPELL = 90
+    READY_TRAP = 180
+    SET_SPELL = 60
 
     module_function
 
     def call(engine, team)
-      mine, theirs = [ team, 1 - team ].map { |side| engine.query_location(side, Duel::Query::MONSTERS).compact }
       lp = engine.query_field.map { |side| side[:lp] }
-      score = mine.sum { |card| my_monster(card) } - theirs.sum { |card| their_monster(card) }
-      score += (HAND_CARD * count(engine, team, Duel::Query::HAND)) + (SPELL * count(engine, team, Duel::Query::SPELLS))
-      score -= THEIR_SPELL * count(engine, 1 - team, Duel::Query::SPELLS)
-      score += WINNING_ATTACK if theirs.empty? && attack(mine) >= lp[1 - team]
-      score + (lp[team] * LP_WEIGHT)
+      side(engine, team, lp[team]) { |card| my_spell(card) } - side(engine, 1 - team, lp[1 - team]) { |card| their_spell(card) }
     end
 
-    def my_monster(card)
+    def side(engine, team, lp, &)
+      monsters = cards(engine, team, Duel::Query::MONSTERS)
+      attacks = monsters.filter_map { |card| positive(card[:atk]) if card[:position] == ATTACK }
+      ([ lp, STARTING_LP ].min * LP) - ([ LOW_LP - lp, 0 ].max * MISSING_LP) +
+        (attacks.sum * ATTACK_POINTS) + (attacks.max.to_i * STRONGEST) + monsters.sum { |card| guard(card) } +
+        (HAND_CARD * cards(engine, team, Duel::Query::HAND).size) + cards(engine, team, Duel::Query::SPELLS).sum(&)
+    end
+
+    def guard(card)
       case card[:position]
-      when FACE_UP_ATTACK then positive(card[:atk])
-      when FACE_UP_DEFENSE then positive(card[:def]) * 0.7
-      else FACE_DOWN
+      when ATTACK then 0
+      when DEFENSE then DEFENDER + (positive(card[:def]) * DEFENSE_POINTS)
+      else HIDDEN_MONSTER
       end
     end
 
-    def their_monster(card)
-      card[:position].anybits?(FACE_UP_ATTACK | FACE_UP_DEFENSE) ? THEIR_MONSTER + positive(card[:atk]) : THEIR_FACE_DOWN
+    def my_spell(card)
+      return OPEN_SPELL if card[:position].nobits?(FACE_DOWN)
+
+      card[:type].anybits?(TRAP | QUICKPLAY) ? READY_TRAP : SET_SPELL
     end
 
-    def attack(cards) = cards.sum { |card| card[:position] == FACE_UP_ATTACK ? positive(card[:atk]) : 0 }
+    def their_spell(card) = card[:position].anybits?(FACE_DOWN) ? READY_TRAP : OPEN_SPELL
 
-    def count(engine, team, location) = engine.query_location(team, location).compact.size
+    def cards(engine, team, location) = engine.query_location(team, location).compact
 
     def positive(value) = [ value.to_i, 0 ].max
   end

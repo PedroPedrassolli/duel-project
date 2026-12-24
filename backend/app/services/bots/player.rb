@@ -4,6 +4,7 @@ module Bots
     RESPONDS = { 1 => 0.6, 2 => 0.9, 3 => 1.0 }.freeze
     MAX_ACTIONS = 15
     MAX_ATTACKS = 5
+    RISKY_ATTACK = 1500
 
     MONSTER = 0x1
     TRAP = 0x4
@@ -79,6 +80,8 @@ module Bots
 
     def guess(prompt) = @guesser.choose(prompt)
 
+    def ambush?(code) = type?(code, TRAP | QUICKPLAY)
+
     private
 
     def new_turn(turn)
@@ -150,7 +153,7 @@ module Bots
     end
 
     def set_spell_or_trap(prompt)
-      index = prompt[:ssetable].each_index.find { |i| type?(prompt[:ssetable][i][:code], TRAP | QUICKPLAY) }
+      index = prompt[:ssetable].index { |card| ambush?(card[:code]) }
       { command: "sset", index: } if index
     end
 
@@ -176,11 +179,11 @@ module Bots
     end
 
     def select_battlecmd(prompt)
-      attack = prompt[:attackable].each_index.filter_map { |i| plan_attack(prompt[:attackable][i], i) }.max_by(&:last)
-      if attack
-        @target = attack[1]
-        @attacks[prompt[:attackable][attack.first][:sequence]] += 1
-        return { command: "attack", index: attack.first }
+      index, target = best_attack(prompt[:attackable])
+      if index
+        @target = target
+        @attacks[prompt[:attackable][index][:sequence]] += 1
+        return { command: "attack", index: }
       end
       return { command: "main2" } if prompt[:to_m2]
       return { command: "end" } if prompt[:to_ep]
@@ -188,22 +191,34 @@ module Bots
       { command: "attack", index: 0 }
     end
 
-    def plan_attack(attacker, index)
-      return if @attacks[attacker[:sequence]] >= MAX_ATTACKS
+    def best_attack(attackable)
+      powers = ready_attackers(attackable)
+      targets = theirs[:monsters].each_index.select { |sequence| theirs[:monsters][sequence] }
+      return [ powers.max_by(&:last)&.first ] if targets.empty?
 
-      power = mine[:monsters][attacker[:sequence]]&.dig(:atk).to_i
-      targets = theirs[:monsters].each_with_index.filter_map { |card, sequence| [ sequence, card ] if card }
-      return [ index, nil, power ] if targets.empty?
+      attacks = targets.product(powers.to_a).filter_map do |sequence, (index, power)|
+        value = target_value(theirs[:monsters][sequence], power)
+        [ index, sequence, value, power ] if value
+      end
+      attacks.max_by { |_index, _sequence, value, power| [ value, -power ] }
+    end
 
-      sequence, value = targets.filter_map { |seq, card| [ seq, target_value(card, power) ] }.select(&:last).max_by(&:last)
-      [ index, sequence, value ] if sequence
+    def ready_attackers(attackable)
+      ready = attackable.each_index.reject { |index| @attacks[attackable[index][:sequence]] >= MAX_ATTACKS }
+      ready.to_h { |index| [ index, mine[:monsters][attackable[index][:sequence]]&.dig(:atk).to_i ] }
     end
 
     def target_value(card, power)
-      return (power >= 1900 ? 1 : nil) if card[:face_down]
+      return (0 if power >= RISKY_ATTACK) if card[:face_down]
 
-      guard = card[:defense] ? card[:def].to_i : card[:atk].to_i
-      card[:atk].to_i + 1 if power > guard
+      attack = card[:atk].to_i
+      return attack + 1 if power > (card[:defense] ? card[:def].to_i : attack)
+
+      1 if even_trade?(card, power)
+    end
+
+    def even_trade?(card, power)
+      !card[:defense] && power == card[:atk].to_i && power.positive? && monsters(mine).size > monsters(theirs).size
     end
 
     def select_card(prompt)

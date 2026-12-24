@@ -15,6 +15,11 @@ describe Characters::Roster do
     _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 18 + [ 3 ] * 4
   end
 
+  it "do GX, ensaiam o turno os professores, os chefes e as lendas, que são o fim da trilha; das outras eras, todos" do
+    _(roster.select(&:rehearses)).must_equal roster.last(11)
+    _((everyone - roster).reject(&:rehearses)).must_be_empty
+  end
+
   it "tem uma trilha para cada era nova, escondida, cada uma com o próprio começo e fim" do
     trails = everyone.group_by(&:era).transform_values { |list| list.map(&:id) }
 
@@ -22,7 +27,6 @@ describe Characters::Roster do
     _(trails.values.drop(1).map { |ids| ids.values_at(0, -1) }).must_equal [ %w[trudge yusei], %w[bronk astral], %w[gong leo_akaba] ]
     _(everyone.map(&:id).uniq.size).must_equal 62
     _(everyone.select(&:upcoming)).must_equal everyone - roster
-    _(everyone.reject(&:rehearses)).must_equal roster
     trudge, yusei = %w[trudge yusei].map { |id| Characters::Roster.find(id) }
     _([ Characters::Roster.before(trudge), Characters::Roster.after(yusei), Characters::Roster.after(trudge).id ]).must_equal [ nil, nil, "luna" ]
   end

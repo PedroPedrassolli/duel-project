@@ -46,10 +46,10 @@ module Duel
       @cache.put(@id, @version, engine) if engine
     end
 
-    def rehearse
+    def rehearse(team)
       Arena.open do
         engine, messages = replayed
-        engine.shuffle_decks
+        engine.hide_from(team)
         Arena.save
         yield engine, messages
       end

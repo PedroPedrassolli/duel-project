@@ -38,7 +38,7 @@ class Duel::SessionTest < ActiveSupport::TestCase
       current = session(responses.first(5))
       decks = ->(engine) { [ 0, 1 ].map { |team| engine.query_location(team, Duel::Query::DECK).pluck(:code) } }
       real = current.with_engine(&decks)
-      copy = current.rehearse { |engine, messages| [ decks.call(engine), engine.errors, Duel::MessageParser::PROMPTS.key?(messages.last.type) ] }
+      copy = current.rehearse(0) { |engine, messages| [ decks.call(engine), engine.errors, Duel::MessageParser::PROMPTS.key?(messages.last.type) ] }
 
       assert_equal [ real.map(&:sort), [], true ], [ copy.first.map(&:sort), *copy.drop(1) ]
       assert(real.zip(copy.first).none? { |before, after| before == after })

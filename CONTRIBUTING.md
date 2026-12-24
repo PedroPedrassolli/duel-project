@@ -40,7 +40,7 @@ mudar o projeto sem quebrar nada.
 | `backend` | `bin/rails duel:record_health_check` | Grava de novo o duelo do `/up/engine` (depois de atualizar a engine ou os scripts) |
 | `backend` | `bin/rails "duel:benchmark[200]"` | Mede aqui a ação fria e a quente, como o `/up/engine` |
 | `backend` | `ROBOT_DUELS=50 bin/rails test test/services/matches/robot_duel_test.rb` | Joga 50 duelos inteiros com decks sorteados do catálogo (na CI são 4), escolhendo ao acaso |
-| `backend` | `bin/rails test test/services/matches/bot_duel_test.rb` | O computador dos personagens (`Bots::Player` e, nos das novas eras, `Bots::Planner`) contra o robô ao acaso: um duelo com o deck de cada personagem e 6 com o do Yugi, que tem de vencer 5 (uns 2 minutos) |
+| `backend` | `bin/rails test test/services/matches/bot_duel_test.rb` | O computador dos personagens (`Bots::Player` e, nos grupos com `ensaia: true`, `Bots::Planner`, que ensaia o turno) contra o robô ao acaso: um duelo com o deck de cada personagem e 6 com o do Yugi, que tem de vencer 5 (uns 2 minutos) |
 | `backend` | `bin/rails dados:jogo` | Baixa de novo da Yugipedia os dados do jogo para `db/seeds/jogo` (uns 3 minutos; veja o README da pasta). Se o inglês de uma carta mudar, o teste dos dados aponta a tradução do `traducoes.yml` que precisa ser refeita |
 | `backend` | `bin/rails dados:cobertura` | Cruza o pool com os scripts da engine e as imagens do YGOPRODeck (depois de atualizar a engine ou os dados) |
 | `backend` | `bin/rails "dados:novas_eras[pasta]"` | Monta o `novas_eras.yml` com as cartas até o Arc-V; a pasta é a `data/cards` de um clone do yaml-yugi |

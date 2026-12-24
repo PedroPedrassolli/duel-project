@@ -29,6 +29,9 @@ const PlayPage = lazy(() => import("./play/PlayPage.tsx").then((m) => ({ default
 const CollectionPage = lazy(() =>
   import("./collection/CollectionPage.tsx").then((m) => ({ default: m.CollectionPage })),
 );
+const PacksPage = lazy(() =>
+  import("./collection/PacksPage.tsx").then((m) => ({ default: m.PacksPage })),
+);
 const ChallengesPage = lazy(() =>
   import("./challenges/ChallengesPage.tsx").then((m) => ({ default: m.ChallengesPage })),
 );
@@ -113,7 +116,7 @@ const queryClient = new QueryClient({
   }),
 });
 if (
-  /^\/(cartas|colecao|decks\/\d+|duelo\/\d+|replays\/\d+|loja\/conversor)\/?$/.test(
+  /^\/(cartas|colecao(\/pacotes)?|decks\/\d+|duelo\/\d+|replays\/\d+|loja\/conversor)\/?$/.test(
     location.pathname,
   )
 ) {
@@ -134,6 +137,11 @@ const router = createBrowserRouter(
       <Route path="cartas" handle={{ title: "Cartas" }} element={<Catalog />} />
       <Route path="jogar" handle={{ title: "Jogar" }} element={<PlayPage />} />
       <Route path="colecao" handle={{ title: "Coleção" }} element={<CollectionPage />} />
+      <Route
+        path="colecao/pacotes"
+        handle={{ title: "Coleção por pacote" }}
+        element={<PacksPage />}
+      />
       <Route path="loja" handle={{ title: "Loja" }} element={<ShopPage />} />
       <Route
         path="loja/conversor"

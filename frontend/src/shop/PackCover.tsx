@@ -1,24 +1,25 @@
 import { CardImage } from "../catalog/CardImage.tsx";
 import { IMAGE_WIDTHS } from "../catalog/cards.ts";
 import { LockIcon } from "../LockIcon.tsx";
+import "./packs.css";
 
 export function PackCover({
   image,
   name,
-  cards,
-  locked,
+  label,
+  locked = false,
   priority,
 }: {
   image: number | undefined;
   name: string;
-  cards: number;
-  locked: boolean;
+  label: string;
+  locked?: boolean;
   priority: boolean;
 }) {
   return (
     <span className="pack-cover" aria-hidden="true">
       <span className="pack-foil">
-        <span className="pack-count">{cards} cartas</span>
+        <span className="pack-count">{label}</span>
         <span className="card-art pack-window">
           {image !== undefined && (
             <CardImage

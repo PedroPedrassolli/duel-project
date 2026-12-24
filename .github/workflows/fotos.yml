@@ -43,11 +43,12 @@ jobs:
       - name: Fotos
         run: |
           npx playwright test -c fotos/playwright.config.ts depois || true
-          FOTO=depois npx playwright test -c fotos/playwright.config.ts tempo || true
           git fetch -q --depth=1 origin main
           rm -rf src && git checkout -q FETCH_HEAD -- src
-          FOTO=antes npx playwright test -c fotos/playwright.config.ts tempo || true
+          npx vite build --outDir dist-antes > /dev/null
           git checkout -q HEAD -- src
+          (npx vite preview --outDir dist-antes --port 4174 --strictPort > /dev/null 2>&1 &)
+          npx playwright test -c fotos/playwright.config.ts --workers=1 tempo || true
 
       - name: Guardar na branch gxp-362-fotos-resultado
         env:

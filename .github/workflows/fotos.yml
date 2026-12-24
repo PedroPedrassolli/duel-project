@@ -1,0 +1,57 @@
+name: Fotos das telas
+
+on:
+  push:
+    branches: [gxp-362-fotos]
+
+permissions: {}
+
+concurrency:
+  group: gxp-362-fotos
+  cancel-in-progress: true
+
+jobs:
+  fotos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - uses: ./.github/actions/playwright
+
+      - name: Catálogo do site
+        run: |
+          curl -fsS --compressed -m 60 https://duel-project.cloud.run/api/packs -o fotos/pacotes.json
+          curl -fsS --compressed -m 60 https://duel-project.cloud.run/api/cards -o fotos/cartas.json
+          ls -la fotos
+
+      - name: Fotos
+        run: npx playwright test -c fotos/playwright.config.ts || true
+
+      - name: Guardar na branch gxp-362-fotos-resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp fotos/pacotes.json fotos/out/ || true
+          cd fotos/out
+          git init -q -b gxp-362-fotos-resultado
+          git config user.name Pedrassolli
+          git config user.email pedropedrassolli@outlook.com
+          git add .
+          git commit -q -m "Fotos das telas"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gxp-362-fotos-resultado

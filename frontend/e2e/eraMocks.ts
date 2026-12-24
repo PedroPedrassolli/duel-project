@@ -257,7 +257,11 @@ export const ERA_DATA = {
     })),
     meta: {
       total: { owned: 1204, cards: 8408, percent: 14.3 },
-      packs: ERA_PACKS.map((pack) => ({ id: pack.id, owned: 12, cards: 64, percent: 18.8 })),
+      packs: ERA_PACKS.map((pack, index) => {
+        const owned = [12, 64, 0, 163, 7][index % 5] ?? 0;
+        const cards = Math.max(owned, 64 + (index % 5) * 33);
+        return { id: pack.id, owned, cards, percent: Math.round((owned * 1000) / cards) / 10 };
+      }),
       eras: [
         progress("gx", 1100, 3597),
         progress("5ds", 80, 1452),
@@ -298,6 +302,8 @@ export const ERA_PAGES: [string, string][] = [
   ["/loja/conversor", "Conversor de cartas"],
   ["/cartas?carta=4", "Cartas"],
   ["/colecao?carta=4", "Coleção"],
+  ["/colecao/pacotes", "Coleção por pacote"],
+  ["/colecao?pacote=2&ver=todas", "Coleção com o pacote aberto"],
   ["/decks", "Decks"],
   ["/decks/7", "Deck"],
 ];

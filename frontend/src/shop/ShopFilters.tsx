@@ -1,5 +1,6 @@
 import { Choices } from "../catalog/Choices.tsx";
 import { EraTabs } from "../eras/EraTabs.tsx";
+import { PackSearch } from "./PackSearch.tsx";
 import { PACK_SORTS, PACK_STATUSES, type PackFilters } from "./filters.ts";
 
 type Props = {
@@ -20,43 +21,14 @@ export function ShopFilters({ filters, onChange, onReset, status, eras }: Props)
       onSubmit={(event) => event.preventDefault()}
     >
       {eras && <EraTabs value={filters.era} onChange={(era) => onChange({ era })} />}
-      <div className="filter-bar">
-        <div className="search-field">
-          <label htmlFor="pack-search" className="visually-hidden">
-            Buscar pacote ou carta
-          </label>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <input
-            id="pack-search"
-            type="search"
-            placeholder="Pacote ou carta"
-            enterKeyHint="search"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            value={filters.q}
-            onChange={(event) => onChange({ q: event.target.value })}
-          />
-        </div>
-        <label htmlFor="pack-sort" className="visually-hidden">
-          Ordenar
-        </label>
-        <select
-          id="pack-sort"
-          className="shop-sort"
-          value={filters.sort}
-          onChange={(event) => onChange({ sort: event.target.value as PackFilters["sort"] })}
-        >
-          {Object.entries(PACK_SORTS).map(([value, text]) => (
-            <option key={value} value={value}>
-              {text}
-            </option>
-          ))}
-        </select>
-      </div>
+      <PackSearch
+        label="Buscar pacote ou carta"
+        placeholder="Pacote ou carta"
+        q={filters.q}
+        sort={filters.sort}
+        sorts={PACK_SORTS}
+        onChange={onChange}
+      />
       <div className="filter-chips">
         <div className="shop-chips">
           <Choices

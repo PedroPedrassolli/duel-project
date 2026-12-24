@@ -81,17 +81,17 @@ sempre com os mesmos decks, as mesmas mãos e os dois lados.
 
 **Medições (24/12/2026).** Pares de personagens da mesma época que se vencem mais ou menos meio a meio,
 com os mesmos decks e mãos, dos dois lados. Vitórias contra o computador das regras simples de antes, em
-300 duelos por época e versão, com margem de 4 a 5 pontos:
+300 duelos por época e versão (150 no nível 2 das épocas novas), com margem de 4 a 7 pontos:
 
-| Época | Ensaio antigo | Ensaio novo, nível 3 |
-| --- | --- | --- |
-| GX | não ensaiava (50%) | 67% |
-| 5D's | 63% | 76% |
-| ZEXAL | 70% | 81% |
-| Arc-V | 71% | 79% |
-| **Média** | **64%** | **75%** |
+| Época | Ensaio antigo | Novo, nível 2 | Novo, nível 3 |
+| --- | --- | --- | --- |
+| GX | não ensaiava (50%) | 61% | 67% |
+| 5D's | 63% | 73% | 76% |
+| ZEXAL | 70% | 71% | 81% |
+| Arc-V | 71% | 65% | 79% |
+| **Média** | **64%** | **68%** | **75%** |
 
-No nível 2, o computador venceu 70% nos mesmos duelos em que o antigo vencia 70%: ficou onde estava.
+Nas épocas novas, o nível 2 ficou onde estava: 70% dos mesmos duelos em que o ensaio antigo vencia 70%.
 
 Quanto vale cada parte: a batalha dentro do ensaio, 9 pontos; o turno seguinte do oponente, 7; a escolha
 nova de ataque, sozinha, 2. A Invocação-Pêndulo faz diferença: em 132 duelos com decks de Pêndulo, ele

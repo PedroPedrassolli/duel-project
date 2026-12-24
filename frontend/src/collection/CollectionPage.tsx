@@ -172,7 +172,7 @@ function Collection() {
                     language={language}
                     priority={index < FIRST_TILES}
                     selected={selected === card.id}
-                    missing={copies === 0}
+                    missing={copies === 0 && shown !== "faltam"}
                     onSelect={() => {
                       setSelected(card.id);
                       replaceQuery({ carta: String(card.id) });

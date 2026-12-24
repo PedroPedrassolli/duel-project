@@ -1,6 +1,7 @@
 import type { Pack } from "../catalog/api.ts";
 import { plain } from "../catalog/cards.ts";
 import { isEra, type EraId } from "../eras/eras.ts";
+import { formatNumber } from "../format.ts";
 import type { Progress } from "./api.ts";
 
 export const SHELF_SORTS = {
@@ -28,13 +29,13 @@ export const shelfQuery = ({ q, era, sort }: ShelfFilters) => ({
   ordem: sort,
 });
 
-export const missingCards = ({ cards, owned }: Progress) => cards - owned;
+const missingCards = ({ cards, owned }: Progress) => cards - owned;
 export const isComplete = (pack: Progress) => pack.cards > 0 && missingCards(pack) === 0;
 
 export function missingText(pack: Progress) {
   if (isComplete(pack)) return "Completo";
   const missing = missingCards(pack);
-  return missing === 1 ? "Falta 1" : `Faltam ${missing}`;
+  return missing === 1 ? "Falta 1" : `Faltam ${formatNumber(missing)}`;
 }
 
 export function countText(packs: Progress[]) {

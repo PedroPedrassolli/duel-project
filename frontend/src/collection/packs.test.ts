@@ -53,6 +53,7 @@ test("pacote sem carta ou fora do catálogo não entra na estante", () => {
 test("o texto diz quantas faltam, no singular quando é uma só", () => {
   assert.equal(missingText(row(1, 3)), "Faltam 7");
   assert.equal(missingText(row(1, 9)), "Falta 1");
+  assert.equal(missingText(row(1, 0, 3447)), "Faltam 3.447");
   assert.equal(missingText(row(1, 10)), "Completo");
   assert.equal(isComplete(row(1, 0, 0)), false);
 });

@@ -13,6 +13,7 @@ module Decks
     KINDS = { "Ritual" => /Ritual (?:Monster|Spell|Summon)/, "Fusion" => /Fusion/, "Synchro" => /Synchro/, "Xyz" => /Xyz/, "Pendulum" => /Pendulum/,
               "Toon" => /Toon/, "Union" => /Union/, "Gemini" => /Gemini/, "Spirit" => /Spirit monster/, "Tuner" => /\bTuner/, "Field" => /Field Spell/ }.freeze
     SUMMONS = /Special Summon ([^.;]*?"[^"]+"[^.;]*?) (?:monsters? )?(?:from your (?:hand|Deck)|, from)/
+    FORBIDS = /(?:Neither player can|You cannot) (?:Normal or )?Special Summon ([^.]*)/
     SENTENCE = /(?<=[.;:])\s|, also /
     FROM_DECK = /from your Deck/i
     TARGETS = 3
@@ -89,6 +90,7 @@ module Decks
     def picky? = races.any? || attributes.any? || levels?
     def levels? = !monster? && !@helps.levels.nil? && !kinds.intersect?(Validator::EXTRA_DECK_TYPES)
     def enough = monster? && !card.text.to_s.match?(Quality::WITH_COMPANY) ? 1 : (card.text.to_s.match?(FROM_DECK) ? TARGETS : MANY)
+    def forbids?(other) = other.needs_all? && card.text.to_s.scan(FORBIDS).flatten.any? { |phrase| !phrase.match?(/except|the turn/) && CardFilter.new(phrase).accepts?(other) }
     def summons?(other) = card.text.to_s.scan(SUMMONS).flatten.any? { |phrase| CardFilter.new(phrase).accepts?(other) }
 
     def wants?(other)

@@ -38,12 +38,13 @@ class Decks::ThemeTest < ActiveSupport::TestCase
     assert(ready.all? { |traits| theme.own?(traits) })
   end
 
-  it "só o tema que vence sozinho é forte, e só para as cartas dele" do
-    strong, weak = [ Decks::StrongThemes.families.first, 0xffe ].map { |family| theme(traits("Escolhida", families: [ family ]), traits("Parente", families: [ family ]), traits("Outra")) }
-    marks = ->(theme) { theme.candidates.sort_by(&:name).map { |traits| theme.strong?(traits) } }
+  it "a família são as cartas ligadas à escolhida, e só com bastante monstro ela dá um deck" do
+    seed, family, stranger = traits("Machina Peacekeeper", families: [ machina ]), group("Machina", 3, families: [ machina ]), traits("Estranho")
+    small, whole = [ 2, 3 ].map { |copies| theme(seed, *family, stranger, copies:) }
 
-    assert_equal [ false, true ], marks.call(strong)
-    assert_equal [ false, false ], marks.call(weak)
+    assert_equal([ true, true, false ], [ seed, family.first, stranger ].map { |traits| whole.family?(traits) })
+    assert_equal [ false, true ], [ small.family_deck?, whole.family_deck? ]
+    refute theme(Decks::Traits.new(Card.new(name: "Machina Armored Unit", card_type: "Spell", monster_types: [], era: "gx"), [ machina ]), *family).family_deck?
   end
 
   it "não sugere carta de era mais nova sem ligação com a escolhida" do

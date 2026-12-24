@@ -9,8 +9,9 @@ module Decks
     LIMITS = { ritual_monster?: 6, tuner?: 8, field?: 3, equip?: 3, fusion_spell?: 4, trap?: 11 }.freeze
     QUALITY = 1.5
     USELESS = 10
-    STRONG_THEME = { "Monster" => 2, "Spell" => 0.35, "Trap" => 0.35 }.freeze
-    ANY_THEME = { "Monster" => 0.3, "Spell" => 0.2, "Trap" => 0.2 }.freeze
+    WHOLE_FAMILY = { "Monster" => 2, "Spell" => 0.35, "Trap" => 0.35 }.freeze
+    FAMILY_BONUS = 1
+    CORE_ONLY = { "Monster" => 0.3, "Spell" => 0.2, "Trap" => 0.2 }.freeze
     WORTH = 4
     ROUNDS = 3
     TRIBUTES = 4
@@ -41,16 +42,27 @@ module Decks
       end.presence || raise(Refused, "Escolha uma carta para montar o deck em volta dela.")
     end
 
-    def picked
-      @picked ||= begin
-        main = theme.core.to_h { |traits| [ traits, @stock.copies(traits) ] }
-        ROUNDS.times { main = pick_main(main) }
-        main.merge(pick_extra(main))
-      end
+    def picked = @picked ||= best_main.then { |main| main.merge(pick_extra(main)) }
+
+    def best_main
+      core = main_deck(whole_family: false)
+      return core unless theme.family_deck?
+
+      family = main_deck(whole_family: true)
+      average_strength(family) + FAMILY_BONUS >= average_strength(core) ? family : core
     end
 
+    def main_deck(whole_family:)
+      @whole_family = whole_family
+      main = theme.core.to_h { |traits| [ traits, @stock.copies(traits) ] }
+      ROUNDS.times { main = pick_main(main) }
+      main
+    end
+
+    def average_strength(main) = main.sum { |traits, copies| strength(traits) * copies } / main.values.sum
+
     def theme = @theme ||= Theme.new(seeds.keys, @stock, @ready)
-    def partners = @partners ||= Partners.new(seeds.keys, @stock.playable, @ready, theme)
+    def partners = @partners ||= Partners.new(seeds.keys, allowed, @ready, theme)
     def destiny = @destiny ||= @given.select { |row| row[:destiny] }.pluck(:card_id)
 
     def pick_main(around)
@@ -71,7 +83,7 @@ module Decks
 
     def fusions(main)
       picks = ExtraPicks.new(main)
-      @stock.playable.select { |traits| traits.needs_fusion_spell? && (seeds.key?(traits) || (theme.strong?(traits) && picks.materials_in_deck?(traits))) }
+      @stock.playable.select { |traits| traits.needs_fusion_spell? && (seeds.key?(traits) || (whole?(traits) && picks.materials_in_deck?(traits))) }
     end
 
     def scores_in(around, fusion_spells)
@@ -81,7 +93,7 @@ module Decks
     end
 
     def score(traits, met:)
-      share = theme.strong?(traits) ? STRONG_THEME : ANY_THEME
+      share = whole?(traits) ? WHOLE_FAMILY : CORE_ONLY
       points = theme.points(traits) * share.fetch(traits.kind)
       return points + strength(traits) if met
 
@@ -90,8 +102,10 @@ module Decks
 
     def strength(traits) = Staples.points.fetch(traits.name) { QUALITY * traits.quality }
 
-    def candidates = @candidates ||= (theme.candidates + staples).uniq.reject(&:extra?)
-    def staples = @stock.playable.select { |traits| Staples.points.key?(traits.name) && traits.era <= theme.era }
+    def whole?(traits) = @whole_family && theme.family?(traits)
+    def allowed = @allowed ||= @stock.playable.reject { |traits| seeds.keys.any? { |seed| traits.forbids?(seed) } }
+    def candidates = @candidates ||= ((theme.candidates & allowed) + staples).uniq.reject(&:extra?)
+    def staples = allowed.select { |traits| Staples.points.key?(traits.name) && traits.era <= theme.era }
 
     def amount(picked, &) = picked.sum { |traits, copies| yield(traits) ? copies : 0 }
 

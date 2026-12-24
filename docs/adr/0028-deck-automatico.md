@@ -1,7 +1,7 @@
 # ADR 0028: deck automático a partir de uma carta
 
 - **Data:** 23/12/2026
-- **Situação:** aceita (GXP-352). A escolha das cartas mudou em 24/12/2026 (GXP-361): veja
+- **Situação:** aceita (GXP-352). A escolha das cartas mudou em 24/12/2026 (GXP-361 e GXP-363): veja
   "Mudança de 24/12/2026".
 
 ## Contexto
@@ -35,14 +35,16 @@ sites de jogadores.
 5. **A nota de cada carta** (`Decks::AutoBuild`) soma o quanto ela é do tema, a força dela
    (`Decks::Quality`: ataque com que entra em campo, tributos, busca, compra, destruição e os defeitos)
    e os pontos de quem serve em qualquer deck (`cartas_coringa.yml`).
-   - **Tema forte** (`temas_fortes.yml`): vence quase puro, então fica inteiro.
-   - **Os outros temas** ficam com as melhores cartas deles, e o resto do deck são as mais fortes que
-     o jogador tem.
+   - **Dois decks, um escolhido:** a montagem faz o deck da família inteira da escolhida e o do núcleo
+     dela com as cartas mais fortes da coleção, compara a força média dos dois e fica com o melhor. A
+     família ganha 1 ponto por jogar junta (GXP-363). Só vale para monstro do Main com pelo menos 12
+     monstros da família na coleção.
    - **Carta sem função não entra** (`Decks::Needs`): magia que busca Guerreiro num deck sem Guerreiros,
-     carta que cita outra ausente.
+     carta que cita outra ausente. Nem carta que impede a escolhida de entrar em campo, como Numeral
+     Hunter num deck de Number 39: Utopia.
    - **O que a carta escolhida precisa entra primeiro** (`Decks::Partners`): materiais e magia da Fusão,
      par do Ritual, Regulador e níveis do Sincro, monstros do Xyz, a outra escala, as partes da Exodia.
-   - São 22 monstros e 18 magias e armadilhas, com até 9 armadilhas e 4 monstros que pedem tributo
+   - São 22 monstros e 18 magias e armadilhas, com até 11 armadilhas e 4 monstros que pedem tributo
      (9 quando o deck os invoca sem tributo).
 6. **O Extra Deck** só leva o que o Main consegue invocar (`Decks::ExtraPicks`).
 7. **Época:** carta mais nova que a escolhida só entra se tiver ligação direta com ela, para o deck
@@ -77,8 +79,9 @@ O Pedro pediu para conferir se a montagem funciona em todas as épocas e para me
 põe no deck. O alvo dele: 80% de vitórias, e 90% quando a carta escolhida é forte.
 
 **O que estava errado.** A montagem funcionava em todas as épocas, mas dava ao tema o peso que era da
-força: cartas fracas entravam só por serem da mesma família. Também dava nota alta a monstro que ataca forte e se destrói depois, a quem só entra em campo com
-uma condição rara e a magia que buscava carta ausente.
+força: cartas fracas entravam só por serem da mesma família. Também dava nota alta a monstro que ataca
+forte e se destrói depois, a quem só entra em campo com uma condição rara e a magia que buscava carta
+ausente.
 
 **O teto.** Escrevemos 22 decks fortes à mão, com todas as cartas. Eles venceram 74% dos 528 duelos, e o
 melhor, 96%. Com cerca de 430 cartas de uma época só, uma busca de 5 mil duelos não passou de 45% em GX,
@@ -86,17 +89,39 @@ melhor, 96%. Com cerca de 430 cartas de uma época só, uma busca de 5 mil duelo
 
 **Resultado com todas as cartas**, com cartas escolhidas sorteadas e a banlist de 2017:
 
-| Época da carta | Antes | Agora |
+| Época da carta | Antes (825 duelos) | Agora (832 duelos) |
 | --- | --- | --- |
-| GX | 56% | 82% |
-| 5D's | 69% | 82% |
-| ZEXAL | 56% | 81% |
-| Arc-V | 52% | 66% |
-| **Total** | **58%** | **77%** |
+| GX | 55% | 81% |
+| 5D's | 63% | 80% |
+| ZEXAL | 60% | 78% |
+| Arc-V | 53% | 73% |
+| **Total** | **58%** | **78%** |
 
 Quando a escolhida é um monstro forte, o deck vence 89%. Com 3.000 cartas a montagem foi de 46% para 64%,
 e com 1.300, de 43% para 54%. O Arc-V fica atrás porque o computador joga mal o Pêndulo: decks em volta de
 um monstro Pêndulo venceram 40%.
+
+**O conjunto, e não cada carta (GXP-363).** O Pedro lembrou que forte é o grupo de cartas, não a carta.
+Os duelos confirmam: um deck só de Machina ou só de Ancient Gear vence bem mais do que a soma das cartas
+dele faria esperar. Comparamos então, com a mesma carta escolhida e a mesma coleção, o deck da família
+inteira com o do núcleo dela (de 6 a 12 cartas) mais as cartas mais fortes:
+
+| Coleção | Família inteira | Núcleo e as mais fortes |
+| --- | --- | --- |
+| Todas as cartas, 28 famílias | 78% de 504 | 83% de 504 |
+| 3.000 cartas, 188 cartas escolhidas | 64% de 940 | 71% de 940 |
+| Das duas, só quando a família perde até 1 ponto de força média | 68% de 210 | 66% de 210 |
+
+A última linha virou a regra: a família inteira fica quando não custa vitória, e assim o deck gira mais em
+torno da carta escolhida. Testamos aceitar uma perda de até 2,5 pontos e custou caro: nos 31 decks que
+mudaram, as vitórias foram de 73% para 54%. A lista de temas fortes, que era escrita à mão, saiu: nas 15
+cartas em que ela mandava a família inteira e a conta escolheu o núcleo, foi de 62% para 79%. Para carta
+sem família, juntar um grupo forte da mesma raça venceu 78%, e as mais fortes soltas, 83%: ficou como
+estava. No fim, nas 28 cartas escolhidas em que o deck mudou, as vitórias foram de 73% para 77%.
+
+O peso da família no núcleo também foi medido: com 0,18 em vez de 0,3 o deck vence 3 pontos a mais (80%
+contra 76%) com todas as cartas e nada a mais com coleções de 3.000, e fica só com umas 7 cartas da
+família, em vez de 11. Ficou 0,3, para o deck ainda ser da carta escolhida.
 
 **Procuramos algo pronto** antes de seguir com a nossa conta:
 

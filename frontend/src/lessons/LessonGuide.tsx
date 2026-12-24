@@ -6,6 +6,7 @@ export function LessonGuide(props: {
   steps: number;
   text: string;
   alone?: boolean;
+  wrong?: boolean;
   onHint: () => void;
 }) {
   return (
@@ -14,6 +15,11 @@ export function LessonGuide(props: {
         <span className="lesson-count">
           Passo {props.step} de {props.steps}
         </span>
+        {props.wrong && (
+          <span className="form-error" role="alert">
+            Não é essa jogada
+          </span>
+        )}
         {props.alone && (
           <button type="button" className="link-button" onClick={props.onHint}>
             Mostrar onde

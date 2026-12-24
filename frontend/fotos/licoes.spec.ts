@@ -45,7 +45,14 @@ async function shot(page: Page, name: string, fullPage = false) {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(300);
   const found = await layoutProblems(page).catch((error: Error) => [String(error)]);
-  await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: 82, fullPage });
+  if (fullPage) {
+    const width = page.viewportSize()?.width ?? 0;
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width, height });
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(400);
+  }
+  await page.screenshot({ path: `${OUT}/${name}.jpg`, quality: 88 });
   writeFileSync(`${OUT}/${name}.json`, JSON.stringify(found));
 }
 

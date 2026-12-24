@@ -54,7 +54,11 @@ export function LessonTable({
       ownCards
       pending={false}
       offline={false}
-      error={wrong ? "A lição pede outra jogada. Siga o texto do passo." : undefined}
+      error={
+        wrong && step && !("command" in step.answer)
+          ? "Não é essa. Leia o passo de novo."
+          : undefined
+      }
       onAnswer={(answer) => {
         if (step && sameAnswer(answer, step.answer)) return goTo(index + 1);
         setWrong(true);
@@ -75,6 +79,7 @@ export function LessonTable({
           steps={lesson.steps.length}
           text={step?.text ?? lesson.ending}
           alone={alone}
+          wrong={wrong}
           onHint={() => setHelp(true)}
         />
       }

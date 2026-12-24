@@ -4429,6 +4429,15 @@ button.picker-close {
 
   @media (width >= 72rem) {
     grid-template-columns: 1.4fr 1fr 1fr 1fr;
+
+    .play-door p {
+      min-height: 4lh;
+    }
+
+    .play-door-art img {
+      left: -75%;
+      width: 250%;
+    }
   }
 }
 

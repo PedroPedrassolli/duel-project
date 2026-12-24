@@ -411,7 +411,8 @@ button.pile {
 
 [data-actionable] > .card,
 .pile[data-actionable],
-.pile-banished[data-actionable] {
+.pile-banished[data-actionable],
+.side-extra[data-actionable] {
   outline: 2px solid var(--color-primary);
   outline-offset: 1px;
   box-shadow: 0 0 0.85rem rgb(114 98 226 / 0.6);

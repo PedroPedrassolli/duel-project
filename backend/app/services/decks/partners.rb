@@ -57,7 +57,7 @@ module Decks
     end
 
     def scales
-      @seeds.select { |seed| seed.card.scale }.flat_map do |seed|
+      @seeds.select(&:scale).flat_map do |seed|
         best(@main.select { |other| seed.other_scale?(other) }).first(SCALES)
       end
     end

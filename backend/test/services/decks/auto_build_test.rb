@@ -13,6 +13,9 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
   NEOS = [ "Elemental HERO Neos", "Elemental HERO Neos Alius", "Neo-Spacian Aqua Dolphin", "Neo-Spacian Flare Scarab" ].freeze
 
+  PERFORMAPALS = [ "Monkeyboard", "Skullcrobat Joker", "Pendulum Sorcerer", "Lizardraw", "Guitartle", "Silver Claw", "Gold Fang", "Salutiger", "Whip Snake", "Longphone Bull" ].map { |name| "Performapal #{name}" }.freeze
+  PERFORMAGES = [ "Damage Juggler", "Plushfire", "Mirror Conductor", "Trick Clown", "Hat Tricker" ].map { |name| "Performage #{name}" }.freeze
+
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
 
   def starter = PoolCards.pool.values.select { |card| STARTER.include?(card["passcode"]) }.to_h { |card| [ card["nome"], 2 ] }
@@ -25,6 +28,8 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     all = Card.where(id: rows.pluck(:card_id)).pluck(:id, :name).to_h
     rows.to_h { |card| [ all.fetch(card[:card_id]), card[:quantity] ] }
   end
+
+  def scale_ends(deck) = Card.where(name: deck.keys).where.not(scale: nil).partition { |card| card.scale < 5 }.map { |cards| cards.sum { |card| deck[card.name] } }
 
   def errors(built) = Decks::Validator.build(user, built[:cards].map { |card| Decks::Entry.new(**card) }).errors
 
@@ -230,10 +235,31 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   it "o Pêndulo leva as duas escalas e monstros que cabem entre elas" do
     magicians = [ "Stargazer Magician", "Timegazer Magician", "Oafdragon Magician", "Dragonpulse Magician", "Dragonpit Magician", "Xiangke Magician", "Xiangsheng Magician" ]
     own(user, starter.merge(magicians.index_with(3), "Odd-Eyes Pendulum Dragon" => 3))
-    built = copies(build(row("Stargazer Magician", 3)))
-    scales = Card.where(name: built.keys).where.not(scale: nil).group_by { |card| card.scale <= 4 }.transform_values { |cards| cards.sum { |card| built[card.name] } }
+    low, high = scale_ends(copies(build(row("Stargazer Magician", 3))))
 
-    assert(scales.values_at(true, false).all? { |amount| amount >= 3 })
+    assert_operator low, :>=, 6
+    assert_operator high, :>=, 6
+  end
+
+  it "Camarartista com Camaramágico vira um deck só, com as duas famílias, as buscas e as duas pontas da escala" do
+    own(user, starter.merge(PERFORMAPALS.index_with(3), PERFORMAGES.index_with(3), STRONG.index_with(3), "Trick Box" => 3, "Empowerment" => 3))
+    built = build(row("Performapal Skullcrobat Joker", 2), row("Performage Damage Juggler", 2))
+    deck = copies(built)
+    monsters = Card.where(name: deck.keys, card_type: "Monster").pluck(:name)
+
+    assert_empty errors(built)
+    assert_equal 3, deck["Performapal Monkeyboard"]
+    assert_operator deck.values_at(*PERFORMAPALS).compact.sum, :>=, 12
+    assert_operator deck.values_at(*PERFORMAGES).compact.sum, :>=, 7
+    assert(scale_ends(deck).all? { |amount| amount >= 7 })
+    assert_operator deck.values_at(*monsters).sum, :>=, 28
+    assert_empty [ "Trick Box", "Empowerment" ] & deck.keys
+  end
+
+  it "a escolhida de família de Pêndulo que não tem escala também leva as duas pontas" do
+    own(user, starter.merge(PERFORMAPALS.index_with(3), STRONG.index_with(3)))
+
+    assert(scale_ends(copies(build(row("Performapal Salutiger", 3)))).all? { |amount| amount >= 6 })
   end
 
   it "o monstro fraco que só chama outra cópia dele não entra sozinho" do

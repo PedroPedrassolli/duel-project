@@ -5,7 +5,7 @@ module PoolCards
 
   def self.row(card)
     CharacterCards.row(card).merge(property: card["propriedade"], card_attribute: card["atributo"], race: card["raca"], scale: card["escala"],
-                                   text: card["texto"], era: card.fetch("era", "gx"))
+                                   text: card["texto"], pendulum_text: card["texto_pendulo"], era: card.fetch("era", "gx"))
   end
 
   def add_cards(names)

@@ -4,10 +4,12 @@ module Decks
     CENTER = 6
     CLOSE = 0.4
     HALF = 0.5
+    PART = 0.25
     CITED = 1.5
     LINKED = 1
     RELATED = 0.7
     ASKED = 0.7
+    ALLY = 0.5
     GROUP = 0.3
     HELPS = 0.4
     SAME_RACE = 0.15
@@ -32,11 +34,19 @@ module Decks
     def candidates = @stock.playable
     def follows(traits) = @follows[traits] ||= [ linked(traits), @group.include?(traits) ? GROUP * @group.closeness : 0, kin(traits) ].max
     def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= HALF * @seeds.values.sum
+    def family?(traits) = @seeds.sum { |seed, copies| seed.related?(traits) ? copies : 0 } >= HALF * @seeds.values.sum
+    def families
+      @families ||= @seeds.flat_map { |seed, copies| seed.codes.map { |code| [ code, copies ] } }.group_by(&:first)
+                          .select { |_code, pairs| pairs.sum(&:last) >= PART * @seeds.values.sum }.keys
+    end
+
     def matches?(traits) = !@seeds.key?(traits) && follows(traits).positive?
 
     private
 
-    def linked(traits) = [ (@shares.fetch(traits) + own(traits)) / whole, CITED ].min
+    def linked(traits) = [ (@shares.fetch(traits) + own(traits)) / whole, CITED ].min.clamp((chosen?(traits) ? LINKED : 0)..)
+
+    def chosen?(traits) = @seeds.keys.any?(&:scale) && families.intersect?(traits.codes)
     def own(traits) = CITED * @seeds.fetch(traits, 0) / @seeds.values.sum.to_f
     def whole = @whole ||= (@seeds.size > 1 && [ usual(CENTER), usual(1) ].find(&:positive?)) || LINKED
 
@@ -49,10 +59,13 @@ module Decks
 
     def link(seed, traits)
       return CITED if seed.names?(traits) || traits.names?(seed)
-      return LINKED if seed.cites?(traits) || seed.same_family?(traits) || together?(seed, traits)
+      return LINKED if seed.same_family?(traits) || together?(seed, traits)
+      return seed.scale ? ALLY : LINKED if seed.cites?(traits)
 
-      [ seed.related?(traits) ? RELATED : 0, seed.wants?(traits) ? ASKED : 0 ].max
+      [ seed.related?(traits) ? RELATED : 0, seed.wants?(traits) ? asked(seed) : 0 ].max
     end
+
+    def asked(seed) = seed.scale && seed.codes.any? ? HELPS : ASKED
 
     def together?(seed, traits)
       (@fusions ||= {})[seed] ||= @stock.playable.select(&:extra?).map { |extra| Materials.new(extra) }.select { |materials| materials.cites?(seed) }

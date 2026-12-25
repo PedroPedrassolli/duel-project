@@ -2,10 +2,10 @@ module Decks
   class ExtraPlan
     KINDS = 4
     SUMMON = 3
-    PENDULUM = 20
+    FREE_REPEATS = 2
 
     def initialize(seeds, stock, theme, points)
-      @seeds = seeds.select(&:extra?)
+      @seeds, @mains = seeds.partition(&:extra?)
       @cards = theme.candidates.select(&:extra?) | @seeds
       @stock = stock
       @theme = theme
@@ -27,12 +27,20 @@ module Decks
     end
 
     def pendulum
-      cards = @theme.candidates.select { |traits| traits.card.scale && @theme.follows(traits) >= Theme::LINKED }
-      choices = PendulumPlan.new(cards).choices
-      choices.any? ? { Plan.new(choices, owner: nil) => PENDULUM } : {}
+      return @pendulum if defined?(@pendulum)
+
+      plans = [ pendulum_plan(own_scales), pendulum_plan(free_scales, repeats: FREE_REPEATS) ].select(&:possible?)
+      @pendulum = plans.find(&:enough?) || plans.first
     end
 
     private
+
+    def scales = @scales ||= @theme.candidates.select { |traits| traits.scale && !traits.extra? }
+    def allies = @allies ||= @theme.candidates.select { |traits| @theme.follows(traits) >= Theme::ALLY }
+    def own_scales = scales.select { |traits| chosen_scale? ? allies.include?(traits) : @theme.family?(traits) }
+    def free_scales = chosen_scale? && !@theme.enough? ? scales.select { |traits| traits.scale.only.empty? } : []
+    def pendulum_plan(scales, **) = PendulumPlan.new(scales, finders: allies, stock: @stock, points: @points, seeds: @mains, **)
+    def chosen_scale? = @mains.any?(&:scale)
 
     def groups = @groups ||= ExtraPicks.new(@stock).then { |all| @cards.group_by(&:summoning).values.select { |cards| all.possible?(cards.first) } }
     def asked_by(traits, ready)

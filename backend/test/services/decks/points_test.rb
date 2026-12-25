@@ -25,6 +25,19 @@ class Decks::PointsTest < ActiveSupport::TestCase
     end
   end
 
+  it "no deck de Pêndulo, a magia do plano pesa menos, porque a escala já ocupa o lugar dela" do
+    card = traits("Apoio", type: "Spell")
+
+    assert_in_delta Decks::Strength.of(card) + 0.5, Decks::Points.new(Plan.new({ "Apoio" => 1 }), pendulum: true).of(card)
+  end
+
+  it "no deck de Pêndulo, quem busca carta no deck vale mais do que o computador consegue medir" do
+    seeker = Decks::Traits.new(Card.new(name: "Buscadora", card_type: "Monster", monster_types: %w[Effect], attack: 1500, level: 4, text: "When this card is Normal Summoned: You can add 1 \"Trupe\" monster from your Deck to your hand."), [])
+    plan = Plan.new({ "Buscadora" => 1 })
+
+    assert_in_delta Decks::Points::SEARCHER, Decks::Points.new(plan, pendulum: true).of(seeker) - Decks::Points.new(plan).of(seeker)
+  end
+
   it "a magia coringa serve em qualquer plano, e o monstro forte de fora não" do
     dark_hole, cyber_dragon = traits("Dark Hole", type: "Spell"), traits("Cyber Dragon")
 

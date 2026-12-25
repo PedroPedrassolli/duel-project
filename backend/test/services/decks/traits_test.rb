@@ -88,6 +88,26 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     refute low.other_scale?(low)
   end
 
+  it "sabe quais cartas ela busca no deck, no texto dela ou no da escala" do
+    monkey, joker, sorcerer = [ "Performapal Monkeyboard", "Performapal Skullcrobat Joker", "Performapal Pendulum Sorcerer" ].map { |name| traits(name) }
+
+    assert_equal([ true, false ], [ joker, traits("Stargazer Magician") ].map { |other| monkey.finds?(other) })
+    assert_equal([ true, true, false ], [ monkey, traits("Stargazer Magician"), traits("Performage Plushfire") ].map { |other| joker.finds?(other) })
+    refute joker.finds?(joker)
+    refute sorcerer.finds?(joker)
+  end
+
+  it "busca que depende de uma batalha, de destruir cartas ou de armadilha chega tarde demais para contar" do
+    [ "Performapal Whip Snake", "Performapal Parrotrio", "D/D/D Human Resources" ].each { |name| assert_empty traits(name).searches, name }
+  end
+
+  it "a palavra que só existe no nome japonês não junta famílias" do
+    savant, wizard = traits("D/D Savant Kepler"), traits("Endymion, the Master Magician")
+
+    refute savant.related?(wizard)
+    assert savant.same_family?(traits("D/D Proud Ogre"))
+  end
+
   it "sabe qual carta impede a outra de entrar em campo" do
     hunter, kristya = traits("Numeral Hunter"), traits("Archlord Kristya")
 

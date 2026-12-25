@@ -2,7 +2,9 @@ module Decks
   class Composition
     SIZE = AutoBuild::SIZE
     ROOMS = { card?: SIZE, monster?: 22, support?: 18, ritual_monster?: 6, tuner?: 8, tribute?: 4, field?: 3, equip?: 3, trap?: 11 }.freeze
-    MORE_MONSTERS = ROOMS.merge(monster?: 26).freeze
+    MORE_MONSTERS = { monster?: 26 }.freeze
+    PENDULUM_ROOMS = ROOMS.merge(monster?: 30, trap?: 8).freeze
+    MORE_PENDULUMS = { monster?: 32 }.freeze
     ANYTHING = ROOMS.slice(:card?).freeze
     MOST_TRIBUTES = 9
     SUMMONERS = 5
@@ -30,9 +32,13 @@ module Decks
     private
 
     def compose
-      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, extras: extra_plan.worth, plans: extra_plan.pendulum)
+      plan_again if pendulum?
+      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, extras: extra_plan.worth, pendulum: extra_plan.pendulum, families:)
+      @rooms = pendulum? ? PENDULUM_ROOMS : ROOMS
+      @more = @rooms.merge(pendulum? ? MORE_PENDULUMS : MORE_MONSTERS)
       @left_out = []
       start.each { |traits, copies| @main.add(traits, copies) }
+      extra_plan.pendulum.core.each { |traits, copies| @main.add(traits, room_for(traits, copies)) } if pendulum?
       fill
       while (useless = idle).any?
         @left_out += useless
@@ -43,10 +49,15 @@ module Decks
       complete(ANYTHING, worth: -Float::INFINITY)
     end
 
+    def plan_again
+      @points = Points.new(@theme, pendulum: true)
+      @pool = @start = @fixed = @partners = @extra_plan = nil
+    end
+
     def fill
-      complete(ROOMS)
+      complete(@rooms)
       ROUNDS.times { break unless improve }
-      complete(MORE_MONSTERS)
+      complete(@more)
       complete(ANYTHING, worth: -Float::INFINITY)
     end
 
@@ -61,6 +72,9 @@ module Decks
       !@main.wanted?(traits) && !(traits.fighter? && @main.chance(traits).positive?)
     end
 
+    def pendulum? = extra_plan.pendulum&.enough?
+    def families = pendulum? && @theme.families.many? ? @theme.families.map { |code| FamilyPlan.new(code) } : []
+
     def alone?(traits) = traits.purpose.calls_itself? && @main.deck[traits] == 1
 
     def fixed
@@ -72,6 +86,7 @@ module Decks
     end
 
     def start = @start ||= fixed.dup.tap { |start| fusion_spells(family_fusions).each { |spell| put(start, spell, FUSION_SPELLS) } }
+    def room_for(traits, copies) = [ copies - @main.deck.fetch(traits, 0), SIZE - @main.deck.values.sum ].min.clamp(0, copies)
 
     def put(deck, traits, most)
       copies = [ [ @stock.copies(traits), most ].min - deck.fetch(traits, 0), SIZE - deck.values.sum ].min
@@ -90,10 +105,12 @@ module Decks
       @theme.candidates.select { |traits| traits.needs_fusion_spell? && @theme.heart?(traits) && Materials.new(traits).in?(family) }
     end
 
-    def pool = @pool ||= strongest | start.keys
+    def pool = @pool ||= strongest.uniq | start.keys
 
     def strongest
-      allowed.reject(&:extra?).partition(&:monster?).flat_map do |cards|
+      groups = allowed.reject(&:extra?).partition(&:monster?)
+      groups << groups.first.select(&:scale) if @seeds.keys.any?(&:scale)
+      groups.flat_map do |cards|
         cards.sort_by { |traits| [ -@points.of(traits), traits.name ] }.lazy.reject { |traits| traits.missing?(@theme.candidates) }.first(POOL)
       end
     end
@@ -134,7 +151,7 @@ module Decks
         next unless added.positive?
 
         @main.add(traits, -added)
-        complete(ROOMS)
+        complete(@rooms)
       end
       before != @main.deck
     end

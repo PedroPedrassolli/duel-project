@@ -1,0 +1,20 @@
+c17330916.lua:
+  carta: "Performapal Monkeyboard"
+  antes_de: "local hg=Duel.GetMatchingGroup(s.afilter,"
+  inclui: "if #g==0 then return end"
+c89113320.lua:
+  carta: "Performapal Bit Bite Turtle"
+  antes_de: "local hg=Duel.GetMatchingGroup(Card.IsCode,"
+  inclui: "if #g==0 then return end"
+c8967776.lua:
+  carta: "Sephylon, the Ultimate Timelord"
+  antes_de: "local tc=g:GetFirst()"
+  inclui: "if #g==0 then return end"
+c1082946.lua:
+  carta: "Pyro Clock of Destiny"
+  antes_de: "local tc=g:GetFirst()"
+  inclui: "if #g==0 then return end"
+c27995943.lua:
+  carta: "Dr. Frankenderp"
+  antes_de: "local b1=g:GetFirst():IsAbleToHand()"
+  inclui: "if #g==0 then return end"

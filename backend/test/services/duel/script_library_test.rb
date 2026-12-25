@@ -20,5 +20,14 @@ class Duel::ScriptLibraryTest < ActiveSupport::TestCase
       first = subject.read("constant.lua")
       assert_same first, subject.read("./constant.lua")
     end
+
+    Duel::ScriptLibrary::FIXES.each do |file, fix|
+      it "corrige o script da carta #{fix["carta"]} num lugar só" do
+        original = Dir[Rails.root.join("vendor/engine/CardScripts/*/#{file}")].map { |path| File.binread(path) }.first
+
+        assert_equal 1, original.scan(fix["antes_de"]).size
+        assert_includes subject.read(file), "#{fix["inclui"]} #{fix["antes_de"]}"
+      end
+    end
   end
 end

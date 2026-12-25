@@ -2,8 +2,8 @@
 
 - **Data:** 23/12/2026
 - **Situação:** aceita (GXP-352). A escolha das cartas mudou duas vezes em 24/12/2026: de dia, pela
-  força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). A seção "Decisão" já é a
-  versão da noite.
+  força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). Em 25/12/2026 mudou para cada
+  carta ter função no deck (GXP-370). A seção "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -25,10 +25,12 @@ sites de jogadores.
 
 1. **Só cartas da coleção**, dentro da banlist, sempre 40 no Main. O mesmo pedido dá sempre o mesmo
    deck. Nada é salvo antes de o jogador ver e tocar em "Criar este deck".
-2. **O plano sai do que o jogador escolheu** (`Decks::Theme`), e não da coleção. Segue o plano, do mais
+2. **O plano sai do que o jogador escolheu** (`Decks::Theme`), e não da coleção. A própria escolhida é a que
+   mais segue o plano, e entra com todas as cópias que o jogador tem, até três. Depois vêm, do mais
    perto para o mais longe: a carta que cita a escolhida pelo nome, ou é citada por ela; a da mesma família
-   na engine; a da família parente (os Evil HERO para um Elemental HERO) e a que a escolhida pede pelo tipo
-   ou atributo; a que ajuda o tipo dela; a do mesmo tipo.
+   na engine, ou a que vai com ela na mesma Fusão, como os Neo-Spacians com o Neos; a da família parente (os
+   Evil HERO para um Elemental HERO) e a que a escolhida pede pelo tipo ou atributo; a que ajuda o tipo dela; a
+   do mesmo tipo.
    - **Deck começado:** cada carta que já está nele conta pelo número de cópias. O plano é o que a maioria
      diz, e uma carta solta no meio não muda o rumo.
    - **Carta com poucas ligações** (menos de 15 monstros): a montagem experimenta até 4 grupos
@@ -45,22 +47,31 @@ sites de jogadores.
    - a carta soma a força e o quanto segue o plano (`Decks::Points`): 4 pontos por ser da família e 6 por
      citar a escolhida, ou 1,5 e 2,25 se for magia ou armadilha. A de fora perde 1,5, menos a magia coringa:
      monstro forte de fora só entra quando falta carta do plano;
-   - a carta que pede outra (`Decks::Needs`) perde pontos conforme a chance de não achar o que ela pede em
-     8 cartas. Assim, quem atende às que já estão no deck vale mais do que uma carta forte sozinha.
+   - o texto da carta diz o que ela pede (`Decks::Purpose`): o que vale para a carta toda, como "só ative com
+     Elemental HERO Bubbleman no campo", e o que cada efeito dela pede. Cada pedido (`Decks::Request`) tem nome
+     ou família, tipo, nível, raça, atributo, ataque e quantidade, e o deck precisa ter tudo, não uma parte;
+   - a carta perde pontos conforme a chance de não achar em 8 cartas tudo o que pede o melhor efeito dela
+     (`Decks::Wish`). Assim, quem atende às que já estão no deck vale mais do que uma carta forte sozinha;
+   - o Extra Deck puxa o Main (`Decks::ExtraPlan`): as invocações mais fortes que a coleção permite, e todas as
+     do plano, dão pontos ao deck que consegue os materiais delas. No Pêndulo (`Decks::PendulumPlan`), os pontos
+     vêm de juntar uma escala baixa, uma alta e dois monstros que caibam entre as duas.
 6. **A montagem** (`Decks::Composition`) põe primeiro o que a escolhida precisa para funcionar
    (`Decks::Partners`): materiais e magia da Fusão, par do Ritual, Regulador e níveis do Sincro, monstros
    do Xyz, a outra escala, as partes da Exodia e a única carta que a invoca, como Transcendent Wings para
-   Winged Kuriboh LV10. Depois completa sempre com a carta que mais aumenta o total. No fim, tira cada carta
-   e põe de volta a que mais ajuda as outras, até parar de melhorar.
+   Winged Kuriboh LV10. Depois completa sempre com a carta que mais aumenta o total, uma cópia de cada vez: o
+   material fraco de uma Fusão entra só com as cópias de que ela precisa. No fim, tira cada carta e põe de volta
+   a que mais ajuda as outras, até parar de melhorar.
    - São 22 monstros e 18 magias e armadilhas, com até 11 armadilhas e 4 monstros que pedem tributo (9
      quando o deck os invoca sem tributo). Sem magia que ajude, entram até 26 monstros.
    - Fica de fora a carta que impede a escolhida de entrar em campo, como Numeral Hunter num deck de Number
-     39: Utopia. O Extra Deck só leva o que o Main consegue invocar (`Decks::ExtraPicks`).
-   - Carta que ficaria parada na mão sai, e o lugar dela é completado de novo: magia de Ritual sem monstro de
-     Ritual, Polymerization sem Fusão no Extra Deck, Toon Dark Magician Girl sem Toon World, magia que cita
-     só cartas ausentes. A que o jogador escolheu nunca sai.
-7. **Época:** carta mais nova que a escolhida só entra se tiver ligação direta com ela, para o deck
-   continuar servindo nas salas com limite de época sempre que der.
+     39: Utopia, e a que só responde a uma carta certa do rival, como White Hole. O Extra Deck só leva o que o
+     Main invoca com frequência (`Decks::ExtraPicks`), com a quantidade, os níveis e a magia certos.
+   - Carta sem função sai, e o lugar dela é completado de novo: a magia, a armadilha ou o monstro que não tem o
+     que pede em pelo menos 30% das mãos, e o monstro cujo efeito nunca funciona neste deck. O monstro fica se
+     outra carta do deck o pede pelo nome, se é material de uma invocação do Extra Deck ou, quando o efeito dele
+     só funciona às vezes, se ataca bem sozinho. A que o jogador escolheu nunca sai.
+7. **Época:** a carta mais nova que a escolhida entra como qualquer outra. Até 24/12/2026 ela só entrava com
+   ligação direta; o Pedro pediu que a montagem pudesse usar todas.
 8. **Sem fingir** (`Decks::BuildReport`): a resposta diz quantas cartas combinam, quais faltam para a
    escolhida funcionar e se o deck saiu fraco. Fraco é a nota média das cartas abaixo de -0,5: em mais
    de 19 mil duelos de teste, decks abaixo disso venceram 25%, e os outros, 57%.
@@ -205,9 +216,63 @@ render mais do que esta medida mostra.
 magia, magia de Fusão sem Fusão e monstro que só entra por uma carta ausente: nenhum saiu assim. Na versão
 anterior eram 9 de 641.
 
+## Mudança de 25/12/2026 (GXP-370)
+
+O Pedro pediu para completar um deck do Elemental HERO Neos. Não entrou nenhum Neos a mais, e entraram três
+Bubble Shuffle, que só funcionam com o Elemental HERO Bubbleman, sem nenhum Bubbleman no deck. Ele pediu que
+nenhuma carta entre sem propósito, que Xyz, Fusão e Pêndulo sejam bem pensados e que a montagem possa usar
+cartas de qualquer época.
+
+**O que estava errado**
+
+- Quem cita outra carta era atendido por qualquer nome do texto. Bubble Shuffle cita Bubbleman e também
+  "Elemental HERO", e qualquer Elemental HERO contava como se fosse o Bubbleman.
+- A escolhida não seguia o próprio plano. As cópias dela perdiam para as outras cartas da família.
+- O Extra Deck só era olhado no fim, com o Main já pronto, sem conferir quantidade, monstro Gemini ou Normal
+  nem "incluindo pelo menos". O deck do Neos saía sem nenhuma Fusão de contato.
+- A trava de época tirava cartas que ajudavam.
+
+**O que mudou** está na seção "Decisão", itens 2, 5, 6 e 7.
+
+**A conferência.** Um programa à parte lê cada deck pronto, carta por carta, e aponta quem não tem para que
+servir. Os decks saem de cartas sorteadas de cada família, de cada tipo de Extra Deck e de Pêndulo, com a
+coleção do Pedro e com todas as cartas, mais decks começados com cartas dos personagens.
+
+| | Antes | Agora |
+| --- | --- | --- |
+| Decks com alguma carta sem função | 750 de 1.864 (40%) | 19 de 922 (2%) |
+| Decks de Pêndulo com as duas escalas, com todas as cartas | 62 de 100 | 47 de 50 |
+
+Os 19 foram lidos um por um. Cerca de metade é alarme falso: a carta tem outro efeito que funciona, ou é
+material de uma invocação do deck. Sobram casos raros, como o monstro que pede uma invocação difícil (Red Nova) e
+a Fusão que pede atributos ou nomes diferentes entre os materiais.
+
+**Vitórias.** Com cartas sorteadas que nenhuma versão tinha visto, as mesmas mãos e os mesmos adversários:
+
+| Carta escolhida | Duelos por versão | Antes | Agora |
+| --- | --- | --- | --- |
+| Sorteada, com todas as cartas, com 3.000 e com a coleção do Pedro | 704 | 80% | 83% |
+| Um monstro de cada família | 444 | 78% | 80% |
+| Deck já começado, com 14 cartas de um personagem | 248 | 73% | 73% |
+| Elemental HERO Neos | 240 | 74% | 72% |
+
+A margem é de 4 a 7 pontos em cada linha: a força ficou igual, e o deck passou a fazer sentido.
+
+**O deck do Neos**, com a coleção do Pedro:
+
+| | Antes | Agora |
+| --- | --- | --- |
+| Monstros | 1 Neos, 3 Neos Alius, 3 Heat, 3 Lady Heat, 3 Sparkman, 3 Voltic, 2 Stratos, 1 Wildheart, 3 Neo Space Pathfinder | 3 Neos, 3 Neos Alius, 3 Heat, 2 Stratos, 1 Wildheart, 1 Prisma, 3 Flare Scarab, 2 Dark Panther, 2 Grand Mole, 1 Aqua Dolphin, 1 Glow Moss |
+| Magias do plano | 3 Bubble Shuffle, 2 Polymerization | 2 Instant Neo Space, 1 Miracle Fusion |
+| Extra Deck | 3 Fusões, nenhuma de contato | 6 Fusões de contato do Neos, Divine Neos e 6 Xyz |
+
+**O que testamos e não ficou.** Magia do plano com peso 2 ou 2,5, em vez de 1,5, venceu 78% e 77%, contra 81%.
+Tratar o material da mesma Fusão como carta que cita a escolhida, e pôr sempre três cópias de cada vez, enchia o
+deck do Neos com 16 Neo-Spacians fracos: ele vencia 51%.
+
 ## Consequências
 
-- Montar custa de 0,1 a 0,5 s com coleções como as de hoje e 1 a 1,5 s com as 8.408 cartas. Há limite
+- Montar custa em média 0,7 s com uma coleção de 3.000 cartas e 1,5 s com as 8.408. Há limite
   de 20 montagens por minuto por IP.
 - Carta de época nova numa coleção quase toda antiga vence só um terço dos duelos: os personagens da época
   dela são mais fortes que as cartas em volta.

@@ -5,7 +5,7 @@ module Decks
     ATTRIBUTES = %w[DARK EARTH FIRE LIGHT WATER WIND].freeze
     RACE = /\b(?:#{RACES.join("|")})\b/
     ATTRIBUTE = /\b(?:#{ATTRIBUTES.join("|")})\b/
-    LEVEL = /\bLevel (\d+)( or lower| or higher)?/
+    LEVEL = /\bLevel(?:s? (?:is|are))? (\d+)( or lower| or higher)?/
     QUOTED = /"([^"]+)"/
 
     attr_reader :names, :races, :attributes, :levels

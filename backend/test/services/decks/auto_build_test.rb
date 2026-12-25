@@ -6,10 +6,12 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   STARTER = YAML.safe_load_file(Decks::StarterDeck::FILE).fetch("principal").pluck("passcode").freeze
   HEROES = { "Elemental HERO Avian" => 2, "Elemental HERO Burstinatrix" => 2, "Elemental HERO Clayman" => 1, "Elemental HERO Sparkman" => 1,
              "Elemental HERO Bubbleman" => 1, "Elemental HERO Flame Wingman" => 1, "Polymerization" => 1 }.freeze
-  MACHINA = %w[Gearframe Fortress Peacekeeper Soldier Sniper Defender Force].map { |name| "Machina #{name}" }.freeze
+  MACHINA = [ "Commander Covington", *%w[Gearframe Fortress Peacekeeper Soldier Sniper Defender Force].map { |name| "Machina #{name}" } ].freeze
   CRYSTALS = [ "Topaz Tiger", "Sapphire Pegasus", "Amber Mammoth", "Cobalt Eagle", "Amethyst Cat", "Ruby Carbuncle", "Emerald Tortoise" ].map { |name| "Crystal Beast #{name}" }.freeze
   STRONG_MONSTERS = [ "Archfiend Soldier", "Luster Dragon", "Gemini Elf", "Cyber Dragon", "Thunder King Rai-Oh", "Breaker the Magical Warrior" ].freeze
   STRONG = [ *STRONG_MONSTERS, "Mirror Force", "Bottomless Trap Hole", "Smashing Ground" ].freeze
+
+  NEOS = [ "Elemental HERO Neos", "Elemental HERO Neos Alius", "Neo-Spacian Aqua Dolphin", "Neo-Spacian Flare Scarab" ].freeze
 
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
 
@@ -97,15 +99,15 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal 40, copies(built).values.sum
   end
 
-  it "respeita a banlist e não põe carta das novas eras no deck de quem escolheu uma antiga sem ligação com elas" do
-    own(user, starter.merge("Pot of Greed" => 3, "Dark Hole" => 3, "Gagaga Magician" => 3))
+  it "respeita a banlist" do
+    own(user, starter.merge("Pot of Greed" => 3, "Dark Hole" => 3))
     Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).tap do |banlist|
       banlist.entries.create!(card: Card.find_by!(name: "Pot of Greed"), status: "forbidden")
       banlist.entries.create!(card: Card.find_by!(name: "Dark Hole"), status: "limited")
     end
     built = copies(build(row("Command Knight")))
 
-    assert_equal [ nil, 1, nil ], built.values_at("Pot of Greed", "Dark Hole", "Gagaga Magician")
+    assert_equal [ nil, 1 ], built.values_at("Pot of Greed", "Dark Hole")
     assert_equal 1, copies(build(row("Dark Hole", 3)))["Dark Hole"]
     assert_equal 1, copies(build(row("Pot of Greed", 3)))["Pot of Greed"]
   end
@@ -116,7 +118,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     synchro = copies(build(row("Junk Synchron", 3)), "extra")
     xyz = copies(build(row("Gagaga Magician", 3)), "extra")
 
-    assert_equal [ 1, nil, nil ], synchro.values_at("Junk Warrior", "Shooting Quasar Dragon", "Number 39: Utopia")
+    assert_equal [ 1, nil ], synchro.values_at("Junk Warrior", "Shooting Quasar Dragon")
     assert_equal [ 1, nil ], xyz.values_at("Number 39: Utopia", "Number 6: Chronomaly Atlandis")
   end
 
@@ -130,7 +132,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   end
 
   it "a mesma coleção dá um deck para cada carta escolhida" do
-    own(user, starter.merge(CRYSTALS.index_with(3), MACHINA.index_with(3)))
+    own(user, starter.merge(CRYSTALS.index_with(3), MACHINA.index_with(3), "Mirror Force" => 3, "Smashing Ground" => 3))
     crystal, machina = [ "Crystal Beast Topaz Tiger", "Machina Gearframe" ].map { |name| copies(build(row(name, 3))) }
 
     [ [ crystal, CRYSTALS, MACHINA ], [ machina, MACHINA, CRYSTALS ] ].each do |built, family, others|
@@ -145,7 +147,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
     assert_operator built.values_at(*MACHINA).compact.sum, :>=, 15
     assert_equal [ "Crystal Beast Topaz Tiger" ], built.keys & CRYSTALS
-    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :<=, 3
+    assert_operator built.values_at(*STRONG_MONSTERS - [ "Cyber Dragon" ]).compact.sum, :<=, 1
   end
 
   it "leva as cartas que precisam da escolhida, mesmo sem família na engine" do
@@ -177,11 +179,76 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
   it "a Polymerization não entra quando o Extra Deck não tem Fusão para ela" do
     fluffal = %w[Leo Dog Penguin Bear Sheep Mouse Octopus Owl].map { |name| "Fluffal #{name}" }
-    own(user, starter.merge(fluffal.index_with(3), "Polymerization" => 3, "Frightfur Kraken" => 1, "Edge Imp Saw" => 1))
+    own(user, starter.merge(fluffal.index_with(3), "Polymerization" => 3, "Frightfur Kraken" => 1))
     built = build(row("Fluffal Leo", 3))
 
     assert_empty copies(built, "extra")
     assert_nil copies(built)["Polymerization"]
+  end
+
+  it "a magia que só funciona com uma carta não entra sem ela" do
+    own(user, starter.merge(NEOS.index_with(3), "Elemental HERO Heat" => 3, "Bubble Shuffle" => 3, "Bubble Illusion" => 3, "Bubble Blaster" => 2, "Neo Space Pathfinder" => 3))
+    built = [ build(row("Elemental HERO Neos")), build(row("Elemental HERO Neos"), row("Elemental HERO Neos Alius"), row("Elemental HERO Heat")) ].map { |deck| copies(deck) }
+
+    built.each { |deck| assert_empty deck.keys & [ "Bubble Shuffle", "Bubble Illusion", "Bubble Blaster", "Neo Space Pathfinder" ] }
+  end
+
+  it "e pode entrar quando o deck é daquela carta" do
+    bubble = [ "Elemental HERO Bubbleman", "Bubble Shuffle", "Bubble Blaster" ]
+    own(user, starter.merge(NEOS.index_with(3), bubble.index_with(3)))
+
+    assert_equal [ 3, 3 ], copies(build(row("Elemental HERO Bubbleman"))).values_at("Elemental HERO Bubbleman", "Bubble Shuffle")
+  end
+
+  it "completa com as cópias que faltam da carta que dá o plano" do
+    own(user, starter.merge(NEOS.index_with(3), "Elemental HERO Heat" => 3))
+    started = [ row("Elemental HERO Neos"), row("Neo-Spacian Aqua Dolphin"), row("Neo-Spacian Flare Scarab") ]
+
+    assert_equal [ 3, 3 ], [ build(row("Elemental HERO Neos")), build(*started) ].map { |deck| copies(deck)["Elemental HERO Neos"] }
+  end
+
+  it "o Neos leva os Neo-Spacians e as Fusões de contato, sem precisar de Polymerization" do
+    contact = [ "Elemental HERO Aqua Neos", "Elemental HERO Flare Neos" ]
+    own(user, starter.merge(NEOS.index_with(3), contact.index_with(1), "Elemental HERO Divine Neos" => 1))
+    built = build(row("Elemental HERO Neos"))
+
+    assert_empty contact - copies(built, "extra").keys
+    assert_empty [ "Neo-Spacian Aqua Dolphin", "Neo-Spacian Flare Scarab" ] - copies(built).keys
+    refute_includes copies(built, "extra"), "Elemental HERO Divine Neos"
+  end
+
+  it "o material fraco entra com as cópias de que a Fusão precisa, e o resto fica com os monstros fortes da família" do
+    spacians = [ "Neo-Spacian Aqua Dolphin", "Neo-Spacian Glow Moss" ]
+    heroes = [ "Elemental HERO Stratos", "Elemental HERO Wildheart", "Elemental HERO Sparkman", "Elemental HERO Prisma" ]
+    own(user, starter.merge([ *NEOS, *spacians, *heroes ].index_with(3), [ "Elemental HERO Aqua Neos", "Elemental HERO Glow Neos" ].index_with(1)))
+    built = copies(build(row("Elemental HERO Neos")))
+
+    assert(spacians.all? { |name| built.fetch(name).between?(1, 2) })
+    assert_operator built.values_at(*heroes).compact.sum, :>=, 8
+  end
+
+  it "o Pêndulo leva as duas escalas e monstros que cabem entre elas" do
+    magicians = [ "Stargazer Magician", "Timegazer Magician", "Oafdragon Magician", "Dragonpulse Magician", "Dragonpit Magician", "Xiangke Magician", "Xiangsheng Magician" ]
+    own(user, starter.merge(magicians.index_with(3), "Odd-Eyes Pendulum Dragon" => 3))
+    built = copies(build(row("Stargazer Magician", 3)))
+    scales = Card.where(name: built.keys).where.not(scale: nil).group_by { |card| card.scale <= 4 }.transform_values { |cards| cards.sum { |card| built[card.name] } }
+
+    assert(scales.values_at(true, false).all? { |amount| amount >= 3 })
+  end
+
+  it "o monstro fraco que só chama outra cópia dele não entra sozinho" do
+    own(user, starter.merge("Oxygeddon" => 3, "Hydrogeddon" => 3))
+    many = copies(build(row("Oxygeddon")))
+    user.collection_cards.find_by!(card: Card.find_by!(name: "Hydrogeddon")).update!(quantity: 1)
+
+    assert_equal [ 3, nil ], [ many, copies(build(row("Oxygeddon"))) ].map { |deck| deck["Hydrogeddon"] }
+  end
+
+  it "carta de era mais nova entra quando ajuda" do
+    own(user, starter.merge("Gagaga Samurai" => 1, "Heroic Challenger - Assault Halberd" => 3))
+    built = build(row("Command Knight"))
+
+    assert_equal [ 3, 1 ], [ copies(built)["Heroic Challenger - Assault Halberd"], copies(built, "extra")["Gagaga Samurai"] ]
   end
 
   it "a carta que impede a escolhida de entrar em campo fica de fora" do

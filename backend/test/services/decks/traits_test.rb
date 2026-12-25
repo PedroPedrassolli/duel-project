@@ -113,15 +113,23 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     assert_empty traits("Mystic Swordsman LV2").needed
   end
 
-  it "sabe quando a carta fica parada na mão com as outras que há no deck" do
-    ritual, mirror, warrior = traits("Evigishki Mind Augus"), traits("Gishki Aquamirror"), traits("Gemini Elf")
-    kuriboh, wings = traits("Winged Kuriboh LV10"), traits("Transcendent Wings")
-    knives, magician = traits("Thousand Knives"), traits("Dark Magician")
+  it "conhece os nomes que a carta também usa, e os antigos com Hero minúsculo" do
+    alius, neos = traits("Elemental HERO Neos Alius"), traits("Elemental HERO Neos")
 
-    [ [ mirror, ritual ], [ ritual, mirror ], [ kuriboh, wings ], [ knives, magician ] ].each do |card, needed|
-      assert card.stuck?([ warrior ])
-      refute card.stuck?([ warrior, needed ])
-    end
-    [ warrior, traits("Dark Hole") ].each { |card| refute card.stuck?([]) }
+    assert alius.titled?("Elemental HERO Neos")
+    assert traits("Bubble Illusion").names?(traits("Elemental HERO Bubbleman"))
+    assert_equal([ true, true, false ], [ "Neos", "elemental hero neos", "Ne" ].map { |name| neos.in_family?(name) })
+  end
+
+  it "palavra que aparece em muitos nomes sem ser arquétipo não faz família" do
+    refute traits("Cross Counter").same_family?(traits("Counter Cleaner"))
+  end
+
+  it "sabe quem luta bem sozinho, e o monstro de tributo precisa de mais ataque" do
+    assert_equal([ true, true, false, false ], [ "Gemini Elf", "Summoned Skull", "Kuriboh", "Dark Magician Girl" ].map { |name| traits(name).fighter? })
+  end
+
+  it "sabe qual carta trava as invocações dos dois lados" do
+    assert_equal([ true, true, false ], [ "Archlord Kristya", "Call of the Grave", "Gemini Elf" ].map { |name| traits(name).burden? })
   end
 end

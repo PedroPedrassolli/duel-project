@@ -1,33 +1,56 @@
 module Decks
   class Combination
+    LOSS = { "Monster" => 1, "Spell" => 4, "Trap" => 4 }.freeze
+    STUCK = 4
+
     attr_reader :deck
 
-    def initialize(points)
+    def initialize(points, seeds: [], extras: {}, plans: {})
       @points = points
-      @needs = points.keys.index_with { |traits| Needs.of(traits) }.compact_blank
-      @found = @needs.transform_values { |needs| needs.index_with(0) }
-      @answers = @needs.transform_values { {}.compare_by_identity }
+      @seeds = seeds
+      shared = extras.keys.index_by(&:summoning).transform_values { |traits| Plan.new(Materials.new(traits).choices, owner: traits) }
+      @extras = extras.keys.index_with { |traits| shared.fetch(traits.summoning) }
+      @fusions = extras.keys.select(&:needs_fusion_spell?).index_with { |traits| Plan.new(Materials.new(traits).without_spell, owner: traits) }
+      @plans = extras.select { |_traits, worth| worth.positive? }.transform_keys { |traits| @extras[traits] }.merge(plans)
+      @wishes = points.keys.index_with { |traits| wish(traits) }.compact
       @deck = {}
     end
 
     def add(traits, copies)
       @deck[traits] = @deck.fetch(traits, 0) + copies
       @deck.delete(traits) if @deck[traits].zero?
-      @needs.each_key { |card| answers(card, traits).each { |need| @found[card][need] += copies } }
+      all.each { |wish| wish.add(traits, copies) }
     end
 
-    def total = @deck.sum { |traits, copies| copies * value(traits) }
+    def total = @deck.sum { |traits, copies| copies * value(traits) } + @plans.sum { |wish, worth| worth * wish.chance }
+    def chance(traits) = @wishes[traits]&.chance || 1
 
-    def best(cards, worth:)
-      helped = @deck.flat_map { |card, copies| @needs.fetch(card, []).map { |need| [ card, need, copies * relief(card, need) ] } }
-      gains = cards.index_with { |traits| value(traits) + helped.sum { |card, need, points| answers(card, traits).include?(need) ? points : 0 } }
-      gains.select { |_traits, gain| gain >= worth }.max_by { |traits, gain| [ gain, traits.name ] }&.first
+    def wanted?(traits)
+      @deck.keys.filter_map { |other| @wishes[other] }.any? { |wish| wish.met(traits).any?(&:exact?) } ||
+        @extras.values.uniq.any? { |wish| wish.likely? && wish.met(traits).any?(&:specific?) }
+    end
+
+    def best(cards, worth:) = gains(cards).select { |_traits, gain| gain >= worth }.max_by(2) { |traits, gain| [ gain, traits.name ] }
+
+    def gains(cards)
+      wishing = @deck.filter_map { |traits, copies| [ @wishes[traits], copies * loss(traits) ] if @wishes[traits] } + @plans.to_a
+      cards.index_with { |traits| value(traits) + wishing.sum { |wish, points| points * wish.gain(traits) } }
     end
 
     private
 
-    def value(traits) = @points.fetch(traits) - @found.fetch(traits, {}).sum { |_need, copies| Needs.missing(traits, copies) }
-    def relief(card, need) = @found[card][need].then { |copies| Needs.missing(card, copies) - Needs.missing(card, copies + 1) }
-    def answers(card, traits) = @answers[card][traits] ||= card.equal?(traits) ? [] : @needs[card].select { |need| Needs.answers?(need, card, traits) }
+    def all = @all ||= (@wishes.values + @extras.values + @fusions.values + @plans.keys).uniq
+
+    def wish(traits)
+      choices = traits.purpose.choices
+      Wish.new(choices, owner: traits, easy: traits.from_deck ? choices.flatten : for_seeds(choices), extras: helped_by(traits)) if choices.all?(&:any?)
+    end
+
+    def helped_by(traits) = traits.fusion_spell? ? @fusions.select { |fusion, _plan| Materials.new(fusion).fused_by?(traits) } : @extras
+
+    def for_seeds(choices) = choices.flatten.select { |request| request.exact? && @seeds.any? { |seed| request.met_by?(seed) } }
+
+    def value(traits) = @points.fetch(traits) - (loss(traits) * (1 - chance(traits)))
+    def loss(traits) = traits.purpose.gates.any? ? STUCK : LOSS.fetch(traits.kind)
   end
 end

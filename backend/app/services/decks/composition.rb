@@ -10,6 +10,7 @@ module Decks
     FUSION_SPELLS = 2
     POOL = 90
     ROUNDS = 4
+    LIKELY = 0.3
 
     attr_reader :theme
 
@@ -29,11 +30,11 @@ module Decks
     private
 
     def compose
-      @main = Combination.new((fixed.keys + pool).uniq.index_with { |traits| @points.of(traits) })
+      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, extras: extra_plan.worth, plans: extra_plan.pendulum)
       @left_out = []
-      fixed.each { |traits, copies| @main.add(traits, copies) }
+      start.each { |traits, copies| @main.add(traits, copies) }
       fill
-      while (useless = stuck).any?
+      while (useless = idle).any?
         @left_out += useless
         useless.each { |traits| @main.add(traits, -@main.deck[traits]) }
         fill
@@ -49,41 +50,70 @@ module Decks
       complete(ANYTHING, worth: -Float::INFINITY)
     end
 
-    def stuck
-      fusions = extra.keys.select { |traits| traits.type?("Fusion") }
-      (@main.deck.keys - @seeds.keys - partners.to_a).select do |traits|
-        traits.fusion_spell? ? fusions.none? { |fusion| traits.fuses?(fusion) } : traits.stuck?(@main.deck.keys - [ traits ])
-      end
+    def idle = (@main.deck.keys - fixed.keys).select { |traits| idle?(traits) }
+
+    def idle?(traits)
+      return @main.deck.keys.none? { |other| traits.partner?(other) } if traits.ritual?
+      return false if @main.chance(traits) >= LIKELY && !alone?(traits)
+
+      return true if traits.support? || traits.purpose.gates.any?
+
+      !@main.wanted?(traits) && !(traits.fighter? && @main.chance(traits).positive?)
     end
+
+    def alone?(traits) = traits.purpose.calls_itself? && @main.deck[traits] == 1
 
     def fixed
       @fixed ||= @seeds.reject { |traits, _copies| traits.extra? }.tap do |fixed|
-        partners.to_a.index_with(Validator::MAX_COPIES).merge(fusion_spells.index_with(FUSION_SPELLS)).each do |traits, most|
-          copies = [ [ @stock.copies(traits), most ].min - fixed.fetch(traits, 0), SIZE - fixed.values.sum ].min
-          fixed[traits] = fixed.fetch(traits, 0) + copies if copies.positive?
-        end
+        wanted = @seeds.one? ? @seeds.keys.reject(&:extra?) + partners.to_a : partners.to_a
+        wanted.each { |traits| put(fixed, traits, Validator::MAX_COPIES) }
+        fusion_spells(possible_seeds).each { |spell| put(fixed, spell, FUSION_SPELLS) }
       end
     end
 
+    def start = @start ||= fixed.dup.tap { |start| fusion_spells(family_fusions).each { |spell| put(start, spell, FUSION_SPELLS) } }
+
+    def put(deck, traits, most)
+      copies = [ [ @stock.copies(traits), most ].min - deck.fetch(traits, 0), SIZE - deck.values.sum ].min
+      deck[traits] = deck.fetch(traits, 0) + copies if copies.positive?
+    end
+
     def partners = @partners ||= Partners.new(@seeds.keys, allowed, @ready, @points)
-    def allowed = @allowed ||= @theme.candidates.reject { |traits| @seeds.keys.any? { |seed| traits.forbids?(seed) } }
+    def allowed = @allowed ||= @theme.candidates.reject { |traits| !@seeds.key?(traits) && (traits.burden? || @seeds.keys.any? { |seed| traits.forbids?(seed) }) }
 
-    def fusion_spells
+    def copies(cards) = cards.index_with { |traits| @stock.copies(traits) }
+    def possible_seeds = @seeds.keys.select { |seed| seed.needs_fusion_spell? && ExtraPicks.new(copies(allowed.reject(&:extra?))).possible?(seed) }
+    def fusion_spells(cards) = partners.fusion_spells(cards.select(&:needs_fusion_spell?)).first(1)
+
+    def family_fusions
       family = allowed.select { |traits| @theme.follows(traits) >= Theme::LINKED && traits.monster? && !traits.extra? }
-      fusions = @theme.candidates.select { |traits| traits.needs_fusion_spell? && (@seeds.key?(traits) || (@theme.heart?(traits) && Materials.new(traits).in?(family))) }
-      partners.fusion_spells(fusions).first(1)
+      @theme.candidates.select { |traits| traits.needs_fusion_spell? && @theme.heart?(traits) && Materials.new(traits).in?(family) }
     end
 
-    def pool
-      @pool ||= allowed.reject { |traits| traits.extra? || traits.fusion_spell? || traits.missing?(@theme.candidates) }.partition(&:monster?)
-                       .flat_map { |cards| cards.max_by(POOL) { |traits| [ @points.of(traits), traits.name ] } }
+    def pool = @pool ||= strongest | start.keys
+
+    def strongest
+      allowed.reject(&:extra?).partition(&:monster?).flat_map do |cards|
+        cards.sort_by { |traits| [ -@points.of(traits), traits.name ] }.lazy.reject { |traits| traits.missing?(@theme.candidates) }.first(POOL)
+      end
     end
+
+    def extra_plan = @extra_plan ||= ExtraPlan.new(@seeds.keys, copies(pool), @theme, @points)
 
     def complete(rooms, worth: USEFUL)
       loop do
         free = free_copies(rooms)
-        traits = @main.best(free.keys, worth:) || break
-        @main.add(traits, [ free[traits], Validator::MAX_COPIES ].min)
+        (traits, _gain), (_second, next_gain) = @main.best(free.keys, worth:)
+        break unless traits
+
+        add_while_best(traits, free[traits], next_gain)
+      end
+    end
+
+    def add_while_best(traits, copies, next_gain)
+      copies.times do
+        @main.add(traits, 1)
+        break if next_gain && @main.gains([ traits ])[traits] < next_gain
       end
     end
 
@@ -110,11 +140,9 @@ module Decks
     end
 
     def extra
-      picks = ExtraPicks.new(@main.deck)
       picked = @seeds.select { |traits, _copies| traits.extra? }
       room = [ Validator::SIZES["extra"].max - picked.values.sum, 0 ].max
-      possible = @theme.candidates.select { |traits| traits.extra? && !picked.key?(traits) && picks.possible?(traits) }
-      picked.merge(possible.max_by(room) { |traits| [ @points.of(traits), traits.name ] }.index_with(1))
+      picked.merge(extra_plan.picks(@main.deck, room).index_with(1))
     end
   end
 end

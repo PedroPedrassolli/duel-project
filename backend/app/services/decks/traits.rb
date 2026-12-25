@@ -1,28 +1,37 @@
 module Decks
   class Traits
     QUOTED = CardFilter::QUOTED
+    MATERIALS = /\A(?:(?=[\d"]).*|.*\s\+\s.*|Must be Fusion Summoned using any [^.]*)/
     TOKEN = /tokens?\z/i
     WINS = /\A[^.;]*win the Duel/i
     TOKENS = /\([^)]*ATK[^)]*\)/
     ALSO_CALLED = /\(This card is always treated as [^)]*\)/i
+    TITLES = /(?:treated as|name (?:becomes|is)) (?:an? )?"([^"]+)"/
     FUSES = /Fusion Summon 1 (?![^.]*must be)([^.]*?)(?:Fusion Monster|from)/
     RITES = /Ritual Summon ([^.]*?)(?:Ritual Monster|\.)/
     WITHOUT_FUSION_SPELL = /not use "Polymerization"|Special Summoned \(from your Extra Deck\)/
     SUMMONED_BY = /Must (?:first )?be Special Summoned (?:with|by) "([^"]+)"/
     SPECIAL_ONLY = /cannot be Normal Summoned/i
     AGAINST = /opponent|destroy|cannot|negate|except|lose/i
-    KINDS = { "Ritual" => /Ritual (?:Monster|Spell|Summon)/, "Fusion" => /Fusion/, "Synchro" => /Synchro/, "Xyz" => /Xyz/, "Pendulum" => /Pendulum/,
-              "Toon" => /Toon/, "Union" => /Union/, "Gemini" => /Gemini/, "Spirit" => /Spirit monster/, "Tuner" => /\bTuner/, "Field" => /Field Spell/ }.freeze
+    INVOKES_EXTRA = /Fusion|Synchro|Xyz/
     SUMMONS = /Special Summon ([^.;]*?"[^"]+"[^.;]*?) (?:monsters? )?(?:from your (?:hand|Deck)|, from)/
     FORBIDS = /(?:Neither player can|You cannot) (?:Normal or )?Special Summon ([^.]*)/
     SENTENCE = /(?<=[.;:])\s|, also /
     FROM_DECK = /from your Deck/i
     FAMILY = 0xfff
+    SHORTEST = 2
+    JUST_A_WORD = [ 0xcf, 0x200, 0x123, 0xac, 0xa5 ].freeze
+    FIGHTS = 1700
+    BIG = { 5 => 2200, 6 => 2200 }.freeze
+    BIGGEST = 2600
+    BURDEN = /Neither player can Special Summon(?: monsters)?\.|When your opponent activates "|restored with "/
     LOW_SCALE = 4
     MOST_RACES = 4
     MOST_ATTRIBUTES = 2
 
-    attr_reader :card, :quoted, :codes, :families, :kinds, :materials, :from_deck
+    attr_reader :card, :kind, :types, :level, :property, :quoted, :codes, :families, :materials, :from_deck
+
+    def self.quoted(text) = text.scan(QUOTED).flatten.uniq.map { |name| name.gsub(/\bHero\b/, "HERO") }
 
     def self.of(cards)
       database = Duel::Engine.cards
@@ -31,46 +40,53 @@ module Decks
 
     def initialize(card, setcodes)
       @card = card
-      @codes = setcodes
-      @families = setcodes.map { |code| code & FAMILY }.uniq
+      @kind, @types, @level, @property = card.card_type, card.monster_types, card.level, card.property
+      @codes = setcodes.reject { |code| JUST_A_WORD.include?(code & FAMILY) }
+      @families = codes.map { |code| code & FAMILY }.uniq
       text = card.text.to_s.gsub(WITHOUT_FUSION_SPELL, "").sub(ALSO_CALLED, "").gsub(TOKENS, "")
-      @quoted = text.scan(QUOTED).flatten.uniq.reject { |term| term == card.name || term.match?(TOKEN) }
+      @quoted = self.class.quoted(text).reject { |term| term == card.name || term.match?(TOKEN) }
       helped = text.gsub(QUOTED, "").split(SENTENCE).grep_v(AGAINST).join(" ")
-      @kinds = KINDS.select { |_kind, pattern| helped.match?(pattern) }.keys
+      @invokes_extra = helped.match?(INVOKES_EXTRA)
       @helps = CardFilter.new(helped)
-      @materials = text.lines.first.to_s if extra?
+      @materials = text.lines.first.to_s[MATERIALS].to_s if extra?
       @from_deck = text.match?(FROM_DECK)
     end
 
     def races = @helps.races.size > MOST_RACES ? [] : @helps.races
     def attributes = @helps.attributes.size > MOST_ATTRIBUTES ? [] : @helps.attributes
     def name = card.name
-    def kind = card.card_type
+    def titles = @titles ||= [ name, *card.text.to_s.scan(TITLES).flatten ]
+    def keys = @keys ||= titles.map(&:downcase)
+    def titled?(name) = keys.include?(name.downcase)
+    def in_family?(name) = titled?(name) || (name.length > SHORTEST && titles.any? { |title| title.include?(name) })
+    def purpose = @purpose ||= Purpose.new(card)
     def race = card.race
     def era = Card::ERAS.index(card.era)
     def card? = true
     def monster? = kind == "Monster"
     def support? = !monster?
-    def extra? = card.extra_deck?
+    def extra? = types.intersect?(Validator::EXTRA_DECK_TYPES)
     def section = card.deck_section
-    def type?(type) = card.monster_types.include?(type)
-    def kind?(kind) = type?(kind) || card.property == kind
+    def type?(type) = types.include?(type)
     def tuner? = type?("Tuner")
     def trap? = kind == "Trap"
-    def field? = kind == "Spell" && card.property == "Field"
-    def equip? = card.property == "Equip"
+    def field? = kind == "Spell" && property == "Field"
+    def equip? = property == "Equip"
+    def fighter? = card.attack.to_i >= (tribute? ? BIG.fetch(level, BIGGEST) : FIGHTS)
     def quality = @quality ||= Quality.of(card)
     def tribute? = !ritual? && Quality.tribute?(card)
     def ritual_monster? = type?("Ritual")
-    def fusion_spell? = !monster? && card.text.to_s.match?(FUSES)
+    def fuser? = !extra? && card.text.to_s.match?(FUSES)
+    def fusion_spell? = !monster? && fuser?
 
     def fuses = @fuses ||= CardFilter.new(card.text.to_s[FUSES, 1].to_s)
-    def fuses?(fusion) = fuses.accepts?(fusion)
+    def fuses?(fusion) = fuser? && fuses.accepts?(fusion)
 
     def needs_fusion_spell? = type?("Fusion") && summoned_by.nil? && !card.text.to_s.match?(WITHOUT_FUSION_SPELL)
+    def summoning = [ types & Validator::EXTRA_DECK_TYPES, (level unless type?("Fusion")), materials, summoned_by, (name if needs_fusion_spell? || materials.empty?) ]
     def summoned_by = card.text.to_s[SUMMONED_BY, 1]
 
-    def ritual? = type?("Ritual") || card.property == "Ritual"
+    def ritual? = type?("Ritual") || property == "Ritual"
     def partner?(other) = ritual? && other.ritual? && monster? != other.monster? && (names?(other) || other.names?(self) || summons_ritual?(other) || other.summons_ritual?(self))
 
     def summons_ritual?(monster)
@@ -89,23 +105,19 @@ module Decks
 
       monster? && !needs_all? ? [] : quoted
     end
-    def missing?(others) = !extra? && needs_all? && quoted.any? { |term| others.none? { |other| other.name.include?(term) } }
-    def stuck?(others)
-      return others.none? { |other| partner?(other) } if ritual?
-      return quoted.any? && others.none? { |other| mentions?(other) } unless monster?
+    def missing?(others) = !extra? && needs_all? && quoted.any? { |term| others.none? { |other| other.in_family?(term) } }
 
-      summoned_by ? others.none? { |other| other.name == summoned_by } : missing?(others)
-    end
-
-    def names?(other) = quoted.include?(other.name)
-    def mentions?(other) = quoted.any? { |term| term == other.name || (term.length > 2 && other.name.include?(term)) }
+    def names?(other) = quoted_keys.intersect?(other.keys)
+    def quoted_keys = @quoted_keys ||= quoted.map(&:downcase)
+    def mentions?(other) = quoted.any? { |term| other.in_family?(term) }
 
     def asks_for_kind? = races.any? || attributes.any?
     def picky? = asks_for_kind? || levels?
-    def levels? = !monster? && !@helps.levels.nil? && !kinds.intersect?(Validator::EXTRA_DECK_TYPES)
+    def levels? = !monster? && !@helps.levels.nil? && !@invokes_extra
+    def burden? = card.text.to_s.match?(BURDEN)
     def forbids?(other) = other.needs_all? && card.text.to_s.scan(FORBIDS).flatten.any? { |phrase| !phrase.match?(/except|the turn/) && CardFilter.new(phrase).accepts?(other) }
-    def summons?(other) = summoning.any? { |filter| filter.accepts?(other) }
-    def summoning = @summoning ||= card.text.to_s.scan(SUMMONS).flatten.map { |phrase| CardFilter.new(phrase) }
+    def summons?(other) = calling.any? { |filter| filter.accepts?(other) }
+    def calling = @calling ||= card.text.to_s.scan(SUMMONS).flatten.map { |phrase| CardFilter.new(phrase) }
 
     def wants?(other)
       return false unless picky? && other.monster? && (!levels? || @helps.levels.cover?(other.card.level.to_i))

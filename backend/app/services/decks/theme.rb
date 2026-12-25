@@ -13,8 +13,6 @@ module Decks
     SAME_RACE = 0.15
     MOST_GROUPS = 4
 
-    attr_reader :era
-
     def self.options(seeds, stock, ready)
       theme = new(seeds, stock)
       return [ theme ] if theme.enough?
@@ -25,21 +23,21 @@ module Decks
     def initialize(seeds, stock, group = Group.none)
       @seeds = seeds
       @stock = stock
-      @era = seeds.keys.map(&:era).max
       @group = group
       @shares = (stock.playable | seeds.keys).index_with { |traits| share(traits) }
       @follows = {}
     end
 
     def enough? = usual(ENOUGH).positive? && usual(ENOUGH) >= CLOSE * whole
-    def candidates = @candidates ||= @stock.playable.select { |traits| traits.era <= @era || @seeds.key?(traits) || linked(traits).positive? }
+    def candidates = @stock.playable
     def follows(traits) = @follows[traits] ||= [ linked(traits), @group.include?(traits) ? GROUP * @group.closeness : 0, kin(traits) ].max
     def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= HALF * @seeds.values.sum
     def matches?(traits) = !@seeds.key?(traits) && follows(traits).positive?
 
     private
 
-    def linked(traits) = [ @shares.fetch(traits) / whole, CITED ].min
+    def linked(traits) = [ (@shares.fetch(traits) + own(traits)) / whole, CITED ].min
+    def own(traits) = CITED * @seeds.fetch(traits, 0) / @seeds.values.sum.to_f
     def whole = @whole ||= (@seeds.size > 1 && [ usual(CENTER), usual(1) ].find(&:positive?)) || LINKED
 
     def usual(copies)
@@ -51,9 +49,14 @@ module Decks
 
     def link(seed, traits)
       return CITED if seed.names?(traits) || traits.names?(seed)
-      return LINKED if seed.cites?(traits) || seed.same_family?(traits)
+      return LINKED if seed.cites?(traits) || seed.same_family?(traits) || together?(seed, traits)
 
       [ seed.related?(traits) ? RELATED : 0, seed.wants?(traits) ? ASKED : 0 ].max
+    end
+
+    def together?(seed, traits)
+      (@fusions ||= {})[seed] ||= @stock.playable.select(&:extra?).map { |extra| Materials.new(extra) }.select { |materials| materials.cites?(seed) }
+      @fusions[seed].any? { |materials| materials.names?(traits) }
     end
 
     def kin(traits)

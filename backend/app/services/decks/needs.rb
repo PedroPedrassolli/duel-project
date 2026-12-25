@@ -2,27 +2,20 @@ module Decks
   module Needs
     SEEN = 8
     DECK = AutoBuild::SIZE
-    IN_DECK = 3.0
-    CHANCES = (0..DECK).map { |copies| 1 - (0...SEEN).reduce(1.0) { |none, draw| none * (DECK - copies - draw).clamp(0, DECK) / (DECK - draw) } }.freeze
-    LOSS = { "Monster" => 1, "Spell" => 4, "Trap" => 4 }.freeze
+    SEARCHED = 3.0
+    MOST = 5
 
     module_function
 
-    def of(traits)
-      { company: traits.quoted.any?, kind: traits.kinds.any? { |kind| !traits.kind?(kind) }, targets: traits.picky? }.select { |_need, asked| asked }.keys
-    end
+    def exactly(copies, drawn) = choose(copies, drawn) * choose(DECK - copies, SEEN - drawn) / choose(DECK, SEEN).to_f
+    def choose(all, some) = some > all ? 0 : (0...some).reduce(1) { |ways, step| ways * (all - step) / (step + 1) }
 
-    def answers?(need, traits, other)
-      case need
-      when :company then traits.mentions?(other) || traits.families.intersect?(other.families)
-      when :kind then traits.kinds.any? { |kind| other.kind?(kind) }
-      else traits.wants?(other)
-      end
-    end
+    CHANCES = (0..MOST).map { |amount| (0..DECK).map { |copies| 1 - (0...amount).sum { |drawn| exactly(copies, drawn) } } }.freeze
 
-    def missing(traits, copies)
-      chance = traits.from_deck ? [ copies / IN_DECK, 1 ].min : CHANCES[copies.clamp(0, DECK)]
-      LOSS.fetch(traits.kind) * (1 - chance)
+    def chance(amount, copies, search: false)
+      return [ copies / SEARCHED, 1 ].min if search && copies >= amount
+
+      CHANCES[amount.clamp(0, MOST)][copies.clamp(0, DECK)]
     end
   end
 end

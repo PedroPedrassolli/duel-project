@@ -47,7 +47,7 @@ module Decks
         card = cards[row[:code]]
         next skip("O código #{row[:code]} não está no pool.") unless card
 
-        { card_id: card.id, section: row[:section], quantity: row[:quantity], destiny: false }
+        { card_id: card.id, section: card.deck_section, quantity: row[:quantity], destiny: false }
       end
     end
 
@@ -62,7 +62,7 @@ module Decks
         card = by_name[row[:name].downcase]
         next skip("\"#{row[:name].truncate(60)}\" não está no pool.") unless card
 
-        { card_id: card.id, section: row[:section], quantity: row[:quantity], destiny: row[:destiny] }
+        { card_id: card.id, section: card.deck_section, quantity: row[:quantity], destiny: row[:destiny] }
       end
     end
 

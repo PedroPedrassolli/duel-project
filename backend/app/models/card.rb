@@ -12,5 +12,7 @@ class Card < ApplicationRecord
   def self.eras(codes) = where(engine_code: codes.uniq).pluck(:engine_code, :era).to_h
 
   def title = name_pt || name
+  def extra_deck? = monster_types.intersect?(Decks::Validator::EXTRA_DECK_TYPES)
+  def deck_section = extra_deck? ? "extra" : "main"
   def summary = { id:, name:, name_pt:, image: image_code }.compact
 end

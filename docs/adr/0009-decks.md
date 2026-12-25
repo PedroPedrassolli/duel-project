@@ -26,6 +26,9 @@ inválido pode ser salvo, nem como é o formato de texto, nem como a Destiny via
    linha por carta, `3 Dark Magician`, com ` (Destiny)` no fim quando for o caso. Ao
    importar, aceita `3x`, título sem "Deck", nome em inglês ou em português, sem diferenciar
    maiúsculas. Linha que não deu para ler vira aviso com o número da linha.
+   Nos dois formatos, quem decide entre Main e Extra ao importar é o tipo da carta
+   (Fusão, Sincro e Xyz vão no Extra), e não a seção do arquivo, que muitas vezes vem sem
+   título ou trocada (GXP-369).
 5. **Importar não falha por pouco.** Carta fora do pool fica de fora e mais de 3 cópias
    viram 3, com um aviso para cada coisa; o deck é criado com o resto (deck de outro jogo
    costuma ter cartas que não existem aqui).

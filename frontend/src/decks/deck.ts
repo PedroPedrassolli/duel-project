@@ -252,9 +252,9 @@ function cardErrors(rows: DeckRow[], card: CardSummary, name: string, owned: num
   if (count > owned) errors.push(`${name}: você tem ${owned} e o deck usa ${count}.`);
   for (const row of rows) {
     if (goesToExtra(card) && row.section === "main")
-      errors.push(`${name} é de Fusão ou Sincro: vai no Extra Deck.`);
+      errors.push(`${name} vai no Extra Deck, e não no Main.`);
     if (!goesToExtra(card) && row.section === "extra")
-      errors.push(`${name} não é de Fusão nem Sincro: não vai no Extra Deck.`);
+      errors.push(`${name} vai no Main Deck, e não no Extra.`);
   }
   for (const row of rows) {
     if (row.destiny && row.section !== "main")

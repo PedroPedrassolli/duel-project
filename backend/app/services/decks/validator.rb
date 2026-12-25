@@ -95,11 +95,10 @@ module Decks
     end
 
     def place_error(card, row)
-      extra_type = card.monster_types.intersect?(EXTRA_DECK_TYPES)
-      if extra_type && row.section == "main"
-        "#{card.name} é de Fusão ou Sincro: vai no Extra Deck."
-      elsif !extra_type && row.section == "extra"
-        "#{card.name} não é de Fusão nem Sincro: não vai no Extra Deck."
+      if card.extra_deck? && row.section == "main"
+        "#{card.name} vai no Extra Deck, e não no Main."
+      elsif !card.extra_deck? && row.section == "extra"
+        "#{card.name} vai no Main Deck, e não no Extra."
       end
     end
 

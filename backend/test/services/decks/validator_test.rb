@@ -5,7 +5,8 @@ class Decks::ValidatorTest < ActiveSupport::TestCase
     monsters = (1..21).to_h { |id| [ id, Card.new(id:, name: "Monstro #{id}", monster_types: [ "Normal" ]) ] }
     fusions = (102..105).to_h { |id| [ id, Card.new(id:, name: "Fusão #{id}", monster_types: %w[Fusion]) ] }
     monsters.merge(fusions, 100 => Card.new(id: 100, name: "Herói de Fusão", monster_types: %w[Fusion Effect]),
-                            101 => Card.new(id: 101, name: "Guerreiro Sincro", monster_types: %w[Synchro]))
+                            101 => Card.new(id: 101, name: "Guerreiro Sincro", monster_types: %w[Synchro]),
+                            106 => Card.new(id: 106, name: "Utopia", monster_types: %w[Xyz Effect]))
   end
   let(:collection) { cards.keys.index_with(3) }
 
@@ -84,11 +85,12 @@ class Decks::ValidatorTest < ActiveSupport::TestCase
     _(errors(deck, collection:)).must_equal [ "Monstro 1: você tem 2 e o deck usa 3.", "Monstro 2: você tem 0 e o deck usa 2." ]
   end
 
-  it "põe Fusão e Sincro só no Extra, e nada mais no Extra" do
-    deck = main_deck(ids: 1..19) + [ entry(100, "main", 2), entry(20, "extra", 2), entry(101, "extra", 1) ]
+  it "põe Fusão, Sincro e Xyz só no Extra, e nada mais no Extra" do
+    deck = main_deck(ids: 1..19) + [ entry(100, "main", 2), entry(20, "extra", 2), entry(101, "extra", 1), entry(106, "main", 1) ]
 
-    _(errors(deck)).must_equal [ "Herói de Fusão é de Fusão ou Sincro: vai no Extra Deck.",
-                                 "Monstro 20 não é de Fusão nem Sincro: não vai no Extra Deck." ]
+    _(errors(deck)).must_equal [ "Herói de Fusão é de Fusão, Sincro ou Xyz: vai no Extra Deck.",
+                                 "Monstro 20 não é de Fusão, Sincro nem Xyz: não vai no Extra Deck.",
+                                 "Utopia é de Fusão, Sincro ou Xyz: vai no Extra Deck." ]
   end
 
   it "aceita Destiny em quantas cartas do Main quiser, mas só no Main" do

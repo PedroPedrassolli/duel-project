@@ -68,7 +68,7 @@ module Decks
     def bound?(card) = !card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES + [ "Ritual" ]) && card.monster_types.include?("Effect") && card.text.to_s.match?(BOUND)
 
     def tribute?(card)
-      card.card_type == "Monster" && !card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES) && card.level.to_i > 4 && EASY.none? { |pattern| card.text.to_s.match?(pattern) }
+      card.card_type == "Monster" && !card.extra_deck? && card.level.to_i > 4 && EASY.none? { |pattern| card.text.to_s.match?(pattern) }
     end
   end
 end

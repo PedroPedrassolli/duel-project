@@ -51,8 +51,8 @@ module Decks
     def card? = true
     def monster? = kind == "Monster"
     def support? = !monster?
-    def extra? = card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES)
-    def section = extra? ? "extra" : "main"
+    def extra? = card.extra_deck?
+    def section = card.deck_section
     def type?(type) = card.monster_types.include?(type)
     def kind?(kind) = type?(kind) || card.property == kind
     def tuner? = type?("Tuner")

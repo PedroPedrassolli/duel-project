@@ -102,6 +102,14 @@ partir do Rails.
     (0,3 ms). Fora da arena a memória é a de sempre, e os fontes da engine não mudam: os submódulos
     continuam no mesmo commit. Cinco duelos com os dois lados ensaiando foram de 56,5 s para 9,5 s de
     processador, com os mesmos vencedores nos mesmos turnos.
+16. **Consertos nos scripts das cartas (GXP-371, 25/12/2026):** alguns scripts do Project Ignis procuram uma
+    carta na hora de resolver e quebram se ela saiu em resposta (a Performapal Monkeyboard, quando a Reload
+    troca a mão). O duelo não trava: a engine larga o efeito e segue. Mas os robôs da noite acusam o erro. O
+    conserto fica no nosso `app/services/duel/script_fixes.yml`: antes de qual trecho entra a linha que para o
+    efeito. O `Duel::ScriptLibrary` aplica na leitura, e o submódulo continua como veio. Um teste confere que o
+    trecho aparece uma vez só: se uma atualização dos scripts mudar a carta, ele falha e o conserto é revisto.
+    As cartas saíram de uma leitura dos 7.765 scripts do jogo atrás do mesmo descuido, e cada uma foi repetida
+    num duelo montado. Outros 5.755 duelos sorteados não mostraram nenhum erro de script.
 
 ## Números do GXP-3 (07/11/2026)
 

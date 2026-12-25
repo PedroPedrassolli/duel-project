@@ -3,8 +3,8 @@
 - **Data:** 23/12/2026
 - **Situação:** aceita (GXP-352). A escolha das cartas mudou duas vezes em 24/12/2026: de dia, pela
   força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). Em 25/12/2026 mudou para cada
-  carta ter função no deck (GXP-370) e para o deck de Pêndulo ter um plano próprio (GXP-373). A seção
-  "Decisão" já é essa última versão.
+  carta ter função no deck (GXP-370), para o deck de Pêndulo ter um plano próprio (GXP-373) e para corrigir a
+  força das cartas (GXP-374). A seção "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -40,10 +40,10 @@ sites de jogadores.
 3. **Decks prontos** (`Decks::ReadyDecks`): os dos personagens e 91 que a Konami vendeu
    (`decks_prontos.yml`).
 4. **A força de cada carta** (`Decks::Strength`) é medida em duelos com decks sorteados dentro do
-   arquétipo dela (`forca_das_cartas.yml`). Magia e armadilha que servem em qualquer deck ficam na metade do
-   caminho entre a medida e os pontos escritos à mão (`cartas_coringa.yml`), porque o computador joga mal as
-   que dependem do momento, como Solemn Judgment, e uma pessoa não. Carta nova, sem medida, usa a nota pelo
-   texto (`Decks::Quality`).
+   arquétipo dela e corrigida com duelos dos decks que a própria montagem faz (`forca_das_cartas.yml`). Magia e
+   armadilha que servem em qualquer deck ficam na metade do caminho entre a medida e os pontos escritos à mão
+   (`cartas_coringa.yml`), porque o computador joga mal as que dependem do momento, como Solemn Judgment, e uma
+   pessoa não. Carta nova, sem medida, usa a nota pelo texto (`Decks::Quality`).
 5. **A nota é do deck inteiro** (`Decks::Combination`), e não de cada carta:
    - a carta soma a força e o quanto segue o plano (`Decks::Points`): 4 pontos por ser da família e 6 por
      citar a escolhida, ou 1,5 e 2,25 se for magia ou armadilha. A de fora perde 1,5, menos a magia coringa:
@@ -322,6 +322,56 @@ Pêndulos da primeira linha ficaram de fora enquanto acertávamos os números da
 
 **O que experimentamos e não ficou:** 24, 26 ou 28 monstros venceram o mesmo que 30, então valeu a forma das listas de
 torneio. Com pontos de busca também para as armadilhas, os decks de D/D e de Abyss Actor caíam de 67% para 52%.
+
+## Mudança de 25/12/2026, força das cartas (GXP-374)
+
+A força vinha de decks sorteados, que são mais fracos do que os que a montagem faz. Num deck já bom, algumas cartas
+rendem mais do que a medida dizia, e outras, menos.
+
+**O que fizemos.** Partimos dos decks da própria montagem, trocamos de 2 a 7 cartas de cada um por outras candidatas e
+jogamos 104.609 duelos, em duas rodadas. A segunda partiu dos decks já corrigidos pela primeira. Uma regressão disse
+quanto cada carta rende a mais ou a menos do que a força dela previa, e essa diferença entrou em
+`forca_das_cartas.yml`: mudaram 1.941 das 8.408 cartas. A montagem não mudou.
+
+- A correção vai no máximo a 2 pontos por carta. Sem esse limite, Fire King High Avatar Garunix subia de 2,5 para 7,2
+  e entrava em 96 de 177 decks, quase todos de outras famílias.
+- Magia e armadilha de `cartas_coringa.yml` recebem metade da correção, pelo mesmo motivo de sempre: o computador joga
+  mal as que dependem do momento.
+- Manticore of Darkness não sobe, porque quase todo duelo que o computador não consegue terminar tem essa carta.
+- Só a primeira rodada não bastava: ela punha Onslaught of the Fire Kings, que invoca um monstro de FOGO, em decks sem
+  nenhum. A segunda desfez isso.
+
+**Antes e depois**, com cartas escolhidas sorteadas de novo, as mesmas mãos e os mesmos 40 personagens, dez de cada
+época:
+
+| Coleção e carta escolhida | Duelos por versão | Antes | Agora |
+| --- | --- | --- | --- |
+| Todas as cartas, um monstro de cada família | 4.248 | 79% | 84% |
+| Todas as cartas, deck já começado | 2.304 | 73% | 77% |
+| Todas as cartas, carta sorteada de cada tipo | 1.524 | 81% | 83% |
+| Todas as cartas, monstro Pêndulo | 768 | 78% | 77% |
+| 3.000 cartas, carta sorteada | 990 | 75% | 78% |
+| 3.000 cartas, deck já começado | 744 | 65% | 72% |
+| 1.300 cartas, carta sorteada | 990 | 58% | 57% |
+
+Por época da carta escolhida, com todas as cartas:
+
+| Época | Um monstro de cada família | Deck já começado |
+| --- | --- | --- |
+| GX | 79% → 86% | 72% → 77% |
+| 5D's | 76% → 79% | 74% → 79% |
+| ZEXAL | 82% → 86% | 74% → 78% |
+| Arc-V | 80% → 84% | 74% → 75% |
+
+- A margem é de 1,5 a 4 pontos por linha na primeira tabela. O Pêndulo e a coleção de 1.300 cartas ficaram iguais.
+- Um terço das escolhidas da primeira linha já tinha dado decks para a correção. Só com as outras, em 2.916 duelos, o
+  resultado é o mesmo: 79% antes e 84% agora.
+- **Nenhuma família piorou de verdade.** As oito que mais caíram na primeira conta foram medidas de novo, com outros
+  adversários e outras mãos, e subiram 2 pontos.
+- **Carta sem função:** 35 de 1.078 decks, contra 54 antes. Nos decks com um monstro de cada família, que lemos um por
+  um, é quase sempre o alarme falso descrito acima.
+- **O que custou:** com um monstro de cada família, o deck leva em média 15,6 cartas da família, contra 16,7 antes.
+- O alvo de as vitórias subirem de época em época saiu: o Pedro decidiu que basta ficarem perto de 85% em todas.
 
 ## Consequências
 

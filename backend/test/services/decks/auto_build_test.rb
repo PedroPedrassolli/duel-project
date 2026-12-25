@@ -136,6 +136,15 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal 3, built["Mirror Force"]
   end
 
+  it "entre as armadilhas que servem em qualquer deck, leva as que mais vencem nos duelos medidos" do
+    traps = [ "Mirror Force", "Drowning Mirror Force", "Dimensional Prison", "Bottomless Trap Hole", "Widespread Ruin" ]
+    own(user, starter.merge(CRYSTALS.index_with(3), traps.index_with(3)))
+    built = copies(build(row("Crystal Beast Topaz Tiger", 3)))
+
+    assert_equal 3, built["Drowning Mirror Force"]
+    assert_operator built["Drowning Mirror Force"], :>, built["Widespread Ruin"].to_i
+  end
+
   it "a mesma coleção dá um deck para cada carta escolhida" do
     own(user, starter.merge(CRYSTALS.index_with(3), MACHINA.index_with(3), "Mirror Force" => 3, "Smashing Ground" => 3))
     crystal, machina = [ "Crystal Beast Topaz Tiger", "Machina Gearframe" ].map { |name| copies(build(row(name, 3))) }
@@ -151,7 +160,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     built = copies(build(row("Machina Gearframe", 3), row("Machina Fortress", 3), row("Crystal Beast Topaz Tiger"), row("Mirror Force", 3)))
 
     assert_operator built.values_at(*MACHINA).compact.sum, :>=, 15
-    assert_equal [ "Crystal Beast Topaz Tiger" ], built.keys & CRYSTALS
+    assert_operator built.values_at(*CRYSTALS - [ "Crystal Beast Topaz Tiger" ]).compact.sum, :<=, 1
     assert_operator built.values_at(*STRONG_MONSTERS - [ "Cyber Dragon" ]).compact.sum, :<=, 1
   end
 

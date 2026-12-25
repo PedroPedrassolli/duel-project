@@ -2,7 +2,7 @@ require "test_helper"
 
 class Decks::PartnersTest < ActiveSupport::TestCase
   Stand = Data.define(:points_of) do
-    def points(traits) = points_of.fetch(traits.name, 0)
+    def of(traits) = points_of.fetch(traits.name) { traits.quality }
   end
 
   def traits(name, type: "Monster", types: %w[Effect], **card)
@@ -28,6 +28,14 @@ class Decks::PartnersTest < ActiveSupport::TestCase
 
     assert_equal [ "Gishki Aquamirror" ], names(partners(gishki, mirror, chant).to_a)
     assert_equal [ "Evigishki Gustkraken" ], names(partners(mirror, gishki, chant).to_a)
+  end
+
+  it "quem só entra por uma carta leva essa carta e o que ela pede" do
+    kuriboh = traits("Winged Kuriboh LV10", text: "Cannot be Normal Summoned/Set. Must be Special Summoned with \"Transcendent Wings\".")
+    wings = spell("Transcendent Wings", "Send 1 \"Winged Kuriboh\" you control to the GY; Special Summon 1 \"Winged Kuriboh LV10\".")
+    cards = [ kuriboh, traits("Winged Kuriboh"), traits("Winged Kuriboh LV9"), wings ]
+
+    assert_equal [ "Transcendent Wings", "Winged Kuriboh" ], names(partners(kuriboh, *cards).to_a)
   end
 
   it "o Sincro leva um Regulador e um monstro cujos níveis somam o dele" do

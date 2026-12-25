@@ -19,8 +19,8 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     assert_equal [ "Spellcaster", "Fiend" ].sort, traits("Yami").races.sort
     assert_equal [ "LIGHT" ], traits("Luminous Spark").attributes
     assert_empty traits("Elemental Burst").attributes
-    assert traits("Sogen").asks_for?(traits("Gearfried the Iron Knight"))
-    refute traits("Sogen").asks_for?(traits("Reinforcement of the Army"))
+    assert traits("Sogen").wants?(traits("Gearfried the Iron Knight"))
+    refute traits("Sogen").wants?(traits("Reinforcement of the Army"))
   end
 
   it "separa o Extra Deck e os materiais que ele cita" do
@@ -57,14 +57,35 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     refute traits("Earth Chant").partner?(traits("Relinquished"))
   end
 
-  it "sabe quem ela ajuda a invocar e de quantos alvos precisa" do
+  it "sabe quem ela ajuda a invocar e se busca no deck" do
     army, trade = traits("Reinforcement of the Army"), traits("Trade-In")
 
     assert_equal [ true, false ], [ "Gearfried the Iron Knight", "Dark Magician" ].map { |name| army.wants?(traits(name)) }
     assert_equal [ true, false ], [ "Dark Magician Girl", "Blue-Eyes White Dragon" ].map { |name| !trade.wants?(traits(name)) }
-    assert_equal [ 3, 6, 1 ], [ army, trade, traits("Sangan") ].map(&:enough)
+    assert_equal [ true, false ], [ army, trade ].map(&:from_deck)
     assert traits("Kozmo Farmgirl").summons?(traits("Kozmo Sliprider"))
     refute traits("Kozmo Farmgirl").summons?(traits("Dark Magician"))
+  end
+
+  it "a carta que não pede nada não combina com todo mundo, e a ficha não conta como pedido" do
+    refute traits("Ancient Elf").wants?(traits("Dark Magician"))
+    refute traits("Scapegoat").wants?(traits("Key Mouse"))
+  end
+
+  it "separa a mesma família da família parente, e sabe quem cita quem" do
+    neos, burst, disk = traits("Elemental HERO Neos Alius"), traits("Elemental HERO Burstinatrix"), traits("Destiny HERO - Disk Commander")
+
+    assert_equal [ true, false ], [ burst, disk ].map { |other| neos.same_family?(other) }
+    assert_equal [ true, true ], [ burst, disk ].map { |other| neos.related?(other) }
+    assert traits("Black Whirlwind").cites?(traits("Blackwing - Gale the Whirlwind"))
+    assert traits("Blackwing - Gale the Whirlwind").cites?(traits("Black Whirlwind"))
+  end
+
+  it "a escala baixa combina com a alta" do
+    low, high = traits("Stargazer Magician"), traits("Timegazer Magician")
+
+    assert low.other_scale?(high)
+    refute low.other_scale?(low)
   end
 
   it "sabe qual carta impede a outra de entrar em campo" do
@@ -90,5 +111,17 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     refute metalzoa.missing?([ metalmorph, zoa ])
     refute traits("Mystic Swordsman LV2").missing?([])
     assert_empty traits("Mystic Swordsman LV2").needed
+  end
+
+  it "sabe quando a carta fica parada na mão com as outras que há no deck" do
+    ritual, mirror, warrior = traits("Evigishki Mind Augus"), traits("Gishki Aquamirror"), traits("Gemini Elf")
+    kuriboh, wings = traits("Winged Kuriboh LV10"), traits("Transcendent Wings")
+    knives, magician = traits("Thousand Knives"), traits("Dark Magician")
+
+    [ [ mirror, ritual ], [ ritual, mirror ], [ kuriboh, wings ], [ knives, magician ] ].each do |card, needed|
+      assert card.stuck?([ warrior ])
+      refute card.stuck?([ warrior, needed ])
+    end
+    [ warrior, traits("Dark Hole") ].each { |card| refute card.stuck?([]) }
   end
 end

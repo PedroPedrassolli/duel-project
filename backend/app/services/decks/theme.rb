@@ -1,74 +1,70 @@
 module Decks
   class Theme
-    CORE = 8
-    CORE_EXTRA = 2
-    ENOUGH = 18
-    FULL = 24
-    FAMILY = 12
-    IN_BASE = 8
-    CLOSEST = 800
-    GROUP = 12
-    SMALLEST = 6
+    ENOUGH = 15
+    CENTER = 6
+    CLOSE = 0.4
+    HALF = 0.5
+    CITED = 1.5
+    LINKED = 1
+    RELATED = 0.7
+    ASKED = 0.7
+    GROUP = 0.3
+    HELPS = 0.4
+    SAME_RACE = 0.15
+    MOST_GROUPS = 4
 
-    attr_reader :core, :era
+    attr_reader :era
 
-    def initialize(seeds, stock, ready)
+    def self.options(seeds, stock, ready)
+      theme = new(seeds, stock)
+      return [ theme ] if theme.enough?
+
+      Groups.new(seeds, theme, stock, ready).best(MOST_GROUPS).map { |group| new(seeds, stock, group) }.presence || [ theme ]
+    end
+
+    def initialize(seeds, stock, group = Group.none)
       @seeds = seeds
-      @era = seeds.map(&:era).max
       @stock = stock
-      @cards = stock.playable - seeds
-      @ready = ready
-      @affinity = Affinity.new(ready)
-      @near = @cards.to_h { |traits| [ traits, average(seeds, traits) ] }
-      @base = own_theme? ? [] : best_group
-      @core = seeds + closest(own) + closest(@base)
-      @points = @cards.reject { |traits| traits.era > @era && !own?(traits) }.max_by(CLOSEST) { |traits| @near[traits] + traits.quality }.to_h { |traits| [ traits, points_of(traits) ] }
+      @era = seeds.keys.map(&:era).max
+      @group = group
+      @shares = (stock.playable | seeds.keys).index_with { |traits| share(traits) }
+      @follows = {}
     end
 
-    def points(traits) = @points.fetch(traits) { @seeds.include?(traits) ? FULL : 0 }
-    def candidates = @points.keys
-    def matches?(traits) = @near.fetch(traits, 0) >= Affinity::ASKED_FOR
-    def own?(traits) = @base.include?(traits) || linked?(traits)
-    def family?(traits) = @seeds.include?(traits) || linked?(traits)
-
-    def family_deck?
-      return false unless @seeds.all? { |seed| seed.monster? && !seed.needs_all? }
-
-      @stock.playable.sum { |traits| traits.monster? && !traits.extra? && family?(traits) ? @stock.copies(traits) : 0 } >= FAMILY
-    end
+    def enough? = usual(ENOUGH).positive? && usual(ENOUGH) >= CLOSE * whole
+    def candidates = @candidates ||= @stock.playable.select { |traits| traits.era <= @era || @seeds.key?(traits) || linked(traits).positive? }
+    def follows(traits) = @follows[traits] ||= [ linked(traits), @group.include?(traits) ? GROUP * @group.closeness : 0, kin(traits) ].max
+    def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= HALF * @seeds.values.sum
+    def matches?(traits) = !@seeds.key?(traits) && follows(traits).positive?
 
     private
 
-    def linked?(traits) = @seeds.any? { |seed| @affinity.linked?(seed, traits) }
-    def own = @own ||= @cards.select { |traits| @seeds.any? { |seed| @affinity.theme?(seed, traits) } }
-    def own_theme? = own.sum { |traits| traits.monster? && !traits.extra? ? @stock.copies(traits) : 0 } >= ENOUGH
+    def linked(traits) = [ @shares.fetch(traits) / whole, CITED ].min
+    def whole = @whole ||= (@seeds.size > 1 && [ usual(CENTER), usual(1) ].find(&:positive?)) || LINKED
 
-    def best_group
-      old = @cards.reject { |traits| traits.era > @era }
-      known = @ready.decks_of(@seeds.map(&:name))
-      groups = (known.presence || @ready.decks).map { |names| old.select { |traits| names.include?(traits.name) } }
-      groups += [ :families, :race ].flat_map { |trait| groups_by(old, trait) } unless known.any? && @seeds.any?(&:monster?)
-      groups.max_by { |cards| strength(cards) }
+    def usual(copies)
+      @ranked ||= @shares.select { |traits, _share| traits.monster? && !traits.extra? }.flat_map { |traits, share| [ share ] * @stock.copies(traits) }.max(ENOUGH)
+      @ranked.fetch(copies - 1, 0)
     end
 
-    def groups_by(cards, trait)
-      cards.flat_map { |traits| Array(traits.public_send(trait)).map { |value| [ value, traits ] } }.group_by(&:first).values.map { |pairs| pairs.map(&:last) }
-           .select { |group| group.size >= SMALLEST }
+    def share(traits) = @seeds.sum { |seed, copies| seed == traits ? 0 : copies * link(seed, traits) } / @seeds.values.sum.to_f
+
+    def link(seed, traits)
+      return CITED if seed.names?(traits) || traits.names?(seed)
+      return LINKED if seed.cites?(traits) || seed.same_family?(traits)
+
+      [ seed.related?(traits) ? RELATED : 0, seed.wants?(traits) ? ASKED : 0 ].max
     end
 
-    def strength(cards)
-      cards.map { |traits| ((traits.quality.clamp(0, 3) + 1) * @stock.copies(traits)) + @near[traits] }.max(GROUP).sum
+    def kin(traits)
+      return HELPS * portion { |seed| traits.wants?(seed) } if traits.asks_for_kind?
+
+      traits.monster? ? SAME_RACE * portion { |seed| seed.race == traits.race } : 0
     end
 
-    def closest(cards)
-      extra, main = cards.sort_by { |traits| [ -@near[traits] - traits.quality, traits.name ] }.partition(&:extra?)
-      main.first(CORE) + extra.first(CORE_EXTRA)
+    def portion(&)
+      monsters = @seeds.select { |seed, _copies| seed.monster? }
+      monsters.empty? ? 0 : monsters.sum { |seed, copies| yield(seed) ? copies : 0 } / monsters.values.sum.to_f
     end
-
-    def points_of(traits)
-      [ @near[traits] + average(core, traits) + (@base.include?(traits) ? IN_BASE : 0), FULL ].min
-    end
-
-    def average(group, traits) = group.sum { |other| other.equal?(traits) ? 0 : @affinity.between(other, traits) } / group.size.to_f
   end
 end

@@ -6,14 +6,14 @@ module Decks
     RITUALS = 2
     XYZ_MATERIALS = 3
 
-    def initialize(seeds, stock, ready, theme)
+    def initialize(seeds, stock, ready, points)
       @seeds = seeds
       @main = stock.reject(&:extra?)
       @ready = ready
-      @theme = theme
+      @points = points
     end
 
-    def to_a = (fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
+    def to_a = (summoners + fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
 
     def fusion_spells(fusions)
       useful = @main.select { |spell| spell.fusion_spell? && spell.card.text.match?(FROM_HAND) && fusions.any? { |fusion| spell.fuses?(fusion) } }
@@ -27,6 +27,11 @@ module Decks
     def winning_set
       heads = @main.select { |traits| @seeds.any? { |seed| traits.wins_with?(seed) || (seed == traits && @main.any? { |other| seed.wins_with?(other) }) } }
       heads + @main.select { |traits| heads.any? { |head| head.wins_with?(traits) } }
+    end
+
+    def summoners
+      cards = @main.select { |traits| @seeds.any? { |seed| seed.summoned_by == traits.name } }
+      cards + @main.select { |traits| @seeds.exclude?(traits) && cards.any? { |card| card.names?(traits) } }
     end
 
     def rituals = @seeds.select(&:ritual?).flat_map { |seed| best(@main.select { |other| seed.partner?(other) }).first(RITUALS) }
@@ -53,13 +58,13 @@ module Decks
 
     def scales
       @seeds.select { |seed| seed.card.scale }.flat_map do |seed|
-        best(@main.select { |other| other.card.scale && Affinity.other_scale?(seed.card, other.card) }).first(SCALES)
+        best(@main.select { |other| seed.other_scale?(other) }).first(SCALES)
       end
     end
 
     def extra_seeds(type) = @seeds.select { |seed| seed.type?(type) }
     def monsters = @monsters ||= @main.select(&:monster?)
     def best(cards) = cards.sort_by { |traits| [ -worth(traits), traits.name ] }
-    def worth(traits) = @theme.points(traits) + traits.quality
+    def worth(traits) = @points.of(traits)
   end
 end

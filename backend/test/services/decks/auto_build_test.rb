@@ -8,8 +8,8 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
              "Elemental HERO Bubbleman" => 1, "Elemental HERO Flame Wingman" => 1, "Polymerization" => 1 }.freeze
   MACHINA = %w[Gearframe Fortress Peacekeeper Soldier Sniper Defender Force].map { |name| "Machina #{name}" }.freeze
   CRYSTALS = [ "Topaz Tiger", "Sapphire Pegasus", "Amber Mammoth", "Cobalt Eagle", "Amethyst Cat", "Ruby Carbuncle", "Emerald Tortoise" ].map { |name| "Crystal Beast #{name}" }.freeze
-  STRONGEST = [ "Cyber Dragon", "Thunder King Rai-Oh", "Breaker the Magical Warrior", "Mirror Force", "Bottomless Trap Hole", "Smashing Ground" ].freeze
-  STRONG = [ "Archfiend Soldier", "Luster Dragon", "Gemini Elf", "Mechanicalchaser", *STRONGEST ].freeze
+  STRONG_MONSTERS = [ "Archfiend Soldier", "Luster Dragon", "Gemini Elf", "Cyber Dragon", "Thunder King Rai-Oh", "Breaker the Magical Warrior" ].freeze
+  STRONG = [ *STRONG_MONSTERS, "Mirror Force", "Bottomless Trap Hole", "Smashing Ground" ].freeze
 
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
 
@@ -107,6 +107,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
     assert_equal [ nil, 1, nil ], built.values_at("Pot of Greed", "Dark Hole", "Gagaga Magician")
     assert_equal 1, copies(build(row("Dark Hole", 3)))["Dark Hole"]
+    assert_equal 1, copies(build(row("Pot of Greed", 3)))["Pot of Greed"]
   end
 
   it "o Sincro e o Xyz só entram quando o deck consegue invocar" do
@@ -119,16 +120,68 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal [ 1, nil ], xyz.values_at("Number 39: Utopia", "Number 6: Chronomaly Atlandis")
   end
 
-  it "monta o deck da família inteira e o do núcleo dela com as cartas mais fortes, e fica com o melhor" do
-    whole, core = [ [], STRONG ].map do |others|
-      user.collection_cards.delete_all
-      own(user, starter.merge(CRYSTALS.index_with(3), others.index_with(3)))
-      copies(build(row("Crystal Beast Topaz Tiger", 3)))
-    end
+  it "segue o arquétipo da escolhida em vez de juntar as cartas mais fortes da coleção" do
+    own(user, starter.merge(CRYSTALS.index_with(3), STRONG.index_with(3)))
+    built = copies(build(row("Crystal Beast Topaz Tiger", 3)))
 
-    assert_equal 21, whole.values_at(*CRYSTALS).sum
-    assert_operator core.values_at(*CRYSTALS).compact.sum, :<, 18
-    assert_empty STRONGEST - core.keys
+    assert_operator built.values_at(*CRYSTALS).compact.sum, :>=, 18
+    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :<=, 1
+    assert_equal 3, built["Mirror Force"]
+  end
+
+  it "a mesma coleção dá um deck para cada carta escolhida" do
+    own(user, starter.merge(CRYSTALS.index_with(3), MACHINA.index_with(3)))
+    crystal, machina = [ "Crystal Beast Topaz Tiger", "Machina Gearframe" ].map { |name| copies(build(row(name, 3))) }
+
+    [ [ crystal, CRYSTALS, MACHINA ], [ machina, MACHINA, CRYSTALS ] ].each do |built, family, others|
+      assert_operator built.values_at(*family).compact.sum, :>=, 18
+      assert_operator built.values_at(*others).compact.sum, :<=, 3
+    end
+  end
+
+  it "no deck começado, segue o plano das cartas que já estão nele" do
+    own(user, starter.merge(CRYSTALS.index_with(3), MACHINA.index_with(3), STRONG.index_with(3)))
+    built = copies(build(row("Machina Gearframe", 3), row("Machina Fortress", 3), row("Crystal Beast Topaz Tiger"), row("Mirror Force", 3)))
+
+    assert_operator built.values_at(*MACHINA).compact.sum, :>=, 15
+    assert_equal [ "Crystal Beast Topaz Tiger" ], built.keys & CRYSTALS
+    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :<=, 3
+  end
+
+  it "leva as cartas que precisam da escolhida, mesmo sem família na engine" do
+    wights = [ "King of the Skull Servants", "Wightmare", "The Lady in Wight", "Wightprince", "Wightprincess" ]
+    own(user, starter.merge("Skull Servant" => 3, **wights.index_with(3), **STRONG.index_with(3)))
+
+    assert_empty wights - copies(build(row("Skull Servant", 3))).keys
+  end
+
+  it "a magia que cita a escolhida entra, e o monstro que só entra em campo por uma carta de fora do plano não" do
+    magic = [ "Dark Magic Curtain", "Thousand Knives", "Skilled Dark Magician" ]
+    own(user, starter.merge("Dark Magician" => 3, "Toon Dark Magician Girl" => 3, "Toon World" => 3, "Magician of Black Chaos" => 1, **magic.index_with(3), **STRONG.index_with(3)))
+    built = copies(build(row("Dark Magician", 3)))
+
+    assert_equal [ 3, 3, 3 ], built.values_at(*magic)
+    assert_equal [ nil, nil ], built.values_at("Toon Dark Magician Girl", "Toon World")
+  end
+
+  it "a magia de Ritual não entra sem monstro de Ritual, e entra junto com ele" do
+    gishki = [ "Mollusk", "Chain", "Avance", "Beast", "Marker", "Diviner", "Noellia", "Ariel" ].map { |name| "Gishki #{name}" }
+    own(user, starter.merge(gishki.index_with(3), "Gishki Aquamirror" => 3, "Gishki Photomirror" => 3))
+    without = copies(build(row("Gishki Mollusk", 3)))
+    own(user, "Evigishki Mind Augus" => 3, "Evigishki Gustkraken" => 3)
+    built = copies(build(row("Evigishki Mind Augus", 3)))
+
+    assert_empty without.keys & [ "Gishki Aquamirror", "Gishki Photomirror" ]
+    assert_equal 3, built["Gishki Aquamirror"]
+  end
+
+  it "a Polymerization não entra quando o Extra Deck não tem Fusão para ela" do
+    fluffal = %w[Leo Dog Penguin Bear Sheep Mouse Octopus Owl].map { |name| "Fluffal #{name}" }
+    own(user, starter.merge(fluffal.index_with(3), "Polymerization" => 3, "Frightfur Kraken" => 1, "Edge Imp Saw" => 1))
+    built = build(row("Fluffal Leo", 3))
+
+    assert_empty copies(built, "extra")
+    assert_nil copies(built)["Polymerization"]
   end
 
   it "a carta que impede a escolhida de entrar em campo fica de fora" do
@@ -158,7 +211,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     own(user, starter.merge(kozmo.index_with(3)))
     big = copies(build(row("Kozmo Farmgirl", 3))).sum { |name, quantity| name.start_with?("Kozmo") && Card.find_by!(name:).level > 4 ? quantity : 0 }
 
-    assert_operator big, :>, Decks::AutoBuild::TRIBUTES
+    assert_operator big, :>, Decks::Composition::ROOMS[:tribute?]
   end
 
   it "com poucas cartas, entrega o que dá e avisa quando o deck fica fraco" do

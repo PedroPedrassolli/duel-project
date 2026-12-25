@@ -3,7 +3,8 @@
 - **Data:** 23/12/2026
 - **Situação:** aceita (GXP-352). A escolha das cartas mudou duas vezes em 24/12/2026: de dia, pela
   força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). Em 25/12/2026 mudou para cada
-  carta ter função no deck (GXP-370). A seção "Decisão" já é essa última versão.
+  carta ter função no deck (GXP-370) e para o deck de Pêndulo ter um plano próprio (GXP-373). A seção
+  "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -53,8 +54,7 @@ sites de jogadores.
    - a carta perde pontos conforme a chance de não achar em 8 cartas tudo o que pede o melhor efeito dela
      (`Decks::Wish`). Assim, quem atende às que já estão no deck vale mais do que uma carta forte sozinha;
    - o Extra Deck puxa o Main (`Decks::ExtraPlan`): as invocações mais fortes que a coleção permite, e todas as
-     do plano, dão pontos ao deck que consegue os materiais delas. No Pêndulo (`Decks::PendulumPlan`), os pontos
-     vêm de juntar uma escala baixa, uma alta e dois monstros que caibam entre as duas.
+     do plano, dão pontos ao deck que consegue os materiais delas.
 6. **A montagem** (`Decks::Composition`) põe primeiro o que a escolhida precisa para funcionar
    (`Decks::Partners`): materiais e magia da Fusão, par do Ritual, Regulador e níveis do Sincro, monstros
    do Xyz, a outra escala, as partes da Exodia e a única carta que a invoca, como Transcendent Wings para
@@ -70,9 +70,27 @@ sites de jogadores.
      que pede em pelo menos 30% das mãos, e o monstro cujo efeito nunca funciona neste deck. O monstro fica se
      outra carta do deck o pede pelo nome, se é material de uma invocação do Extra Deck ou, quando o efeito dele
      só funciona às vezes, se ataca bem sozinho. A que o jogador escolheu nunca sai.
-7. **Época:** a carta mais nova que a escolhida entra como qualquer outra. Até 24/12/2026 ela só entrava com
+7. **O deck de Pêndulo tem um plano próprio** (`Decks::PendulumPlan`), quando a carta escolhida, ou metade das que
+   já estão no deck, é de uma família que tem escala bastante: seis cópias de cada ponta e dez monstros que caibam
+   entre elas.
+   - `Decks::Scale` lê no texto o que muda a escala: a que só vale com uma carta da família na outra ponta
+     (Performapal Monkeyboard, 1 ou 4), a que sobe por um turno (Performapal Parrotrio, 2 ou 7) e a que só deixa
+     invocar uma família (Performapal Skullcrobat Joker).
+   - Os pontos vêm da chance de ver em 8 cartas uma escala baixa, uma alta, dois monstros que caibam entre as duas e
+     cinco peças do plano. A carta que busca uma escala conta como a escala que ela acha. O deck começa com as sete
+     melhores cópias de cada ponta.
+   - Entram até 30 monstros, porque a escala ocupa o lugar da magia, e até 8 armadilhas. Magia da família vale um
+     terço do que vale nos outros decks, para não tirar o lugar de uma coringa.
+   - Cartas de duas famílias no pedido fazem um deck das duas (`Decks::FamilyPlan`): o total cresce com a chance de ver
+     duas cartas de cada uma.
+   - A força das cartas é outra (`forca_no_pendulo.yml`), medida só em decks de Pêndulo. Quem busca carta do plano
+     ganha 3 pontos por cima, porque o computador aproveita mal a busca e uma pessoa não. Busca de armadilha, ou que
+     espera uma batalha, chega tarde e não ganha.
+   - Escala sem família, como Guiding Ariadne, só vira esse plano quando a coleção repete as escalas boas. Com uma
+     cópia de cada, o deck sai melhor montado do jeito comum.
+8. **Época:** a carta mais nova que a escolhida entra como qualquer outra. Até 24/12/2026 ela só entrava com
    ligação direta; o Pedro pediu que a montagem pudesse usar todas.
-8. **Sem fingir** (`Decks::BuildReport`): a resposta diz quantas cartas combinam, quais faltam para a
+9. **Sem fingir** (`Decks::BuildReport`): a resposta diz quantas cartas combinam, quais faltam para a
    escolhida funcionar e se o deck saiu fraco. Fraco é a nota média das cartas abaixo de -0,5: em mais
    de 19 mil duelos de teste, decks abaixo disso venceram 25%, e os outros, 57%.
 
@@ -269,6 +287,41 @@ A margem é de 4 a 7 pontos em cada linha: a força ficou igual, e o deck passou
 **O que testamos e não ficou.** Magia do plano com peso 2 ou 2,5, em vez de 1,5, venceu 78% e 77%, contra 81%.
 Tratar o material da mesma Fusão como carta que cita a escolhida, e pôr sempre três cópias de cada vez, enchia o
 deck do Neos com 16 Neo-Spacians fracos: ele vencia 51%.
+
+## Mudança de 25/12/2026, decks de Pêndulo (GXP-373)
+
+O Pedro perguntou se um deck automático de Camarartista (Performapal) com Camaramágico (Performage), com todas as
+cartas, ficaria bom. Não ficava, e ele pediu para melhorar os decks de Pêndulo. No mesmo dia ele deu o alvo da
+montagem: as vitórias devem subir de época em época, seguindo o arquétipo.
+
+**O que estava errado**, com todas as cartas:
+
+- A montagem olhava uma família só. A partir de Performapal não entrava Performage, e o contrário também.
+- Saíam sempre 22 monstros e 18 magias e armadilhas. As 20 listas de torneio de 2015 a 2017 que lemos levam de 18 a
+  34 monstros, 30 na mediana, com 20 Pêndulos.
+- A escala entrava como um monstro qualquer, sem olhar o texto. Faltava a Monkeyboard, que busca a outra escala.
+- Magia fraca da família, como Trick Box e Empowerment, tirava o lugar das coringas.
+
+**Medidas.** Com todas as cartas, a versão no ar e a nova jogaram os mesmos duelos, contra os mesmos decks. Os 96
+Pêndulos da primeira linha ficaram de fora enquanto acertávamos os números da montagem.
+
+| Carta escolhida | Bots | Duelos por versão | Antes | Agora |
+| --- | --- | --- | --- | --- |
+| 96 Pêndulos, um de cada vez | Simples | 1.152 | 71% | 76% |
+| 16 decks já começados, com uma ou duas famílias | Simples | 384 | 69% | 72% |
+| Os 112 das duas linhas acima | Os que os jogadores enfrentam | 228 | 62% | 71% |
+| Camarartista com Camaramágico, nas duas misturas testadas | Simples | 48 | 67% | 85% |
+| Coleção do Pedro, 20 Pêndulos | Simples | 400 | 72% | 73% |
+
+- Invocações-Pêndulo por duelo: de 1,4 para 2,4.
+- Decks com carta sem função: de 7 em 112 para nenhum.
+- **Decks sem Pêndulo:** 275 de 292 saíram idênticos. Os 17 que mudaram são de famílias que têm escala ou de cartas
+  que citam uma delas, e foram de 64% para 67% (510 duelos por versão).
+- **O alvo por época ainda não foi alcançado.** Contra esses mesmos decks do Arc-V, a montagem vence 79% com cartas do
+  GX, 80% com as do 5D's, 73% com as do ZEXAL e 76% com as do Arc-V, com ou sem Pêndulo.
+
+**O que experimentamos e não ficou:** 24, 26 ou 28 monstros venceram o mesmo que 30, então valeu a forma das listas de
+torneio. Com pontos de busca também para as armadilhas, os decks de D/D e de Abyss Actor caíam de 67% para 52%.
 
 ## Consequências
 

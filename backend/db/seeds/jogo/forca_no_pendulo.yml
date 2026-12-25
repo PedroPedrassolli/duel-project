@@ -1,0 +1,885 @@
+# Quanto cada carta ajuda um deck de Pêndulo a vencer, na mesma conta de forca_das_cartas.yml, que vale
+# para os outros decks. Medido em duelos entre computadores com decks sorteados dentro de cada família de
+# Pêndulo (ADR 0028). Não edite à mão.
+"7 Completed": 1.4
+"Abyss Actor - Evil Heel": 0.4
+"Abyss Actor - Extras": 0.1
+"Abyss Actor - Funky Comedian": 0.8
+"Abyss Actor - Leading Lady": 3.2
+"Abyss Actor - Sassy Rookie": 1.1
+"Abyss Actor - Superstar": 1.1
+"Abyss Actor - Trendy Understudy": 1.4
+"Abyss Actor - Twinkle Little Star": -0.9
+"Abyss Actor - Wild Hope": 2.7
+"Abyss Actors Back Stage": -0.6
+"Abyss Dweller": 2.0
+"Abyss Prop - Wild Wagon": 1.4
+"Accel Synchron": 1.6
+"Acrobatic Magician": -0.2
+"Adreus, Keeper of Armageddon": 0.8
+"Aegaion the Sea Castrum": 0.9
+"Alchemic Magician": 2.1
+"Aleister the Invoker": 1.5
+"Ally of Justice Catastor": 1.0
+"Ally of Justice Decisive Armor": 1.1
+"Ally of Justice Field Marshal": 0.3
+"Ally of Justice Light Gazer": 0.0
+"Ally of Justice Nullfier": 2.2
+"Ally of Justice Quarantine": 2.7
+"Alpha The Electromagnet Warrior": 1.9
+"Alsei, the Sylvan High Protector": 1.0
+"Amorphage Envy": -0.9
+"Amorphage Gluttony": -2.9
+"Amorphage Goliath": -1.6
+"Amorphage Greed": -2.4
+"Amorphage Lechery": -2.2
+"Amorphage Pride": 0.2
+"Amorphage Sloth": -0.9
+"Amorphage Wrath": -1.4
+"Ancient Fairy Dragon": 1.2
+"Ancient Gear Wyvern": 3.1
+"Ancient Pixie Dragon": 1.3
+"Angel of Zera": 0.9
+"Apprentice Illusion Magician": 1.2
+"Arcanite Magician": 1.0
+"Archfiend Soldier": 2.4
+"Armades, Keeper of Boundaries": -0.0
+"Armed Dragon, the Armored Dragon": 3.7
+"Armored Kappa": 0.8
+"Armory Arm": 1.4
+"Arnis, the Empowered Warrior": 1.3
+"Aromaseraphy Rosemary": 0.5
+"Artifact Durendal": 1.5
+"Ascension Sky Dragon": 1.9
+"Assault Blackwing - Chidori the Rain Sprinkling": 1.3
+"Assault Blackwing - Onimaru the Divine Thunder": 0.4
+"Assault Blackwing - Raikiri the Rain Shower": 1.1
+"Assault Blackwing - Sohaya the Rain Storm": 1.7
+"Attack the Moon!": 0.7
+"Augmented Heraldry": -0.1
+"Avenging Knight Parshath": 1.4
+"Axe of Despair": 1.2
+"BOXer": 3.0
+"Bahamut Shark": 1.1
+"Battlecruiser Dianthus": 0.6
+"Battlin' Boxer Cheat Commissioner": 0.2
+"Beast-Eyes Pendulum Dragon": 1.0
+"Beatrice, Lady of the Eternal": 1.2
+"Beelze of the Diabolic Dragons": 1.7
+"Beelzeus of the Diabolic Dragons": 2.0
+"Beta The Electromagnet Warrior": 0.9
+"Bi'an, Earth of the Yang Zing": 2.7
+"Bixi, Water of the Yang Zing": 1.3
+"Black Fang Magician": 2.6
+"Black Rose Dragon": 0.2
+"Black Rose Moonlight Dragon": 1.2
+"Black-Winged Dragon": 1.3
+"Blackfeather Darkrage Dragon": 1.7
+"Blackwing - Gram the Shining Star": 1.8
+"Blackwing - Kris the Crack of Dawn": 3.0
+"Blackwing - Nothung the Starlight": 1.3
+"Blackwing - Shura the Blue Flame": 0.7
+"Blade Armor Ninja": 1.5
+"Blazing Mirror Force": 2.4
+"Blizzard Dragon": 2.7
+"Blood Mefist": 1.7
+"Blue Flame Swordsman": 3.4
+"Bottomless Trap Hole": 2.6
+"Brain Control": 2.7
+"Brionac, Dragon of the Ice Barrier": 0.8
+"Brotherhood of the Fire Fist - Lion Emperor": 2.4
+"Brotherhood of the Fire Fist - Tiger King": 2.0
+"Bubble Barrier": 5.0
+"Bujin Yamato": 1.4
+"Bujinki Amaterasu": 0.9
+"Bujintei Kagutsuchi": 1.4
+"Bujintei Tsukuyomi": 2.7
+"Burning Spear": 0.8
+"Buster Dragon": 1.0
+"Buster Whelp of the Destruction Swordsman": 0.9
+"CXyz Barian Hope": 1.2
+"CXyz Battleship Cherry Blossom": 2.5
+"CXyz Comics Hero Legend Arthur": 1.0
+"CXyz Dark Fairy Cheer Girl": 1.0
+"CXyz Mechquipped Djinn Angeneral": 0.3
+"CXyz Simon the Great Moral Leader": 1.8
+"Cairngorgon, Antiluminescent Knight": 1.6
+"Caius the Shadow Monarch": 3.0
+"Call of the Haunted": 1.2
+"Canyon": -0.1
+"Castel, the Skyblaster Musketeer": 1.1
+"Cat Shark": -0.0
+"Catapult Warrior": 1.8
+"Celestial Wolf Lord, Blue Sirius": 0.8
+"Change of Heart": 3.0
+"Chaofeng, Phantom of the Yang Zing": 1.5
+"Chaos Distill": -1.1
+"Chaos King Archfiend": 0.9
+"Chaos Zone": -0.4
+"Charioteer of Prophecy": 2.2
+"Chimeratech Fortress Dragon": 1.1
+"Chiwen, Light of the Yang Zing": 2.6
+"Chocolate Magician Girl": 2.8
+"Chronomaly Crystal Chrononaut": 2.6
+"Chronomaly Nebra Disk": 2.2
+"Cipher Soldier": 2.8
+"Circle of the Fire Kings": 1.0
+"Clear Wing Fast Dragon": 0.9
+"Clear Wing Synchro Dragon": 1.2
+"Cloudcastle": 1.4
+"Colossal Fighter": 1.7
+"Comics Hero King Arthur": 1.0
+"Compulsory Evacuation Device": 1.2
+"Constellar Omega": 1.4
+"Constellar Ptolemy M7": 0.4
+"Constellar Zubeneschamali": 1.3
+"Coral Dragon": 0.9
+"Cosmic Compass": 1.3
+"Crimson Blader": 1.8
+"Crystal Girl": 1.0
+"Crystal Keeper": 1.8
+"Crystal Master": 1.2
+"Crystron Ametrix": 2.1
+"Crystron Quandax": 2.8
+"Cyber Dragon": 3.2
+"Cyber Dragon Nova": 1.8
+"D/D Berfomet": -0.4
+"D/D Cerberus": 2.3
+"D/D Ghost": 0.6
+"D/D Lamia": 0.6
+"D/D Lilith": 1.7
+"D/D Necro Slime": 0.1
+"D/D Nighthowl": 1.2
+"D/D Orthros": 0.7
+"D/D Pandora": 0.7
+"D/D Proud Chevalier": 2.0
+"D/D Proud Ogre": 1.2
+"D/D Savant Copernicus": 1.3
+"D/D Savant Galilei": -0.7
+"D/D Savant Kepler": 1.0
+"D/D Savant Newton": 0.3
+"D/D Savant Nikola": 1.3
+"D/D Savant Thomas": 1.4
+"D/D Swirl Slime": 0.0
+"D/D/D Chaos King Apocalypse": 1.5
+"D/D/D Contract Change": 0.4
+"D/D/D Cursed King Siegfried": 1.4
+"D/D/D Dragon King Pendragon": 0.9
+"D/D/D Duo-Dawn King Kali Yuga": 0.7
+"D/D/D Gust King Alexander": 1.3
+"D/D/D Human Resources": -1.3
+"D/D/D Marksman King Tell": 0.7
+"D/D/D Oblivion King Abyss Ragnarok": 0.4
+"D/D/D Rebel King Leonidas": 1.7
+"D/D/D Supreme King Kaiser": -0.0
+"D/D/D Wave King Caesar": 1.1
+"Daigusto Emeral": 1.6
+"Daigusto Phoenix": 1.9
+"Dante, Traveler of the Burning Abyss": 1.7
+"Dark Contract with the Gate": -0.2
+"Dark Doriado": 2.4
+"Dark End Dragon": 1.7
+"Dark General Freed": -0.3
+"Dark Highlander": 1.1
+"Dark Hole": 2.5
+"Dark Hunter": 1.4
+"Dark Rebellion Xyz Dragon": 2.1
+"Dark Requiem Xyz Dragon": 1.8
+"Dark Smog": -1.0
+"Dark Strike Fighter": 1.2
+"Denglong, First of the Yang Zing": 2.1
+"Deskbot 001": -0.1
+"Deskbot 002": 0.7
+"Deskbot 003": 1.4
+"Deskbot 004": 0.7
+"Deskbot 005": -0.3
+"Deskbot 006": 0.5
+"Deskbot 007": 0.2
+"Deskbot 008": 1.3
+"Deskbot 009": -0.9
+"Deskbot Jet": 0.8
+"Dharma-Eye Magician": 1.8
+"Diamond Dire Wolf": 1.6
+"Digvorzhak, King of Heavy Industry": 0.6
+"Dimension Wall": 1.0
+"Dimensional Prison": 2.8
+"Dinomist Ankylos": 2.2
+"Dinomist Brachion": 2.0
+"Dinomist Ceratops": 0.3
+"Dinomist Charge": 1.8
+"Dinomist Plesios": 1.9
+"Dinomist Pteran": 1.7
+"Dinomist Rex": 1.5
+"Dinomist Rush": 1.2
+"Dinomist Spinos": 1.8
+"Dinomist Stegosaur": 1.0
+"Dinoster Power, the Mighty Dracoslayer": 2.0
+"Divine Dragon Knight Felgrand": 1.0
+"Divine Wind of Mist Valley": 1.0
+"Dizzying Winds of Yosen Village": 0.3
+"Doom Shaman": 2.7
+"Double Iris Magician": 1.7
+"Downerd Magician": 1.7
+"Draconnection": 0.1
+"Dragodies, the Empowered Warrior": 1.0
+"Dragon Knight of Creation": 2.4
+"Dragon Nails": 0.9
+"Dragon Shield": 2.1
+"Dragoncaller Magician": -0.6
+"Dragonic Guard": 2.2
+"Dragonox, the Empowered Warrior": 1.1
+"Dragonpit Magician": 1.8
+"Dragonpulse Magician": 2.4
+"Drowning Mirror Force": 3.2
+"Duelist Alliance": 0.2
+"Dwarf Star Dragon Planeter": 0.7
+"Ebon High Magician": 1.8
+"Ebon Illusion Magician": 1.9
+"Element Saurus": 1.0
+"Elemental HERO Stratos": 3.0
+"Empowerment": 0.7
+"Enlightenment Paladin": 2.1
+"Evigishki Merrowgeist": 1.0
+"Evil HERO Infernal Gainer": 2.1
+"Evilswarm Exciton Knight": 1.8
+"Evilswarm Nightmare": 0.9
+"Evilswarm Ouroboros": 1.3
+"Evilswarm Thanatos": 1.1
+"Exploder Dragonwing": 0.7
+"Explosive Magician": 0.8
+"Fabled Grimro": 0.8
+"Fairy King Albverdich": 0.3
+"Fairy Knight Ingunar": 1.2
+"Fairy Tail - Luna": 4.2
+"Familiar-Possessed - Aussa": 2.2
+"Familiar-Possessed - Dharc": 2.6
+"Familiar-Possessed - Eria": 3.5
+"Familiar-Possessed - Hiita": 2.5
+"Familiar-Possessed - Lyna": 2.8
+"Familiar-Possessed - Wynn": 2.5
+"Final Psychic Ogre": 2.1
+"Fissure": 1.9
+"Flamvell Uruquizas": 1.0
+"Flash Knight": 1.8
+"Floodgate Trap Hole": 1.4
+"Forbidden Lance": 1.7
+"Fossil Tusker": 2.7
+"Foucault's Cannon": 0.7
+"Freed the Matchless General": 1.8
+"Frontline Observer": 0.8
+"Frost Tiger": 0.6
+"Full Armored Black Ray Lancer": 1.3
+"Gaap the Divine Soldier": 1.4
+"Gachi Gachi Gantetsu": 0.9
+"Gagaga Cowboy": 1.5
+"Gagaga Samurai": 1.9
+"Gagagigo the Risen": 0.6
+"Gaia Dragon, the Thunder Charger": 2.1
+"Gaia Knight, the Force of Earth": 1.2
+"Gaia Power": 1.1
+"Galaxy Soldier": 1.6
+"Galaxy Stealth Dragon": 1.0
+"Galaxy-Eyes Cipher Dragon": 1.2
+"Garbage Ogre": 0.7
+"Gauntlet Launcher": 1.4
+"Gear Gigant X": 2.3
+"Geargiagear Gigant XG": 1.3
+"Gem-Armadillo": 3.0
+"Gem-Knight Alexandrite": 3.1
+"Gem-Knight Garnet": 3.0
+"Gem-Knight Pearl": 2.6
+"Genetic Woman": 2.1
+"Genex Ally Bellflame": 2.5
+"Genex Blastfan": 2.5
+"Genex Neutron": 1.7
+"Genex Undine": 1.4
+"Ghostrick Alucard": 1.7
+"Ghostrick Angel of Mischief": 1.4
+"Ghostrick Dullahan": 0.6
+"Ghostrick Socuteboss": 1.8
+"Giant Rat": 1.2
+"Giganticastle": 0.7
+"Gil Garth": 1.9
+"Gishki Shadow": 1.3
+"Gishki Vision": 1.5
+"Gold Gadget": 1.9
+"Googly-Eyes Drum Dragon": 1.7
+"Goyo Chaser": 1.6
+"Goyo Guardian": 1.4
+"Goyo Predator": 1.2
+"Gravekeeper's Commandant": 1.7
+"Gravity Warrior": 1.2
+"Graydle Eagle": 3.9
+"Green Gadget": 2.5
+"Grenosaurus": 2.2
+"Gust Fan": 0.8
+"HTS Psyhemuth": 1.0
+"Harmonizing Magician": 1.3
+"Harpie's Feather Duster": 2.1
+"Harpie's Pet Phantasmal Dragon": 0.3
+"Hate Buster": 1.3
+"Hazy Flame Basiltrice": 1.0
+"Hazy Flame Sphynx": 1.9
+"Heavy Armored Train Ironwolf": 1.9
+"Heavy Storm": 1.6
+"Herald of the Arc Light": 0.4
+"Heraldic Beast Unicorn": 1.1
+"Heroic Challenger - Assault Halberd": 3.4
+"Heroic Challenger - Thousand Blades": 3.8
+"Heroic Champion - Excalibur": 1.5
+"Heroic Champion - Gandiva": 1.2
+"Heroic Champion - Kusanagi": 1.3
+"Hi-Speedroid Chanbara": 0.7
+"Hi-Speedroid Hagoita": 0.3
+"Hi-Speedroid Kendama": 1.4
+"Hi-Speedroid Puzzle": 1.4
+"Hieratic Dragon of Nuit": 2.8
+"Hieratic Sun Dragon Overlord of Heliopolis": 0.6
+"Hierophant of Prophecy": 1.6
+"Hot Red Dragon Archfiend": 0.0
+"Humhumming the Key Djinn": 2.1
+"Hundred Eyes Dragon": 1.6
+"Ice Beast Zerofyne": 2.5
+"Igknight Cavalier": 0.4
+"Igknight Crusader": 0.1
+"Igknight Gallant": 0.1
+"Igknight Margrave": 1.1
+"Igknight Paladin": -0.5
+"Igknight Squire": 0.2
+"Igknight Templar": 1.4
+"Igknight Veteran": 0.8
+"Ignister Prominence, the Blasting Dracoslayer": 1.1
+"Infernity Archfiend": 2.4
+"Infernity Doom Dragon": 0.9
+"Inzektor Exa-Beetle": 0.4
+"Iron Chain Dragon": 1.2
+"Jiaotu, Darkness of the Yang Zing": 1.7
+"Jumbo Drill": 2.1
+"Kachi Kochi Dragon": 0.9
+"Kaiser Sea Horse": 3.2
+"Karakuri Shogun mdl 00 \"Burei\"": 1.1
+"Karakuri Steel Shogun mdl 00X \"Bureido\"": 1.2
+"Karma Cut": 1.6
+"King of Yamimakai": 0.1
+"King of the Feral Imps": 1.3
+"Kozmo Goodwitch": 2.8
+"Kunai with Chain": 0.6
+"La Jinn the Mystical Genie of the Lamp": 3.6
+"Lavalval Ignis": 1.7
+"Lector Pendulum, the Dracoverlord": 0.4
+"Leo, the Keeper of the Sacred Tree": 1.1
+"Leviair the Sea Dragon": 0.5
+"Light End Dragon": 0.9
+"Lightning Chidori": 2.9
+"Lightning Vortex": 1.5
+"Lightning Warrior": 0.4
+"Luster Pendulum, the Dracoslayer": 2.2
+"Lyrilusc - Assembled Nightingale": 1.0
+"Lyrilusc - Recital Starling": 1.1
+"M-X-Saber Invoker": 1.5
+"Machina Fortress": 2.9
+"Machina Gearframe": 2.4
+"Machine Assembly Line": -0.0
+"Machine Conversion Factory": 0.1
+"Machine King - 3000 B.C.": -0.2
+"Madolche Butlerusk": 1.8
+"Madolche Messengelato": 1.1
+"Madolche Puddingcess Chocolat-a-la-Mode": 0.5
+"Maestroke the Symphony Djinn": 1.6
+"Mage Power": 1.5
+"Magic Cylinder": 1.2
+"Magical Abductor": 2.0
+"Magical Android": 0.8
+"Magician's Circle": 0.5
+"Majespecter Cat - Nekomata": 1.1
+"Majespecter Crow - Yata": 1.6
+"Majespecter Fox - Kyubi": 1.4
+"Majespecter Raccoon - Bunbuku": 0.1
+"Majespecter Toad - Ogama": -0.1
+"Majester Paladin, the Ascending Dracoslayer": 1.8
+"Masked Dragon": 1.8
+"Masked HERO Dusk Crow": 0.6
+"Master Pendulum, the Dracoslayer": 1.9
+"Mayosenju Daibak": 0.3
+"Mecha Phantom Beast Concoruda": 1.8
+"Mecha Phantom Beast Dracossack": 1.2
+"Mechanicalchaser": 2.8
+"Mechquipped Angineer": 1.8
+"Meklord Army of Wisel": 3.4
+"Meliae of the Trees": 1.9
+"Melomelody the Brass Djinn": 0.8
+"Mermail Abyssmegalo": 1.0
+"Mermail Abysspike": 1.6
+"Mermail Abyssteus": 2.8
+"Mermail Abysstrite": 1.9
+"Metabo-Shark": 2.8
+"Metalfoes Combination": 0.4
+"Metalfoes Counter": 3.0
+"Metalfoes Goldriver": 1.6
+"Metalfoes Silverd": 1.4
+"Metalfoes Steelen": 0.5
+"Metalfoes Volflame": 0.2
+"Metaphys Horus": -0.1
+"Mezuki": 2.2
+"Mighty Warrior": 0.5
+"Minerva, Lightsworn Maiden": 1.2
+"Minerva, the Exalted Lightsworn": 1.4
+"Mirror Force": 3.4
+"Mist Wurm": 0.8
+"Monster Reborn": 2.4
+"Motor Frenzy": 2.1
+"Muzurhythm the String Djinn": 2.4
+"Mystical Space Typhoon": 0.7
+"Naturia Barkion": 0.7
+"Naturia Beast": 0.9
+"Naturia Cliff": 2.9
+"Naturia Landoise": 1.3
+"Naturia Leodrake": 1.0
+"Neo Space Pathfinder": 1.0
+"Neo the Magic Swordsman": 1.3
+"Neptabyss, the Atlantean Prince": 0.9
+"Night Beam": 1.0
+"Night Dragolich": 2.9
+"Night Papilloperative": 1.0
+"Ninja Grandmaster Hanzo": 1.7
+"Noble Arms of Destiny": 1.9
+"Noble Knight Joan": 2.8
+"Noble Knight Peredur": 2.2
+"Nobledragon Magician": 0.5
+"Norito the Moral Leader": 0.9
+"Number 101: Silent Honor ARK": 1.6
+"Number 102: Star Seraph Sentry": 1.4
+"Number 103: Ragnazero": 1.4
+"Number 104: Masquerade": 0.8
+"Number 105: Battlin' Boxer Star Cestus": 0.5
+"Number 106: Giant Hand": 0.9
+"Number 107: Galaxy-Eyes Tachyon Dragon": 1.2
+"Number 10: Illumiknight": 1.6
+"Number 11: Big Eye": 0.8
+"Number 12: Crimson Shadow Armor Ninja": 1.8
+"Number 13: Embodiment of Crime": 0.9
+"Number 14: Greedy Sarameya": 1.1
+"Number 15: Gimmick Puppet Giant Grinder": 0.6
+"Number 17: Leviathan Dragon": 1.0
+"Number 18: Heraldry Patriarch": 1.5
+"Number 19: Freezadon": 0.4
+"Number 20: Giga-Brilliant": 0.8
+"Number 21: Frozen Lady Justice": 0.9
+"Number 22: Zombiestein": 1.0
+"Number 23: Lancelot, Dark Knight of the Underworld": 0.9
+"Number 24: Dragulas the Vampiric Dragon": 1.5
+"Number 25: Force Focus": 1.1
+"Number 28: Titanic Moth": 1.4
+"Number 30: Acid Golem of Destruction": 0.0
+"Number 31: Embodiment of Punishment": 1.4
+"Number 32: Shark Drake": 1.4
+"Number 33: Chronomaly Machu Mech": 0.0
+"Number 34: Terror-Byte": 0.7
+"Number 37: Hope Woven Dragon Spider Shark": 2.0
+"Number 38: Hope Harbinger Dragon Titanic Galaxy": 1.4
+"Number 39: Utopia": 0.0
+"Number 39: Utopia Beyond": 1.6
+"Number 39: Utopia Roots": 0.6
+"Number 40: Gimmick Puppet of Strings": 0.7
+"Number 42: Galaxy Tomahawk": 1.0
+"Number 44: Sky Pegasus": 1.6
+"Number 45: Crumble Logos the Prophet of Demolition": 1.3
+"Number 47: Nightmare Shark": 0.8
+"Number 48: Shadow Lich": 1.4
+"Number 49: Fortune Tune": 1.0
+"Number 50: Blackship of Corn": 1.5
+"Number 51: Finisher the Strong Arm": 0.6
+"Number 52: Diamond Crab King": 0.1
+"Number 53: Heart-eartH": 1.4
+"Number 55: Gogogo Goliath": 2.0
+"Number 57: Tri-Head Dust Dragon": 0.2
+"Number 58: Burner Visor": 0.3
+"Number 59: Crooked Cook": 1.5
+"Number 61: Volcasaurus": 1.5
+"Number 62: Galaxy-Eyes Prime Photon Dragon": 1.2
+"Number 63: Shamoji Soldier": 0.7
+"Number 66: Master Key Beetle": 2.0
+"Number 69: Heraldry Crest": 2.0
+"Number 6: Chronomaly Atlandis": 1.8
+"Number 70: Malevolent Sin": 2.3
+"Number 72: Shogi Rook": 0.4
+"Number 73: Abyss Splash": 1.0
+"Number 74: Master of Blades": 0.6
+"Number 78: Number Archive": -0.1
+"Number 79: Battlin' Boxer Nova Kaiser": 1.5
+"Number 80: Rhapsody in Berserk": 1.0
+"Number 82: Heartlandraco": 1.2
+"Number 85: Crazy Box": -1.5
+"Number 86: Heroic Champion - Rhongomyniad": 2.4
+"Number 91: Thunder Spark Dragon": 0.8
+"Number 94: Crystalzero": 0.9
+"Number 98: Antitopian": 1.6
+"Number C101: Silent Honor DARK": 1.7
+"Number C103: Ragnafinity": 1.8
+"Number C106: Giant Red Hand": 1.6
+"Number C39: Utopia Ray": 1.6
+"Number C39: Utopia Ray V": 1.2
+"Number C39: Utopia Ray Victory": 1.7
+"Number C5: Chaos Chimera Dragon": 0.5
+"Number C6: Chronomaly Chaos Atlandis": 1.6
+"Number C73: Abyss Supra Splash": 0.9
+"Number C80: Requiem in Berserk": 0.1
+"Number S39: Utopia Prime": 1.6
+"Oafdragon Magician": 1.9
+"Odd-Eyes Absolute Dragon": 0.5
+"Odd-Eyes Advent": -0.6
+"Odd-Eyes Dragon": 1.5
+"Odd-Eyes Fusion": 0.5
+"Odd-Eyes Meteorburst Dragon": 1.6
+"Odd-Eyes Mirage Dragon": -0.1
+"Odd-Eyes Pendulum Dragon": 2.5
+"Odd-Eyes Persona Dragon": 0.9
+"Odd-Eyes Phantom Dragon": 2.1
+"Odd-Eyes Raging Dragon": 0.9
+"Odd-Eyes Rebellion Dragon": 1.3
+"Odd-Eyes Saber Dragon": 1.6
+"Oil": 0.9
+"Old Entity Cthugua": 1.5
+"Old Entity Hastorr": 1.8
+"One-Eyed Skill Gainer": 1.1
+"One-Shot Wand": 1.0
+"Oracle of Zefra": 1.5
+"Orea, the Sylvan High Arbiter": 0.6
+"Orient Dragon": 0.4
+"Outer Entity Azathot": 0.7
+"Outer Entity Nyarla": -0.1
+"P.M. Captor": 2.1
+"PSY-Frame Driver": 1.8
+"PSY-Framelord Omega": 1.8
+"PSY-Framelord Zeta": 1.2
+"Paladin of Felgrand": 0.9
+"Paleozoic Canadia": 0.6
+"Pendulumucho": -0.6
+"Performage Damage Juggler": 2.9
+"Performage Flame Eater": 0.8
+"Performage Hat Tricker": 2.0
+"Performage Mirror Conductor": -0.7
+"Performage Plushfire": 1.4
+"Performage Stilts Launcher": 1.9
+"Performage Trapeze Magician": 2.1
+"Performage Trick Clown": 1.2
+"Performance Hurricane": 0.4
+"Performapal Ballad": 1.1
+"Performapal Barracuda": 0.6
+"Performapal Bit Bite Turtle": -0.6
+"Performapal Bot-Eyes Lizard": 1.9
+"Performapal Bowhopper": -1.0
+"Performapal Bubblebowwow": 1.3
+"Performapal Call": 0.6
+"Performapal Camelump": -0.4
+"Performapal Changeraffe": 0.2
+"Performapal Cheermole": 0.9
+"Performapal Coin Dragon": 1.8
+"Performapal Corn": 1.1
+"Performapal Dag Daggerman": 2.3
+"Performapal Dramatic Theater": 0.3
+"Performapal Drummerilla": 2.8
+"Performapal Elephammer": 2.9
+"Performapal Extra Slinger": -0.9
+"Performapal Fire Mufflerlion": -0.0
+"Performapal Fireflux": 0.8
+"Performapal Flip Hippo": 0.0
+"Performapal Friendonkey": 1.5
+"Performapal Gold Fang": 2.2
+"Performapal Gongato": 0.6
+"Performapal Guitartle": 0.2
+"Performapal Gumgumouton": 0.9
+"Performapal Handsamuraiger": 2.3
+"Performapal Handstandaccoon": 0.4
+"Performapal Helpprincess": 1.2
+"Performapal Hip Hippo": 0.6
+"Performapal Inflater Tapir": -0.2
+"Performapal King Bear": 3.1
+"Performapal Laugh Maker": 0.7
+"Performapal Lebellman": -1.0
+"Performapal Life Swordsman": -0.4
+"Performapal Lizardraw": 0.5
+"Performapal Longphone Bull": 2.7
+"Performapal Momoncarpet": 1.7
+"Performapal Monkeyboard": -0.0
+"Performapal Odd-Eyes Light Phoenix": 1.8
+"Performapal Odd-Eyes Unicorn": 1.6
+"Performapal Parrotrio": 1.9
+"Performapal Partnaga": -1.0
+"Performapal Pendulum Sorcerer": 0.7
+"Performapal Radish Horse": 1.7
+"Performapal Rain Goat": -0.7
+"Performapal Revue Dancer": 1.3
+"Performapal Salutiger": 3.0
+"Performapal Seal Eel": 0.5
+"Performapal Secondonkey": 1.2
+"Performapal Sellshell Crab": 0.8
+"Performapal Silver Claw": 2.6
+"Performapal Skeeter Skimmer": 1.9
+"Performapal Skullcrobat Joker": 1.2
+"Performapal Sky Magician": 2.1
+"Performapal Sky Pupil": -0.7
+"Performapal Sleight Hand Magician": -1.1
+"Performapal Spikeagle": 0.8
+"Performapal Splashmammoth": 0.7
+"Performapal Springoose": -1.5
+"Performapal Stamp Turtle": -0.0
+"Performapal Swincobra": 0.5
+"Performapal Sword Fish": 0.4
+"Performapal Teeter Totter Hopper": -1.1
+"Performapal Thunderhino": 0.6
+"Performapal Trampolynx": -0.8
+"Performapal Trump Girl": 0.2
+"Performapal Trump Witch": 1.0
+"Performapal Trumpanda": 0.6
+"Performapal Turn Toad": 1.7
+"Performapal U Go Golem": -0.1
+"Performapal Uni": -0.0
+"Performapal Whim Witch": -0.5
+"Performapal Whip Snake": 1.1
+"Phantom of Chaos": 1.1
+"Phoenix Wing Wind Blast": 0.4
+"Phonon Pulse Dragon": 1.9
+"Photon Papilloperative": 1.8
+"Photon Sabre Tiger": 2.0
+"Photon Strike Bounzer": 1.7
+"Pilgrim Reaper": 0.8
+"Pot of Duality": 0.5
+"Power Tool Dragon": 1.5
+"Power Tool Mecha Dragon": 1.7
+"Powered Inzektron": 0.4
+"Premature Burial": 1.8
+"Princess Cologne": 0.8
+"Psychic Emperor": 2.1
+"Psychic Lifetrancer": 0.8
+"Pulao, Wind of the Yang Zing": 0.2
+"Purple Poison Magician": 2.4
+"Qliphort Carrier": 2.2
+"Qliphort Cephalopod": 1.9
+"Qliphort Disk": 2.2
+"Qliphort Helix": 2.1
+"Qliphort Monolith": 2.0
+"Qliphort Scout": 1.8
+"Qliphort Shell": 1.7
+"Qliphort Stealth": 1.6
+"Quaking Mirror Force": 2.8
+"Queen Dragun Djinn": 1.8
+"R-Genex Turbo": 2.4
+"Raidraptor - Arsenal Falcon": 0.8
+"Raidraptor - Force Strix": 1.1
+"Raidraptor - Stranger Falcon": 0.9
+"Raigeki Break": 1.2
+"Raremetalfoes Bismugear": 0.8
+"Re-qliate": 1.1
+"Reactan, Dragon Ruler of Pebbles": 2.5
+"Reaper of Prophecy": 2.4
+"Recurring Nightmare": 0.4
+"Red Dragon Archfiend": 0.3
+"Red Gadget": 1.0
+"Red Rising Dragon": 1.0
+"Red Sparrow Summoner": 3.5
+"Red Sprinter": 2.8
+"Red Wyvern": 1.0
+"Red-Eyes Flare Metal Dragon": 1.5
+"Reinforced Human Psychic Borg": 1.8
+"Reinforcement of the Army": 0.8
+"Reptilianne Scylla": 2.3
+"Ritual Beast Tamer Zeframpilica": -0.5
+"Ritual Beast Tamer Zefrawendi": 0.9
+"Rockstone Warrior": 1.8
+"Sage with Eyes of Blue": 1.8
+"Sakuretsu Armor": 1.8
+"Salvage": 1.7
+"Samsara, Dragon of Rebirth": 0.4
+"Saqlifice": 1.1
+"Satellarknight Deneb": 1.0
+"Satellarknight Zefrathuban": 0.7
+"Scarlight Red Dragon Archfiend": 1.4
+"Scarred Warrior": 1.0
+"Scrap Archfiend": 0.9
+"Scrap Dragon": 1.4
+"Scrap-Iron Scarecrow": 2.2
+"Seven Swords Warrior": 0.6
+"Shaddoll Zefracore": 0.3
+"Shaddoll Zefranaga": 0.1
+"Shadow Spell": 0.2
+"Shark Caesar": 1.7
+"Shark Fortress": 1.4
+"Shining Elf": 1.5
+"Silent Paladin": 1.4
+"Silent Psychic Wizard": 2.9
+"Silver Gadget": 3.1
+"Silver Wing": -0.5
+"Sky Cavalry Centaurea": 1.2
+"Slacker Magician": 0.0
+"Slate Warrior": 3.4
+"Smashing Ground": 2.7
+"Snatch Steal": 3.0
+"Snowdust Giant": 1.5
+"Snoww, Unlight of Dark World": 2.2
+"Solemn Judgment": 1.3
+"Solemn Strike": 1.0
+"Solemn Warning": 1.5
+"Soul Charge": 1.4
+"Soul Taker": 2.2
+"Soul of Silvermountain": 0.9
+"Speedroid Passinglider": 0.8
+"Speedroid Terrortop": 0.8
+"Spellbook of Fate": 0.6
+"Spiral Flame Strike": 1.1
+"Splendid Rose": 0.4
+"Star Eater": -0.0
+"Stardust Assault Warrior": 1.6
+"Stardust Charge Warrior": 1.5
+"Stardust Dragon": 1.2
+"Stardust Spark Dragon": 1.5
+"Stargazer Magician": 0.4
+"Starliege Paladynamo": 1.1
+"Steamroid": 2.5
+"Steelswarm Roach": 1.7
+"Stellarknight Delteros": 1.3
+"Stellarknight Zefraxciton": 2.0
+"Storming Mirror Force": 3.2
+"Stygian Sergeants": 1.0
+"Suanni, Fire of the Yang Zing": 3.6
+"Submersible Carrier Aero Shark": 1.3
+"Super Quantal Mech Beast Aeroboros": 0.5
+"Super Quantal Mech Beast Grampulse": 1.1
+"Super Quantal Mech Beast Magnaliger": -0.0
+"Super Quantum Blue Layer": 0.3
+"Super Soldier Ritual": -0.1
+"Superheavy Samurai Battleball": 0.4
+"Superheavy Samurai Beast Kyubi": 1.1
+"Superheavy Samurai Big Waraji": -1.0
+"Superheavy Samurai Blowtorch": 1.4
+"Superheavy Samurai Blue Brawler": 2.4
+"Superheavy Samurai Drum": 0.0
+"Superheavy Samurai Flutist": -1.4
+"Superheavy Samurai General Coral": -0.4
+"Superheavy Samurai General Jade": 1.0
+"Superheavy Samurai Gigagloves": -0.2
+"Superheavy Samurai Kabuto": 2.5
+"Superheavy Samurai Magnet": 1.3
+"Superheavy Samurai Ninja Sarutobi": 1.3
+"Superheavy Samurai Ogre Shutendoji": 1.2
+"Superheavy Samurai Prepped Defense": 0.2
+"Superheavy Samurai Scales": 1.9
+"Superheavy Samurai Soulbang Cannon": 0.8
+"Superheavy Samurai Soulbeads": 0.2
+"Superheavy Samurai Soulbreaker Armor": 0.3
+"Superheavy Samurai Soulclaw": 0.7
+"Superheavy Samurai Soulfire Suit": -0.8
+"Superheavy Samurai Soulhorns": -0.4
+"Superheavy Samurai Soulpiercer": 0.7
+"Superheavy Samurai Soulshield Wall": 0.5
+"Superheavy Samurai Stealth Ninja": 1.9
+"Superheavy Samurai Swordmaster Musashi": 1.3
+"Superheavy Samurai Swordsman": -0.5
+"Superheavy Samurai Transporter": -1.9
+"Superheavy Samurai Trumpeter": -0.3
+"Superheavy Samurai Wagon": 0.9
+"Superheavy Samurai Warlord Susanowo": 0.7
+"Supreme King Dragon Darkwurm": 1.7
+"Supreme King Gate Infinity": 0.1
+"Supreme King Gate Zero": -0.9
+"Sword Breaker": -0.1
+"Sword of Dark Rites": -0.1
+"Swords of Revealing Light": 2.2
+"Sylvan Princessprite": 3.4
+"Symphonic Warrior Guitaar": 3.0
+"Symphonic Warrior Miccs": 2.4
+"T.G. Hyper Librarian": 1.0
+"T.G. Rush Rhino": 1.8
+"Tatsunoko": 2.1
+"Tempest Magician": 1.0
+"Temtempo the Percussion Djinn": 1.7
+"The Gates of Dark World": 0.1
+"The Melody of Awakening Dragon": -0.4
+"The Phantom Knights of Break Sword": 1.4
+"The Phantom Knights of Cursed Javelin": 1.7
+"Thought Ruler Archfiend": 0.6
+"Time-Space Trap Hole": 1.6
+"Timebreaker Magician": 2.3
+"Timegazer Magician": 2.5
+"Timestar Magician": 1.2
+"Tin Archduke": 1.1
+"Tiras, Keeper of Genesis": 1.5
+"Tornado Dragon": 1.4
+"Torrential Tribute": 1.0
+"Totem Bird": 2.2
+"Toy Soldier": 1.2
+"Trap Hole": 1.2
+"Traptrix Rafflesia": 1.3
+"Tri-Edge Levia": 1.5
+"Triamid Cruiser": 1.3
+"Triamid Kingolem": 0.4
+"Triamid Pulse": -0.2
+"Trick Box": 0.8
+"Trishula, Dragon of the Ice Barrier": 1.5
+"Tuning Magician": 0.4
+"Twin Pillars of Ice": 1.0
+"UFO Turtle": 1.8
+"Underworld Fighter Balmung": 1.7
+"Unformed Void": -0.2
+"United We Stand": 1.3
+"Valkyrian Knight": 1.7
+"Vampire Sorcerer": 1.6
+"Vector Pendulum, the Dracoverlord": 0.1
+"Vermillion Dragon Mech": 1.1
+"Virgil, Rock Star of the Burning Abyss": 0.1
+"Void Ogre Dragon": 2.0
+"Void Trap Hole": 1.8
+"Vulcan the Divine": 1.2
+"Vylon Delta": 1.2
+"Vylon Disigma": 0.7
+"Wall of Disruption": 1.9
+"Wandering King Wildwind": 1.1
+"Wattaildragon": 2.1
+"White Wing Magician": 1.5
+"Widespread Ruin": 2.1
+"Wind Effigy": 2.2
+"Wind-Up Arsenal Zenmaioh": 1.9
+"Wind-Up Carrier Zenmaity": 0.8
+"Wind-Up Zenmaines": 1.1
+"Wind-Up Zenmaister": 1.4
+"Windwitch - Glass Bell": 1.9
+"Windwitch - Winter Bell": 0.9
+"Wisdom-Eye Magician": 0.9
+"X-Saber Urbellum": 0.8
+"X-Saber Wayne": 0.7
+"XX-Saber Gottoms": 0.2
+"Xiangke Magician": 1.3
+"Xiangsheng Magician": 1.3
+"Xyz-Raypierce": 2.3
+"Yang Zing Brutality": 0.4
+"Yang Zing Creation": 1.1
+"Yang Zing Prana": 0.7
+"Yazi, Evil of the Yang Zing": 1.5
+"Yosen Whirlwind": 0.5
+"Yosenju Kama 1": 3.3
+"Yosenju Kama 2": 1.9
+"Yosenju Kama 3": 1.4
+"Yosenju Kodam": 0.1
+"Yosenju Magat": 1.0
+"Yosenju Misak": 4.1
+"Yosenju Oroshi Channeling": 1.1
+"Yosenju Oyam": -1.0
+"Yosenju Shinchu L": 0.1
+"Yosenju Shinchu R": 0.5
+"Yosenju Tsujik": 0.7
+"Yosenjus' Secret Move": -0.7
+"ZW - Leo Arms": 0.9
+"Zefra Providence": -0.4
+"Zefraath": 0.6
+"Zefraniu, Secret of the Yang Zing": 1.5
+"Zefrasaber, Swordmaster of the Nekroz": 0.2
+"Zefraxa, Flame Beast of the Nekroz": 1.8
+"Zefraxi, Treasure of the Yang Zing": 0.9
+"Zombie Master": 1.7
+"Zoodiac Boarbow": 0.2
+"Zoodiac Broadbull": 1.6
+"Zoodiac Chakanine": 1.1
+"Zoodiac Drident": 1.3
+"Zoodiac Hammerkong": -0.3
+"Zoodiac Tigermortar": -0.1
+"Zubaba General": 1.7

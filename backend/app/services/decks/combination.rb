@@ -5,13 +5,14 @@ module Decks
 
     attr_reader :deck
 
-    def initialize(points, seeds: [], extras: {}, plans: {})
+    def initialize(points, seeds: [], extras: {}, pendulum: nil, families: [])
       @points = points
       @seeds = seeds
       shared = extras.keys.index_by(&:summoning).transform_values { |traits| Plan.new(Materials.new(traits).choices, owner: traits) }
       @extras = extras.keys.index_with { |traits| shared.fetch(traits.summoning) }
       @fusions = extras.keys.select(&:needs_fusion_spell?).index_with { |traits| Plan.new(Materials.new(traits).without_spell, owner: traits) }
-      @plans = extras.select { |_traits, worth| worth.positive? }.transform_keys { |traits| @extras[traits] }.merge(plans)
+      @plans = extras.select { |_traits, worth| worth.positive? }.transform_keys { |traits| @extras[traits] }.merge([ pendulum, *families ].compact.index_with(&:worth))
+      @pendulum = pendulum
       @wishes = points.keys.index_with { |traits| wish(traits) }.compact
       @deck = {}
     end
@@ -26,7 +27,7 @@ module Decks
     def chance(traits) = @wishes[traits]&.chance || 1
 
     def wanted?(traits)
-      @deck.keys.filter_map { |other| @wishes[other] }.any? { |wish| wish.met(traits).any?(&:exact?) } ||
+      @pendulum&.scale?(traits) || @deck.keys.filter_map { |other| @wishes[other] }.any? { |wish| wish.met(traits).any?(&:exact?) } ||
         @extras.values.uniq.any? { |wish| wish.likely? && wish.met(traits).any?(&:specific?) }
     end
 

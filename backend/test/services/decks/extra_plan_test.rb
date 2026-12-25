@@ -3,6 +3,8 @@ require "test_helper"
 class Decks::ExtraPlanTest < ActiveSupport::TestCase
   Stand = Data.define(:candidates, :close, :strong) do
     def follows(traits) = close.fetch(traits.name, 0)
+    def family?(traits) = follows(traits) >= 1
+    def enough? = close.any?
     def of(traits) = strong.fetch(traits.name, 0)
   end
 
@@ -53,10 +55,17 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     assert_equal [ two ], plan(two, three, strong: { "Xyz 3" => 2 }).picks(monsters.index_with(9).merge(helper => 3), 1)
   end
 
-  it "o plano de Pêndulo só existe quando as escalas são do tema" do
+  it "o plano de Pêndulo só existe quando as duas escalas são do tema" do
     scales = [ 1, 8 ].map { |scale| traits("Escala #{scale}", types: %w[Pendulum Effect], level: 4, scale:) }
 
-    assert_equal 1, plan(*scales, close: { "Escala 1" => 1, "Escala 8" => 1 }).pendulum.size
-    assert_empty plan(*scales, close: { "Escala 1" => 1 }).pendulum
+    assert plan(*scales, close: { "Escala 1" => 1, "Escala 8" => 1 }).pendulum.scale?(scales.first)
+    assert_nil plan(*scales, close: { "Escala 1" => 1 }).pendulum
+  end
+
+  it "a escala escolhida que não tem família usa as que não prendem o deck a outra" do
+    seed, free, bound = traits("Escolhida", scale: 1), traits("Livre", scale: 8), traits("Presa", scale: 9, pendulum_text: "You cannot Pendulum Summon monsters, except \"Trupe\" monsters.")
+    pendulum = Decks::ExtraPlan.new([ seed ], [ seed, free, bound, *monsters ].index_with(3), Stand.new([ seed, free, bound ], {}, {}), Stand.new([], {}, {})).pendulum
+
+    assert_equal([ true, true, false ], [ seed, free, bound ].map { |card| pendulum.scale?(card) })
   end
 end

@@ -17,15 +17,18 @@ module Decks
     SUMMONS = /Special Summon ([^.;]*?"[^"]+"[^.;]*?) (?:monsters? )?(?:from your (?:hand|Deck)|, from)/
     FORBIDS = /(?:Neither player can|You cannot) (?:Normal or )?Special Summon ([^.]*)/
     SENTENCE = /(?<=[.;:])\s|, also /
+    SENTENCE_END = /(?<=\.)\s|\n/
     FROM_DECK = /from your Deck/i
+    SEARCHES = /\b(?:add|place) (?:up to )?([^.;]*?) from your (?:hand or |Main )?Deck/i
+    SLOW_SEARCH = /destroy|battle|attack|leaves|sent|Tribute|banish|Counter|Fusion|other Pendulum Zone|except a Pendulum/i
     FAMILY = 0xfff
     SHORTEST = 2
     JUST_A_WORD = [ 0xcf, 0x200, 0x123, 0xac, 0xa5 ].freeze
+    JAPANESE_WORD = [ 0x6e ].freeze
     FIGHTS = 1700
     BIG = { 5 => 2200, 6 => 2200 }.freeze
     BIGGEST = 2600
     BURDEN = /Neither player can Special Summon(?: monsters)?\.|When your opponent activates "|restored with "/
-    LOW_SCALE = 4
     MOST_RACES = 4
     MOST_ATTRIBUTES = 2
 
@@ -42,6 +45,7 @@ module Decks
       @card = card
       @kind, @types, @level, @property = card.card_type, card.monster_types, card.level, card.property
       @codes = setcodes.reject { |code| JUST_A_WORD.include?(code & FAMILY) }
+      @codes -= JAPANESE_WORD if codes.many?
       @families = codes.map { |code| code & FAMILY }.uniq
       text = card.text.to_s.gsub(WITHOUT_FUSION_SPELL, "").sub(ALSO_CALLED, "").gsub(TOKENS, "")
       @quoted = self.class.quoted(text).reject { |term| term == card.name || term.match?(TOKEN) }
@@ -59,7 +63,9 @@ module Decks
     def keys = @keys ||= titles.map(&:downcase)
     def titled?(name) = keys.include?(name.downcase)
     def in_family?(name) = titled?(name) || (name.length > SHORTEST && titles.any? { |title| title.include?(name) })
+    def named?(names) = names.any? { |name| in_family?(name) || card.card_attribute == name }
     def purpose = @purpose ||= Purpose.new(card)
+    def scale = @scale ||= (Scale.new(card) if card.scale)
     def race = card.race
     def era = Card::ERAS.index(card.era)
     def card? = true
@@ -97,7 +103,7 @@ module Decks
     def cites?(other) = mentions?(other) || other.mentions?(self)
     def same_family?(other) = codes.intersect?(other.codes)
     def related?(other) = families.intersect?(other.families)
-    def other_scale?(other) = card.scale && other.card.scale && (card.scale > LOW_SCALE) != (other.card.scale > LOW_SCALE)
+    def other_scale?(other) = scale && other.scale && scale.low? != other.scale.low?
     def wins_with?(other) = card.text.to_s.match?(WINS) && mentions?(other)
     def needs_all? = extra? || type?("Ritual") || (monster? && card.text.to_s.match?(SPECIAL_ONLY))
     def needed
@@ -112,6 +118,9 @@ module Decks
     def mentions?(other) = quoted.any? { |term| other.in_family?(term) }
 
     def asks_for_kind? = races.any? || attributes.any?
+    def searches = @searches ||= (trap? ? [] : sentences).grep_v(SLOW_SEARCH).filter_map { |sentence| sentence[SEARCHES, 1] }.flat_map { |found| Requests.in(found) }
+    def sentences = [ card.text, card.pendulum_text ].join("\n").split(SENTENCE_END)
+    def finds?(other) = other != self && searches.any? { |request| request.met_by?(other) }
     def picky? = asks_for_kind? || levels?
     def levels? = !monster? && !@helps.levels.nil? && !@invokes_extra
     def burden? = card.text.to_s.match?(BURDEN)

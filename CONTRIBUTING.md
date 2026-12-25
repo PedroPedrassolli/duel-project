@@ -151,7 +151,7 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   `LD_PRELOAD`. O Ruby acompanha o `.ruby-version` (a CI confere). O `bin/build-engine`
   compila a engine (g++, ninja e meson 1.12 ou mais novo) no `bin/setup`, na CI e no
   container, e liga com ela o `ext/engine/arena.cpp`, que deixa o ensaio do computador voltar a
-  mesa atrás (ADR 0001, item 15).
+  mesa atrás, e o `ext/engine/effect_reset.cpp`, que conserta uma queda no fim do turno (ADR 0001, itens 15 e 17).
 
 ## Planos gratuitos (não estourar é obrigatório)
 

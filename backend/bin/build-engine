@@ -13,8 +13,10 @@ fi
 [ -f "$build_dir/core/build.ninja" ] || meson setup "$build_dir/core" "$source_dir" -Ddefault_library=static --buildtype=release
 ninja -C "$build_dir/core"
 g++ -std=c++17 -O2 -Wall -Wextra -fPIC -c ext/engine/arena.cpp -o "$build_dir/arena.o"
+g++ -std=c++17 -O2 -Wall -Wextra -fPIC -isystem "$source_dir" -isystem "$source_dir/lua/src" -c ext/engine/effect_reset.cpp -o "$build_dir/effect_reset.o"
 g++ -shared -static-libstdc++ -static-libgcc -Wl,--version-script=ext/engine/exports.map \
   -Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=free \
-  "$build_dir/arena.o" -Wl,--whole-archive "$build_dir/core/libocgcore.a" -Wl,--no-whole-archive "$build_dir/core/lua/liblua.a" \
+  -Wl,--wrap=_ZN5field11reset_phaseEj,--wrap=_ZN5field11reset_chainEv \
+  "$build_dir/arena.o" "$build_dir/effect_reset.o" -Wl,--whole-archive "$build_dir/core/libocgcore.a" -Wl,--no-whole-archive "$build_dir/core/lua/liblua.a" \
   -o "$build_dir/libocgcore.so"
 echo "Engine pronta: $build_dir/libocgcore.so"

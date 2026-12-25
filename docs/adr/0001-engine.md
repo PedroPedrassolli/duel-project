@@ -110,6 +110,12 @@ partir do Rails.
     trecho aparece uma vez só: se uma atualização dos scripts mudar a carta, ele falha e o conserto é revisto.
     As cartas saíram de uma leitura dos 7.765 scripts do jogo atrás do mesmo descuido, e cada uma foi repetida
     num duelo montado. Outros 5.755 duelos sorteados não mostraram nenhum erro de script.
+17. **Efeito que acaba e leva outro junto (GXP-372, 25/12/2026):** no fim do turno a engine percorre a lista dos
+    efeitos que acabam ali. Quando a saída de um tirava outro da mesma lista, e o outro era o próximo, ela lia
+    memória já solta e o processo inteiro caía, com todos os duelos. Acontecia com a Invocação-Pêndulo a mais da
+    Zefraath, conforme a posição das cartas na memória. O nosso `ext/engine/effect_reset.cpp` troca só esse
+    percurso, na ligação da biblioteca, como a arena faz com o `malloc`: anda por uma cópia da lista e pula quem
+    já saiu. O submódulo continua no mesmo commit.
 
 ## Números do GXP-3 (07/11/2026)
 

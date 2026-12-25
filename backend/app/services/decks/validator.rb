@@ -96,9 +96,9 @@ module Decks
 
     def place_error(card, row)
       if card.extra_deck? && row.section == "main"
-        "#{card.name} é de Fusão, Sincro ou Xyz: vai no Extra Deck."
+        "#{card.name} vai no Extra Deck, e não no Main."
       elsif !card.extra_deck? && row.section == "extra"
-        "#{card.name} não é de Fusão, Sincro nem Xyz: não vai no Extra Deck."
+        "#{card.name} vai no Main Deck, e não no Extra."
       end
     end
 

@@ -80,10 +80,10 @@ test("as mesmas regras do backend, com as mesmas mensagens", () => {
   const have = new Map(owned).set(1, 4).set(3, 1);
 
   assert.deepEqual(errors(rows, have), [
-    "Herói de Fusão é de Fusão, Sincro ou Xyz: vai no Extra Deck.",
+    "Herói de Fusão vai no Extra Deck, e não no Main.",
     "Herói de Fusão só pode ser Destiny no Main Deck.",
     "Monstro 1: no máximo 3 cópias somando Main e Extra (tem 4).",
-    "Monstro 2 não é de Fusão, Sincro nem Xyz: não vai no Extra Deck.",
+    "Monstro 2 vai no Main Deck, e não no Extra.",
     "Monstro 3: você tem 1 e o deck usa 2.",
     "Pote está proibida.",
     "Raio é limitada: no máximo 1 cópia (tem 2).",

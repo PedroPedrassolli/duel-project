@@ -88,9 +88,9 @@ class Decks::ValidatorTest < ActiveSupport::TestCase
   it "põe Fusão, Sincro e Xyz só no Extra, e nada mais no Extra" do
     deck = main_deck(ids: 1..19) + [ entry(100, "main", 2), entry(20, "extra", 2), entry(101, "extra", 1), entry(106, "main", 1) ]
 
-    _(errors(deck)).must_equal [ "Herói de Fusão é de Fusão, Sincro ou Xyz: vai no Extra Deck.",
-                                 "Monstro 20 não é de Fusão, Sincro nem Xyz: não vai no Extra Deck.",
-                                 "Utopia é de Fusão, Sincro ou Xyz: vai no Extra Deck." ]
+    _(errors(deck)).must_equal [ "Herói de Fusão vai no Extra Deck, e não no Main.",
+                                 "Monstro 20 vai no Main Deck, e não no Extra.",
+                                 "Utopia vai no Extra Deck, e não no Main." ]
   end
 
   it "aceita Destiny em quantas cartas do Main quiser, mas só no Main" do

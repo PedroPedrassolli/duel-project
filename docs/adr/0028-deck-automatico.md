@@ -1,8 +1,9 @@
 # ADR 0028: deck automático a partir de uma carta
 
 - **Data:** 23/12/2026
-- **Situação:** aceita (GXP-352). A escolha das cartas mudou em 24/12/2026 (GXP-361 e GXP-363): veja
-  "Mudança de 24/12/2026".
+- **Situação:** aceita (GXP-352). A escolha das cartas mudou duas vezes em 24/12/2026: de dia, pela
+  força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). A seção "Decisão" já é a
+  versão da noite.
 
 ## Contexto
 
@@ -24,29 +25,40 @@ sites de jogadores.
 
 1. **Só cartas da coleção**, dentro da banlist, sempre 40 no Main. O mesmo pedido dá sempre o mesmo
    deck. Nada é salvo antes de o jogador ver e tocar em "Criar este deck".
-2. **O que diz que duas cartas combinam** (`Decks::Affinity`), do mais forte para o mais fraco: uma
-   cita a outra pelo nome; as duas andam nos mesmos decks prontos; são da mesma família na engine; uma
-   ajuda a raça ou o atributo da outra; têm a mesma raça ou atributo. O Extra Deck puxa os materiais e
-   a magia de Fusão.
+2. **O plano sai do que o jogador escolheu** (`Decks::Theme`), e não da coleção. Segue o plano, do mais
+   perto para o mais longe: a carta que cita a escolhida pelo nome, ou é citada por ela; a da mesma família
+   na engine; a da família parente (os Evil HERO para um Elemental HERO) e a que a escolhida pede pelo tipo
+   ou atributo; a que ajuda o tipo dela; a do mesmo tipo.
+   - **Deck começado:** cada carta que já está nele conta pelo número de cópias. O plano é o que a maioria
+     diz, e uma carta solta no meio não muda o rumo.
+   - **Carta com poucas ligações** (menos de 15 monstros): a montagem experimenta até 4 grupos
+     (`Decks::Groups`), que são os decks prontos com mais cartas em comum e os monstros do mesmo tipo, faz
+     um deck com cada um e fica com o de maior total.
 3. **Decks prontos** (`Decks::ReadyDecks`): os dos personagens e 91 que a Konami vendeu
    (`decks_prontos.yml`).
-4. **O tema** (`Decks::Theme`) são as cartas ligadas à escolhida. Quando elas não chegam a 18 monstros,
-   entra o grupo mais forte que combina com ela: um deck pronto, uma família ou uma raça.
-5. **A nota de cada carta** (`Decks::AutoBuild`) soma o quanto ela é do tema, a força dela
-   (`Decks::Quality`: ataque com que entra em campo, tributos, busca, compra, destruição e os defeitos)
-   e os pontos de quem serve em qualquer deck (`cartas_coringa.yml`).
-   - **Dois decks, um escolhido:** a montagem faz o deck da família inteira da escolhida e o do núcleo
-     dela com as cartas mais fortes da coleção, compara a força média dos dois e fica com o melhor. A
-     família ganha 1 ponto por jogar junta (GXP-363). Só vale para monstro do Main com pelo menos 12
-     monstros da família na coleção.
-   - **Carta sem função não entra** (`Decks::Needs`): magia que busca Guerreiro num deck sem Guerreiros,
-     carta que cita outra ausente. Nem carta que impede a escolhida de entrar em campo, como Numeral
-     Hunter num deck de Number 39: Utopia.
-   - **O que a carta escolhida precisa entra primeiro** (`Decks::Partners`): materiais e magia da Fusão,
-     par do Ritual, Regulador e níveis do Sincro, monstros do Xyz, a outra escala, as partes da Exodia.
-   - São 22 monstros e 18 magias e armadilhas, com até 11 armadilhas e 4 monstros que pedem tributo
-     (9 quando o deck os invoca sem tributo).
-6. **O Extra Deck** só leva o que o Main consegue invocar (`Decks::ExtraPicks`).
+4. **A força de cada carta** (`Decks::Strength`) é medida em duelos com decks sorteados dentro do
+   arquétipo dela (`forca_das_cartas.yml`). Magia e armadilha que servem em qualquer deck ficam na metade do
+   caminho entre a medida e os pontos escritos à mão (`cartas_coringa.yml`), porque o computador joga mal as
+   que dependem do momento, como Solemn Judgment, e uma pessoa não. Carta nova, sem medida, usa a nota pelo
+   texto (`Decks::Quality`).
+5. **A nota é do deck inteiro** (`Decks::Combination`), e não de cada carta:
+   - a carta soma a força e o quanto segue o plano (`Decks::Points`): 4 pontos por ser da família e 6 por
+     citar a escolhida, ou 1,5 e 2,25 se for magia ou armadilha. A de fora perde 1,5, menos a magia coringa:
+     monstro forte de fora só entra quando falta carta do plano;
+   - a carta que pede outra (`Decks::Needs`) perde pontos conforme a chance de não achar o que ela pede em
+     8 cartas. Assim, quem atende às que já estão no deck vale mais do que uma carta forte sozinha.
+6. **A montagem** (`Decks::Composition`) põe primeiro o que a escolhida precisa para funcionar
+   (`Decks::Partners`): materiais e magia da Fusão, par do Ritual, Regulador e níveis do Sincro, monstros
+   do Xyz, a outra escala, as partes da Exodia e a única carta que a invoca, como Transcendent Wings para
+   Winged Kuriboh LV10. Depois completa sempre com a carta que mais aumenta o total. No fim, tira cada carta
+   e põe de volta a que mais ajuda as outras, até parar de melhorar.
+   - São 22 monstros e 18 magias e armadilhas, com até 11 armadilhas e 4 monstros que pedem tributo (9
+     quando o deck os invoca sem tributo). Sem magia que ajude, entram até 26 monstros.
+   - Fica de fora a carta que impede a escolhida de entrar em campo, como Numeral Hunter num deck de Number
+     39: Utopia. O Extra Deck só leva o que o Main consegue invocar (`Decks::ExtraPicks`).
+   - Carta que ficaria parada na mão sai, e o lugar dela é completado de novo: magia de Ritual sem monstro de
+     Ritual, Polymerization sem Fusão no Extra Deck, Toon Dark Magician Girl sem Toon World, magia que cita
+     só cartas ausentes. A que o jogador escolheu nunca sai.
 7. **Época:** carta mais nova que a escolhida só entra se tiver ligação direta com ela, para o deck
    continuar servindo nas salas com limite de época sempre que der.
 8. **Sem fingir** (`Decks::BuildReport`): a resposta diz quantas cartas combinam, quais faltam para a
@@ -73,7 +85,7 @@ automático venceu 29 de 48 (60%). Todos saíram válidos, com 40 cartas.
 Os pesos das cartas vieram desses duelos: o que mais ajudou foi comprar e buscar cartas, ter
 monstros suficientes e ataque alto. O que mais atrapalhou foi carta que cita outra ausente.
 
-## Mudança de 24/12/2026
+## Mudança de 24/12/2026, de dia
 
 O Pedro pediu para conferir se a montagem funciona em todas as épocas e para melhorar as cartas que ela
 põe no deck. O alvo dele: 80% de vitórias, e 90% quando a carta escolhida é forte.
@@ -133,6 +145,65 @@ família, em vez de 11. Ficou 0,3, para o deck ainda ser da carta escolhida.
 | ygo-random-deck-generator | Tema, apoio, cartas de sempre e conferência final, como a nossa | Não olha a coleção nem mede a força, e não tem licença |
 | yugioh-assistant | Preenche o modelo de um tema do formato atual | Os temas são de depois do Arc-V |
 | yugioh-deck-archive (MIT) | 599 decks de jogos e do anime | 180 deles, com os mesmos bots, venceram 36% |
+
+## Mudança de 24/12/2026, à noite (GXP-368)
+
+O Pedro notou que a montagem juntava "as cartas mais fortes que você tem" sem olhar se elas combinavam, e
+pediu o contrário: a combinação mais forte da coleção com a carta escolhida, ou com o que já está no deck,
+seguindo o arquétipo e a intenção do jogador. Ele estava certo. A nota era de cada carta, somada sozinha, e o
+deck levava umas 7 cartas da família; o resto eram quase sempre Cyber Dragon, Thunder King Rai-Oh e Breaker.
+
+**O que mudou** está na seção "Decisão": o plano sai da escolhida, a nota é do deck inteiro e a força de cada
+carta vem de 169 mil duelos com decks sorteados dentro do arquétipo dela. A regressão prevê duelos que ela não
+viu melhor do que a nota pelo texto (correlação de 0,40 contra 0,35).
+
+**Antes e depois**, com cartas sorteadas que nenhuma versão tinha visto, as mesmas mãos e os mesmos adversários:
+
+| Coleção e carta escolhida | Duelos por versão | Antes | Agora | Cartas da família no Main |
+| --- | --- | --- | --- | --- |
+| Todas as cartas, carta sorteada | 320 | 79% | 81% | 8 → 21 |
+| 3.000 cartas, carta sorteada | 512 | 72% | 73% | 7 → 14 |
+| 1.300 cartas, carta sorteada | 512 | 54% | 55% | 3 → 5 |
+| Cartas de uma época só, carta sorteada | 383 | 56% | 53% | 7 → 14 |
+| **Total a partir de uma carta** | **1.727** | **64%** | **65%** | |
+| Todas as cartas, dois monstros de cada família | 2.070 | 80% | 76% | 7 → 19 |
+| Deck já começado, com 14 cartas de um personagem | 496 | 77% | 72% | 8 → 16 |
+
+A margem é de 3 a 7 pontos em cada linha. A coluna da família só conta quando a escolhida tem uma.
+
+Seguir o arquétipo quase não custou vitória, porque a força passou a ser medida dentro dele. A primeira versão,
+com pesos mais altos para a família e sem as magias coringa medidas, perdia 9 pontos. Os pesos saíram destas
+comparações (1.340 duelos por linha, contra 71% da versão anterior):
+
+| Mudança a partir da primeira versão | Diferença |
+| --- | --- |
+| Nenhuma | -9,6 |
+| Magia e armadilha do plano com 1/4 do peso | -8,6 |
+| Monstro coringa sem perder pontos | -8,4 |
+| Magia coringa só com a força medida | -5,5 |
+| Magia coringa na média entre a medida e os pontos à mão | -4,0 |
+| A média, mais a carta de fora perdendo 1,5 em vez de 3 e a magia do plano com metade do peso | -2,6 |
+
+Com margem de 3 pontos por linha. Depois disso, o peso do grupo e da raça caiu pela metade, porque carta sem
+família vencia menos com um grupo forçado. Dar 2 pontos à magia do plano, em vez de 1,5, traria mais magias da
+família, mas custou 2 pontos a mais em 813 duelos.
+
+**Um exemplo**, com o Dark Magician e todas as cartas:
+
+| | Antes | Agora |
+| --- | --- | --- |
+| Monstros | Skilled Dark Magician, Magician's Rod, Breaker, Cyber Dragon, Thunder King Rai-Oh, Performapal Skullcrobat Joker, Black Luster Soldier, Sangan | Skilled Dark Magician, Magician's Rod, Magician's Robe, Dark Magician Girl, Chocolate Magician Girl, Harmonizing Magician |
+| Magias e armadilhas | Só as que servem em qualquer deck | Dark Magic Curtain, Thousand Knives, Dark Magical Circle, Eternal Soul, Magician Navigation e as que servem em qualquer deck |
+
+**O que ainda custa.** Quando a escolhida é de uma família, o deck perde uns 4 pontos, e no deck já começado,
+uns 5: é o preço de seguir uma família fraca, como Fortune Lady e Reptilianne, em vez de trocá-la pelas cartas
+mais fortes. O Pedro preferiu assim: o arquétipo vem antes. Os computadores não montam jogada longa: com eles,
+uma carta que busca ou invoca outra rende só de 0 a 2 pontos. Com uma pessoa jogando, seguir o arquétipo deve
+render mais do que esta medida mostra.
+
+**Carta parada na mão.** Conferimos 623 decks à procura de magia de Ritual sem monstro de Ritual, Ritual sem
+magia, magia de Fusão sem Fusão e monstro que só entra por uma carta ausente: nenhum saiu assim. Na versão
+anterior eram 9 de 641.
 
 ## Consequências
 

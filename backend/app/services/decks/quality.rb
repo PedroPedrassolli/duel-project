@@ -12,8 +12,8 @@ module Decks
              /(?:\A|\n|\. )(?:This card )?cannot attack\b(?! directly| the turn)|can only attack/i => -6, /this card loses \d+ ATK/i => -2 }.freeze
     ONLY_ATTACK = /gains? \d+ (?:ATK|DEF)/i
     EASY = [ /(?:\A|[.\n] ?)You can (?:Special Summon this card \(?from your hand\)?\.|Normal Summon(?:\/Set)? this card without Tribut)/i,
-             /(?:your opponent controls an? (?:card|monster)|you control no (?:cards|monsters))[^."]{0,80}you can (?:Special|Normal) Summon(?:\/Set)? this card/i ].freeze
-    WITH_COMPANY = /If you control (?!no |only )[^.:]{0,140}you can (?:Special|Normal) Summon(?:\/Set)? this card/i
+             /(?:your opponent controls an? (?:card|monster)|you control no (?:cards|monsters))[^."]{0,80}you can (?:Special|Normal) Summon(?:\/Set)? this card/i,
+             /If you control (?!no |only )[^.:]{0,140}you can (?:Special|Normal) Summon(?:\/Set)? this card/i ].freeze
     BOUND = /cannot be Normal Summoned|cannot be Special Summoned except|only be summoned by/i
     LOWERED = /original ATK\S*(?: and DEF)? (?:is|becomes?) (?:(\d+)|halved)/i
     OUTSIDE = { "Spell" => -2, "Trap" => -1 }.freeze
@@ -30,7 +30,6 @@ module Decks
     module_function
 
     def of(card) = effect(card) + body(card)
-    def alone(card) = points(card, WEAK) + body(card, easy: EASY)
 
     def effect(card)
       return support(card) unless card.card_type == "Monster"
@@ -49,12 +48,12 @@ module Decks
     def points(card, table) = table.sum { |pattern, value| card.text.to_s.match?(pattern) ? value : 0 }
     def search(card) = card.text.to_s.match?(SEARCH) ? SEARCHER.fetch(card.card_type) : 0
 
-    def body(card, easy: EASY + [ WITH_COMPANY ])
+    def body(card)
       return OUTSIDE.fetch(card.card_type) unless card.card_type == "Monster"
 
       attack = attack_of(card)
       return ((attack - STRONG) / 800.0).clamp(-2, 1) - 2 if bound?(card)
-      return [ (attack - ORDINARY) / STEP, EASY_BEST ].min unless tribute?(card, easy:)
+      return [ (attack - ORDINARY) / STEP, EASY_BEST ].min unless tribute?(card)
 
       card.level < TWO_TRIBUTES ? ((attack - STRONG) / 200.0).clamp(-2, 2) : ((attack - STRONG) / 800.0).clamp(-2, 1) - 2
     end
@@ -68,8 +67,8 @@ module Decks
 
     def bound?(card) = !card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES + [ "Ritual" ]) && card.monster_types.include?("Effect") && card.text.to_s.match?(BOUND)
 
-    def tribute?(card, easy: EASY + [ WITH_COMPANY ])
-      card.card_type == "Monster" && !card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES) && card.level.to_i > 4 && easy.none? { |pattern| card.text.to_s.match?(pattern) }
+    def tribute?(card)
+      card.card_type == "Monster" && !card.monster_types.intersect?(Validator::EXTRA_DECK_TYPES) && card.level.to_i > 4 && EASY.none? { |pattern| card.text.to_s.match?(pattern) }
     end
   end
 end

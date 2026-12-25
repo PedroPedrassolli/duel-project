@@ -26,12 +26,6 @@ class Decks::QualityTest < ActiveSupport::TestCase
     assert_in_delta 1.78, of(monster(2800, level: 7, text: "You can Normal Summon this card without Tributing, but its original ATK and DEF become halved.")), 0.01
   end
 
-  it "o que só entra com ajuda vale menos quando está sozinho" do
-    commander = monster(2500, level: 6, text: "If you control an \"Archfiend\" card, you can Special Summon this card (from your hand).")
-
-    assert_equal [ 5, 2 ], [ of(commander), Decks::Quality.alone(commander) ]
-  end
-
   it "o que não pode ser invocado normalmente custa como dois tributos" do
     assert_equal(-2, of(monster(2000, text: "Cannot be Normal Summoned/Set. Must be Special Summoned by its own effect.")))
   end

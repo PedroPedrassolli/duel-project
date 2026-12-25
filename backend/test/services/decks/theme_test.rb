@@ -1,56 +1,68 @@
 require "test_helper"
 
 class Decks::ThemeTest < ActiveSupport::TestCase
+  MACHINA = 0x36
+  CRYSTAL = 0x34
+
   Shelf = Data.define(:cards) do
     def playable = cards.keys
     def copies(traits) = cards.fetch(traits)
   end
 
-  def traits(name, families: [], era: "gx", attack: 1500, race: "Warrior")
-    Decks::Traits.new(Card.new(name:, card_type: "Monster", monster_types: %w[Normal], card_attribute: "EARTH", race:, level: 4, attack:, era:), families)
+  def traits(name, families: [], type: "Monster", era: "gx", race: name, attack: 1500, **card)
+    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: [], card_attribute: "EARTH", race:, level: 4, attack:, era:, **card), families)
   end
 
   def group(name, size, **) = Array.new(size) { |number| traits("#{name} #{number}", **) }
-  def theme(seed, *others, copies: 3, ready: []) = Decks::Theme.new([ seed ], Shelf.new([ seed, *others ].index_with(copies)), Decks::ReadyDecks.new(ready.presence || [ [ "Kuriboh" ] ]))
+  def shelf(*cards) = Shelf.new(cards.flatten.index_with(3))
+  def theme(seeds, *others) = Decks::Theme.new(seeds, shelf(seeds.keys, others))
+  def options(seeds, *others, ready: [ [ "Kuriboh" ] ]) = Decks::Theme.options(seeds, shelf(seeds.keys, others), Decks::ReadyDecks.new(ready))
 
-  let(:machina) { 0x36 }
+  let(:machina) { group("Machina", 6, families: [ MACHINA ]) }
+  let(:crystal) { group("Fera", 6, families: [ CRYSTAL ]) }
+  let(:strangers) { group("Estranho", 6, attack: 1900) }
 
-  it "com cartas bastantes da família, o tema é só ela" do
-    family, strangers = group("Machina", 6, families: [ machina ], race: "Machine"), group("Estranho", 6, attack: 1900)
-    theme = theme(traits("Machina Peacekeeper", families: [ machina ], race: "Machine"), *family, *strangers)
+  it "a família da escolhida é o plano, e quem não tem ligação com ela fica de fora" do
+    theme = theme({ traits("Escolhida", families: [ MACHINA ]) => 3 }, machina, strangers)
 
-    assert_equal([ true, false ], [ family, strangers ].map { |cards| cards.all? { |traits| theme.own?(traits) } })
-    assert_empty theme.core & strangers
+    assert_equal [ [ 1 ], [ 0 ] ], [ machina, strangers ].map { |cards| cards.map { |card| theme.follows(card) }.uniq }
+    assert theme.enough?
   end
 
-  it "com poucas, junta o grupo mais forte que combina com ela" do
-    family, strangers = group("Machina", 2, families: [ machina ], race: "Machine"), group("Estranho", 6, attack: 1900)
-    theme = theme(traits("Machina Peacekeeper", families: [ machina ], race: "Machine"), *family, *strangers)
+  it "a carta citada pelo nome segue mais que a família, e a parente, a que ele pede e a da mesma raça seguem menos" do
+    seed = traits("Escolhida", families: [ 0x1036 ], race: "Machine", text: "Destroy 1 \"Alvo\". Special Summon 1 Dragon monster from your hand.")
+    cited, cousin, asked, helper, same_race = traits("Alvo"), traits("Parente", families: [ 0x2036 ]), traits("Dragão", race: "Dragon"),
+                                              traits("Apoio", type: "Spell", race: nil, text: "All Machine monsters gain 500 ATK."), traits("Robô", race: "Machine")
+    theme = theme({ seed => 3 }, cited, cousin, asked, helper, same_race)
 
-    assert(strangers.all? { |traits| theme.own?(traits) })
-    assert_empty family - theme.core
+    assert_equal [ 1.5, 0.7, 0.7, 0.4, 0.15 ], [ cited, cousin, asked, helper, same_race ].map { |card| theme.follows(card).round(2) }
   end
 
-  it "sem família, segue um deck pronto que usa a carta" do
-    ready = group("Pronto", 6, race: "Fiend")
-    theme = theme(traits("Sangan", race: "Fiend"), *ready, *group("Estranho", 6, attack: 1900), ready: [ [ "Sangan", *ready.map(&:name) ], [ "Kuriboh" ] ])
+  it "no deck começado, o plano é o da maioria das cartas" do
+    seeds = { **machina.first(3).index_with(3), crystal.first => 1, traits("Magia", type: "Spell", race: nil) => 3 }
+    theme = theme(seeds, machina.drop(3), crystal.drop(1))
 
-    assert(ready.all? { |traits| theme.own?(traits) })
+    assert_in_delta 1, theme.follows(machina.last)
+    assert_operator theme.follows(crystal.last), :<, 0.2
+    assert_equal [ true, false ], [ machina.last, crystal.last ].map { |card| theme.heart?(card) }
   end
 
-  it "a família são as cartas ligadas à escolhida, e só com bastante monstro ela dá um deck" do
-    seed, family, stranger = traits("Machina Peacekeeper", families: [ machina ]), group("Machina", 3, families: [ machina ]), traits("Estranho")
-    small, whole = [ 2, 3 ].map { |copies| theme(seed, *family, stranger, copies:) }
+  it "com poucas cartas ligadas, junta um grupo que combina com ela" do
+    seed = traits("Escolhida", families: [ MACHINA ], race: "Fiend")
+    fiends = group("Demônio", 6, race: "Fiend")
+    theme = options({ seed => 3 }, machina.first(2), fiends, strangers).sole
 
-    assert_equal([ true, true, false ], [ seed, family.first, stranger ].map { |traits| whole.family?(traits) })
-    assert_equal [ false, true ], [ small.family_deck?, whole.family_deck? ]
-    refute theme(Decks::Traits.new(Card.new(name: "Machina Armored Unit", card_type: "Spell", monster_types: [], era: "gx"), [ machina ]), *family).family_deck?
+    refute theme.enough?
+    assert_equal [ 1, 0.3, 0 ], [ machina.first, fiends.first, strangers.first ].map { |card| theme.follows(card) }
+  end
+
+  it "com cartas bastantes, não junta grupo nenhum" do
+    assert_equal 1, options({ traits("Escolhida", families: [ MACHINA ], race: "Fiend") => 3 }, machina, group("Demônio", 6, race: "Fiend")).size
   end
 
   it "não sugere carta de era mais nova sem ligação com a escolhida" do
-    newer = [ traits("Parente", families: [ machina ], era: "arcv"), traits("Outra", era: "arcv") ]
-    theme = theme(traits("Escolhida", families: [ machina ]), *newer)
+    relative, other = traits("Parente", families: [ MACHINA ], era: "arcv"), traits("Outra", era: "arcv")
 
-    assert_equal [ "Parente" ], theme.candidates.map(&:name)
+    assert_equal %w[Escolhida Parente], theme({ traits("Escolhida", families: [ MACHINA ]) => 3 }, relative, other).candidates.map(&:name)
   end
 end

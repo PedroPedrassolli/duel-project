@@ -25,8 +25,9 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V, escondidas até a chave do admin abrir (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
-| `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles quais cartas jogam juntas (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
-| `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganha na montagem automática (escrito à mão a partir dos duelos de teste; ADR 0028) | — |
+| `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles o que joga junto com uma carta sem família (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
+| `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganhou à mão; entram na conta de `forca_das_cartas.yml` (ADR 0028) | — |
+| `forca_das_cartas.yml` | quanto cada carta ajuda o deck do arquétipo dela a vencer, em pontos percentuais por cópia (medido em duelos entre computadores; ADR 0028) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
 | `impressoes.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata e 3 do anime mostram (escrito à mão) | — |
 | `artistas.yml` | a carta em HD que um artista montou para 39 cartas que só existem no anime e no jogo: autor, página e endereço da imagem (escrito à mão) | — |

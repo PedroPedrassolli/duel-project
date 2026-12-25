@@ -108,7 +108,7 @@
 - Marcar cartas como **Destiny** (quantas quiser).
 - Validação ao vivo no front e definitiva no backend. Importar e exportar em texto e no formato `.ydk`.
 - No desktop, arrastar e soltar; no celular, toque com menu.
-- **Deck automático** (GXP-352, 23/12/2026, a pedido do Pedro; ADR 0028): em Decks, "Montar deck automático" pede uma carta da coleção e monta 40 cartas em volta dela, mais o Extra que der para invocar, só com cartas que o jogador tem. Compara o deck da família inteira com o do núcleo dela mais as cartas mais fortes da coleção e fica com o melhor (GXP-361 e GXP-363). Mostra o deck antes de criar e avisa o que falta, quando poucas cartas combinam e quando o deck saiu fraco. No editor, "Completar sozinho" faz o mesmo com um deck começado, sem tirar nada, e dá para desfazer.
+- **Deck automático** (GXP-352, 23/12/2026, a pedido do Pedro; ADR 0028): em Decks, "Montar deck automático" pede uma carta da coleção e monta 40 cartas em volta dela, mais o Extra que der para invocar, só com cartas que o jogador tem. Segue o arquétipo da carta escolhida, ou o que a maioria das cartas de um deck começado diz, e procura a combinação mais forte dentro dele: monstro de fora só entra quando falta carta do plano (GXP-368). Mostra o deck antes de criar e avisa o que falta, quando poucas cartas combinam e quando o deck saiu fraco. No editor, "Completar sozinho" faz o mesmo com um deck começado, sem tirar nada, e dá para desfazer.
 
 ### 3.4 Loja, pacotes e conversor
 - Pacotes, preço, conteúdo, raridade por carta e regra de disponibilidade **iguais ao jogo de referência** (dados levantados na F0).

@@ -60,9 +60,15 @@ class Decks::ThemeTest < ActiveSupport::TestCase
     assert_equal 1, options({ traits("Escolhida", families: [ MACHINA ], race: "Fiend") => 3 }, machina, group("Demônio", 6, race: "Fiend")).size
   end
 
-  it "não sugere carta de era mais nova sem ligação com a escolhida" do
-    relative, other = traits("Parente", families: [ MACHINA ], era: "arcv"), traits("Outra", era: "arcv")
+  it "carta de qualquer era pode entrar" do
+    assert_equal %w[Escolhida Nova], theme({ traits("Escolhida") => 3 }, traits("Nova", era: "arcv")).candidates.map(&:name)
+  end
 
-    assert_equal %w[Escolhida Parente], theme({ traits("Escolhida", families: [ MACHINA ]) => 3 }, relative, other).candidates.map(&:name)
+  it "a escolhida faz parte do próprio plano, e o material que vai com ela numa Fusão também" do
+    neos, dolphin, avian = [ "Neos", "Dolphin", "Avian" ].map { |name| traits(name) }
+    fusion = Decks::Traits.new(Card.new(name: "Aqua Neos", card_type: "Monster", monster_types: %w[Fusion], era: "gx", text: "\"Neos\" + \"Dolphin\""), [])
+    theme = theme({ neos => 1 }, dolphin, avian, fusion)
+
+    assert_equal [ 1.5, 1, 0 ], [ neos, dolphin, avian ].map { |card| theme.follows(card) }
   end
 end

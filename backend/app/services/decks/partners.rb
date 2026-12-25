@@ -1,6 +1,5 @@
 module Decks
   class Partners
-    FROM_HAND = /from (?:your|either|their) (?:hand|Deck)/
     CHOICES = 40
     SCALES = 1
     RITUALS = 2
@@ -16,7 +15,7 @@ module Decks
     def to_a = (summoners + fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
 
     def fusion_spells(fusions)
-      useful = @main.select { |spell| spell.fusion_spell? && spell.card.text.match?(FROM_HAND) && fusions.any? { |fusion| spell.fuses?(fusion) } }
+      useful = @main.select { |spell| spell.fusion_spell? && spell.card.text.match?(Materials::FROM_HAND) && fusions.any? { |fusion| spell.fuses?(fusion) } }
       useful.sort_by do |spell|
         [ spell.card.property == "Normal" ? 0 : 1, spell.fuses.names.any? ? 0 : 1, -@ready.share(spell.name), spell.name ]
       end
@@ -37,7 +36,8 @@ module Decks
     def rituals = @seeds.select(&:ritual?).flat_map { |seed| best(@main.select { |other| seed.partner?(other) }).first(RITUALS) }
 
     def fusion_materials
-      extra_seeds("Fusion").flat_map { |seed| Materials.new(seed).pieces(monsters).flat_map { |amount, choices| best(choices).first(amount) } }
+      recipes = extra_seeds("Fusion").map { |seed| Materials.new(seed) }.select { |materials| materials.in?(monsters) }
+      recipes.flat_map { |materials| materials.pieces(monsters).flat_map { |amount, choices| best(choices).first(amount) } }
     end
 
     def xyz_materials
@@ -65,6 +65,6 @@ module Decks
     def extra_seeds(type) = @seeds.select { |seed| seed.type?(type) }
     def monsters = @monsters ||= @main.select(&:monster?)
     def best(cards) = cards.sort_by { |traits| [ -worth(traits), traits.name ] }
-    def worth(traits) = @points.of(traits)
+    def worth(traits) = @points.of(traits) - (traits.needs_all? ? Combination::STUCK : 0)
   end
 end

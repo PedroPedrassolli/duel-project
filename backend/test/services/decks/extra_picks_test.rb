@@ -5,9 +5,11 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
     Decks::Traits.new(Card.new(name:, card_type: type, monster_types: types, **card), [])
   end
 
-  def possible?(target, *main) = Decks::ExtraPicks.new(main.to_h { |traits| [ traits, 3 ] }).possible?(target)
+  def picks(main, copies = 3) = Decks::ExtraPicks.new(main.to_h { |traits| [ traits, copies ] })
+  def possible?(target, *main) = picks(main).possible?(target)
 
-  let(:polymerization) { traits("Polymerization", type: "Spell", types: [], text: "Fusion Summon 1 Fusion Monster.") }
+  let(:polymerization) { traits("Polymerization", type: "Spell", types: [], text: "Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field.") }
+  let(:miracle) { traits("Fusão do Cemitério", type: "Spell", types: [], text: "Fusion Summon 1 Fusion Monster from your Extra Deck, by banishing Fusion Materials from your field or your GY.") }
   let(:tuner) { traits("Junk Synchron", types: %w[Tuner Effect], level: 3, race: "Warrior", card_attribute: "DARK") }
 
   it "a Fusão pede os materiais e a magia, menos a de contato" do
@@ -39,15 +41,44 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
     refute possible?(junk, two, three)
   end
 
-  it "o Xyz pede pelo menos quatro cartas do mesmo nível, e da raça quando ele cita uma" do
+  it "o Xyz pede monstros do mesmo nível, e da raça quando ele cita uma" do
     utopia = traits("Utopia", types: %w[Xyz], level: 4, text: "2 Level 4 monsters")
     warrior = traits("Heroic Champion", types: %w[Xyz], level: 4, text: "2 Level 4 Warrior monsters")
     ones = Array.new(2) { |number| traits("Quatro #{number}", level: 4, race: "Warrior") }
 
     assert possible?(utopia, *ones)
-    refute possible?(utopia, ones.first)
+    refute possible?(utopia, traits("Três", level: 3))
     assert possible?(warrior, *ones)
     refute possible?(warrior, traits("Fera 1", level: 4, race: "Beast"), traits("Fera 2", level: 4, race: "Beast"))
+  end
+
+  it "só vai para o Extra Deck quem o deck invoca com frequência: mais cópias para quem pede mais materiais" do
+    two, three = [ 2, 3 ].map { |amount| traits("Xyz de #{amount}", types: %w[Xyz], level: 4, text: "#{amount} Level 4 monsters") }
+    fours = ->(amount) { Array.new(amount) { |number| traits("Quatro #{number}", level: 4) } }
+
+    assert_equal([ false, true, true ], [ 1, 2, 3 ].map { |amount| picks(fours[amount]).likely?(two) })
+    assert_equal([ false, true ], [ 2, 3 ].map { |amount| picks(fours[amount]).likely?(three) })
+  end
+
+  it "a Fusão confere quantidade, Gemini e a lista de quem tem que participar, e a de cinco monstros pede a magia que usa o cemitério" do
+    raptinus = traits("Raptinus", types: %w[Fusion], text: "1 Gemini monster + 1 Gemini monster")
+    divine = traits("Divine Neos", types: %w[Fusion], text: "Must be Fusion Summoned using any 5 \"Neos\", \"Neo-Spacian\", or \"HERO\" monsters, including at least 1 \"Neos\" monster and 1 \"Neo-Spacian\" monster.")
+    gemini, hero, neos, mole = traits("Alius", types: %w[Gemini Effect]), traits("Elemental HERO Heat"), traits("Elemental HERO Neos"), traits("Neo-Spacian Mole")
+
+    assert possible?(raptinus, gemini, polymerization)
+    refute picks([ gemini, polymerization ], 1).possible?(raptinus)
+    refute possible?(raptinus, hero, polymerization)
+    assert possible?(divine, hero, neos, mole, miracle)
+    refute possible?(divine, hero, neos, miracle)
+    refute possible?(divine, hero, neos, mole, polymerization)
+  end
+
+  it "o Sincro que pede dois ou mais não Reguladores não se contenta com um" do
+    trishula = traits("Trishula", types: %w[Synchro], level: 9, text: "1 Tuner + 2+ non-Tuner monsters")
+
+    refute possible?(trishula, tuner, traits("Seis", level: 6))
+    assert possible?(trishula, tuner, traits("Quatro", level: 4), traits("Dois", level: 2))
+    assert possible?(trishula, tuner, traits("Três", level: 3))
   end
 
   it "o Regulador e o outro material têm que ser do tipo que o Sincro pede" do
@@ -56,6 +87,14 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
 
     refute possible?(trident, tuner, dragon)
     assert possible?(trident, traits("Regulador Dragão", types: %w[Tuner], level: 3, race: "Dragon"), dragon)
+  end
+
+  it "o nível escrito por extenso também conta" do
+    venom = traits("Greedy Venom", types: %w[Fusion], text: "1 \"Predaplant\" monster + 1 DARK monster whose original Level is 8 or higher")
+    plant = traits("Predaplant Cobra", card_attribute: "DARK", level: 3)
+
+    refute possible?(venom, plant, polymerization)
+    assert possible?(venom, plant, traits("Oito", card_attribute: "DARK", level: 8), polymerization)
   end
 
   it "o que pede outro monstro do Extra Deck ou um atributo ausente fica de fora" do

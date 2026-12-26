@@ -55,7 +55,7 @@ describe Characters::Roster do
     _(chumley.group.name).must_equal "Alunos da Academia"
     _(Characters::Roster.after(chumley).id).must_equal "syrus"
     _(Characters::Roster.after(Characters::Roster.find("yugi"))).must_be_nil
-    _(Characters::Roster.find("pegasus")).must_be_nil
+    _(Characters::Roster.find("ninguem")).must_be_nil
   end
 
   it "paga posição vezes um multiplicador que começa em 40 e sobe 1 a cada personagem" do
@@ -68,8 +68,6 @@ describe Characters::Roster do
   end
 
   describe "os decks" do
-    let(:everyone) { Characters::Roster.all }
-
     def self.pool
       @pool ||= begin
         seeds = Rails.root.join("db/seeds/jogo")

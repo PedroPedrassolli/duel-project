@@ -2,11 +2,13 @@ module Bots
   class TurnRun
     MAX_ANSWERS = 1000
     WIN = 1_000_000
-    AUTOMATIC = Matches::ChainRules.new(Hash.new(Matches::ChainRules::Seat.new(chain_mode: "auto", bot: true)), [])
+    MOMENTS = [ *Duel::Events::SUMMONS.keys, Duel::Events::CHAINING, Duel::Events::CHAIN_SOLVED, Duel::Events::ATTACK ].freeze
+    AUTOMATIC = Matches::ChainRules.new({}, [])
 
     def initialize(engine, messages, rehearsal, daring:, turn:, phase:)
       @engine = engine
       @messages = messages
+      @last_moment = messages.reverse.find { |message| MOMENTS.include?(message.type) }
       @team = @turn_team = rehearsal.team
       @first_turn = @turn = turn
       @phase = phase
@@ -64,7 +66,7 @@ module Bots
       view = nil
       Matches::Game::BOT_TRIES.times do |try|
         unless choice
-          view ||= Glance.view(@engine, prompt[:player], turn: @turn, turn_team: @turn_team, phase: @phase, prompt:, events: Duel::Events.from(@messages))
+          view ||= Glance.view(@engine, prompt[:player], turn: @turn, turn_team: @turn_team, phase: @phase, prompt:, events: Duel::Events.from([ @last_moment ].compact))
           choice = try < 3 ? player(prompt).choose(view) : @me.public_send(prompt[:type], prompt)
         end
         return choice if respond(Duel::ResponseEncoder.encode(prompt[:type], choice))
@@ -99,6 +101,7 @@ module Bots
         @turn += 1
         @turn_team = message.payload.getbyte(0)
       when Duel::MessageParser::NEW_PHASE then @phase = Duel::View.phase_name(message.payload.unpack1("S<"))
+      when *MOMENTS then @last_moment = message
       when Duel::MessageParser::WIN then @winner = Duel::MessageParser.win(message)[:player]
       end
     end

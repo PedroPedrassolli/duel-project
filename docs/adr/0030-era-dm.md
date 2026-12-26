@@ -1,7 +1,7 @@
 # ADR 0030: Era DM separada do GX, atrás de uma chave
 
 - **Data:** 25/12/2026
-- **Situação:** aceita (GXP-379). O plano e a demo das telas estão no GXP-375.
+- **Situação:** aceita (GXP-379 e GXP-382). O plano e a demo das telas estão no GXP-375.
 
 ## Contexto
 
@@ -15,15 +15,19 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
 2. **O banco já guarda `dm`; quem decide o que aparece é uma regra só**, o `DmEra`. Com a chave fechada
    para quem olha, a carta guardada como DM aparece como GX (`shown`), e buscar o GX traz as duas
    (`stored`). Nenhum lugar compara ou mostra `era` direto do banco.
-3. **Com a chave fechada, o jogo é igual ao de antes.** O `upcoming_content_test.rb` abre todas as
+3. **A época vem do número da carta na Konami** (`cartas_do_dm.yml`): até 6.308 (Machina Force, fim de
+   2004) é DM; de 6.310 (Elemental HERO Avian) em diante, GX. São 2.072 cartas do DM e 1.525 do GX. As
+   74 que só existem no jogo ou no anime não têm número e ficam no GX, e o apoio tardio ao DM fica na
+   época em que saiu. O pacote é do DM quando pelo menos metade das cartas dele é: 34 dos 50.
+4. **Com a chave fechada, o jogo é igual ao de antes.** O `upcoming_content_test.rb` abre todas as
    rotas de leitura com as cartas guardadas como GX e depois como DM, e as respostas têm de ser as
    mesmas.
-4. **DM e GX seguem juntos onde separar tiraria algo do jogador:** no conversor (15 dos 90 grupos
+5. **DM e GX seguem juntos onde separar tiraria algo do jogador:** no conversor (15 dos 90 grupos
    ficariam sem nenhuma carta do DM), nas missões e desafios de "um deck só com cartas de DM e GX", em
    "cartas de cada época" e na montagem automática.
-5. **Os personagens do DM ficam num arquivo só deles** (`personagens_dm.yml`). A trilha tem duas
+6. **Os personagens do DM ficam num arquivo só deles** (`personagens_dm.yml`). A trilha tem duas
    versões na memória, com e sem eles.
-6. **A banlist conta os decks do DM só com a era aberta para todos**, porque ela vale na sala, e a
+7. **A banlist conta os decks do DM só com a era aberta para todos**, porque ela vale na sala, e a
    carta que um deles solta (ADR 0029) mudaria o jogo de quem ainda não vê a era.
 7. **Os rivais usam o deck deles num jogo da série, sem afrouxar a banlist** (GXP-380). A revisão da
    página de onde saiu cada lista fica em `fonte`. No lugar da carta que a banlist não deixa entra outra

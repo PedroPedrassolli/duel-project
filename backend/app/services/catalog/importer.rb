@@ -41,13 +41,17 @@ module Catalog
       code = engine_code(card)
       code && { engine_code: code, passcode: card["passcode"], internal_number: card["numero_interno"],
                 image_code: GameData::Pool.image_code(card, exceptions),
-                name: card["nome"], name_in_game: card["nome_no_jogo"], era: "gx", upcoming: false, **shown(card) }
+                name: card["nome"], name_in_game: card["nome_no_jogo"], era: era(card), upcoming: false, **shown(card) }
     end
 
     def new_card_row(card)
       { engine_code: card["passcode"], passcode: card["passcode"], internal_number: nil, image_code: GameData::Pool.new_image_code(card),
-        name: card["nome"], name_in_game: nil, era: card["era"], upcoming: true, **printed(card["nome"], card, card["texto"]) }
+        name: card["nome"], name_in_game: nil, era: era(card), upcoming: true, **printed(card["nome"], card, card["texto"]) }
     end
+
+    def era(card) = dm_cards.include?(card["nome"]) ? "dm" : card["era"] || "gx"
+
+    def dm_cards = @dm_cards ||= GameData::Pool.dm_cards(@directory)
 
     def shown(card)
       exception = exceptions[GameData::Pool.key(card)]
@@ -94,8 +98,8 @@ module Catalog
 
     def import_packs
       availability = load("disponibilidade.yml")
-      rows = packs.map { |pack| pack_row(pack, availability.fetch(pack["nome"])) } +
-             new_packs.map { |pack| pack_row(pack, pack["regra"]).merge(era: pack["era"], upcoming: true) }
+      rows = packs.map { |pack| pack_row(pack, availability.fetch(pack["nome"]), contents(pack)) } +
+             new_packs.map { |pack| pack_row(pack, pack["regra"], pack["cartas"]).merge(upcoming: true) }
       Pack.upsert_all(rows, unique_by: :name, record_timestamps: true)
       Pack.where.not(name: rows.pluck(:name)).destroy_all
       pack_ids = Pack.pluck(:name, :id).to_h
@@ -106,10 +110,12 @@ module Catalog
     def packs = @packs ||= load("pacotes.yml")
     def new_packs = @new_packs ||= GameData::Pool.new_packs(@directory)
 
-    def pack_row(pack, availability)
+    def pack_row(pack, availability, cards)
       { name: pack["nome"], position: pack["ordem"], price: pack["preco"], cards_per_pack: pack["cartas_por_pacote"], availability:,
-        source_revision: pack["fonte"], era: "gx", upcoming: false }
+        source_revision: pack["fonte"], era: pack_era(pack, cards), upcoming: false }
     end
+
+    def pack_era(pack, cards) = cards.count { |card| dm_cards.include?(card["nome"]) } * 2 >= cards.size ? "dm" : pack["era"] || "gx"
 
     def new_pack_card_rows(pack, pack_id)
       pack["cartas"].map { |item| { pack_id:, card_id: @card_ids.fetch(item["passcode"]), rarity: RARITIES.fetch(item["raridade"]) } }

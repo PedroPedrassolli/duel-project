@@ -15,6 +15,18 @@ describe "dados do jogo de referência" do
     _(availability.keys.sort).must_equal packs.pluck("nome").sort
   end
 
+  it "separa o DM do GX pela época de verdade: 2.072 cartas e 34 pacotes são do DM" do
+    dm = load("cartas_do_dm.yml").to_set
+    old_packs = packs + load("novos_pacotes.yml").select { |pack| pack["era"] == "gx" }
+    pool = (load("cartas.yml") + load("novas_eras.yml").select { |card| card["era"] == "gx" }).pluck("nome")
+
+    _(dm.size).must_equal 2_072
+    _(dm - pool).must_be_empty
+    _([ "Dark Magician", "Blue-Eyes White Dragon", "Exodia the Forbidden One", "Slifer the Sky Dragon", "Dark Magician Girl", "Machina Force" ].reject { |name| dm.include?(name) }).must_be_empty
+    _([ "Elemental HERO Avian", "Elemental HERO Neos", "Cyber Dragon", "Ancient Gear Golem", "Destiny HERO - Plasma" ].select { |name| dm.include?(name) }).must_be_empty
+    _(old_packs.size).must_equal 50
+  end
+
   it "usa só os tipos de regra conhecidos, e pacote citado existe" do
     all = availability.values.flat_map { |rule| [ rule, *rule["regras"] ] }
 

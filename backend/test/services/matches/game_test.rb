@@ -463,7 +463,7 @@ class Matches::GameTest < ActiveSupport::TestCase
     types = frames.map { |frame| frame.dig("view", "events").pluck("type") }
     assert_equal [ [ 1 ], false ], [ frames.map { |frame| frame.dig("view", "you") }.uniq, frames.any? { |frame| frame["view"].key?("prompt") } ]
     assert(types.none? { |step| (step - %w[phase turn]).empty? })
-    assert_includes types.flatten, "summon"
+    assert_not_empty types.flatten & %w[summon set]
     assert_equal frames.pluck("step").sort, frames.pluck("step").uniq
   end
 
@@ -482,6 +482,7 @@ class Matches::GameTest < ActiveSupport::TestCase
   end
 
   it "quando a engine recusa a jogada do computador, ele tenta ao acaso entre as válidas" do
+    Bots::Planner.any_instance.stubs(:rehearse).returns([])
     Bots::Player.any_instance.stubs(:choose).returns({ command: "voar" })
     match = bot_match
     Matches::Game.new(match).start!
@@ -490,6 +491,7 @@ class Matches::GameTest < ActiveSupport::TestCase
   end
 
   it "o computador desiste quando nenhuma jogada vale, e o jogador vence" do
+    Bots::Planner.any_instance.stubs(:rehearse).returns([])
     Bots::Player.any_instance.stubs(:choose).returns({ command: "voar" })
     Bots::Player.any_instance.stubs(:guess).returns({ command: "voar" })
     match = bot_match

@@ -2,6 +2,7 @@ module Decks
   class Traits
     QUOTED = CardFilter::QUOTED
     MATERIALS = /\A(?:(?=[\d"]).*|.*\s\+\s.*|Must be Fusion Summoned using any [^.]*)/
+    KIND = /(?: (?:Normal|Continuous|Counter|Quick-Play|Field|Equip|Ritual|Fusion|Synchro|Xyz|Pendulum|Effect|Tuner))* (monster|Spell|Trap)s?\b(?!\/)/i
     TOKEN = /tokens?\z/i
     WINS = /\A[^.;]*win the Duel/i
     TOKENS = /\([^)]*ATK[^)]*\)/
@@ -23,7 +24,7 @@ module Decks
     SLOW_SEARCH = /destroy|battle|attack|leaves|sent|Tribute|banish|Counter|Fusion|other Pendulum Zone|except a Pendulum/i
     FAMILY = 0xfff
     SHORTEST = 2
-    JUST_A_WORD = [ 0xcf, 0x200, 0x123, 0xac, 0xa5 ].freeze
+    JUST_A_WORD = [ 0x89, 0xcf, 0x200, 0x123, 0xac, 0xa5 ].freeze
     JAPANESE_WORD = [ 0x6e ].freeze
     FIGHTS = 1700
     BIG = { 5 => 2200, 6 => 2200 }.freeze
@@ -44,6 +45,7 @@ module Decks
     def initialize(card, setcodes)
       @card = card
       @kind, @types, @level, @property = card.card_type, card.monster_types, card.level, card.property
+      @setcodes = setcodes
       @codes = setcodes.reject { |code| JUST_A_WORD.include?(code & FAMILY) }
       @codes -= JAPANESE_WORD if codes.many?
       @families = codes.map { |code| code & FAMILY }.uniq
@@ -62,7 +64,12 @@ module Decks
     def titles = @titles ||= [ name, *card.text.to_s.scan(TITLES).flatten ]
     def keys = @keys ||= titles.map(&:downcase)
     def titled?(name) = keys.include?(name.downcase)
-    def in_family?(name) = titled?(name) || (name.length > SHORTEST && titles.any? { |title| title.include?(name) })
+    def in_family?(name) = titled?(name) || (name.length > SHORTEST && of_family?(name))
+    def of_family?(name)
+      families = FamilyCodes.of(name)
+      families.any? ? FamilyCodes.include?(families, @setcodes) : titles.any? { |title| title.include?(name) }
+    end
+
     def named?(names) = names.any? { |name| in_family?(name) || card.card_attribute == name }
     def purpose = @purpose ||= Purpose.new(card)
     def scale = @scale ||= (Scale.new(card) if card.scale)
@@ -101,7 +108,6 @@ module Decks
     end
 
     def cites?(other) = mentions?(other) || other.mentions?(self)
-    def same_family?(other) = codes.intersect?(other.codes)
     def related?(other) = families.intersect?(other.families)
     def other_scale?(other) = scale && other.scale && scale.low? != other.scale.low?
     def wins_with?(other) = card.text.to_s.match?(WINS) && mentions?(other)
@@ -115,7 +121,13 @@ module Decks
 
     def names?(other) = quoted_keys.intersect?(other.keys)
     def quoted_keys = @quoted_keys ||= quoted.map(&:downcase)
-    def mentions?(other) = quoted.any? { |term| other.in_family?(term) }
+    def mentions?(other) = quoted.any? { |term| other.in_family?(term) && [ nil, other.kind ].include?(kind_of(term)) }
+    def kind_of(term) = (@asked_kinds ||= {}).fetch(term) { @asked_kinds[term] = only_kind(term) }
+
+    def only_kind(term)
+      kinds = card.text.to_s.scan(/"#{Regexp.escape(term)}"#{KIND}/).flatten.map(&:capitalize).uniq
+      kinds.first if kinds.one?
+    end
 
     def asks_for_kind? = races.any? || attributes.any?
     def searches = @searches ||= (trap? ? [] : sentences).grep_v(SLOW_SEARCH).filter_map { |sentence| sentence[SEARCHES, 1] }.flat_map { |found| Requests.in(found) }

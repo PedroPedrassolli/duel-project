@@ -1,18 +1,25 @@
 require "test_helper"
 
 class Decks::CardFilterTest < ActiveSupport::TestCase
-  def monster(name = "Monstro", race: "Warrior", card_attribute: "DARK", level: 4)
-    Decks::Traits.new(Card.new(name:, card_type: "Monster", monster_types: %w[Effect], race:, card_attribute:, level:), [])
+  def monster(name = "Monstro", race: "Warrior", card_attribute: "DARK", level: 4, codes: [])
+    Decks::Traits.new(Card.new(name:, card_type: "Monster", monster_types: %w[Effect], race:, card_attribute:, level:), codes)
   end
 
   def accepts?(text, traits) = Decks::CardFilter.new(text).accepts?(traits)
 
   it "entende nome, raça, atributo e nível" do
-    assert accepts?("1 \"Kozmo\" monster", monster("Kozmo Farmgirl"))
+    assert accepts?("1 \"Kozmo\" monster", monster("Kozmo Farmgirl", codes: [ 0xd2 ]))
     refute accepts?("1 \"Kozmo\" monster", monster)
     assert_equal [ true, false ], [ "Warrior", "Dragon" ].map { |race| accepts?("1 Warrior monster", monster(race:)) }
     assert_equal [ true, false ], [ "DARK", "LIGHT" ].map { |card_attribute| accepts?("2 DARK monsters", monster(card_attribute:)) }
     assert_equal [ true, false ], [ 4, 5 ].map { |level| accepts?("2 Level 4 monsters", monster(level:)) }
+  end
+
+  it "a família é a do código da carta, e não um pedaço do nome" do
+    refute accepts?("1 \"Scrap\" monster", monster("Scrap-Iron Golem"))
+    assert accepts?("1 \"Scrap\" monster", monster("Scrap Beast", codes: [ 0x24 ]))
+    assert accepts?("1 \"Hole\" card", monster("Bottomless Trap Hole", codes: [ 0x4c ]))
+    assert accepts?("1 \"Família Inventada\" monster", monster("Família Inventada Azul"))
   end
 
   it "o nível pode ter um limite" do

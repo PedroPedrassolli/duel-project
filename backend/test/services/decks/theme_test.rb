@@ -9,8 +9,8 @@ class Decks::ThemeTest < ActiveSupport::TestCase
     def copies(traits) = cards.fetch(traits)
   end
 
-  def traits(name, families: [], type: "Monster", era: "gx", race: name, attack: 1500, **card)
-    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: [], card_attribute: "EARTH", race:, level: 4, attack:, era:, **card), families)
+  def traits(name, families: [], type: "Monster", types: [], era: "gx", race: name, attack: 1500, **card)
+    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: types, card_attribute: "EARTH", race:, level: 4, attack:, era:, **card), families)
   end
 
   def group(name, size, **) = Array.new(size) { |number| traits("#{name} #{number}", **) }
@@ -35,7 +35,50 @@ class Decks::ThemeTest < ActiveSupport::TestCase
                                               traits("Apoio", type: "Spell", race: nil, text: "All Machine monsters gain 500 ATK."), traits("Robô", race: "Machine")
     theme = theme({ seed => 3 }, cited, cousin, asked, helper, same_race)
 
-    assert_equal [ 1.5, 0.7, 0.7, 0.4, 0.15 ], [ cited, cousin, asked, helper, same_race ].map { |card| theme.follows(card).round(2) }
+    assert_equal [ 1.5, 0.7, 0, 0.4, 0.15 ], [ cited, cousin, asked, helper, same_race ].map { |card| theme.follows(card).round(2) }
+    assert_equal [ asked ], [ cited, cousin, asked, helper, same_race ].select { |card| theme.asked?(card) }
+    assert_equal 0.7, theme.pull(asked)
+  end
+
+  it "a carta que cita pelo nome uma da família também é do plano" do
+    support = traits("Apoio", text: "Special Summon 1 \"Machina 2\" from your hand.")
+    theme = theme({ machina.first => 3 }, machina.drop(1), support, strangers)
+
+    assert_equal [ true, false ], [ support, strangers.first ].map { |card| theme.ours?(card) }
+  end
+
+  it "o monstro do Extra Deck de que a escolhida nasce é a base dela" do
+    seed = traits("Dragão/Assault Mode", text: "Must be Special Summoned with \"Assault Mode Activate\". Special Summon 1 \"Dragão\" from your GY.")
+    base, other = [ "Dragão", "Outro" ].map { |name| traits(name, types: %w[Synchro]) }
+
+    assert_equal [ base ], theme({ seed => 3 }, base, other).bases
+  end
+
+  it "no deck começado, a carta que serve em qualquer deck não diz o plano" do
+    everywhere = traits("Swords of Revealing Light", type: "Spell", race: nil)
+    fan = traits("Fã das Espadas", text: "Add 1 \"Swords of Revealing Light\" from your Deck to your hand.")
+    started = theme({ machina.first => 1, everywhere => 1 }, machina.drop(1), fan)
+
+    assert_equal [ true, false ], [ machina.last, fan ].map { |card| started.ours?(card) }
+    assert theme({ everywhere => 3 }, fan).ours?(fan)
+  end
+
+  it "deck começado só com cartas que servem em qualquer deck não tem plano nenhum" do
+    spells = [ "Dark Hole", "Mirror Force", "Monster Reborn" ].map { |name| traits(name, type: "Spell", race: nil) }
+    theme = theme(spells.index_with(1), machina, strangers)
+
+    assert_equal [ 0 ], [ *machina, *strangers ].map { |card| theme.follows(card) }.uniq
+    assert_empty [ *machina, *strangers ].select { |card| theme.ours?(card) }
+  end
+
+  it "uma carta perdida de outra família não vira o plano, e a raça da maioria vira" do
+    dinos = group("Dino", 6, race: "Dinosaur")
+    lost = traits("Perdido", families: [ CRYSTAL ], race: "Dinosaur")
+    spells = group("Magia", 2, type: "Spell", race: nil)
+    theme = theme([ *dinos.first(3), lost, *spells ].index_with(1), dinos.drop(3), crystal)
+
+    assert_equal [ false, false ], [ crystal.first, dinos.last ].map { |card| theme.ours?(card) }
+    assert_equal [ false, true ], [ crystal.first, dinos.last ].map { |card| theme.asked?(card) }
   end
 
   it "no deck começado, o plano é o da maioria das cartas" do

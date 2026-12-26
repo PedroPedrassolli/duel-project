@@ -1,9 +1,11 @@
 require "test_helper"
 
 class Decks::ExtraPlanTest < ActiveSupport::TestCase
-  Stand = Data.define(:candidates, :close, :strong) do
+  Stand = Data.define(:candidates, :close, :strong, :bases) do
+    def initialize(candidates:, close:, strong:, bases: []) = super
     def follows(traits) = close.fetch(traits.name, 0)
     def family?(traits) = follows(traits) >= 1
+    def ours?(traits) = family?(traits)
     def enough? = close.any?
     def of(traits) = strong.fetch(traits.name, 0)
   end
@@ -11,27 +13,17 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
   def traits(name, types: %w[Effect], **card) = Decks::Traits.new(Card.new(name:, card_type: "Monster", monster_types: types, **card), [])
   def xyz(name, rank, text = "2 Level #{rank} monsters") = traits(name, types: %w[Xyz], level: rank, text:)
 
-  def plan(*extra, seeds: [], close: {}, strong: {})
-    stand = Stand.new([ *monsters, *extra ], close, strong)
+  def plan(*extra, seeds: [], close: {}, strong: {}, bases: [])
+    stand = Stand.new([ *monsters, *extra ], close, strong, bases)
     Decks::ExtraPlan.new(seeds, monsters.index_with(3), stand, stand)
   end
 
   let(:monsters) { [ 2, 3, 4, 5, 6 ].map { |level| traits("Nível #{level}", level:) } }
 
-  it "só puxa o deck para as melhores invocações, a mais forte de cada tipo" do
-    strong = { "A" => 1, "B" => 5, "C" => 4, "D" => 3, "E" => 2, "Fraco" => 1 }
-    cards = { "A" => 2, "B" => 3, "C" => 4, "D" => 5, "E" => 6, "Fraco" => 3 }.map { |name, rank| xyz(name, rank) }
+  it "só a invocação do arquétipo puxa o deck, e a de fora só entra se der" do
+    ours, other = xyz("Do tema", 4), xyz("De fora", 4)
 
-    assert_equal %w[B C D E], plan(*cards, strong:).worth.select { |_traits, worth| worth.positive? }.keys.map(&:name).sort
-  end
-
-  it "a escolhida e as do mesmo tema puxam sempre, e as do tema valem mais" do
-    cards = { "A" => 2, "B" => 3, "C" => 4, "D" => 5, "E" => 6 }.map { |name, rank| xyz(name, rank) }
-    worth = plan(*cards, close: { "A" => 1 }, strong: { "B" => 5, "C" => 4, "D" => 3, "E" => 2 }).worth.transform_keys(&:name)
-    seed = plan(*cards, seeds: [ cards.first ], strong: { "B" => 5, "C" => 4, "D" => 3, "E" => 2 }).worth.transform_keys(&:name)
-
-    assert_operator worth["A"], :>, worth["B"]
-    assert_operator seed["A"], :>, 0
+    assert_equal({ "Do tema" => 5, "De fora" => 0 }, plan(ours, other, close: { "Do tema" => 1 }, strong: { "De fora" => 5 }).worth.transform_keys(&:name))
   end
 
   it "não planeja o que a coleção não consegue invocar" do
@@ -53,6 +45,22 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     helper = traits("Ajudante", level: 4, text: "You can target 1 \"Xyz 2\" Xyz Monster you control; it gains 500 ATK.")
 
     assert_equal [ two ], plan(two, three, strong: { "Xyz 3" => 2 }).picks(monsters.index_with(9).merge(helper => 3), 1)
+  end
+
+  it "no Extra Deck, o monstro do arquétipo e o que uma carta pede pelo nome da família vão antes dos de fora" do
+    ours, masked, other = xyz("Do tema", 4), xyz("Mascarado Azul", 4), xyz("De fora", 4)
+    change = traits("Troca", level: 4, text: "Special Summon 1 \"Mascarado\" monster from your Extra Deck.")
+
+    assert_equal [ ours ], plan(ours, other, close: { "Do tema" => 1 }, strong: { "De fora" => 1 }).picks(monsters.index_with(9), 1)
+    assert_equal [ masked ], plan(masked, other, strong: { "De fora" => 1 }).picks(monsters.index_with(9).merge(change => 3), 1)
+  end
+
+  it "o monstro de que a escolhida nasce vai para o Extra Deck mesmo quando sai pouco" do
+    base, other = xyz("Base", 6), xyz("De fora", 4)
+    deck = { monsters.third => 9, monsters.last => 2 }
+
+    assert_equal [ other ], plan(base, other).picks(deck, 15)
+    assert_equal [ base, other ], plan(base, other, bases: [ base ]).picks(deck, 15)
   end
 
   it "o plano de Pêndulo só existe quando as duas escalas são do tema" do

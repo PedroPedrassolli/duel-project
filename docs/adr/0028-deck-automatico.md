@@ -4,7 +4,8 @@
 - **Situação:** aceita (GXP-352). A escolha das cartas mudou duas vezes em 24/12/2026: de dia, pela
   força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). Em 25/12/2026 mudou para cada
   carta ter função no deck (GXP-370), para o deck de Pêndulo ter um plano próprio (GXP-373) e para corrigir a
-  força das cartas (GXP-374). A seção "Decisão" já é essa última versão.
+  força das cartas (GXP-374). Em 26/12/2026 a força foi aprendida de novo, com coleções de todo tamanho, e a
+  quantidade de cada tipo de carta passou a sair da coleção (GXP-385). A seção "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -30,39 +31,47 @@ sites de jogadores.
    mais segue o plano, e entra com todas as cópias que o jogador tem, até três. Depois vêm, do mais
    perto para o mais longe: a carta que cita a escolhida pelo nome, ou é citada por ela; a da mesma família
    na engine, ou a que vai com ela na mesma Fusão, como os Neo-Spacians com o Neos; a da família parente (os
-   Evil HERO para um Elemental HERO) e a que a escolhida pede pelo tipo ou atributo; a que ajuda o tipo dela; a
-   do mesmo tipo.
-   - **Deck começado:** cada carta que já está nele conta pelo número de cópias. O plano é o que a maioria
-     diz, e uma carta solta no meio não muda o rumo.
+   Evil HERO para um Elemental HERO); a que ajuda o tipo dela; a do mesmo tipo. A família sai do código que a
+   engine usa (`Decks::FamilyCodes`), e não de um pedaço do nome: Scrap-Iron Scarecrow não é "Scrap", e Dark Hole
+   não é a armadilha "Hole" que os Traptrix pedem.
+   - **Deck começado:** cada carta que já está nele conta pelo número de cópias. A que serve em qualquer deck, como
+     Dark Hole, Swords of Revealing Light e Polymerization, não diz o plano. A família conta quando tem um quarto
+     das cartas, e o tipo, quando nenhuma família tem isso e a maioria dos monstros é dele.
+   - **O que a carta pede pelo tipo, atributo ou nível** (Trade-In pede nível 8) puxa até uns 12 monstros desses, e
+     não o deck inteiro.
    - **Carta com poucas ligações** (menos de 15 monstros): a montagem experimenta até 4 grupos
      (`Decks::Groups`), que são os decks prontos com mais cartas em comum e os monstros do mesmo tipo, faz
      um deck com cada um e fica com o de maior total.
 3. **Decks prontos** (`Decks::ReadyDecks`): os dos personagens e 91 que a Konami vendeu
    (`decks_prontos.yml`).
-4. **A força de cada carta** (`Decks::Strength`) é medida em duelos com decks sorteados dentro do
-   arquétipo dela e corrigida com duelos dos decks que a própria montagem faz (`forca_das_cartas.yml`). Magia e
-   armadilha que servem em qualquer deck ficam na metade do caminho entre a medida e os pontos escritos à mão
-   (`cartas_coringa.yml`), porque o computador joga mal as que dependem do momento, como Solemn Judgment, e uma
-   pessoa não. Carta nova, sem medida, usa a nota pelo texto (`Decks::Quality`).
+4. **A força de cada carta** (`Decks::Strength`, `forca_das_cartas.yml`) é aprendida em duelos com coleções de todo
+   tamanho, cartas escolhidas de todo tipo e decks já começados. Magia e armadilha que servem em qualquer deck nunca
+   ficam abaixo da metade do caminho entre a medida e os pontos escritos à mão (`cartas_coringa.yml`), porque o
+   computador joga mal as que dependem do momento, como Solemn Judgment, e uma pessoa não. Carta nova, sem medida,
+   usa a nota pelo texto (`Decks::Quality`).
 5. **A nota é do deck inteiro** (`Decks::Combination`), e não de cada carta:
-   - a carta soma a força e o quanto segue o plano (`Decks::Points`): 4 pontos por ser da família e 6 por
-     citar a escolhida, ou 1,5 e 2,25 se for magia ou armadilha. A de fora perde 1,5, menos a magia coringa:
-     monstro forte de fora só entra quando falta carta do plano;
+   - a carta vale a força dela (`Decks::Points`). A que cita a escolhida pelo nome ganha 2 pontos; a do mesmo grupo
+     ou do mesmo tipo, menos de 1;
+   - o deck perde pontos quando foge da forma ideal (`Decks::Shape`): 22 monstros e 8 magias e armadilhas do
+     arquétipo, de 20 a 25 monstros ao todo, poucas armadilhas e poucos monstros que pedem tributo. Cada carta que
+     se afasta custa mais do que a anterior. Assim, a primeira carta do arquétipo vale muito, a vigésima vale
+     pouco, e com magia fraca na coleção entram mais monstros;
    - o texto da carta diz o que ela pede (`Decks::Purpose`): o que vale para a carta toda, como "só ative com
      Elemental HERO Bubbleman no campo", e o que cada efeito dela pede. Cada pedido (`Decks::Request`) tem nome
      ou família, tipo, nível, raça, atributo, ataque e quantidade, e o deck precisa ter tudo, não uma parte;
    - a carta perde pontos conforme a chance de não achar em 8 cartas tudo o que pede o melhor efeito dela
      (`Decks::Wish`). Assim, quem atende às que já estão no deck vale mais do que uma carta forte sozinha;
    - o Extra Deck puxa o Main (`Decks::ExtraPlan`): as invocações mais fortes que a coleção permite, e todas as
-     do plano, dão pontos ao deck que consegue os materiais delas.
+     do plano, dão pontos ao deck que consegue os materiais delas. As do plano valem bem mais, e Fusão que
+     precisa de magia só puxa quando é do plano.
 6. **A montagem** (`Decks::Composition`) põe primeiro o que a escolhida precisa para funcionar
    (`Decks::Partners`): materiais e magia da Fusão, par do Ritual, Regulador e níveis do Sincro, monstros
    do Xyz, a outra escala, as partes da Exodia e a única carta que a invoca, como Transcendent Wings para
    Winged Kuriboh LV10. Depois completa sempre com a carta que mais aumenta o total, uma cópia de cada vez: o
    material fraco de uma Fusão entra só com as cópias de que ela precisa. No fim, tira cada carta e põe de volta
    a que mais ajuda as outras, até parar de melhorar.
-   - São 22 monstros e 18 magias e armadilhas, com até 11 armadilhas e 4 monstros que pedem tributo (9
-     quando o deck os invoca sem tributo). Sem magia que ajude, entram até 26 monstros.
+   - A quantidade de cada tipo sai da conta acima. Os limites só evitam exagero: 28 monstros, 20 magias e
+     armadilhas, 12 armadilhas e 8 monstros que pedem tributo (10 quando o deck os invoca sem tributo).
    - Fica de fora a carta que impede a escolhida de entrar em campo, como Numeral Hunter num deck de Number
      39: Utopia, e a que só responde a uma carta certa do rival, como White Hole. O Extra Deck só leva o que o
      Main invoca com frequência (`Decks::ExtraPicks`), com a quantidade, os níveis e a magia certos.
@@ -70,6 +79,8 @@ sites de jogadores.
      que pede em pelo menos 30% das mãos, e o monstro cujo efeito nunca funciona neste deck. O monstro fica se
      outra carta do deck o pede pelo nome, se é material de uma invocação do Extra Deck ou, quando o efeito dele
      só funciona às vezes, se ataca bem sozinho. A que o jogador escolheu nunca sai.
+   - Também sai a magia ou armadilha que cita pelo nome uma carta de fora do deck, mesmo que faça alguma coisa
+     sozinha, como Dark Sanctuary sem Destiny Board: para quem joga, ela está no deck errado.
 7. **O deck de Pêndulo tem um plano próprio** (`Decks::PendulumPlan`), quando a carta escolhida, ou metade das que
    já estão no deck, é de uma família que tem escala bastante: seis cópias de cada ponta e dez monstros que caibam
    entre elas.
@@ -79,8 +90,8 @@ sites de jogadores.
    - Os pontos vêm da chance de ver em 8 cartas uma escala baixa, uma alta, dois monstros que caibam entre as duas e
      cinco peças do plano. A carta que busca uma escala conta como a escala que ela acha. O deck começa com as sete
      melhores cópias de cada ponta.
-   - Entram até 30 monstros, porque a escala ocupa o lugar da magia, e até 8 armadilhas. Magia da família vale um
-     terço do que vale nos outros decks, para não tirar o lugar de uma coringa.
+   - Entram até 30 monstros, porque a escala ocupa o lugar da magia, e até 8 armadilhas. O monstro da família ganha 4
+     pontos, a magia dela, meio, para não tirar o lugar de uma coringa, e o monstro de fora perde 1,5.
    - Cartas de duas famílias no pedido fazem um deck das duas (`Decks::FamilyPlan`): o total cresce com a chance de ver
      duas cartas de cada uma.
    - A força das cartas é outra (`forca_no_pendulo.yml`), medida só em decks de Pêndulo. Quem busca carta do plano
@@ -373,9 +384,79 @@ Por época da carta escolhida, com todas as cartas:
 - **O que custou:** com um monstro de cada família, o deck leva em média 15,6 cartas da família, contra 16,7 antes.
 - O alvo de as vitórias subirem de época em época saiu: o Pedro decidiu que basta ficarem perto de 85% em todas.
 
+## Mudança de 26/12/2026, coleção de todo tamanho e deck começado (GXP-385)
+
+O deck montado com uma coleção pequena vencia pouco: 49% com 600 cartas e 60% com 1.300, abertas em pacotes da loja.
+Com as mesmas cartas, uma busca longa achava decks de 74% e 83%. Trocar só a regra de montar não rendia nada, e trocar
+só a tabela de força rendia 13 pontos: **o erro estava na força das cartas**, medida só em decks com todas as cartas à
+disposição.
+
+**A força, aprendida de novo.** A cada volta, sorteamos coleções novas (todas as cartas, pacotes abertos como na loja,
+cartas soltas de 600 a 3.000) e cartas escolhidas novas, ou decks já começados. A força de cada carta é sorteada dentro
+da incerteza dela, a montagem faz o melhor deck com essas forças, ele duela, e uma regressão com todos os duelos
+reajusta tudo. A carta que parecia forte por sorte cai na volta seguinte, e a que ninguém tinha testado ganha a vez. A
+tabela é a média de duas aprendidas em separado, com 131 mil e 188 mil duelos, menos um desvio: entre duas cartas
+parecidas, fica na frente a mais testada.
+
+- Ordeal of a Traveler, Attraffic Control e Punch-in-the-Box valem metade do medido: elas rendem porque o computador
+  erra o palpite ou não espera, e uma pessoa não.
+- Magia e armadilha coringa continuam subindo até a metade do caminho para os pontos escritos à mão, mas não descem mais.
+
+**A forma do deck sai da coleção** (`Decks::Shape`). Antes eram 22 monstros, 18 magias e armadilhas e um bônus fixo por
+carta do arquétipo. Agora cada carta que afasta o deck da forma ideal custa mais do que a anterior. A coleção de 600
+cartas põe perto de 26 monstros, porque a magia dela é fraca, e a completa, 23.
+
+**O deck começado virava o plano errado.** Um deck só com Dark Hole, Monster Reborn e Mirror Force virava Traptrix, que
+pede uma armadilha "Hole"; uma Swords of Revealing Light trazia três Weather Report, que a citam; e uma Trade-In enchia
+o deck de monstros de nível 8. Agora a carta que serve em qualquer deck não diz o plano, a família vem do código da
+engine e o que uma carta pede pelo tipo tem um tanto que basta.
+
+**Cartas sem propósito.** A tabela nova dá valor a magias que fazem alguma coisa sozinhas e parecem erro num deck que não
+é delas, como Dark Sanctuary sem Destiny Board. A magia que cita pelo nome uma carta só entra se ela, ou a família dela,
+é do arquétipo do deck. No Extra Deck, os monstros do arquétipo e os que uma carta do deck invoca vão antes dos de fora.
+
+**Antes e depois**, com cartas escolhidas e coleções que nenhuma das duas versões tinha visto, as mesmas mãos, os mesmos
+40 personagens, 12 duelos por deck e o computador simples de 26/12 (GXP-386) dos dois lados:
+
+| Situação | Antes | Agora |
+| --- | --- | --- |
+| 600 cartas em pacotes | 49% | 70% |
+| 1.300 cartas em pacotes | 60% | 78% |
+| 1.300 cartas soltas | 64% | 83% |
+| deck começado, 1.300 cartas em pacotes | 59% | 76% |
+| deck começado, coleção de um jogador antigo | 74% | 82% |
+| uma carta de cada arquétipo, coleção de um jogador antigo | 81% | 84% |
+| deck começado, todas as cartas | 79% | 83% |
+| carta sorteada, todas as cartas | 88% | 91% |
+| uma carta de cada arquétipo, todas as cartas | 87% | 89% |
+| Pêndulo, todas as cartas | 82% | 81% |
+
+A margem é de 2 a 4 pontos em cada linha, e de 6 no deck começado com 1.300 cartas.
+
+**Era DM**, contra os 20 rivais dela e as quatro lendas, só com cartas do DM (o deck inicial do Yugi e pacotes):
+
+| Situação | Antes | Agora |
+| --- | --- | --- |
+| 200 cartas | 81% | 87% |
+| 400 cartas | 85% | 89% |
+| 800 cartas | 88% | 93% |
+| carta do DM, todas as cartas do jogo | 95% | 94% |
+| deck do DM começado, todas as cartas do jogo | 90% | 89% |
+
+As duas últimas são empate dentro da margem. O deck sai igual com a era DM fechada ou aberta.
+
+- **Arquétipo:** com todas as cartas, os decks têm 16,9 cartas da família (eram 15,5), e os com menos de 8 caíram de 32
+  para 12 em 177.
+- **Carta sem função** (a conferência do GXP-370): 5 em 159 decks com 1.300 cartas (eram 7 em 157), 2 em 77 na coleção de
+  um jogador (era 1) e 5 em 177 com todas as cartas (eram 2), como Trust Guardian, que só ajuda Sincro, num deck sem Sincro.
+- **Perdeu:** o deck de fora do arquétipo usa menos o Extra Deck. Com todas as cartas, ele invoca em 55% dos duelos
+  (eram 79%), porque o computador gasta dois monstros bons para invocar um Xyz comum.
+- **O que falta para o teto:** a mesma busca longa, com a mesma quantidade de cartas da família, chega a 92% com todas as
+  cartas, 88% com uma coleção de jogador, 83% com 1.300 e 74% com 600. Sem arquétipo nenhum, chega a 96%.
+
 ## Consequências
 
-- Montar custa em média 0,7 s com uma coleção de 3.000 cartas e 1,5 s com as 8.408. Há limite
+- Montar custa em média 0,7 s com uma coleção de 3.000 cartas e 1,5 s com as 8.408, e a mudança de 26/12 não alterou isso. Há limite
   de 20 montagens por minuto por IP.
 - Carta de época nova numa coleção quase toda antiga vence só um terço dos duelos: os personagens da época
   dela são mais fortes que as cartas em volta.

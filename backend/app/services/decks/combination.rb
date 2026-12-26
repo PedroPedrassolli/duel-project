@@ -5,13 +5,13 @@ module Decks
 
     attr_reader :deck
 
-    def initialize(points, seeds: [], extras: {}, pendulum: nil, families: [])
+    def initialize(points, seeds: [], extras: {}, pendulum: nil, plans: [])
       @points = points
       @seeds = seeds
       shared = extras.keys.index_by(&:summoning).transform_values { |traits| Plan.new(Materials.new(traits).choices, owner: traits) }
       @extras = extras.keys.index_with { |traits| shared.fetch(traits.summoning) }
       @fusions = extras.keys.select(&:needs_fusion_spell?).index_with { |traits| Plan.new(Materials.new(traits).without_spell, owner: traits) }
-      @plans = extras.select { |_traits, worth| worth.positive? }.transform_keys { |traits| @extras[traits] }.merge([ pendulum, *families ].compact.index_with(&:worth))
+      @plans = extras.select { |_traits, worth| worth.positive? }.transform_keys { |traits| @extras[traits] }.merge([ pendulum, *plans ].compact.index_with(&:worth))
       @pendulum = pendulum
       @wishes = points.keys.index_with { |traits| wish(traits) }.compact
       @deck = {}

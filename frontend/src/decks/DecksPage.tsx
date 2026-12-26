@@ -19,7 +19,7 @@ import { RecipeDialog } from "../characters/RecipeDialog.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
-import { eraName } from "../eras/eras.ts";
+import { useEraName } from "../eras/useEras.ts";
 import "./decks.css";
 
 export function DecksPage() {
@@ -203,6 +203,7 @@ export function DecksPage() {
 }
 
 function DeckTile({ deck, lastUsed }: { deck: DeckSummary; lastUsed: boolean }) {
+  const eraName = useEraName();
   const status = deckStatus(deck);
   return (
     <li className={lastUsed ? "deck-tile last-used" : "deck-tile"}>

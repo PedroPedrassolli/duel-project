@@ -38,7 +38,8 @@ import {
   type DeckEdit,
   type DeckRow,
 } from "./deck.ts";
-import { eraName, newestEra } from "../eras/eras.ts";
+import { newestEra } from "../eras/eras.ts";
+import { useEraName } from "../eras/useEras.ts";
 import "./decks.css";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { queryKeys } from "../queryKeys.ts";
@@ -97,6 +98,7 @@ type EditorProps = {
 };
 
 function Editor({ deck, cards, packs, eras, owned, language, onLanguage }: EditorProps) {
+  const eraName = useEraName();
   const [rows, setRows] = useState<DeckRow[]>(deck.cards);
   const [selected, setSelected] = useState(0);
   const [tab, setTab] = useState<"deck" | "chest">("deck");

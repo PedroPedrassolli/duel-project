@@ -8,7 +8,7 @@ import { useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { useNewEras } from "../brand.ts";
 import { EraTabs } from "../eras/EraTabs.tsx";
-import type { EraId } from "../eras/eras.ts";
+import { JOINED_ERAS, type EraId } from "../eras/eras.ts";
 import { LoadError } from "../LoadError.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { convertCards, useConverter, useConverterGroup, useRetryKey } from "./api.ts";
@@ -170,6 +170,7 @@ export function ConverterPage() {
                 onChange={(id) => setEra(id || "gx")}
                 label="Época da carta que sai"
                 all={false}
+                eras={JOINED_ERAS}
               />
             </div>
           )}

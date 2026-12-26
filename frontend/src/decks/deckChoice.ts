@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ERAS, fitsEraLimit, isEra, type EraId } from "../eras/eras.ts";
+import { ERA_IDS, fitsEraLimit, isEra, type EraId } from "../eras/eras.ts";
 import type { DeckSummary } from "./api.ts";
 import { deckSizeProblem, lastUsedDeck } from "./deck.ts";
 
@@ -16,7 +16,7 @@ export const deckArt = (deck: DeckSummary | undefined) =>
 
 export function decksByEra(decks: DeckSummary[]) {
   return Object.fromEntries(
-    ERAS.map(({ id }) => {
+    ERA_IDS.map((id) => {
       const count = decks.filter((deck) => eraOf(deck) === id).length;
       return [id, count === 1 ? "1 deck" : `${count} decks`];
     }),

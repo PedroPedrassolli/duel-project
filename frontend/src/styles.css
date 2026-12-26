@@ -4588,6 +4588,11 @@ button.picker-close {
   font-size: 0.8125rem;
   list-style: none;
 
+  &:has(> :nth-child(5)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
   li {
     display: grid;
     gap: 0.1rem;
@@ -4607,4 +4612,11 @@ button.picker-close {
   margin: 0.75rem 0 0.25rem;
   color: var(--color-muted);
   font-size: 0.875rem;
+}
+
+.era-tabs:has(> :nth-child(6)) button {
+  @media (width < 24rem) {
+    padding-inline: 0.1rem;
+    font-size: 0.75rem;
+  }
 }

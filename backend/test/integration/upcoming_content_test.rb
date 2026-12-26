@@ -259,6 +259,7 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
       %w[cards#index packs#index collections#show shop#show].each { |page| assert_match(/"(era|id)":"dm"/, different[page].last) }
       assert_match(/private/, as_dm["cards#index"].second)
       assert_includes as_dm["sessions#show"].last, '"dm_era":true'
+      assert_not_includes as_dm["sessions#show"].last, "dm_rooms"
     end
 
     it "aberta para todos, o deck, a coleção e as cartas de cada época separam o DM; o conversor segue com DM e GX juntos" do
@@ -277,7 +278,7 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
       get details_api_cards_path(era: "dm")
       assert_includes response.parsed_body["data"].keys, old_card.id.to_s
       get api_session_path
-      assert response.parsed_body["dm_era"]
+      assert_equal [ true, true ], response.parsed_body.values_at("dm_era", "dm_rooms")
     end
   end
 

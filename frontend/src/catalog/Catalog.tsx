@@ -39,7 +39,10 @@ export function Catalog() {
   );
   const packNames = catalog.data?.packNames ?? NO_PACKS;
 
-  useEffect(() => replaceQuery({ ...filtersQuery(deferred), pacote: pack }), [deferred, pack]);
+  useEffect(
+    () => replaceQuery("/cartas", { ...filtersQuery(deferred), pacote: pack }),
+    [deferred, pack],
+  );
 
   function update(change: Partial<Filters>) {
     setFilters((old) => ({ ...old, ...change }));
@@ -48,7 +51,7 @@ export function Catalog() {
 
   function select(id: number) {
     setSelected(id);
-    replaceQuery({ carta: id > 0 ? String(id) : "" });
+    replaceQuery("/cartas", { carta: id > 0 ? String(id) : "" });
   }
 
   if (catalog.isError && !catalog.data) {

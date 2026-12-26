@@ -23,6 +23,7 @@ import { eraName } from "../eras/eras.ts";
 import { CollectionHead } from "./CollectionHead.tsx";
 import { CollectionLoading } from "./CollectionLoading.tsx";
 import { OpenPack } from "./OpenPack.tsx";
+import { count } from "../format.ts";
 import { percentText } from "./progressText.ts";
 import { SHOWN, shownFromQuery, type Shown } from "./shown.ts";
 import "./collection.css";
@@ -164,7 +165,7 @@ function Collection() {
           {!collection.isError && !catalog.isError && (
             <p role="status">
               {collection.data && catalog.data
-                ? `${results.length} ${results.length === 1 ? "carta" : "cartas"}`
+                ? count(results.length, "carta", "cartas")
                 : "Carregando a coleção…"}
             </p>
           )}

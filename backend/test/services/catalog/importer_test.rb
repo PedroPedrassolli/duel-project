@@ -124,6 +124,21 @@ describe Catalog::Importer do
     _([ pack("Pack A").era, pack("Everything").cards.pluck(:name).include?("Utopia") ]).must_equal [ "gx", false ]
   end
 
+  it "com o cartas_do_dm.yml, a carta da lista é do DM, e o pacote com pelo menos metade delas também" do
+    eras = lambda do |*names|
+      Dir.mktmpdir do |directory|
+        FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), directory)
+        File.write(File.join(directory, "cartas_do_dm.yml"), names.to_yaml)
+        Catalog::Importer.new(directory).run
+      end
+      [ Card.where(era: "dm").order(:name).pluck(:name), Pack.where(era: "dm").order(:position).pluck(:name) ]
+    end
+
+    _(eras.call("Clear Wall", "Night Assailant", "Carta de Fora")).must_equal [ [ "Clear Wall", "Night Assailant" ], [ "Pack A", "Flag" ] ]
+    _(eras.call("Trap Hole")).must_equal [ [ "Trap Hole" ], [ "Pack B" ] ]
+    _(eras.call).must_equal [ [], [] ]
+  end
+
   it "grava a banlist e os grupos do conversor, pulando o que não está no pool" do
     importer.run
 

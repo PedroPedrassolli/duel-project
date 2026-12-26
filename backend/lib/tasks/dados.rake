@@ -26,6 +26,15 @@ namespace :dados do
     puts packs.summary
   end
 
+  desc "Refaz a lista das cartas da era DM, pelo número delas na Konami (passe a pasta data/cards do yaml-yugi)"
+  task :cartas_do_dm, [ :pasta ] => :environment do |_task, arguments|
+    directory = Rails.root.join("db/seeds/jogo")
+    pool = YAML.safe_load_file(directory.join("cartas.yml")) + GameData::Pool.new_cards(directory).select { |card| card["era"] == "gx" }
+    cards = GameData::DmCards.new(source: GameData::NewEras.read(arguments.fetch(:pasta)), pool:)
+    File.write(directory.join("cartas_do_dm.yml"), cards.file)
+    puts cards.summary
+  end
+
   desc "Cruza o pool com os scripts e o BabelCDB da engine, as imagens do YGOPRODeck e as errata da Yugipedia"
   task cobertura: :environment do
     cards = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/cartas.yml"))

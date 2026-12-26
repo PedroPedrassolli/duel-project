@@ -16,6 +16,22 @@ class Bots::RandomPlayerTest < ActiveSupport::TestCase
     _ { robot.choose(exact.merge(acc: 50)) }.must_raise RuntimeError
   end
 
+  it "com poucas cartas, sorteia entre todas as somas que valem" do
+    prompt = { type: "select_sum", select_max: true, acc: 5, min: 1, max: 4, must: [], cards: [ 1, 2, 3, 4 ].map { |sum| { sum: } } }
+
+    _((1..20).map { |seed| Bots::RandomPlayer.new(Random.new(seed), []).choose(prompt)[:indexes] }.uniq.sort).must_equal [ [ 0, 3 ], [ 1, 2 ] ]
+  end
+
+  it "com o deck inteiro para somar, acha uma soma sem montar todas as combinações" do
+    levels = [ 1, 2, 3, 4, 5, 6, 7, 8 ].cycle.first(28)
+    prompt = { type: "select_sum", acc: 4, min: 1, max: 28, must: [], cards: levels.map { |sum| { sum: } } }
+    sums = [ true, false ].map { |select_max| levels.values_at(*robot.choose(prompt.merge(select_max:))[:indexes]).sum }
+
+    _(sums.first).must_equal 4
+    _(sums.last).must_be :>=, 4
+    _ { robot.choose(prompt.merge(select_max: true, acc: 4, min: 5)) }.must_raise RuntimeError
+  end
+
   it "uma carta por vez: tira uma escolhida ou conclui quando não sobra nada" do
     prompt = { type: "select_unselect_card", finishable: false, selectable: [], unselectable: [ {}, {} ] }
 

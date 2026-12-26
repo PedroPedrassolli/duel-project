@@ -1,16 +1,16 @@
 module Decks
   class Composition
     SIZE = AutoBuild::SIZE
-    ROOMS = { card?: SIZE, monster?: 22, support?: 18, ritual_monster?: 6, tuner?: 8, tribute?: 4, field?: 3, equip?: 3, trap?: 11 }.freeze
-    MORE_MONSTERS = { monster?: 26 }.freeze
-    PENDULUM_ROOMS = ROOMS.merge(monster?: 30, trap?: 8).freeze
+    ROOMS = { card?: SIZE, monster?: 28, support?: 20, ritual_monster?: 6, tuner?: 8, tribute?: 8, field?: 3, equip?: 3, trap?: 12 }.freeze
+    PENDULUM_ROOMS = ROOMS.merge(monster?: 30, support?: 18, tribute?: 4, trap?: 8).freeze
     MORE_PENDULUMS = { monster?: 32 }.freeze
     ANYTHING = ROOMS.slice(:card?).freeze
-    MOST_TRIBUTES = 9
+    MOST_TRIBUTES = 10
     SUMMONERS = 5
     USEFUL = 0
     FUSION_SPELLS = 2
     POOL = 90
+    PULL = 5
     ROUNDS = 4
     LIKELY = 0.3
 
@@ -33,9 +33,9 @@ module Decks
 
     def compose
       plan_again if pendulum?
-      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, extras: extra_plan.worth, pendulum: extra_plan.pendulum, families:)
+      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, extras: extra_plan.worth, pendulum: extra_plan.pendulum, plans:)
       @rooms = pendulum? ? PENDULUM_ROOMS : ROOMS
-      @more = @rooms.merge(pendulum? ? MORE_PENDULUMS : MORE_MONSTERS)
+      @least = pendulum? ? USEFUL : -Float::INFINITY
       @left_out = []
       start.each { |traits, copies| @main.add(traits, copies) }
       extra_plan.pendulum.core.each { |traits, copies| @main.add(traits, room_for(traits, copies)) } if pendulum?
@@ -46,7 +46,7 @@ module Decks
         fill
       end
       @left_out = []
-      complete(ANYTHING, worth: -Float::INFINITY)
+      complete(ANYTHING)
     end
 
     def plan_again
@@ -55,16 +55,17 @@ module Decks
     end
 
     def fill
-      complete(@rooms)
+      complete(@rooms, worth: @least)
       ROUNDS.times { break unless improve }
-      complete(@more)
-      complete(ANYTHING, worth: -Float::INFINITY)
+      complete(@rooms.merge(MORE_PENDULUMS), worth: @least) if pendulum?
+      complete(ANYTHING)
     end
 
     def idle = (@main.deck.keys - fixed.keys).select { |traits| idle?(traits) }
 
     def idle?(traits)
       return @main.deck.keys.none? { |other| traits.partner?(other) } if traits.ritual?
+      return true if astray?(traits)
       return false if @main.chance(traits) >= LIKELY && !alone?(traits)
 
       return true if traits.support? || traits.purpose.gates.any?
@@ -72,8 +73,17 @@ module Decks
       !@main.wanted?(traits) && !(traits.fighter? && @main.chance(traits).positive?)
     end
 
+    def astray?(traits) = traits.support? && traits.quoted.any? && !Staples.points.key?(traits.name) && ours.none? { |other| other != traits && traits.mentions?(other) }
+    def ours = (@main.deck.keys + invocable).select { |traits| @theme.ours?(traits) }
+    def invocable = @invocable ||= @theme.candidates.select(&:extra?)
+
     def pendulum? = extra_plan.pendulum&.enough?
-    def families = pendulum? && @theme.families.many? ? @theme.families.map { |code| FamilyPlan.new(code) } : []
+
+    def plans
+      return [ Shape.new(@theme) ] unless pendulum?
+
+      @theme.families.many? ? @theme.families.map { |code| FamilyPlan.new(code) } : []
+    end
 
     def alone?(traits) = traits.purpose.calls_itself? && @main.deck[traits] == 1
 
@@ -93,7 +103,7 @@ module Decks
       deck[traits] = deck.fetch(traits, 0) + copies if copies.positive?
     end
 
-    def partners = @partners ||= Partners.new(@seeds.keys, allowed, @ready, @points)
+    def partners = @partners ||= Partners.new(@seeds.keys + @theme.bases, allowed, @ready, @points)
     def allowed = @allowed ||= @theme.candidates.reject { |traits| !@seeds.key?(traits) && (traits.burden? || @seeds.keys.any? { |seed| traits.forbids?(seed) }) }
 
     def copies(cards) = cards.index_with { |traits| @stock.copies(traits) }
@@ -111,13 +121,13 @@ module Decks
       groups = allowed.reject(&:extra?).partition(&:monster?)
       groups << groups.first.select(&:scale) if @seeds.keys.any?(&:scale)
       groups.flat_map do |cards|
-        cards.sort_by { |traits| [ -@points.of(traits), traits.name ] }.lazy.reject { |traits| traits.missing?(@theme.candidates) }.first(POOL)
+        cards.sort_by { |traits| [ -@points.of(traits) - (PULL * @theme.pull(traits)), traits.name ] }.lazy.reject { |traits| traits.missing?(@theme.candidates) }.first(POOL)
       end
     end
 
     def extra_plan = @extra_plan ||= ExtraPlan.new(@seeds.keys, copies(pool), @theme, @points)
 
-    def complete(rooms, worth: USEFUL)
+    def complete(rooms, worth: -Float::INFINITY)
       loop do
         free = free_copies(rooms)
         (traits, _gain), (_second, next_gain) = @main.best(free.keys, worth:)
@@ -151,7 +161,7 @@ module Decks
         next unless added.positive?
 
         @main.add(traits, -added)
-        complete(@rooms)
+        complete(@rooms, worth: @least)
       end
       before != @main.deck
     end

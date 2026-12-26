@@ -2,6 +2,7 @@ module Decks
   class ExtraPicks
     LIKELY = { "Fusion" => Plan::LIKELY**2 }.freeze
     USUAL = 0.2
+    VARIED = "different Attributes"
 
     def initialize(main)
       @main = main
@@ -17,7 +18,8 @@ module Decks
 
     private
 
-    def choices(target) = Materials.new(target).choices
+    def choices(target) = varied?(target) ? Materials.new(target).choices : []
+    def varied?(target) = target.materials.exclude?(VARIED) || @main.keys.select { |traits| Materials.new(target).accepts?(traits) }.map { |traits| traits.card.card_attribute }.uniq.many?
     def found(request) = @found[request.key] ||= @main.select { |traits, _copies| request.met_by?(traits) }
     def chance(requests) = requests.reduce(1.0) { |all, request| all * Needs.chance(request.amount, found(request).values.sum) }
 

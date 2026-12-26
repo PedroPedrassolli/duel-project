@@ -30,7 +30,7 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
 | `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles o que joga junto com uma carta sem família (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
 | `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganhou à mão; entram na conta de `forca_das_cartas.yml` (ADR 0028) | — |
-| `forca_das_cartas.yml` | quanto cada carta ajuda o deck do arquétipo dela a vencer, em pontos percentuais por cópia (medido em duelos entre computadores; ADR 0028) | — |
+| `forca_das_cartas.yml` | quanto cada carta ajuda um deck a vencer, em pontos percentuais por cópia (aprendido em duelos entre computadores com coleções de todo tamanho; ADR 0028) | — |
 | `forca_no_pendulo.yml` | a mesma conta, medida dentro de decks de Pêndulo e usada só neles, porque ali um monstro forte de Nível 5 a 7 entra sem tributo (ADR 0028) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |
 | `impressoes.yml` | a impressão em inglês que cada uma das 48 cartas pré-errata e 3 do anime mostram (escrito à mão) | — |

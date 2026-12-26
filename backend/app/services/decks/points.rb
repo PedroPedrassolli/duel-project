@@ -1,25 +1,31 @@
 module Decks
   class Points
-    FOLLOWS = { "Monster" => 4, "Spell" => 1.5, "Trap" => 1.5 }.freeze
-    PENDULUM_FOLLOWS = FOLLOWS.merge("Spell" => 0.5, "Trap" => 0.5).freeze
+    NAMED = 2
+    PENDULUM_FOLLOWS = { "Monster" => 4, "Spell" => 0.5, "Trap" => 0.5 }.freeze
     STRANGER = 1.5
     SEARCHER = 3
 
     def initialize(theme, pendulum: false)
       @theme = theme
       @pendulum = pendulum
-      @worth = pendulum ? PENDULUM_FOLLOWS : FOLLOWS
     end
 
-    def of(traits)
-      follows = @theme.follows(traits)
-      strength = Strength.of(traits, pendulum: @pendulum)
-      return strength - STRANGER if follows.zero? && !fits_anywhere?(traits)
-
-      strength + (@worth.fetch(traits.kind) * follows) + (@pendulum && follows >= Theme::ALLY && traits.searches.any? ? SEARCHER : 0)
-    end
+    def of(traits) = Strength.of(traits, pendulum: @pendulum) + (@pendulum ? in_pendulum(traits, @theme.follows(traits)) : close(traits))
 
     private
+
+    def close(traits)
+      follows = @theme.follows(traits)
+      return follows > Theme::LINKED ? NAMED : 0 if @theme.ours?(traits)
+
+      follows >= Theme::ALLY ? NAMED : follows
+    end
+
+    def in_pendulum(traits, follows)
+      return -STRANGER if follows.zero? && !fits_anywhere?(traits)
+
+      (PENDULUM_FOLLOWS.fetch(traits.kind) * follows) + (follows >= Theme::ALLY && traits.searches.any? ? SEARCHER : 0)
+    end
 
     def fits_anywhere?(traits) = !traits.monster? && Staples.points.key?(traits.name)
   end

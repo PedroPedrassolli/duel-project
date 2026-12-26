@@ -7,7 +7,7 @@ class Characters::ChallengeTest < ActiveSupport::TestCase
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
   let(:deck) do
     load_starter_deck_cards
-    Decks::StarterDeck.give_to(user)
+    Decks::EraStarter.give_first(user)
     user.decks.sole
   end
   let(:chumley) { Characters::Roster.find("chumley") }
@@ -53,6 +53,15 @@ class Characters::ChallengeTest < ActiveSupport::TestCase
     assert_equal [ true, 1 ], [ Room.exists?(room.id), Match.count ]
     assert challenge(replace: true)
     assert_not Room.exists?(room.id)
+  end
+
+  it "aceita o deck com carta proibida, porque contra personagem não vale banlist" do
+    load_character_cards("chumley")
+    forbidden = deck.deck_cards.where(section: "main").first.card
+    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).entries.create!(card: forbidden, status: "forbidden")
+
+    assert Decks::Validator.for(deck, banlist: true).errors.any?
+    assert_equal "dueling", challenge.status
   end
 
   it "recusa o deck que não vale, mesmo sem banlist" do

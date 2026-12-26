@@ -21,7 +21,9 @@ serviço para sozinho. Até lá, o robô do *Oracle máquina* segue tentando a m
   manda a que o navegador aceita (`precompressed` no `Caddyfile`). A página
   vai com `Cache-Control: no-cache`: o navegador sempre confere se há versão nova, senão uma página
   guardada de antes do deploy pediria scripts de `/assets/` que já não existem. Os arquivos de
-  `/assets/` têm hash no nome e ficam guardados por um ano.
+  `/assets/` têm hash no nome e ficam guardados por um ano; o que não existe mais responde 404, sem
+  ficar guardado. Quem estava com o jogo aberto na hora da publicação e abre uma tela nova recebe
+  esse 404, e o site recarrega uma vez, já na versão nova (`frontend/src/lazyPage.ts`).
 - A CI monta a imagem do site em todo PR e confere a compressão e o cache (job *Site*). O
   workflow confere de novo em produção depois de publicar.
 - O GitHub entra no Google Cloud sem chave guardada (Workload Identity Federation), só pelos
@@ -57,8 +59,9 @@ GiB-segundo nas regiões mais baratas):
 | **Total** | **6** | **3 GiB** |
 
 - Só as instâncias ligadas e paradas: 6 × 2.592.000 s × 0,0000025 + 3 × 2.592.000 s ×
-  0,0000025 = **US$ 58 por mês, uns US$ 175 nos 90 dias**. São Paulo fica na segunda faixa de
-  preço do Cloud Run, mais cara: a conta real fica acima disso.
+  0,0000025 = US$ 58 por mês. São Paulo fica na segunda faixa de preço do Cloud Run, mais cara:
+  com ela, a conta refeita em 22/12/2026 dá **uns US$ 84 por mês, de US$ 255 a US$ 272 até
+  18/03/2027**. O gasto real só aparece no painel do Google Cloud.
 - O tempo atendendo pedidos custa quase 10 vezes mais por vCPU-segundo. Duas horas de duelo
   por dia no `duel-project` somam uns US$ 9 por mês.
 - O nível gratuito mensal (180 mil vCPU-segundos e 360 mil GiB-segundos) desconta só uns

@@ -42,8 +42,10 @@ jobs:
           VERSION: 1.32.0
         run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
 
-      - name: Testes da fila do merge
-        run: .github/scripts/merge-queue.test.sh
+      - name: Testes da fila do merge e dos avisos
+        run: |
+          .github/scripts/merge-queue.test.sh
+          .github/scripts/aviso.test.sh
 
       - name: Testes da nitidez das imagens e da ficha montada
         run: |
@@ -195,7 +197,8 @@ jobs:
           done
           curl -fsS http://localhost:8080/up > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up/db)" = 503
-          curl -fsS http://localhost:8080/up/engine | tee engine.json | grep -q '"ok":true'
+          curl -fsS -o engine.json http://localhost:8080/up/engine
+          grep -q '"ok":true' engine.json
           echo "::notice title=Engine no container::$(cat engine.json)"
           if ! jq -e '.yjit and .jemalloc and .timeslice_ms == 10' engine.json > /dev/null; then
             echo "::error title=YJIT, jemalloc e vez de 10 ms::esperava true, true e 10 no /up/engine"
@@ -255,6 +258,9 @@ jobs:
           rota=$(curl -fsS -D - -o /dev/null -H "Accept-Encoding: gzip" http://localhost:8080/cartas)
           grep -qi "^content-encoding: gzip" <<< "$rota"
           grep -qi "^cache-control: no-cache" <<< "$rota"
+          antigo=$(curl -sS -D - -o /dev/null http://localhost:8080/assets/tela-antiga.js)
+          grep -q "^HTTP/1.1 404" <<< "$antigo"
+          grep -qi "^cache-control: no-cache" <<< "$antigo"
 
       - name: Conferir que o endereço antigo leva ao novo
         run: |

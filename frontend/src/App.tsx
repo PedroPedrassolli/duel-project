@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import type { User } from "./api.ts";
 import { useSession } from "./account/api.ts";
-import { BRAND, useCardRange } from "./brand.ts";
+import { BRAND, CARD_RANGE } from "./brand.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
 import type { CardSummary } from "./catalog/api.ts";
 import { useCharacters } from "./characters/api.ts";
@@ -64,6 +64,8 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
   const challenges = useChallenges(true);
   const shop = useShop(true);
   const live = characters.data?.characters;
+  const rivals = live ?? snapshot?.characters;
+  const played = rivals?.some((rival) => rival.wins > 0);
   const total = collection.data?.meta.total ?? snapshot?.collection;
   const progress = challenges.data ?? snapshot?.challenges;
   const wallet = walletOf(shop.data) ?? snapshot?.shop;
@@ -92,12 +94,12 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
   return (
     <main className="page home">
       <h1>Olá, {nickname}</h1>
-      <EraNews />
+      {played && <EraNews />}
       <div className="home-grid">
         {duel ? (
           <DuelHero matchId={duel.match_id} room={duel.room_code !== null} />
         ) : (
-          <ChallengerHero characters={live ?? snapshot?.characters} />
+          <ChallengerHero characters={rivals} />
         )}
 
         <div className="home-side">
@@ -243,14 +245,13 @@ const SHOWCASE: CardSummary[] = [
 ];
 
 function VisitorHome() {
-  const cards = useCardRange();
   return (
     <main className="page home">
       <section className="home-welcome" aria-labelledby="welcome-title">
         <h1 id="welcome-title">{BRAND}</h1>
         <p className="lead">
-          Monte seu deck com as cartas {cards} e duele online com os amigos ou contra os personagens
-          do anime.
+          Monte seu deck com as cartas {CARD_RANGE} e duele online com os amigos ou contra os
+          personagens do anime.
         </p>
         <p className="actions">
           <Link className="cta" to="/cadastro">

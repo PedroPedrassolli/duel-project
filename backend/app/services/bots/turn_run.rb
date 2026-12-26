@@ -64,7 +64,7 @@ module Bots
       view = nil
       Matches::Game::BOT_TRIES.times do |try|
         unless choice
-          view ||= Glance.view(@engine, prompt[:player], turn: @turn, turn_team: @turn_team, phase: @phase, prompt:, events: @events.to_a)
+          view ||= Glance.view(@engine, prompt[:player], turn: @turn, turn_team: @turn_team, phase: @phase, prompt:, events: Duel::Events.from(@messages))
           choice = try < 3 ? player(prompt).choose(view) : @me.public_send(prompt[:type], prompt)
         end
         return choice if respond(Duel::ResponseEncoder.encode(prompt[:type], choice))
@@ -90,7 +90,6 @@ module Bots
 
       @messages = messages
       messages.each { |message| follow(message) }
-      @events = Duel::Events.from(messages)
       true
     end
 

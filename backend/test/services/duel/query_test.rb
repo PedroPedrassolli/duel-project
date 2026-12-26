@@ -26,6 +26,14 @@ class Duel::QueryTest < ActiveSupport::TestCase
       assert_equal [ nil ] * 7, engine.query_location(1, Duel::Query::MONSTERS)
       assert(hand.all? { |card| card[:owner] == 1 && card.key?(:base_atk) })
     end
+
+    it "a leitura curta da mesa traz o mesmo código, posição, tipo, ATK e DEF, e as zonas vazias" do
+      [ Duel::Query::HAND, Duel::Query::MONSTERS, Duel::Query::EXTRA ].each do |location|
+        complete = engine.query_location(0, location).map { |card| card&.slice(:code, :position, :type, :atk, :def) }
+
+        assert_equal complete, engine.query_table(0, location)
+      end
+    end
   end
 
   describe ".field" do

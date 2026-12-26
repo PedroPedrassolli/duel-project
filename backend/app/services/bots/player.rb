@@ -15,6 +15,7 @@ module Bots
     DEFENSE = 0x4
 
     ATTACK_TARGET = 549
+    MOMENTS = %w[attack summon chain chain_solved].freeze
     GOOD_FOR_OWNER = [ 506, 508, 509, 518, 527 ].freeze
 
     RULES = %i[select_idlecmd select_battlecmd select_card select_unselect_card select_tribute select_chain
@@ -269,15 +270,19 @@ module Bots
     end
 
     def own_effect(chains)
-      index = chains.index { |card| usable?(card) }
+      index = chains.index { |card| usable?(card) && !(my_link? && ambush?(card[:code])) }
       return -1 unless index
 
       count_use(chains[index])
       index
     end
 
+    def my_link? = last_event&.values_at(:type, :controller) == [ "chain", @team ]
+
+    def last_event = @view[:events].to_a.reverse.find { |item| MOMENTS.include?(item[:type]) }
+
     def response_types
-      event = @view[:events].to_a.reverse.find { |item| %w[attack summon chain chain_solved].include?(item[:type]) }
+      event = last_event
       return unless event && event[:type] != "chain_solved"
 
       controller = event[:type] == "attack" ? event.dig(:attacker, :controller) : event[:controller]

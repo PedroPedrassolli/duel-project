@@ -59,6 +59,14 @@ class Decks::PurposeTest < ActiveSupport::TestCase
     assert_equal [ "\"Clear World\"" ], Decks::Purpose.new(wall).gates.map(&:text)
   end
 
+  it "o monstro que se destrói sem uma carta em campo pede essa carta" do
+    assert_equal [ [ "face-up Field Spell" ], [ "1 \"Cyber End Dragon\"", "face-up Field Spell" ] ], [ "Earthbound Immortal Ccapac Apu", "Malefic Cyber End Dragon" ].map { |name| gates(name) }
+  end
+
+  it "só poder ter um da família em campo é limite, e não pedido" do
+    assert_empty uses("Malefic Cyber End Dragon").flatten
+  end
+
   it "monstro sem efeito não pede nada, e o do Extra Deck não conta os materiais" do
     assert_equal [ [ [] ], [ [] ] ], [ "Elemental HERO Sparkman", "Elemental HERO Flame Wingman" ].map { |name| purpose(name).choices }
   end

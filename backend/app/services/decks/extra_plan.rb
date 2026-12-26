@@ -4,20 +4,21 @@ module Decks
     OWN = 2
     FREE_REPEATS = 2
 
-    def initialize(seeds, stock, theme, points)
+    def initialize(seeds, stock, theme, points, needed = [])
       @seeds, @mains = seeds.partition(&:extra?)
       @cards = theme.candidates.select(&:extra?) | @seeds
       @stock = stock
       @theme = theme
       @points = points
+      @needed = needed
     end
 
-    def worth = @worth ||= groups.flatten.index_with { |traits| @theme.ours?(traits) ? SUMMON : 0 }
+    def worth = @worth ||= groups.flatten.index_with { |traits| @theme.ours?(traits) || @needed.include?(traits) ? SUMMON : 0 }
 
     def picks(deck, room)
       main = ExtraPicks.new(deck)
       ready = groups.select { |cards| main.likely?(cards.first) }.flatten.without(*@seeds).sort_by { |traits| rank(traits) }.reverse
-      (@theme.bases.select { |base| main.possible?(base) } | deck.keys.flat_map { |traits| asked_by(traits, ready) } | ready).first(room)
+      (@theme.bases | deck.keys.flat_map { |traits| asked_by(traits, ready) } | ready).first(room)
     end
 
     def pendulum

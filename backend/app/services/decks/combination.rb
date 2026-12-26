@@ -2,12 +2,14 @@ module Decks
   class Combination
     LOSS = { "Monster" => 1, "Spell" => 4, "Trap" => 4 }.freeze
     STUCK = 4
+    CHOSEN = 3
 
     attr_reader :deck
 
-    def initialize(points, seeds: [], extras: {}, pendulum: nil, plans: [])
+    def initialize(points, seeds: [], bases: [], extras: {}, pendulum: nil, plans: [])
       @points = points
       @seeds = seeds
+      @bases = bases
       shared = extras.keys.index_by(&:summoning).transform_values { |traits| Plan.new(Materials.new(traits).choices, owner: traits) }
       @extras = extras.keys.index_with { |traits| shared.fetch(traits.summoning) }
       @fusions = extras.keys.select(&:needs_fusion_spell?).index_with { |traits| Plan.new(Materials.new(traits).without_spell, owner: traits) }
@@ -26,8 +28,10 @@ module Decks
     def total = @deck.sum { |traits, copies| copies * value(traits) } + @plans.sum { |wish, worth| worth * wish.chance }
     def chance(traits) = @wishes[traits]&.chance || 1
 
+    def named?(traits) = @deck.keys.filter_map { |other| @wishes[other] }.any? { |wish| wish.met(traits).any?(&:exact?) }
+
     def wanted?(traits)
-      @pendulum&.scale?(traits) || @deck.keys.filter_map { |other| @wishes[other] }.any? { |wish| wish.met(traits).any?(&:exact?) } ||
+      @pendulum&.scale?(traits) || named?(traits) ||
         @extras.values.uniq.any? { |wish| wish.likely? && wish.met(traits).any?(&:specific?) }
     end
 
@@ -43,7 +47,7 @@ module Decks
     def all = @all ||= (@wishes.values + @extras.values + @fusions.values + @plans.keys).uniq
 
     def wish(traits)
-      choices = traits.purpose.choices
+      choices = traits.purpose.choices.map { |requests| requests.reject { |request| @bases.any? { |base| request.met_by?(base) } } }
       Wish.new(choices, owner: traits, easy: traits.from_deck ? choices.flatten : for_seeds(choices), extras: helped_by(traits)) if choices.all?(&:any?)
     end
 
@@ -52,6 +56,10 @@ module Decks
     def for_seeds(choices) = choices.flatten.select { |request| request.exact? && @seeds.any? { |seed| request.met_by?(seed) } }
 
     def value(traits) = @points.fetch(traits) - (loss(traits) * (1 - chance(traits)))
-    def loss(traits) = traits.purpose.gates.any? ? STUCK : LOSS.fetch(traits.kind)
+    def loss(traits)
+      return LOSS.fetch(traits.kind) if traits.purpose.gates.empty?
+
+      @seeds.include?(traits) ? STUCK * CHOSEN : STUCK
+    end
   end
 end

@@ -53,6 +53,13 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_empty built[:stuck]
   end
 
+  it "com uma cópia só da melhor magia de Fusão, completa com outra que também serve" do
+    own(user, starter.merge(HEROES, "Vision Fusion" => 1, "Polymerization" => 3))
+    deck = copies(build(row("Elemental HERO Flame Wingman", section: "extra")))
+
+    assert_equal [ 1, 1 ], deck.values_at("Vision Fusion", "Polymerization")
+  end
+
   it "o Ritual leva o par, e a Exodia leva as cinco partes" do
     limbs = [ "Left", "Right" ].product([ "Arm", "Leg" ]).map { |side, limb| "#{side} #{limb} of the Forbidden One" }
     own(user, starter.merge("Black Luster Soldier" => 1, "Black Luster Ritual" => 1, "Exodia the Forbidden One" => 1, **limbs.index_with(1)))
@@ -92,6 +99,44 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
     assert_empty errors(built)
     assert_operator copies(built).sum { |name, quantity| Card.find_by!(name:).card_type == "Monster" ? quantity : 0 }, :>=, 18
+  end
+
+  it "a escolhida leva a carta de que nasce e a que a mantém em campo" do
+    own(user, starter.merge(STRONG.index_with(3), { "Earthbound Immortal Ccapac Apu" => 3, "Chaos Zone" => 3, "Dark Sanctuary" => 3, "Armed Dragon LV10" => 3, "Armed Dragon LV7" => 3, "Armed Dragon LV5" => 3,
+                                                    "Malefic Cyber End Dragon" => 3, "Cyber End Dragon" => 1, "Malefic Rainbow Dragon" => 3, "Rainbow Dragon" => 3 }))
+    earthbound, armed, cyber, rainbow = [ "Earthbound Immortal Ccapac Apu", "Armed Dragon LV10", "Malefic Cyber End Dragon", "Malefic Rainbow Dragon" ].map { |name| build(row(name, 3)) }
+
+    assert_equal [ 3, 3, 3 ], [ earthbound, cyber, rainbow ].map { |built| copies(built)["Chaos Zone"] }
+    assert_equal [ 3, 3 ], [ copies(armed)["Armed Dragon LV7"], copies(rainbow)["Rainbow Dragon"] ]
+    assert_equal({ "Cyber End Dragon" => 1 }, copies(cyber, "extra"))
+  end
+
+  it "a escolhida que pede dois monstros do tipo dela leva outros além dela" do
+    spellcasters = [ "Dark Magician", "Cosmo Queen", "Dark Magician Girl" ]
+    own(user, starter.merge(STRONG.index_with(3), spellcasters.index_with(2), "Sorcerer of Dark Magic" => 2))
+
+    assert_operator copies(build(row("Sorcerer of Dark Magic", 2))).slice(*spellcasters).values.sum, :>=, 4
+  end
+
+  it "a escolhida que pede um monstro do Extra Deck em campo leva um que o deck consegue invocar" do
+    neos = [ "Reverse of Neos", "Elemental HERO Neos", "Neo-Spacian Aqua Dolphin", "Elemental HERO Aqua Neos" ]
+    wing, fist = [ "Follow Wing", "Scrap Fist" ].map { |name| [ name, "Junk Synchron", "Speed Warrior", "Junk Warrior" ] }
+    own(user, starter.merge((STRONG + neos + wing + fist).index_with(3)))
+
+    [ neos, wing, fist ].each do |cards|
+      built = build(row(cards.first, 3))
+
+      assert_equal [ 3, 3 ], copies(built).values_at(*cards[1, 2])
+      assert_equal [ cards.last ], copies(built, "extra").keys
+    end
+  end
+
+  it "o monstro que se destrói ao lado dos de fora da família só entra no deck dela" do
+    burning = %w[Barbar Cagna Calcab Libic Rubic Scarm Graff Cir].map { |name| "#{name}, Malebranche of the Burning Abyss" }
+    own(user, starter.merge((STRONG + burning).index_with(3)))
+
+    assert_empty copies(build(row("Archfiend Soldier"))).keys & burning
+    assert_operator (copies(build(row("Scarm, Malebranche of the Burning Abyss"))).keys & burning).size, :>=, 6
   end
 
   it "completa o deck começado sem tirar nada nem perder a marca de Destiny" do
@@ -134,6 +179,23 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_operator built.values_at(*CRYSTALS).compact.sum, :>=, 18
     assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :<=, 6
     assert_equal 3, built["Mirror Force"]
+  end
+
+  it "a magia que só serve para um HERO monta um deck de HERO" do
+    own(user, starter.merge(STRONG.index_with(3), HEROES.transform_values { 3 }, "Spark Blaster" => 3))
+    deck = copies(build(row("Spark Blaster", 3)))
+
+    assert_equal 15, deck.keys.grep(/\AElemental HERO/).sum { |name| deck[name] }
+  end
+
+  it "das cartas do arquétipo, prefere as centrais dele" do
+    center = Decks::Archetypes.center([], [ 0x33 ])
+    blackwings = PoolCards.pool.keys.grep(/\ABlackwing - /) | center.to_a
+    own(user, starter.merge((STRONG + blackwings).index_with(3)))
+    deck = copies(build(row("Blackwing - Bora the Spear", 3)))
+
+    assert_equal 3, deck["Black Whirlwind"]
+    assert_operator deck.slice(*center).values.sum, :>=, 20
   end
 
   it "entre as armadilhas que servem em qualquer deck, leva as que mais vencem nos duelos medidos" do

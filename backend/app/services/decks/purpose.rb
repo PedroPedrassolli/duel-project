@@ -7,8 +7,9 @@ module Decks
     ASIDE = /\([^)]*\)|,? (?:except|other than) (?:this card|#{LIST})|that (?:specifically )?(?:uses?|lists?|mentions?)[^.;,]*/
     NOT_A_NAME = /\b(?:cards?|monsters?|damage)\b|(?:Token|Counter)s?"\z/
     BONUS = /[,;] (?:(?:and|then|also|but) )+(?:if you do, )?(?:then )?you can\b.*/
-    LIMITS = /\A(?:You can only (?!activate this card|equip)|You cannot|Your opponent cannot|Cannot|This card(?:'s| cannot)|It cannot|They cannot|Its? )/
+    LIMITS = /\A(?:You can only (?!activate this card|equip)|There can only be|You cannot|Your opponent cannot|Cannot|This card(?:'s| cannot)|It cannot|They cannot|Its? )/
     ONLY_IF = /\A(?:You can only (?:activate this card|equip)|Activate (?:this card )?(?:only|by)|Equip only|Can only be activated|You must (?:also )?control)|there (?:is|are) no (?:face-up )?"|is not (?:face-up )?on the field|must be on the field/
+    OR_DIES = /\AIf (?:there is no|you do not control)\b.*\bdestroy this card/
     SUMMON_ONLY = /\A(?:Must |Cannot be (?:Summoned|Normal|Special)|This (?:card|monster) can(?:not| only) be (?:[A-Z][a-z]+ )?Summoned|Can(?:not)? only be)/
     ALSO = /you can also use|Summoned by this card's effect/
     SAID_ANOTHER_WAY = {
@@ -54,7 +55,7 @@ module Decks
       end
     end
 
-    def only_if?(sentence) = sentence.match?(ONLY_IF) || sentence.match?(CHOICES) || (@monster && sentence.match?(SUMMON_ONLY))
+    def only_if?(sentence) = sentence.match?(ONLY_IF) || sentence.match?(OR_DIES) || sentence.match?(CHOICES) || (@monster && sentence.match?(SUMMON_ONLY))
     def late?(sentence) = !@monster && @uses.any? && sentence.match?(LEAVING)
   end
 end

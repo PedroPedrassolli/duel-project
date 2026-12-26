@@ -82,7 +82,7 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     neos, burst, disk = traits("Elemental HERO Neos Alius"), traits("Elemental HERO Burstinatrix"), traits("Destiny HERO - Disk Commander")
 
     assert_equal [ true, false ], [ burst, disk ].map { |other| neos.codes.intersect?(other.codes) }
-    assert_equal [ true, true ], [ burst, disk ].map { |other| neos.related?(other) }
+    assert_equal [ true, true ], [ burst, disk ].map { |other| neos.families.intersect?(other.families) }
     assert traits("Black Whirlwind").cites?(traits("Blackwing - Gale the Whirlwind"))
     assert traits("Blackwing - Gale the Whirlwind").cites?(traits("Black Whirlwind"))
   end
@@ -110,7 +110,7 @@ class Decks::TraitsTest < ActiveSupport::TestCase
   it "a palavra que só existe no nome japonês não junta famílias" do
     savant, wizard = traits("D/D Savant Kepler"), traits("Endymion, the Master Magician")
 
-    refute savant.related?(wizard)
+    refute savant.families.intersect?(wizard.families)
     assert savant.codes.intersect?(traits("D/D Proud Ogre").codes)
   end
 
@@ -147,8 +147,20 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     assert_equal([ true, true, false ], [ "Neos", "elemental hero neos", "Ne" ].map { |name| neos.in_family?(name) })
   end
 
+  it "entende o nome no plural como a mesma carta" do
+    assert traits("Des Croaking").names?(traits("Des Frog"))
+    assert traits("Photon Generator Unit").names?(traits("Cyber Dragon"))
+  end
+
   it "palavra que aparece em muitos nomes sem ser arquétipo não faz família" do
     refute traits("Cross Counter").codes.intersect?(traits("Counter Cleaner").codes)
+  end
+
+  it "sabe qual monstro se destrói ao lado de quem não é da família dele" do
+    rubic, scarm, soldier, hole = [ "Rubic, Malebranche of the Burning Abyss", "Scarm, Malebranche of the Burning Abyss", "Archfiend Soldier", "Dark Hole" ].map { |name| traits(name) }
+
+    assert_equal [ false, true, false ], [ scarm, soldier, hole ].map { |other| rubic.dies_beside?(other) }
+    refute soldier.dies_beside?(rubic)
   end
 
   it "sabe quem luta bem sozinho, e o monstro de tributo precisa de mais ataque" do

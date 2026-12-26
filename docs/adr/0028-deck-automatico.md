@@ -5,7 +5,8 @@
   força (GXP-361 e GXP-363), e à noite, para seguir o arquétipo (GXP-368). Em 25/12/2026 mudou para cada
   carta ter função no deck (GXP-370), para o deck de Pêndulo ter um plano próprio (GXP-373) e para corrigir a
   força das cartas (GXP-374). Em 26/12/2026 a força foi aprendida de novo, com coleções de todo tamanho, e a
-  quantidade de cada tipo de carta passou a sair da coleção (GXP-385). A seção "Decisão" já é essa última versão.
+  quantidade de cada tipo de carta passou a sair da coleção (GXP-385); no mesmo dia, a escolhida passou a levar o que
+  precisa, e o arquétipo, as cartas centrais dele (GXP-390). A seção "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -37,8 +38,11 @@ sites de jogadores.
    - **Deck começado:** cada carta que já está nele conta pelo número de cópias. A que serve em qualquer deck, como
      Dark Hole, Swords of Revealing Light e Polymerization, não diz o plano. A família conta quando tem um quarto
      das cartas, e o tipo, quando nenhuma família tem isso e a maioria dos monstros é dele.
+   - **Carta sem família que cita um monstro** pelo nome, como a Spark Blaster, segue a família dele.
    - **O que a carta pede pelo tipo, atributo ou nível** (Trade-In pede nível 8) puxa até uns 12 monstros desses, e
      não o deck inteiro.
+   - **Cartas centrais** (`Decks::Archetypes`, `arquetipos.yml`): para 200 arquétipos, as que as listas da época mais
+     repetiam. A central é do plano mesmo sem levar o nome da família, como Stygian Street Patrol nos Infernity.
    - **Carta com poucas ligações** (menos de 15 monstros): a montagem experimenta até 4 grupos
      (`Decks::Groups`), que são os decks prontos com mais cartas em comum e os monstros do mesmo tipo, faz
      um deck com cada um e fica com o de maior total.
@@ -50,8 +54,8 @@ sites de jogadores.
    computador joga mal as que dependem do momento, como Solemn Judgment, e uma pessoa não. Carta nova, sem medida,
    usa a nota pelo texto (`Decks::Quality`).
 5. **A nota é do deck inteiro** (`Decks::Combination`), e não de cada carta:
-   - a carta vale a força dela (`Decks::Points`). A que cita a escolhida pelo nome ganha 2 pontos; a do mesmo grupo
-     ou do mesmo tipo, menos de 1;
+   - a carta vale a força dela (`Decks::Points`). A que cita a escolhida pelo nome ganha 2 pontos; a central
+     do arquétipo, 0,7; a do mesmo grupo ou do mesmo tipo, menos de 1;
    - o deck perde pontos quando foge da forma ideal (`Decks::Shape`): 22 monstros e 8 magias e armadilhas do
      arquétipo, de 20 a 25 monstros ao todo, poucas armadilhas e poucos monstros que pedem tributo. Cada carta que
      se afasta custa mais do que a anterior. Assim, a primeira carta do arquétipo vale muito, a vigésima vale
@@ -66,8 +70,9 @@ sites de jogadores.
      precisa de magia só puxa quando é do plano.
 6. **A montagem** (`Decks::Composition`) põe primeiro o que a escolhida precisa para funcionar
    (`Decks::Partners`): materiais e magia da Fusão, par do Ritual, Regulador e níveis do Sincro, monstros
-   do Xyz, a outra escala, as partes da Exodia e a única carta que a invoca, como Transcendent Wings para
-   Winged Kuriboh LV10. Depois completa sempre com a carta que mais aumenta o total, uma cópia de cada vez: o
+   do Xyz, a outra escala, as partes da Exodia, a única carta que a invoca, como Transcendent Wings para
+   Winged Kuriboh LV10, e o que o texto dela exige: o Armed Dragon LV7 para o LV10, uma magia de Campo para os
+   Earthbound Immortal, um Neos de Fusão que dê para fazer para a Reverse of Neos. Depois completa sempre com a carta que mais aumenta o total, uma cópia de cada vez: o
    material fraco de uma Fusão entra só com as cópias de que ela precisa. No fim, tira cada carta e põe de volta
    a que mais ajuda as outras, até parar de melhorar.
    - A quantidade de cada tipo sai da conta acima. Os limites só evitam exagero: 28 monstros, 20 magias e
@@ -79,6 +84,8 @@ sites de jogadores.
      que pede em pelo menos 30% das mãos, e o monstro cujo efeito nunca funciona neste deck. O monstro fica se
      outra carta do deck o pede pelo nome, se é material de uma invocação do Extra Deck ou, quando o efeito dele
      só funciona às vezes, se ataca bem sozinho. A que o jogador escolheu nunca sai.
+   - Também sai o monstro que se destrói ao lado de quem não é da família dele, como os Malebranche, quando a maioria
+     dos monstros do deck não é.
    - Também sai a magia ou armadilha que cita pelo nome uma carta de fora do deck, mesmo que faça alguma coisa
      sozinha, como Dark Sanctuary sem Destiny Board: para quem joga, ela está no deck errado.
 7. **O deck de Pêndulo tem um plano próprio** (`Decks::PendulumPlan`), quando a carta escolhida, ou metade das que
@@ -453,6 +460,59 @@ As duas últimas são empate dentro da margem. O deck sai igual com a era DM fec
   (eram 79%), porque o computador gasta dois monstros bons para invocar um Xyz comum.
 - **O que falta para o teto:** a mesma busca longa, com a mesma quantidade de cartas da família, chega a 92% com todas as
   cartas, 88% com uma coleção de jogador, 83% com 1.300 e 74% com 600. Sem arquétipo nenhum, chega a 96%.
+
+## Mudança de 26/12/2026, a escolhida com o que precisa e as cartas centrais (GXP-390)
+
+**A escolhida saía sem o que o texto dela exige.** Em 120 cartas que pedem alguma coisa para funcionar, 19 saíam sem
+isso. Agora são 4: três pedem uma carta proibida, como Pot of Greed, e a quarta, três cópias da mesma carta em campo.
+Os casos:
+
+- Os Earthbound Immortal e os Malefic se destroem sem magia de Campo ("If there is no face-up Field Spell"), e a montagem
+  lia essa frase como um efeito qualquer.
+- Armed Dragon LV10 e Malefic Rainbow Dragon perdiam o par na hora de melhorar o deck, porque o par é fraco sozinho. O
+  que a escolhida exige agora entra primeiro e não sai mais.
+- Reverse of Neos pede uma Fusão do Neos em campo, e Follow Wing, um Sincro. O deck leva o mais forte que a coleção
+  consegue invocar, com os materiais dele.
+- Entre as cartas que servem, fica de fora a que é de outro deck: a magia de Campo não é mais Dark Sanctuary.
+- "Des Frogs", no plural, não era lido como Des Frog.
+- Um deck de HERO com uma Vision Fusion só não completava com a Polymerization que o jogador tinha.
+- Os Malebranche, que se destroem ao lado de monstros de fora da família, entravam como enchimento em decks dos outros.
+
+**A carta sem família segue a do monstro que ela cita.** Um deck a partir da Spark Blaster levava o Sparkman e
+guerreiros soltos, porque ela não tem família na engine. Agora ela conta como carta do arquétipo do Sparkman e monta um
+deck de Elemental HERO; a Kaibaman monta um de Blue-Eyes, e a Sage's Stone, um de Dark Magician. Em 160 cartas assim,
+isso custou 1 ponto com todas as cartas (90% para 89%) e 3 com uma coleção de jogador (86% para 83%), dentro da margem
+de 2 e 3 pontos. É o preço de seguir o que o jogador escolheu.
+
+**O deck do arquétipo não tinha as cartas que fazem ele andar.** Uma pesquisa com 384 listas da época mostrou que a
+montagem levava 8 cópias das cartas centrais de cada arquétipo: um Blackwing sem Black Whirlwind nem Gale, um Ghostrick
+sem Ghostrick Mansion. O `arquetipos.yml` guarda essas cartas. A central conta como carta do arquétipo, mesmo sem o nome
+da família, e vale 0,7 ponto a mais. Com 1 ponto a mais entravam mais algumas, mas custava vitórias. Carta de outro
+arquétipo que só aparecia na lista de um jogador ficou de fora.
+
+**Antes e depois**, com cartas escolhidas e coleções que não foram usadas para decidir nada, as mesmas mãos, 12 duelos
+por deck e o computador simples dos dois lados:
+
+| Situação | Antes | Agora |
+| --- | --- | --- |
+| uma carta de cada arquétipo, todas as cartas | 89% | 89% |
+| uma carta de cada arquétipo, coleção de um jogador antigo | 84% | 85% |
+| uma carta de cada arquétipo, 1.300 cartas em pacotes | 78% | 77% |
+| uma carta de cada arquétipo, 600 cartas em pacotes | 70% | 70% |
+| uma carta de cada arquétipo, 1.300 cartas soltas | 83% | 83% |
+| carta sorteada, todas as cartas | 91% | 92% |
+| deck começado, todas as cartas | 83% | 83% |
+| deck começado, coleção de um jogador antigo | 82% | 82% |
+| deck começado, 1.300 cartas em pacotes | 76% | 74% |
+| Pêndulo, todas as cartas | 81% | 80% |
+| DM, 200 / 400 / 800 cartas | 87 / 89 / 93% | 87 / 88 / 93% |
+| DM, todas as cartas do jogo | 94% | 95% |
+| deck do DM começado, todas as cartas do jogo | 89% | 88% |
+
+Todas as linhas são empate dentro da margem, de 1 a 4 pontos. O ganho está no deck: com todas as cartas, as centrais do
+arquétipo passaram de 8 para 11,3 cópias; na coleção de um jogador, de 4,4 para 6,2; com 1.300 cartas, de 3,6 para 4,
+porque poucas estão nela. Deck com carta sem função continua raro: 5 em 177 com todas as cartas e 3 em 77 na coleção de
+um jogador.
 
 ## Consequências
 

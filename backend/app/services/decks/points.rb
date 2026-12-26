@@ -1,6 +1,7 @@
 module Decks
   class Points
     NAMED = 2
+    CENTRAL = 0.7
     PENDULUM_FOLLOWS = { "Monster" => 4, "Spell" => 0.5, "Trap" => 0.5 }.freeze
     STRANGER = 1.5
     SEARCHER = 3
@@ -14,7 +15,9 @@ module Decks
 
     private
 
-    def close(traits)
+    def close(traits) = near(traits) + (@theme.central?(traits) ? CENTRAL : 0)
+
+    def near(traits)
       follows = @theme.follows(traits)
       return follows > Theme::LINKED ? NAMED : 0 if @theme.ours?(traits)
 

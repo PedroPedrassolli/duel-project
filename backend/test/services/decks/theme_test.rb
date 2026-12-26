@@ -47,11 +47,27 @@ class Decks::ThemeTest < ActiveSupport::TestCase
     assert_equal [ true, false ], [ support, strangers.first ].map { |card| theme.ours?(card) }
   end
 
+  it "a carta sem família segue a do monstro que ela cita" do
+    blade = traits("Lâmina", type: "Spell", race: nil, text: "Equip only to \"Machina 0\".")
+    theme = theme({ blade => 3 }, machina, strangers)
+
+    assert_equal [ [ true, true ], [ false, false ] ], [ machina.last, strangers.first ].map { |card| [ theme.ours?(card), theme.family?(card) ] }
+  end
+
   it "o monstro do Extra Deck de que a escolhida nasce é a base dela" do
-    seed = traits("Dragão/Assault Mode", text: "Must be Special Summoned with \"Assault Mode Activate\". Special Summon 1 \"Dragão\" from your GY.")
+    assault = traits("Dragão/Assault Mode", text: "Cannot be Normal Summoned/Set. Must be Special Summoned with \"Assault Mode Activate\". Special Summon 1 \"Dragão\" from your GY.")
+    malefic = traits("Dragão Maléfico", text: "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by banishing 1 \"Dragão\" from your Extra Deck.")
+    friend = traits("Amigo", text: "If you control \"Dragão\", you can Special Summon this card from your hand.")
     base, other = [ "Dragão", "Outro" ].map { |name| traits(name, types: %w[Synchro]) }
 
-    assert_equal [ base ], theme({ seed => 3 }, base, other).bases
+    assert_equal [ [ base ], [ base ], [] ], [ assault, malefic, friend ].map { |seed| theme({ seed => 3 }, base, other).bases }
+  end
+
+  it "a carta central do arquétipo é do plano, mesmo sem ser da família" do
+    central, stranger = [ "Yellow Gadget", "Archfiend Soldier" ].map { |name| traits(name) }
+    theme = theme({ machina.first => 3 }, machina.drop(1), central, stranger)
+
+    assert_equal [ [ true, true ], [ false, false ] ], [ central, stranger ].map { |card| [ theme.central?(card), theme.ours?(card) ] }
   end
 
   it "no deck começado, a carta que serve em qualquer deck não diz o plano" do

@@ -1,13 +1,14 @@
 require "test_helper"
 
 class Decks::PointsTest < ActiveSupport::TestCase
-  Plan = Data.define(:shares) do
+  Plan = Data.define(:shares, :center) do
     def follows(traits) = shares.fetch(traits.name, 0)
     def ours?(traits) = follows(traits) >= 1
+    def central?(traits) = center.include?(traits.name)
   end
 
   def traits(name, type: "Monster", attack: 1500) = Decks::Traits.new(Card.new(name:, card_type: type, monster_types: [], attack:, level: 4), [])
-  def points(traits, pendulum: false, **shares) = Decks::Points.new(Plan.new(shares.transform_keys(&:to_s)), pendulum:).of(traits)
+  def points(traits, pendulum: false, center: [], **shares) = Decks::Points.new(Plan.new(shares.transform_keys(&:to_s), center), pendulum:).of(traits)
 
   it "a carta que cita a escolhida e a que ela pede ganham dois pontos, e a do mesmo tipo, menos de um" do
     monster, spell = traits("Desconhecida"), traits("Apoio", type: "Spell")
@@ -22,6 +23,12 @@ class Decks::PointsTest < ActiveSupport::TestCase
     monster = traits("Desconhecida")
 
     assert_in_delta Decks::Strength.of(monster), points(monster, Desconhecida: 1)
+  end
+
+  it "a carta central do arquétipo vale um pouco mais que as outras da família" do
+    monster = traits("Desconhecida")
+
+    assert_in_delta Decks::Strength.of(monster) + 0.7, points(monster, center: [ "Desconhecida" ], Desconhecida: 1)
   end
 
   it "no deck de Pêndulo, o monstro do plano ganha mais pontos, e o de fora perde" do

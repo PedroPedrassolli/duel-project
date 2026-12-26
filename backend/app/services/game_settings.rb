@@ -83,6 +83,7 @@ module GameSettings
       AdminAction.create!(admin:, kind: "setting", reason: text, before: { key => before }, after: { key => after })
       Current.game_settings = nil
       Catalog::BanlistImport.new.call unless DmEra.open? == dm_era
+      DmEra.keep_unlocks if %w[new_eras dm_era].include?(key)
     end
   rescue ActiveRecord::RecordNotUnique
     raise Conflict, "Outro admin mudou este valor. Confira o valor de agora."

@@ -1,6 +1,7 @@
 module Characters
   module Roster
     FILES = %w[personagens novos_personagens].map { |name| Rails.root.join("db/seeds/jogo/#{name}.yml") }.freeze
+    DM_FILE = Rails.root.join("db/seeds/jogo/personagens_dm.yml")
     FIRST_MULTIPLIER = 40
 
     Group = Data.define(:id, :name, :short, :skill, :era, :rehearses)
@@ -14,9 +15,13 @@ module Characters
 
     module_function
 
-    def all = @all ||= load
+    def all(dm: true) = (@all ||= {})[dm] ||= load(dm ? [ DM_FILE, *FILES ] : FILES)
 
-    def shown_to(user) = NewEras.open_to?(user) ? all : all.reject(&:upcoming)
+    def of(user) = all(dm: DmEra.open_to?(user))
+
+    def shown_to(user) = NewEras.open_to?(user) ? of(user) : of(user).reject(&:upcoming)
+
+    def seen_by(user, id) = of(user).find { |character| character.id == id } || find(id)
 
     def find(id) = all.find { |character| character.id == id }
 
@@ -30,7 +35,7 @@ module Characters
 
     def trail(era) = all.select { |character| character.era == era }
 
-    def load = FILES.flat_map { |file| characters(YAML.safe_load_file(file)) }.freeze
+    def load(files) = files.flat_map { |file| characters(YAML.safe_load_file(file)) }.freeze
 
     def characters(data)
       groups = data["grupos"].to_h { |group| [ group["id"], group(group) ] }
@@ -40,13 +45,13 @@ module Characters
     end
 
     def group(data)
-      Group.new(id: data["id"], name: data["nome"], short: data["curto"], skill: data["computador"], era: data["era"] || Card::ERAS.first,
+      Group.new(id: data["id"], name: data["nome"], short: data["curto"], skill: data["computador"], era: data["era"] || DmEra::JOINED,
                 rehearses: data["ensaia"] == true)
     end
 
     def character(data, group, position)
       Character.new(id: data["id"], position:, name: data["nome"], group:, description: data["descricao"], signature: data["carta_simbolo"],
-                    prize: data["premio"], upcoming: group.era != Card::ERAS.first, deck: deck(data["deck"]),
+                    prize: data["premio"], upcoming: [ DmEra::ID, DmEra::JOINED ].exclude?(group.era), deck: deck(data["deck"]),
                     skill: data.fetch("computador", group.skill), rehearses: data.fetch("ensaia", group.rehearses))
     end
 

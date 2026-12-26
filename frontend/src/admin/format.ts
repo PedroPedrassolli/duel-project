@@ -41,6 +41,7 @@ export const SETTINGS: Record<string, string> = {
   rooms: "Criação de salas",
   sign_up: "Cadastro",
   new_eras: "Novas eras (até o Arc-V)",
+  dm_era: "Era DM",
 };
 
 export const banText = (until: string | null, timeZone?: string) =>

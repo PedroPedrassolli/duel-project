@@ -2,8 +2,9 @@ module Catalog
   class DefaultBanlist
     COPIES = { "proibida" => 0, "limitada" => 1, "semi_limitada" => 2 }.freeze
 
-    def initialize(directory)
+    def initialize(directory, dm: DmEra.open?)
       @directory = Pathname(directory)
+      @files = dm ? "{,novos_}personagens{,_dm}.yml" : "{,novos_}personagens.yml"
     end
 
     def source = file["fonte"]
@@ -26,7 +27,7 @@ module Catalog
     end
 
     def character_decks
-      @directory.glob("{,novos_}personagens.yml").flat_map { |path| YAML.safe_load_file(path)["personagens"].pluck("deck") }
+      @directory.glob(@files).flat_map { |path| YAML.safe_load_file(path)["personagens"].pluck("deck") }
     end
   end
 end

@@ -6,7 +6,7 @@ module Economy
 
     def complete(player, user, stats)
       had = user.user_challenges.pluck(:number)
-      new_numbers = Challenges.completed(facts(player, stats), list(user)) - had
+      new_numbers = Challenges.completed(facts(player, user, stats), list(user)) - had
       new_numbers.each { |number| user.user_challenges.create!(number:, match: @match) }
       { new: new_numbers, total: had.size + new_numbers.size }
     end
@@ -15,14 +15,14 @@ module Economy
 
     def list(user) = NewEras.open_to?(user) ? Challenges::LIST + EraChallenges::LIST : Challenges::LIST
 
-    def facts(player, stats)
+    def facts(player, user, stats)
       main, extra = deck_cards(player)
       by_engine = stats[:engine_win]
       Challenges::Facts.new(won: by_engine && stats[:result] == :win, draw: by_engine && stats[:result] == :draw, counts: stats[:duel],
-                            main:, extra:, restricted:, era_win: era_win(main + extra), **stats.slice(:turns, :opponent_turn, :win_reason, :summoned, :used, :finisher))
+                            main:, extra:, restricted:, era_win: era_win(main + extra, user), **stats.slice(:turns, :opponent_turn, :win_reason, :summoned, :used, :finisher))
     end
 
-    def era_win(cards) = EraWin.new(eras: cards.map(&:era).tally, character: Characters::Roster.find(@match.bot&.character), turns: @match.turn)
+    def era_win(cards, user) = EraWin.new(eras: cards.map(&:era).tally, rival: @match.bot&.character, turns: @match.turn, user:)
 
     def deck_cards(player)
       lists = player.deck.values_at("main", "extra")

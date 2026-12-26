@@ -67,7 +67,7 @@ module Decks
     def purpose = @purpose ||= Purpose.new(card)
     def scale = @scale ||= (Scale.new(card) if card.scale)
     def race = card.race
-    def era = Card::ERAS.index(card.era)
+    def era = Card::ERAS.index(DmEra.shown(card.era, false))
     def card? = true
     def monster? = kind == "Monster"
     def support? = !monster?

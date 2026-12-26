@@ -315,6 +315,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
         setting("anti_farm", { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 }),
         ...["shop", "characters", "rooms", "sign_up"].map((key) => setting(key, SWITCH)),
         setting("new_eras", { access: "off", bonus_percent: 50 }),
+        setting("dm_era", { access: "off" }),
       ],
       "/api/admin/bug_reports/12": {
         ...REPORT,

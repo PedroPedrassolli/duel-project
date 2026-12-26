@@ -12,16 +12,17 @@ module Catalog
 
     attr_reader :version, :stamp, :packs, :banlists, :codes
 
-    def self.current(upcoming: NewEras.open?)
+    def self.current(upcoming: NewEras.open?, dm: DmEra.open?)
       LOCK.synchronize do
         @current ||= {}
-        snapshot = @current[upcoming]
+        shown = [ upcoming, dm ]
+        snapshot = @current[shown]
         next snapshot if snapshot&.checked_recently?
 
         stamp = self.stamp
         next snapshot.checked! if snapshot&.stamp == stamp
 
-        @current[upcoming] = new(stamp, upcoming:)
+        @current[shown] = new(stamp, upcoming:, dm:)
       end
     end
 
@@ -41,8 +42,9 @@ module Catalog
       Rails.logger.warn("O catálogo não aqueceu: #{error.class}: #{error.message}")
     end
 
-    def initialize(stamp, upcoming:)
+    def initialize(stamp, upcoming:, dm:)
       @stamp = stamp
+      @dm = dm
       @shown = { upcoming: [ false, upcoming ] }
       @checked_at = Time.current
       @pack_cards = PackCard.joins(:card, :pack).where(cards: @shown, packs: @shown).pluck(:card_id, :pack_id, :rarity).group_by(&:first)
@@ -96,10 +98,12 @@ module Catalog
 
     def summary(card)
       { id: card[:id], code: card[:engine_code], name: card[:name], name_pt: card[:name_pt],
-        era: (card[:era] if @shown[:upcoming].last), card_type: card[:card_type],
+        era: era(card[:era]), card_type: card[:card_type],
         property: card[:property], attribute: card[:card_attribute], race: card[:race], monster_types: card[:monster_types].presence,
         level: card[:level], scale: card[:scale], atk: card[:attack], def: card[:defense], banlist: @statuses[card[:id]], image: card[:image_code] }.compact
     end
+
+    def era(stored) = (DmEra.shown(stored, @dm) if @shown[:upcoming].last)
 
     def extra(card)
       packs = @pack_cards.fetch(card[:id], []).map { |_card, pack_id, rarity| { id: pack_id, rarity: } }
@@ -112,7 +116,7 @@ module Catalog
 
     def pack_row(pack)
       cover = cover(pack.id)
-      { id: pack.id, name: pack.title, era: (pack.era if @shown[:upcoming].last), position: pack.position, price: pack.price, cards_per_pack: pack.cards_per_pack,
+      { id: pack.id, name: pack.title, era: era(pack.era), position: pack.position, price: pack.price, cards_per_pack: pack.cards_per_pack,
         card_count: pack_rarities(pack.id).size, cover:, cover_image: cover && @by_id[cover][:image],
         card_ids: pack_rarities(pack.id).keys.sort }.compact
     end

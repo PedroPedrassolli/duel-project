@@ -165,7 +165,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     it "a de qualquer época sorteia entre as Super raras de todas as épocas novas" do
       open_eras
       codes = Card::ERAS.each_with_index.map { |era, index| Card.create!(engine_code: 95 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
-      prize = Card.create!(engine_code: 99, name: "Utopia", source_revision: 1, era: "zexal", upcoming: true)
+      prize = Card.create!(engine_code: 100, name: "Utopia", source_revision: 1, era: "zexal", upcoming: true)
       new_card.pack_cards.sole.pack.pack_cards.create!(card: prize, rarity: "super_rare")
 
       assert_empty beat("yugi", codes: codes * 4).pluck(:name) & [ "De ponta a ponta" ]

@@ -17,11 +17,9 @@ class Api::ShopController < Api::BaseController
     progress = Collections::Progress.new(current_user).packs.index_by { |item| item[:id] }
     ultra = ultra_left
     chances = pack_chances
-    fields = %i[id price cards_per_pack]
-    fields << :era if NewEras.open_to?(current_user)
     packs = shelf.map do |pack, state|
       counts = progress.fetch(pack.id)
-      pack.slice(*fields)
+      pack.slice(:id, :price, :cards_per_pack).merge(era(pack))
           .merge(state, name: pack.title, new: state[:available] && !seen.include?(pack.id), card_count: counts[:cards], missing: counts[:cards] - counts[:owned],
                         ultra_left: ultra[pack.id], chances: chances.fetch(pack.id, {}))
     end
@@ -59,7 +57,7 @@ class Api::ShopController < Api::BaseController
 
   def converter_group
     amount = params.expect(:amount).to_i
-    render json: { data: { amount:, cards: Shop::Converter.prizes(current_user, amount, era) } }
+    render json: { data: { amount:, cards: Shop::Converter.prizes(current_user, amount, chosen_era) } }
   end
 
   def conversion
@@ -68,13 +66,15 @@ class Api::ShopController < Api::BaseController
 
     rows = params.permit(:key, :era, cards: %i[id quantity]).fetch(:cards, nil)
     cards = Array(rows).each_with_object(Hash.new(0)) { |row, sum| sum[row[:id].to_i] += row[:quantity].to_i }
-    conversion = Shop::Converter.new(current_user, cards, key:, era:).call
+    conversion = Shop::Converter.new(current_user, cards, key:, era: chosen_era).call
     render json: { data: { card_id: conversion.card_id, amount: conversion.amount, new: conversion.new_card } }, status: :created
   end
 
   private
 
-  def era = Card::ERAS.include?(params[:era]) ? params[:era] : Card::ERAS.first
+  def era(pack) = NewEras.open_to?(current_user) ? { era: DmEra.shown(pack.era, DmEra.open_to?(current_user)) } : {}
+
+  def chosen_era = DmEra.eras(false).include?(params[:era]) ? params[:era] : DmEra::JOINED
 
   def ultra_left
     with_ultra = PackCard.where(rarity: Shop::Pity::ULTRA).distinct.pluck(:pack_id)

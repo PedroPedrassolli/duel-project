@@ -23,6 +23,12 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     refute traits("Sogen").wants?(traits("Reinforcement of the Army"))
   end
 
+  it "na montagem automática, DM e GX contam como a mesma época" do
+    dm, gx, synchro = %w[dm gx 5ds].map { |era| Decks::Traits.new(Card.new(name: "Carta", era:, card_type: "Spell", monster_types: []), []).era }
+
+    assert_equal [ gx, gx + 1 ], [ dm, synchro ]
+  end
+
   it "separa o Extra Deck e os materiais que ele cita" do
     flame = traits("Elemental HERO Flame Wingman")
 

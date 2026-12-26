@@ -1,8 +1,8 @@
 require "test_helper"
 
 describe Characters::Roster do
-  let(:roster) { Characters::Roster.trail("gx") }
-  let(:everyone) { Characters::Roster.all }
+  let(:roster) { everyone.select { |character| character.era == "gx" } }
+  let(:everyone) { Characters::Roster.all(dm: false) }
 
   it "tem os 30 personagens na ordem, de alunos a lendas, com o Yugi por último" do
     _(roster.map(&:id)).must_equal %w[chumley syrus hassleberry blair alexis chazz bastion atticus
@@ -68,6 +68,8 @@ describe Characters::Roster do
   end
 
   describe "os decks" do
+    let(:everyone) { Characters::Roster.all }
+
     def self.pool
       @pool ||= begin
         seeds = Rails.root.join("db/seeds/jogo")
@@ -111,7 +113,7 @@ describe Characters::Roster do
           _(deck.main.fetch(swap["entra"])).must_be :>=, swap["quantidade"]
         end
       end
-      _(roster.select { |character| character.deck.swaps.any? }.map(&:id)).must_equal %w[dark_magician_girl kaiba yugi]
+      _(everyone.select { |character| character.era == "gx" && character.deck.swaps.any? }.map(&:id)).must_equal %w[dark_magician_girl kaiba yugi]
     end
 
     it "guardam o nome, o nível e a fonte de cada deck; os das eras novas são montados à mão" do

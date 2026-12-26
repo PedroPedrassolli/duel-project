@@ -17,6 +17,7 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um; escondidos até a chave do admin abrir (escrito à mão; ADRs 0026 e 0027) | — |
+| `personagens_dm.yml` | os personagens da era DM, escondidos até a chave dela abrir; os decks deles só entram na conta da banlist quando a era está aberta para todos (escrito à mão; ADR 0030) | — |
 | `traducoes.yml` | nossa tradução para o português dos 1.880 textos sem tradução oficial que possa aparecer (1.010 do jogo e 870 das novas eras), com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
 | `nomes_em_portugues.yml` | o nome em português das 908 cartas que os outros arquivos trazem só em inglês: 846 oficiais (yaml-yugi) e 62 nossos (ADR 0014) | — |
 | `frases_dos_efeitos.yml` | as 3.115 frases de efeito em português, com um resumo do inglês como chave (escrito à mão; ADR 0014) | — |

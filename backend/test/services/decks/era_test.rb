@@ -1,20 +1,23 @@
 require "test_helper"
 
 class Decks::EraTest < ActiveSupport::TestCase
-  before do
-    { 1 => "gx", 2 => "5ds", 3 => "zexal" }.each do |engine_code, era|
-      Card.create!(engine_code:, name: "Carta #{era}", source_revision: 1, era:)
-    end
-  end
+  def open_dm = %w[new_eras dm_era].each { |key| GameSetting.create!(key:, value: { access: "everyone" }) }
 
   it "o deck é da época da carta mais nova dele" do
-    _(Decks::Era.of_codes([ 1, 1 ])).must_equal "gx"
-    _(Decks::Era.of_codes([ 1, 3, 2 ])).must_equal "zexal"
+    _(Decks::Era.of(%w[gx gx], nil)).must_equal "gx"
+    _(Decks::Era.of(%w[gx zexal dm 5ds], nil)).must_equal "zexal"
   end
 
-  it "sem nenhuma carta conhecida, conta como o deck mais antigo" do
-    _(Decks::Era.of_codes([ 999 ])).must_equal "gx"
-    _(Decks::Era.of_codes([])).must_equal "gx"
+  it "só com cartas do DM, é do DM para quem vê a era, e do GX para os outros" do
+    _(Decks::Era.of(%w[dm dm], nil)).must_equal "gx"
+    open_dm
+    Current.reset
+    _(Decks::Era.of(%w[dm dm], nil)).must_equal "dm"
+    _(Decks::Era.of(%w[dm gx], nil)).must_equal "gx"
+  end
+
+  it "sem nenhuma carta conhecida, conta como um deck do GX" do
+    _(Decks::Era.of([], nil)).must_equal "gx"
   end
 
   it "conta quantas épocas o deck está atrás do rival, e nunca menos que zero" do
@@ -22,5 +25,6 @@ class Decks::EraTest < ActiveSupport::TestCase
     _(Decks::Era.behind("5ds", "zexal")).must_equal 1
     _(Decks::Era.behind("arcv", "arcv")).must_equal 0
     _(Decks::Era.behind("arcv", "gx")).must_equal 0
+    _(Decks::Era.behind("dm", "arcv")).must_equal 4
   end
 end

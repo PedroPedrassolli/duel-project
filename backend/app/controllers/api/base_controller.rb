@@ -75,7 +75,12 @@ class Api::BaseController < ApplicationController
     render json: { data:, meta: { version: snapshot.version } } if catalog_stale?
   end
 
-  def snapshot = @snapshot ||= Catalog::Snapshot.current(upcoming: NewEras.open? || admin_preview?)
+  def snapshot
+    @snapshot ||= begin
+      viewer = (current_user if admin_preview?)
+      Catalog::Snapshot.current(upcoming: NewEras.open_to?(viewer), dm: DmEra.open_to?(viewer))
+    end
+  end
 
-  def admin_preview? = NewEras.for_admins? && NewEras.open_to?(current_user)
+  def admin_preview? = (NewEras.for_admins? || DmEra.for_admins?) && current_user.present? && current_user.admin?
 end

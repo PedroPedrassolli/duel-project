@@ -5,10 +5,10 @@ module Decks
     def json(deck, user)
       return {} unless NewEras.open_to?(user) && deck.deck_cards.any?
 
-      { era: newest(deck.deck_cards.map { |row| row.card.era }) }
+      { era: of(deck.deck_cards.map { |row| row.card.era }, user) }
     end
 
-    def of_codes(codes) = newest(Card.eras(codes).values) || Card::ERAS.first
+    def of(eras, user) = DmEra.shown(newest(eras) || DmEra::JOINED, DmEra.open_to?(user))
 
     def newest(eras) = eras.max_by { |era| Card::ERAS.index(era) }
 

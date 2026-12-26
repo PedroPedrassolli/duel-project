@@ -2,6 +2,8 @@ module Bots
   class RandomPlayer
     IDLE = { summonable: "summon", spsummonable: "spsummon", repositionable: "reposition", msetable: "mset",
              ssetable: "sset", activatable: "activate" }.freeze
+    FEW_CARDS = 14
+    MOST_IN_A_SUM = 12
 
     attr_reader :seen
 
@@ -85,20 +87,34 @@ module Bots
     end
 
     def select_sum(prompt)
-      must = prompt[:must].map { |card| card[:sum] }
-      sums = prompt[:cards].map { |card| card[:sum] }
-      options = (1..[ sums.size, 12 ].min).flat_map { |size| sums.each_index.to_a.combination(size).to_a }
-      valid = options.select { |indexes| sum_valid?(prompt, must + sums.values_at(*indexes), indexes.size) }
-      raise "nenhuma soma possível: #{prompt.inspect}" if valid.empty?
+      cards = prompt[:cards].each_index.to_a
+      few = cards.size <= FEW_CARDS
+      valid = valid_sums(prompt, few ? cards : enough_of_each(prompt, cards))
+      indexes = few ? valid.to_a.sample(random: @random) : valid.first
+      raise "nenhuma soma possível: #{prompt.inspect}" unless indexes
 
-      { indexes: valid.sample(random: @random) }
+      { indexes: }
+    end
+
+    def valid_sums(prompt, cards)
+      must = prompt[:must].map { |card| card[:sum] }
+      sizes = 1..[ cards.size, MOST_IN_A_SUM ].min
+      sizes.lazy.flat_map { |size| cards.combination(size).lazy }.select do |indexes|
+        sum_valid?(prompt, must + prompt[:cards].values_at(*indexes).map { |card| card[:sum] }, indexes.size)
+      end
+    end
+
+    def enough_of_each(prompt, cards)
+      cards.shuffle(random: @random).group_by { |index| prompt[:cards][index][:sum] }.flat_map do |value, same|
+        same.first((prompt[:acc] / smallest(value).clamp(1..)) + 1)
+      end
     end
 
     def sum_valid?(prompt, values, count)
       acc = prompt[:acc]
       return count.between?(prompt[:min], prompt[:max]) && exact_sum?(values, acc) if prompt[:select_max]
 
-      low = values.map { |value| pair(value).then { |normal, other| other.positive? && other < normal ? other : normal } }
+      low = values.map { |value| smallest(value) }
       high = values.sum { |value| pair(value).max }
       high >= acc && low.sum - low.min < acc
     end
@@ -113,6 +129,11 @@ module Bots
     end
 
     def pair(value) = [ value & 0xFFFF, value >> 16 ]
+
+    def smallest(value)
+      normal, other = pair(value)
+      other.positive? && other < normal ? other : normal
+    end
 
     def select_unselect_card(prompt)
       selectable = prompt[:selectable]

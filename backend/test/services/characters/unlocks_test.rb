@@ -9,7 +9,7 @@ class Characters::UnlocksTest < ActiveSupport::TestCase
     user
   end
 
-  def unlocked?(user, id) = Characters::Progress.new(user).unlocked?(Characters::Roster.find(id))
+  def unlocked?(user, id) = Characters::Progress.new(user).unlocked?(Characters::Roster.seen_by(user, id))
 
   it "guarda o que a ordem nova trancaria e não abre os personagens novos" do
     syrus = player("Syrus", %w[chumley syrus])
@@ -39,6 +39,23 @@ class Characters::UnlocksTest < ActiveSupport::TestCase
     assert_equal 0, Characters::Unlocks.keep(%w[chumley syrus blair])
     assert unlocked?(veterano, "blair")
     assert_not unlocked?(veterano, "atticus")
+  end
+
+  it "abrir a era DM guarda a lenda de quem já tinha vencido o Jaden, e fechar não tira nada de ninguém" do
+    admin = User.create!(email: "crowler@example.com", password: "duelista123", nickname: "Crowler", age_group: "18+", role: "admin")
+    jaden, novato = player("Jaden", %w[aster jaden]), player("Novato", %w[aster])
+    veterano = player("Veterano", %w[jaden dark_magician_girl])
+    legends = %w[dark_magician_girl joey]
+    seen = lambda do |access|
+      version = GameSetting.find_by(key: "dm_era")&.version || 0
+      GameSettings.update!("dm_era", { "access" => access }, admin:, reason: "Teste", version:)
+      [ jaden, novato, veterano ].map { |user| legends.select { |id| unlocked?(user, id) } }
+    end
+    GameSettings.update!("new_eras", { "access" => "everyone" }, admin:, reason: "Teste", version: 0)
+
+    today = [ %w[dark_magician_girl], [], legends ]
+    assert_equal [ today, today, today ], %w[admins everyone off].map(&seen)
+    assert_equal [ [ jaden.id, "dark_magician_girl" ] ], CharacterUnlock.pluck(:user_id, :character)
   end
 
   it "pode rodar de novo sem repetir" do

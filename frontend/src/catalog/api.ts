@@ -4,7 +4,7 @@ import { request } from "../api.ts";
 import { readStored, writeStored } from "./stored.ts";
 import { noteCatalogVersion } from "../report/journal.ts";
 import { queryKeys } from "../queryKeys.ts";
-import { ERAS, hasEras } from "../eras/eras.ts";
+import { firstEra, hasEras } from "../eras/eras.ts";
 
 export type CardSummary = {
   id: number;
@@ -64,7 +64,7 @@ function buildCatalog(cards: CardSummary[], packs: Pack[]) {
   for (const card of cards) if (card.code !== undefined) byCode.set(card.code, card);
   const packNames = new Map(packs.map((pack) => [pack.id, pack.name]));
   const eras = hasEras(cards);
-  return { cards, packs, byId, byCode, packNames, eras, firstEra: eras ? ERAS[0].id : undefined };
+  return { cards, packs, byId, byCode, packNames, eras, firstEra: firstEra(cards) };
 }
 
 export const catalogQuery = queryOptions({

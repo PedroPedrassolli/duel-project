@@ -90,7 +90,7 @@ test("a aba da época deixa só os pacotes dela, e quem não vê as épocas não
     ids(shownPacks(eras, { ...ALL, era: "5ds", status: "liberados" }, 0, NONE)),
     [2],
   );
-  assert.deepEqual(ids(shownPacks(eras, { ...ALL, era: "arcv" }, 0, NONE)), []);
+  assert.deepEqual(ids(shownPacks(eras, { ...ALL, era: "dm" }, 0, NONE)), [1, 2, 3]);
   assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, era: "arcv" }, 0, NONE)), [1, 2, 3]);
 });
 

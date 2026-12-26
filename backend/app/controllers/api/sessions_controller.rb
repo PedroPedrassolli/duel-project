@@ -24,7 +24,9 @@ class Api::SessionsController < Api::BaseController
 
   private
 
-  def eras = { new_eras: NewEras.open_to?(current_user), dm_era: DmEra.open_to?(current_user) }.select { |_era, open| open }
+  def eras
+    { new_eras: NewEras.open_to?(current_user), dm_era: DmEra.open_to?(current_user), dm_rooms: DmEra.open? }.select { |_era, open| open }
+  end
 
   def current_duel
     match = current_user && Match.current_for(current_user)

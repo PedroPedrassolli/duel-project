@@ -10,6 +10,7 @@ import { MaintenanceNotice } from "../Maintenance.tsx";
 import { useMaintenance } from "../useMaintenance.ts";
 import { LeaveRoomDialog } from "../rooms/LeaveRoomDialog.tsx";
 import { EraTabs } from "../eras/EraTabs.tsx";
+import { useEras } from "../eras/useEras.ts";
 import {
   beatenByEra,
   byGroup,
@@ -27,6 +28,7 @@ import { StarterDeck } from "./StarterDeck.tsx";
 
 export function CharactersPage() {
   const session = useSession();
+  const eras = useEras();
   const user = session.data?.user;
   const characters = useCharacters(Boolean(user));
   const decks = useDecks(Boolean(user));
@@ -103,7 +105,7 @@ export function CharactersPage() {
               onDuel={() => next && setParam("duelar", next.id)}
             />
           )}
-          {era !== undefined && era !== "gx" && eraBonus > 0 && (
+          {era !== undefined && era !== eras[0].id && eraBonus > 0 && (
             <p className="era-tip">
               <strong>Deck velho, prêmio maior.</strong> Cada época que o seu deck fica atrás do
               rival soma {eraBonus}% ao prêmio da vitória.

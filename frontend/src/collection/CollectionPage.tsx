@@ -18,7 +18,7 @@ import { CardTile } from "../catalog/CardTile.tsx";
 import { OwnedCopies } from "../catalog/OwnedCopies.tsx";
 import { useCollection, useMarkSeen } from "./api.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
-import { eraName } from "../eras/eras.ts";
+import { useEraName } from "../eras/useEras.ts";
 import { CollectionHead } from "./CollectionHead.tsx";
 import { CollectionLoading } from "./CollectionLoading.tsx";
 import { OpenPack } from "./OpenPack.tsx";
@@ -34,6 +34,7 @@ export function CollectionPage() {
 }
 
 function Collection() {
+  const eraName = useEraName();
   const session = useSession();
   const user = session.data?.user;
   const catalog = useCatalog();

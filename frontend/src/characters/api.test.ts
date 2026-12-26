@@ -93,11 +93,14 @@ test("com as eras, a trilha aberta é a pedida ou a do próximo desafio; sem ela
     of("leo", "5ds", "locked"),
   ];
 
-  assert.equal(trailOf(all, "arcv"), "arcv");
+  assert.equal(trailOf([...all, of("yuya", "arcv", "unlocked")], "arcv"), "arcv");
+  assert.equal(trailOf(all, "dm"), "5ds");
   assert.equal(trailOf(all, "nao-existe"), "5ds");
   assert.equal(trailOf([of("yugi", "gx", "beaten")], null), "gx");
   assert.equal(trailOf([character("chumley", "alunos", 1)], "arcv"), undefined);
+  assert.equal(trailOf([of("tea", "dm", "beaten"), of("yugi", "gx", "beaten")], null), "dm");
   assert.deepEqual(beatenByEra(all), {
+    dm: "0 de 0",
     gx: "1 de 1",
     "5ds": "0 de 2",
     zexal: "0 de 0",

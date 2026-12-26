@@ -39,6 +39,7 @@ test("com as épocas fechadas, o seletor mostra todos os decks sem abas", () => 
 
 test("as abas contam os decks de cada época, e o deck sem época conta em DM e GX", () => {
   assert.deepEqual(decksByEra(DECKS), {
+    dm: "0 decks",
     gx: "3 decks",
     "5ds": "0 decks",
     zexal: "0 decks",

@@ -22,6 +22,7 @@ export type Session = {
   maintenance?: Partial<Record<Switch, string>>;
   new_eras?: boolean;
   dm_era?: boolean;
+  dm_rooms?: boolean;
 };
 
 export type Switch = "shop" | "characters" | "rooms" | "sign_up";

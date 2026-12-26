@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import {
   EMPTY_FILTERS,
   filtersChanged,
@@ -10,11 +10,10 @@ import { type CardSummary, type Pack, usePackRarities } from "../catalog/api.ts"
 import { useCollection, useMarkSeen } from "../collection/api.ts";
 import { CatalogFilters } from "../catalog/Filters.tsx";
 import { count } from "../format.ts";
+import { usePage } from "../usePage.ts";
 import { CardTile } from "../catalog/CardTile.tsx";
 import { copies, type DeckRow, type Section } from "./deck.ts";
 import { allowDrop, dragCard, droppedRow } from "./drag.ts";
-
-const PAGE = 60;
 
 type Props = {
   cards: CardSummary[];
@@ -34,7 +33,7 @@ export function Chest(props: Props) {
   const [onlyOwned, setOnlyOwned] = useState(true);
   const [onlyNew, setOnlyNew] = useState(false);
   const [recentFirst, setRecentFirst] = useState(false);
-  const [shown, setShown] = useState(PAGE);
+  const page = usePage();
   const rarities = usePackRarities(pack).data ?? null;
   const collection = useCollection(true).data?.data;
   const markSeen = useMarkSeen();
@@ -74,8 +73,6 @@ export function Chest(props: Props) {
     obtained,
   ]);
 
-  const reset = () => setShown(PAGE);
-
   return (
     <section
       aria-labelledby="chest-title"
@@ -95,12 +92,12 @@ export function Chest(props: Props) {
         filters={filters}
         onChange={(change) => {
           setFilters((old) => ({ ...old, ...change }));
-          reset();
+          page.reset();
         }}
         pack={pack}
         onPack={(value) => {
           setPack(value);
-          reset();
+          page.reset();
         }}
         packs={props.packs}
         results={results.length}
@@ -110,7 +107,7 @@ export function Chest(props: Props) {
           setOnlyOwned(true);
           setOnlyNew(false);
           setRecentFirst(false);
-          reset();
+          page.reset();
         }}
         canReset={filtersChanged(filters, pack) || !onlyOwned || onlyNew || recentFirst}
       >
@@ -120,7 +117,7 @@ export function Chest(props: Props) {
             checked={onlyOwned}
             onChange={(event) => {
               setOnlyOwned(event.target.checked);
-              reset();
+              page.reset();
             }}
           />
           Só as que tenho
@@ -131,7 +128,7 @@ export function Chest(props: Props) {
             checked={recentFirst}
             onChange={(event) => {
               setRecentFirst(event.target.checked);
-              reset();
+              page.reset();
             }}
           />
           Mais recentes primeiro
@@ -149,7 +146,7 @@ export function Chest(props: Props) {
             onClick={() => {
               setNewShown(new Set(fresh));
               setOnlyNew(!onlyNew);
-              reset();
+              page.reset();
             }}
           >
             {onlyNew ? "Ver todas" : "Ver só as novas"}
@@ -170,7 +167,7 @@ export function Chest(props: Props) {
 
       <p role="status">{count(results.length, "carta", "cartas")}</p>
       <ul className="card-grid chest-grid">
-        {results.slice(0, shown).map((card) => {
+        {results.slice(0, page.limit).map((card) => {
           const have = owned.get(card.id) ?? 0;
           const inDeck = copies(rows, card.id);
           return (
@@ -207,11 +204,8 @@ export function Chest(props: Props) {
           );
         })}
       </ul>
-      {results.length > shown && (
-        <button
-          type="button"
-          onClick={() => startTransition(() => setShown((value) => value + PAGE))}
-        >
+      {results.length > page.limit && (
+        <button type="button" onClick={page.more}>
           Mostrar mais
         </button>
       )}

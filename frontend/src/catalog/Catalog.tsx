@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { EMPTY_FILTERS, FIRST_TILES, filtersChanged, visibleCards, type Filters } from "./cards.ts";
 import { CardPanel, WIDE } from "./CardPanel.tsx";
 import { useMediaQuery } from "./useMediaQuery.ts";
@@ -12,16 +12,15 @@ import { BusyButton } from "../BusyButton.tsx";
 import { useSession } from "../account/api.ts";
 import { useCollection } from "../collection/api.ts";
 import { count } from "../format.ts";
+import { usePage } from "../usePage.ts";
 import { OwnedCopies } from "./OwnedCopies.tsx";
-
-const PAGE = 60;
 
 export function Catalog() {
   const catalog = useCatalog();
   const [filters, setFilters] = useState<Filters>(() => filtersFromQuery(currentQuery()));
   const [pack, setPack] = useState(() => currentQuery().get("pacote") ?? "");
   const [language, setLanguage] = useCardLanguage();
-  const [shown, setShown] = useState(PAGE);
+  const page = usePage();
   const [selected, setSelected] = useState(() => Number(currentQuery().get("carta")) || 0);
   const rarities = usePackRarities(pack).data ?? null;
   const wide = useMediaQuery(WIDE);
@@ -44,7 +43,7 @@ export function Catalog() {
 
   function update(change: Partial<Filters>) {
     setFilters((old) => ({ ...old, ...change }));
-    setShown(PAGE);
+    page.reset();
   }
 
   function select(id: number) {
@@ -78,14 +77,14 @@ export function Catalog() {
         pack={pack}
         onPack={(value) => {
           setPack(value);
-          setShown(PAGE);
+          page.reset();
         }}
         packs={catalog.data?.packs ?? []}
         results={catalog.data ? results.length : undefined}
         onReset={() => {
           setFilters(EMPTY_FILTERS);
           setPack("");
-          setShown(PAGE);
+          page.reset();
         }}
         canReset={filtersChanged(filters, pack)}
       />
@@ -115,7 +114,7 @@ export function Catalog() {
             </p>
           )}
           <ul className="card-grid">
-            {results.slice(0, shown).map((card, index) => (
+            {results.slice(0, page.limit).map((card, index) => (
               <li key={card.id}>
                 <CardTile
                   card={card}
@@ -131,11 +130,8 @@ export function Catalog() {
               </li>
             ))}
           </ul>
-          {results.length > shown && (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setShown((value) => value + PAGE))}
-            >
+          {results.length > page.limit && (
+            <button type="button" onClick={page.more}>
               Mostrar mais
             </button>
           )}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -412,6 +412,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_020000) do
     t.index ["key_hash"], name: "index_solid_cache_entries_on_key_hash", unique: true
   end
 
+  create_table "starter_deck_receipts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "era", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "era"], name: "index_starter_deck_receipts_on_user_id_and_era", unique: true
+    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying]::text[])", name: "starter_deck_receipts_era_check"
+  end
+
   create_table "user_challenges", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.integer "number", null: false
@@ -525,6 +533,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_020000) do
   add_foreign_key "room_players", "users"
   add_foreign_key "rooms", "users", column: "owner_id"
   add_foreign_key "sessions", "users"
+  add_foreign_key "starter_deck_receipts", "users"
   add_foreign_key "user_challenges", "matches", on_delete: :nullify
   add_foreign_key "user_challenges", "users"
 end

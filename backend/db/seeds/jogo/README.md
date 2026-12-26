@@ -11,6 +11,7 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `pacotes.yml` | 48 pacotes na ordem da loja: preço em DP, cartas por pacote, tamanho e cada carta com a raridade | 2 |
 | `disponibilidade.yml` | como cada pacote fica disponível (escrito à mão) | 2 |
 | `deck_inicial.yml` | deck principal, side e as 3 cartas marcadas como Destiny | 4 |
+| `decks_iniciais.yml` | o deck inicial de cada época (DM, GX, 5D's, ZEXAL e Arc-V): as cartas, a capa, as 3 Destiny, o que ele ensina e os três passos da tela de receber; escondido até a era DM abrir (escrito à mão; ADR 0009, item 10) | — |
 | `conversor.yml` | grupos de 10 a 99 cartas | 5 |
 | `desafios.yml` | os 104 desafios, com o texto original em inglês | 6 |
 | `banlist.yml` | banlist padrão: a oficial do OCG de 1º de janeiro de 2017 e as 14 cartas que jogam com o texto antigo (na importação, cada carta passa a permitir as cópias que o personagem que mais a usa tem no `personagens.yml` ou no `novos_personagens.yml`; escrito à mão, ADR 0029) | 8 |

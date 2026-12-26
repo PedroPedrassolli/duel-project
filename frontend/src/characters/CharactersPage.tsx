@@ -23,6 +23,7 @@ import { preloadDuelPage } from "../duel/preload.ts";
 import { CharacterItem } from "./CharacterItem.tsx";
 import { DeckDialog } from "./DeckDialog.tsx";
 import { RecipeDialog } from "./RecipeDialog.tsx";
+import { StarterDeck } from "./StarterDeck.tsx";
 
 export function CharactersPage() {
   const session = useSession();
@@ -57,6 +58,7 @@ export function CharactersPage() {
   const eraBonus = all[0]?.era_bonus ?? 0;
   const trail = era === undefined ? all : all.filter((character) => character.era === era);
   const next = nextCharacter(trail);
+  const starter = data?.starters?.find((each) => each.era === era);
   const groups = byGroup(trail);
   const shown = pickGroup(groups, [params.get("grupo"), chosen?.group.id, next?.group.id]);
   const asking = Boolean(session.data?.room && !session.data.duel && !replace);
@@ -91,6 +93,14 @@ export function CharactersPage() {
               value={era}
               notes={beatenByEra(all)}
               onChange={(value) => setParams({ epoca: value }, { replace: true })}
+            />
+          )}
+          {starter && (
+            <StarterDeck
+              key={starter.era}
+              starter={starter}
+              rival={next}
+              onDuel={() => next && setParam("duelar", next.id)}
             />
           )}
           {era !== undefined && era !== "gx" && eraBonus > 0 && (

@@ -286,14 +286,11 @@ export function DuelPage() {
           onSurrender={() => giveUp.mutate()}
           onTimeUp={() => match.refetch()}
           offline={Boolean(match.error)}
+          error={say.error?.message}
           chain={chainButton(false)}
         >
           {!state.character && (
-            <EmotePicker
-              pending={say.isPending}
-              error={say.error?.message}
-              onSend={(emote) => say.mutate(emote)}
-            />
+            <EmotePicker pending={say.isPending} onSend={(emote) => say.mutate(emote)} />
           )}
         </DuelBar>
       )}

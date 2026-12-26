@@ -1,0 +1,121 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { apiError, mockSession } from "./support.ts";
+import { FINISHED_MATCH, MATCH, mockApi } from "./layoutMocks.ts";
+
+async function openDuel(page: Page, match: object, [width, height]: [number, number]) {
+  await page.setViewportSize({ width, height });
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { "/api/matches/5": match });
+  await page.goto("/duelo/5");
+}
+
+const rowsOf = (items: Locator) =>
+  items.evaluateAll((elements) => {
+    const rows = new Map<number, DOMRect[]>();
+    for (const box of elements.map((element) => element.getBoundingClientRect())) {
+      const top = Math.round(box.top);
+      rows.set(top, [...(rows.get(top) ?? []), box]);
+    }
+    return [...rows.values()].map((row) => ({
+      count: row.length,
+      left: Math.round(Math.min(...row.map((box) => box.left))),
+      right: Math.round(Math.max(...row.map((box) => box.right))),
+      heights: new Set(row.map((box) => Math.round(box.height))).size,
+    }));
+  });
+
+async function expectAlignedRows(items: Locator, counts: number[]) {
+  const rows = await rowsOf(items);
+  expect(rows.map((row) => row.count)).toEqual(counts);
+  expect(new Set(rows.map((row) => row.left)).size).toBe(1);
+  expect(new Set(rows.map((row) => row.right)).size).toBe(1);
+  expect(rows.map((row) => row.heights)).toEqual(counts.map(() => 1));
+}
+
+const WITHOUT_ROOM = { ...FINISHED_MATCH, character: undefined, room_code: null };
+const NOTHING_UNLOCKED = {
+  ...FINISHED_MATCH,
+  rewards: { ...FINISHED_MATCH.rewards, unlocked: undefined },
+};
+
+for (const [name, match, counts] of [
+  ["contra personagem", NOTHING_UNLOCKED, [2, 2]],
+  ["liberando outro personagem", FINISHED_MATCH, [1, 2, 2]],
+  ["com a sala fechada", WITHOUT_ROOM, [1, 2]],
+] as const) {
+  test(`no fim do duelo ${name}, os botões enchem as linhas sem sobrar um sozinho`, async ({
+    page,
+  }) => {
+    await openDuel(page, match, [1280, 800]);
+    const actions = page.locator(".duel-actions .cta");
+    await expect(actions).toHaveCount(counts.reduce((total, count) => total + count, 0));
+    await expectAlignedRows(actions, [...counts]);
+  });
+}
+
+const LAST_PLAY = {
+  ...MATCH,
+  view: { ...MATCH.view, events: [{ id: 1, type: "summon", controller: 1, code: 46986414 }] },
+};
+
+test("nome comprido do rival quebra a linha em vez de cortar o botão da coluna do lado", async ({
+  page,
+}) => {
+  await openDuel(page, LAST_PLAY, [1280, 800]);
+  for (const panel of [page.locator(".duel-side"), page.locator(".last-play")]) {
+    await expect(panel).toContainText("WWWWWWWWWWWWWWWWWWWW");
+    expect(await panel.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+  }
+});
+
+test("o último lance do rival mostra só a carta jogada, sem o verso pequeno de quando não há carta", async ({
+  page,
+}) => {
+  await openDuel(page, LAST_PLAY, [1280, 800]);
+  const back = await page
+    .locator(".last-play")
+    .evaluate((panel) => getComputedStyle(panel, "::before").content);
+  expect(back).toBe("none");
+});
+
+async function refuseEmote(page: Page) {
+  await page.route("**/api/matches/5/emotes", (route) =>
+    route.fulfill(apiError(429, "Muitas tentativas. Espere um pouco e tente de novo.")),
+  );
+  await page.locator(".emote-list button:visible").first().click();
+}
+
+for (const size of [
+  [1280, 800],
+  [844, 390],
+] as [number, number][]) {
+  test(`frase recusada avisa embaixo dos botões da mesa, sem entortar nenhum, em ${size.join("x")}`, async ({
+    page,
+  }) => {
+    await openDuel(page, MATCH, size);
+    const bar = page.locator(".duel-bar");
+    await bar.getByRole("button", { name: "Frases" }).click();
+    await refuseEmote(page);
+    const alert = bar.getByRole("alert");
+    await expect(alert).toHaveText("Muitas tentativas. Espere um pouco e tente de novo.");
+    await expect(bar.getByRole("status")).toBeInViewport();
+    const buttons = bar.locator("button:visible");
+    await expectAlignedRows(buttons, [1, 2]);
+    const bottoms = await buttons.evaluateAll((all) =>
+      all.map((button) => button.getBoundingClientRect().bottom),
+    );
+    expect(Math.max(...bottoms)).toBeLessThanOrEqual((await alert.boundingBox())?.y ?? 0);
+  });
+}
+
+test("no celular, o aviso de frase recusada sai de cima dos pontos de vida sozinho", async ({
+  page,
+}) => {
+  await openDuel(page, MATCH, [390, 844]);
+  await page.locator(".turn-bar").getByRole("button", { name: "Mais" }).click();
+  await refuseEmote(page);
+  const alert = page.locator(".turn-bar-error");
+  await expect(alert).toBeVisible();
+  await alert.evaluate((node) => node.getAnimations().forEach((animation) => animation.finish()));
+  await expect(alert).toBeHidden();
+});

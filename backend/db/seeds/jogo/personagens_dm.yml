@@ -1,4 +1,476 @@
 # Os personagens da era DM, na ordem da trilha, com o deck de cada um (escrito à mão).
-# Escondidos até a chave da era DM abrir no admin (DmEra). O formato é o do novos_personagens.yml.
-grupos: []
-personagens: []
+# Escondidos até a chave da era DM abrir no admin (DmEra). O formato é o do personagens.yml.
+# deck: o que o personagem usa num jogo da série; fonte é a revisão da página dele na Yugipedia.
+# trocas: carta que a nossa banlist não deixa, ou que não servia para a Fusão do deck, e a que entrou.
+# Sem premio escrito, vale a conta da posição na trilha.
+grupos:
+  - { id: amigos, nome: "Amigos do Yugi", curto: "Amigos", computador: 1, era: dm }
+  - { id: reino, nome: "Reino dos Duelistas", curto: "Reino", computador: 1, era: dm }
+  - { id: castelo, nome: "Castelo do Pegasus", curto: "Castelo", computador: 2, era: dm }
+personagens:
+  - id: tea
+    nome: "Téa"
+    grupo: amigos
+    descricao: "Fadas e cartas que curam. O duelo mais tranquilo da época."
+    carta_simbolo: "Dancing Fairy"
+    deck:
+      nome: "Palco Mágico!"
+      nivel: 1
+      fonte: 5884092
+      principal:
+        - { nome: "Dark Magician", quantidade: 1 }
+        - { nome: "Mokey Mokey", quantidade: 3 }
+        - { nome: "Oscillo Hero", quantidade: 2 }
+        - { nome: "Petit Moth", quantidade: 2 }
+        - { nome: "Red Archery Girl", quantidade: 2 }
+        - { nome: "Skull Servant", quantidade: 2 }
+        - { nome: "Dancing Fairy", quantidade: 1 }
+        - { nome: "Dark Magician Girl", quantidade: 2 }
+        - { nome: "Des Koala", quantidade: 1 }
+        - { nome: "Magician of Faith", quantidade: 2 }
+        - { nome: "Penguin Knight", quantidade: 1 }
+        - { nome: "Skelengel", quantidade: 3 }
+        - { nome: "Breath of Light", quantidade: 2 }
+        - { nome: "Magic Formula", quantidade: 1 }
+        - { nome: "De-Spell", quantidade: 2 }
+        - { nome: "Elf's Light", quantidade: 2 }
+        - { nome: "Offerings to the Doomed", quantidade: 1 }
+        - { nome: "Rain of Mercy", quantidade: 2 }
+        - { nome: "Silver Bow and Arrow", quantidade: 1 }
+        - { nome: "Gift of The Mystical Elf", quantidade: 2 }
+        - { nome: "Pikeru's Circle of Enchantment", quantidade: 2 }
+        - { nome: "Solemn Wishes", quantidade: 2 }
+        - { nome: "Waboku", quantidade: 1 }
+  - id: mokuba
+    nome: "Mokuba"
+    grupo: amigos
+    descricao: "Animais da floresta e um coala que castiga a sua mão cheia."
+    carta_simbolo: "Des Koala"
+    deck:
+      nome: "É o Mokuba!"
+      nivel: 1
+      fonte: 6015203
+      trocas:
+        - { sai: "Graceful Charity", entra: "Fissure", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Dark Rabbit", quantidade: 2 }
+        - { nome: "Griffore", quantidade: 3 }
+        - { nome: "Krokodilus", quantidade: 2 }
+        - { nome: "Rude Kaiser", quantidade: 1 }
+        - { nome: "Ryu-Ran", quantidade: 1 }
+        - { nome: "Toon Alligator", quantidade: 2 }
+        - { nome: "Torike", quantidade: 3 }
+        - { nome: "Copycat", quantidade: 1 }
+        - { nome: "Des Koala", quantidade: 3 }
+        - { nome: "Penguin Soldier", quantidade: 2 }
+        - { nome: "Big Koala", quantidade: 1 }
+        - { nome: "Back to Square One", quantidade: 2 }
+        - { nome: "Forest", quantidade: 2 }
+        - { nome: "Red Medicine", quantidade: 2 }
+        - { nome: "Scapegoat", quantidade: 1 }
+        - { nome: "Stray Lambs", quantidade: 1 }
+        - { nome: "The Big March of Animals", quantidade: 2 }
+        - { nome: "Tribute Doll", quantidade: 1 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Adhesion Trap Hole", quantidade: 1 }
+        - { nome: "Fiend Comedian", quantidade: 2 }
+        - { nome: "House of Adhesive Tape", quantidade: 1 }
+        - { nome: "Taunt", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Token Feastevil", quantidade: 1 }
+  - id: serenity
+    nome: "Serenity"
+    grupo: amigos
+    descricao: "Fadas gentis que se fundem na Santa Joana."
+    carta_simbolo: "St. Joan"
+    deck:
+      nome: "Irmã Fofa"
+      nivel: 1
+      fonte: 6013694
+      trocas:
+        - { sai: "The Unhappy Maiden", entra: "The Forgiving Maiden", quantidade: 2 }
+        - { sai: "Graceful Charity", entra: "Dian Keto the Cure Master", quantidade: 1 }
+      principal:
+        - { nome: "Gyakutenno Megami", quantidade: 2 }
+        - { nome: "Red Archery Girl", quantidade: 3 }
+        - { nome: "Amazoness Archer", quantidade: 3 }
+        - { nome: "Goddess of Whim", quantidade: 2 }
+        - { nome: "Goddess with the Third Eye", quantidade: 1 }
+        - { nome: "Darklord Marie", quantidade: 2 }
+        - { nome: "Princess of Tsurugi", quantidade: 2 }
+        - { nome: "The Unhappy Girl", quantidade: 1 }
+        - { nome: "The Unhappy Maiden", quantidade: 1 }
+        - { nome: "Witch's Apprentice", quantidade: 3 }
+        - { nome: "The Forgiving Maiden", quantidade: 2 }
+        - { nome: "Chorus of Sanctuary", quantidade: 2 }
+        - { nome: "Graceful Dice", quantidade: 1 }
+        - { nome: "Horn of Light", quantidade: 1 }
+        - { nome: "Polymerization", quantidade: 1 }
+        - { nome: "Rain of Mercy", quantidade: 2 }
+        - { nome: "Scroll of Bewitchment", quantidade: 1 }
+        - { nome: "Dian Keto the Cure Master", quantidade: 1 }
+        - { nome: "Bad Reaction to Simochi", quantidade: 1 }
+        - { nome: "Deal of Phantom", quantidade: 2 }
+        - { nome: "Enchanted Javelin", quantidade: 1 }
+        - { nome: "Horn of Heaven", quantidade: 1 }
+        - { nome: "Numinous Healer", quantidade: 2 }
+        - { nome: "Waboku", quantidade: 1 }
+        - { nome: "World Suppression", quantidade: 1 }
+      extra:
+        - { nome: "St. Joan", quantidade: 1 }
+  - id: rebecca
+    nome: "Rebecca"
+    grupo: amigos
+    descricao: "Cada cura dela vira dano em você."
+    carta_simbolo: "Fire Princess"
+    deck:
+      nome: "Big Bang USA"
+      nivel: 3
+      fonte: 5992782
+      trocas:
+        - { sai: "Sinister Serpent", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Graceful Charity", entra: "Dark Hole", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+        - { sai: "Ultimate Offering", entra: "Waboku", quantidade: 1 }
+      principal:
+        - { nome: "Cannon Soldier", quantidade: 3 }
+        - { nome: "Copycat", quantidade: 1 }
+        - { nome: "D.D. Warrior Lady", quantidade: 1 }
+        - { nome: "Dancing Fairy", quantidade: 3 }
+        - { nome: "Fire Princess", quantidade: 3 }
+        - { nome: "Injection Fairy Lily", quantidade: 1 }
+        - { nome: "Magician of Faith", quantidade: 1 }
+        - { nome: "Darklord Marie", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Servant of Catabolism", quantidade: 2 }
+        - { nome: "Skull-Mark Ladybug", quantidade: 2 }
+        - { nome: "Mystic Tomato", quantidade: 1 }
+        - { nome: "Goblin Thief", quantidade: 1 }
+        - { nome: "Level Limit - Area B", quantidade: 2 }
+        - { nome: "Lightning Vortex", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Poison of the Old Man", quantidade: 1 }
+        - { nome: "Scapegoat", quantidade: 3 }
+        - { nome: "Token Thanksgiving", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Gravity Bind", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Seven Tools of the Bandit", quantidade: 1 }
+        - { nome: "Solemn Wishes", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 1 }
+  - id: weevil
+    nome: "Weevil"
+    grupo: reino
+    descricao: "Insetos que se multiplicam até a rainha chegar."
+    carta_simbolo: "Insect Queen"
+    deck:
+      nome: "A Rainha dos Insetos"
+      nivel: 2
+      fonte: 6015248
+      trocas:
+        - { sai: "Graceful Charity", entra: "Dark Hole", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+        - { sai: "Sixth Sense", entra: "Trap Hole", quantidade: 1 }
+      principal:
+        - { nome: "A Cat of Ill Omen", quantidade: 1 }
+        - { nome: "Cocoon of Evolution", quantidade: 2 }
+        - { nome: "Giant Rat", quantidade: 1 }
+        - { nome: "Insect Queen", quantidade: 3 }
+        - { nome: "Jirai Gumo", quantidade: 2 }
+        - { nome: "Magician of Faith", quantidade: 1 }
+        - { nome: "Man-Eater Bug", quantidade: 2 }
+        - { nome: "Parasite Paracide", quantidade: 2 }
+        - { nome: "Pinch Hopper", quantidade: 3 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Swarm of Locusts", quantidade: 1 }
+        - { nome: "Swarm of Scarabs", quantidade: 1 }
+        - { nome: "Forest", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Insect Barrier", quantidade: 3 }
+        - { nome: "Jade Insect Whistle", quantidade: 1 }
+        - { nome: "Mage Power", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Scapegoat", quantidade: 2 }
+        - { nome: "Tribute Doll", quantidade: 1 }
+        - { nome: "United We Stand", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "DNA Surgery", quantidade: 3 }
+        - { nome: "Dust Tornado", quantidade: 1 }
+        - { nome: "Trap Hole", quantidade: 1 }
+  - id: rex
+    nome: "Rex"
+    grupo: reino
+    descricao: "Dinossauros de ATK alto que partem para cima."
+    carta_simbolo: "Two-Headed King Rex"
+    deck:
+      nome: "Fúria dos Raptores"
+      nivel: 3
+      fonte: 6039404
+      trocas:
+        - { sai: "Pot of Greed", entra: "Fissure", quantidade: 1 }
+      principal:
+        - { nome: "Crawling Dragon 2", quantidade: 3 }
+        - { nome: "Megazowler", quantidade: 2 }
+        - { nome: "Red-Eyes Black Dragon", quantidade: 1 }
+        - { nome: "Sword Arm of Dragon", quantidade: 2 }
+        - { nome: "Two-Headed King Rex", quantidade: 3 }
+        - { nome: "Tyhone", quantidade: 1 }
+        - { nome: "Uraby", quantidade: 3 }
+        - { nome: "Giant Rat", quantidade: 3 }
+        - { nome: "Gilasaurus", quantidade: 3 }
+        - { nome: "Mad Sword Beast", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Ookazi", quantidade: 2 }
+        - { nome: "Polymerization", quantidade: 2 }
+        - { nome: "Raise Body Heat", quantidade: 3 }
+        - { nome: "Wasteland", quantidade: 2 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Adhesion Trap Hole", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Negate Attack", quantidade: 1 }
+        - { nome: "Trap Hole", quantidade: 2 }
+      extra:
+        - { nome: "Bracchio-raidus", quantidade: 3 }
+  - id: mako
+    nome: "Mako"
+    grupo: reino
+    descricao: "O mar cobre o campo e deixa o pescador dele intocável."
+    carta_simbolo: "The Legendary Fisherman"
+    deck:
+      nome: "Grande Pescaria"
+      nivel: 4
+      fonte: 5884100
+      trocas:
+        - { sai: "Sinister Serpent", entra: "Penguin Soldier", quantidade: 1 }
+        - { sai: "Graceful Charity", entra: "Dark Hole", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+        - { sai: "Ring of Destruction", entra: "Mirror Force", quantidade: 1 }
+      principal:
+        - { nome: "Amphibian Beast", quantidade: 2 }
+        - { nome: "Giant Red Seasnake", quantidade: 3 }
+        - { nome: "Great White", quantidade: 3 }
+        - { nome: "Jellyfish", quantidade: 3 }
+        - { nome: "Kairyu-Shin", quantidade: 1 }
+        - { nome: "Abyss Soldier", quantidade: 1 }
+        - { nome: "Manju of the Ten Thousand Hands", quantidade: 2 }
+        - { nome: "Mother Grizzly", quantidade: 2 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "The Legendary Fisherman", quantidade: 2 }
+        - { nome: "Fortress Whale", quantidade: 1 }
+        - { nome: "Penguin Soldier", quantidade: 1 }
+        - { nome: "A Legendary Ocean", quantidade: 3 }
+        - { nome: "Fortress Whale's Oath", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Return of the Doomed", quantidade: 1 }
+        - { nome: "Salvage", quantidade: 2 }
+        - { nome: "Steel Shell", quantidade: 2 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Raigeki Break", quantidade: 1 }
+        - { nome: "Tornado Wall", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+  - id: mai
+    nome: "Mai"
+    grupo: reino
+    descricao: "Harpias que se multiplicam e trazem um dragão de estimação."
+    carta_simbolo: "Harpie Lady Sisters"
+    deck:
+      nome: "Harpias"
+      nivel: 4
+      fonte: 5547155
+      trocas:
+        - { sai: "Premature Burial", entra: "Mystical Space Typhoon", quantidade: 1 }
+        - { sai: "Raigeki", entra: "Fissure", quantidade: 1 }
+        - { sai: "Ring of Destruction", entra: "Trap Hole", quantidade: 2 }
+      principal:
+        - { nome: "Ansatsu", quantidade: 1 }
+        - { nome: "Blue-Eyed Silver Zombie", quantidade: 1 }
+        - { nome: "Blue-Winged Crown", quantidade: 2 }
+        - { nome: "Bottom Dweller", quantidade: 1 }
+        - { nome: "Faith Bird", quantidade: 2 }
+        - { nome: "Gaia The Fierce Knight", quantidade: 1 }
+        - { nome: "Harpie Lady", quantidade: 3 }
+        - { nome: "Sky Scout", quantidade: 2 }
+        - { nome: "Humanoid Slime", quantidade: 1 }
+        - { nome: "Skull Red Bird", quantidade: 2 }
+        - { nome: "Spirit of the Harp", quantidade: 1 }
+        - { nome: "Harpie Lady Sisters", quantidade: 3 }
+        - { nome: "Harpie's Pet Dragon", quantidade: 2 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Elegant Egotist", quantidade: 3 }
+        - { nome: "Harpie's Feather Duster", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Rising Air Current", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Aqua Chorus", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Negate Attack", quantidade: 1 }
+        - { nome: "Trap Hole", quantidade: 2 }
+  - id: panik
+    nome: "PaniK"
+    grupo: castelo
+    descricao: "Zumbis que crescem à sombra de um castelo voador."
+    carta_simbolo: "Castle of Dark Illusions"
+    deck:
+      nome: "Zona das Trevas"
+      nivel: 4
+      fonte: 5829102
+      trocas:
+        - { sai: "Sinister Serpent", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Graceful Charity", entra: "Fissure", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Dark Chimera", quantidade: 2 }
+        - { nome: "Dragon Zombie", quantidade: 2 }
+        - { nome: "King of Yamimakai", quantidade: 2 }
+        - { nome: "Metal Guardian", quantidade: 1 }
+        - { nome: "Sorcerer of the Doomed", quantidade: 2 }
+        - { nome: "The Snake Hair", quantidade: 2 }
+        - { nome: "Castle of Dark Illusions", quantidade: 3 }
+        - { nome: "Dark Artist", quantidade: 1 }
+        - { nome: "Mask of Darkness", quantidade: 1 }
+        - { nome: "Pyramid Turtle", quantidade: 2 }
+        - { nome: "Reaper of the Cards", quantidade: 1 }
+        - { nome: "Spirit Reaper", quantidade: 1 }
+        - { nome: "Mystic Tomato", quantidade: 1 }
+        - { nome: "Cost Down", quantidade: 2 }
+        - { nome: "Dark Factory of Mass Production", quantidade: 2 }
+        - { nome: "Shield Crush", quantidade: 1 }
+        - { nome: "Sword of Dark Destruction", quantidade: 2 }
+        - { nome: "Swords of Concealing Light", quantidade: 2 }
+        - { nome: "Yami", quantidade: 2 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Dark Mirror Force", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 2 }
+        - { nome: "Shadow Spell", quantidade: 2 }
+  - id: keith
+    nome: "Bandit Keith"
+    grupo: castelo
+    descricao: "Máquinas de metal e um dragão-revólver que atira na sorte."
+    carta_simbolo: "Barrel Dragon"
+    deck:
+      nome: "Caos das Máquinas"
+      nivel: 5
+      fonte: 5226650
+      trocas:
+        - { sai: "Graceful Charity", entra: "Mystical Space Typhoon", quantidade: 1 }
+        - { sai: "Limiter Removal", entra: "Machine Conversion Factory", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Gradius", quantidade: 2 }
+        - { nome: "Launcher Spider", quantidade: 1 }
+        - { nome: "Mechanicalchaser", quantidade: 3 }
+        - { nome: "Pendulum Machine", quantidade: 1 }
+        - { nome: "Robotic Knight", quantidade: 2 }
+        - { nome: "Slot Machine", quantidade: 1 }
+        - { nome: "Zoa", quantidade: 1 }
+        - { nome: "Barrel Dragon", quantidade: 2 }
+        - { nome: "Blast Sphere", quantidade: 3 }
+        - { nome: "Gear Golem the Moving Fortress", quantidade: 2 }
+        - { nome: "Metalzoa", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "7 Completed", quantidade: 2 }
+        - { nome: "Dark Factory of Mass Production", quantidade: 1 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Limiter Removal", quantidade: 1 }
+        - { nome: "Machine Conversion Factory", quantidade: 3 }
+        - { nome: "Scapegoat", quantidade: 2 }
+        - { nome: "Stop Defense", quantidade: 1 }
+        - { nome: "Tribute Doll", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Metalmorph", quantidade: 3 }
+        - { nome: "Time Machine", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+  - id: paradox
+    nome: "Irmãos Paradoxo"
+    grupo: castelo
+    descricao: "Três monstros que, juntos, viram o Guardião do Portão."
+    carta_simbolo: "Gate Guardian"
+    deck:
+      nome: "Guardião do Portão"
+      nivel: 5
+      fonte: 6014484
+      trocas:
+        - { sai: "Wolf Axwielder", entra: "Giga-Tech Wolf", quantidade: 2 }
+        - { sai: "Sinister Serpent", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Cannon Soldier", quantidade: 2 }
+        - { nome: "Gate Guardian", quantidade: 1 }
+        - { nome: "Giant Germ", quantidade: 3 }
+        - { nome: "Gilasaurus", quantidade: 2 }
+        - { nome: "Jirai Gumo", quantidade: 3 }
+        - { nome: "Kazejin", quantidade: 1 }
+        - { nome: "Magician of Faith", quantidade: 1 }
+        - { nome: "Sanga of the Thunder", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Suijin", quantidade: 1 }
+        - { nome: "Versago the Destroyer", quantidade: 2 }
+        - { nome: "Mystic Tomato", quantidade: 1 }
+        - { nome: "Giga-Tech Wolf", quantidade: 2 }
+        - { nome: "Cost Down", quantidade: 2 }
+        - { nome: "Fairy Meteor Crush", quantidade: 2 }
+        - { nome: "Invigoration", quantidade: 2 }
+        - { nome: "Polymerization", quantidade: 1 }
+        - { nome: "Remove Trap", quantidade: 1 }
+        - { nome: "Riryoku", quantidade: 1 }
+        - { nome: "Second Coin Toss", quantidade: 2 }
+        - { nome: "Tribute Doll", quantidade: 1 }
+        - { nome: "Cemetary Bomb", quantidade: 1 }
+        - { nome: "Dust Tornado", quantidade: 1 }
+        - { nome: "Judgment of Anubis", quantidade: 2 }
+        - { nome: "Raigeki Break", quantidade: 1 }
+        - { nome: "Snake Fang", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+      extra:
+        - { nome: "Labyrinth Tank", quantidade: 3 }
+  - id: pegasus
+    nome: "Pegasus"
+    grupo: castelo
+    descricao: "O criador do jogo. O Mundo Toon e um monstro que engole os seus."
+    carta_simbolo: "Relinquished"
+    deck:
+      nome: "Mundo Toon!"
+      nivel: 5
+      fonte: 6002658
+      trocas:
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+        - { sai: "Ultimate Offering", entra: "Waboku", quantidade: 2 }
+      principal:
+        - { nome: "Thousand-Eyes Idol", quantidade: 1 }
+        - { nome: "Blue-Eyes Toon Dragon", quantidade: 1 }
+        - { nome: "Toon Cannon Soldier", quantidade: 2 }
+        - { nome: "Toon Dark Magician Girl", quantidade: 2 }
+        - { nome: "Toon Gemini Elf", quantidade: 3 }
+        - { nome: "Toon Goblin Attack Force", quantidade: 2 }
+        - { nome: "Toon Masked Sorcerer", quantidade: 2 }
+        - { nome: "Toon Mermaid", quantidade: 2 }
+        - { nome: "Toon Summoned Skull", quantidade: 2 }
+        - { nome: "Relinquished", quantidade: 2 }
+        - { nome: "Black Illusion Ritual", quantidade: 2 }
+        - { nome: "Emergency Provisions", quantidade: 1 }
+        - { nome: "Fusion Gate", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Scapegoat", quantidade: 2 }
+        - { nome: "Toon Table of Contents", quantidade: 3 }
+        - { nome: "Toon World", quantidade: 3 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Magic Jammer", quantidade: 1 }
+        - { nome: "Royal Decree", quantidade: 1 }
+        - { nome: "Solemn Wishes", quantidade: 1 }
+        - { nome: "Toon Defense", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 2 }
+      extra:
+        - { nome: "Thousand-Eyes Restrict", quantidade: 3 }

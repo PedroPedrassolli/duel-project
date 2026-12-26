@@ -25,6 +25,10 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
    versões na memória, com e sem eles.
 6. **A banlist conta os decks do DM só com a era aberta para todos**, porque ela vale na sala, e a
    carta que um deles solta (ADR 0029) mudaria o jogo de quem ainda não vê a era.
+7. **Os rivais usam o deck deles num jogo da série, sem afrouxar a banlist** (GXP-380). A revisão da
+   página de onde saiu cada lista fica em `fonte`. No lugar da carta que a banlist não deixa entra outra
+   da época com papel parecido, no máximo 7 por deck, escritas em `trocas`. Duas listas levavam uma Fusão
+   sem os materiais (*St. Joan* e *Labyrinth Tank*) e ganharam os que faltavam.
 
 ## Consequências
 

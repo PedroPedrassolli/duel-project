@@ -48,6 +48,19 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Vença Trudge para liberar.", characters.find { |character| character["id"] == "luna" }["unlock_hint"]
   end
 
+  it "com a era DM aberta, a trilha dela vem primeiro, e a Téa já está liberada" do
+    load_character_cards("tea")
+    log_in
+    %w[new_eras dm_era].each { |key| GameSetting.create!(key:, value: { access: "everyone" }) }
+    get api_characters_path
+    characters = response.parsed_body.dig("data", "characters")
+    tea, mokuba = characters.first(2)
+
+    assert_equal %w[dm gx 5ds zexal arcv], characters.pluck("era").uniq
+    assert_equal [ "Téa", "unlocked", 40, "Dancing Fairy", "Amigos" ], [ *tea.values_at("name", "status", "bonus"), tea.dig("signature", "name"), tea.dig("group", "short") ]
+    assert_equal [ "locked", "Vença Téa para liberar." ], mokuba.values_at("status", "unlock_hint")
+  end
+
   it "começa o duelo com um deck do jogador e a mesa mostra o personagem" do
     load_starter_deck_cards
     load_character_cards("chumley")

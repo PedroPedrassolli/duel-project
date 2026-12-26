@@ -1,7 +1,8 @@
 # Os personagens da era DM, na ordem da trilha, com o deck de cada um (escrito à mão).
 # Escondidos até a chave da era DM abrir no admin (DmEra). O formato é o do personagens.yml.
 # deck: o que o personagem usa num jogo da série; fonte é a revisão da página dele na Yugipedia.
-# trocas: carta que a nossa banlist não deixa, ou que não servia para a Fusão do deck, e a que entrou.
+# trocas: carta que a nossa banlist não deixa, que não servia para a Fusão do deck ou que travava o
+#   duelo, e a que entrou.
 # Sem premio escrito, vale a conta da posição na trilha.
 grupos:
   - { id: amigos, nome: "Amigos do Yugi", curto: "Amigos", computador: 1, era: dm }
@@ -135,9 +136,12 @@ personagens:
         - { sai: "Graceful Charity", entra: "Dark Hole", quantidade: 1 }
         - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
         - { sai: "Ultimate Offering", entra: "Waboku", quantidade: 1 }
+        - { sai: "Gravity Bind", entra: "Cure Mermaid", quantidade: 2 }
+        - { sai: "Level Limit - Area B", entra: "Dian Keto the Cure Master", quantidade: 1 }
       principal:
         - { nome: "Cannon Soldier", quantidade: 3 }
         - { nome: "Copycat", quantidade: 1 }
+        - { nome: "Cure Mermaid", quantidade: 2 }
         - { nome: "D.D. Warrior Lady", quantidade: 1 }
         - { nome: "Dancing Fairy", quantidade: 3 }
         - { nome: "Fire Princess", quantidade: 3 }
@@ -149,7 +153,8 @@ personagens:
         - { nome: "Skull-Mark Ladybug", quantidade: 2 }
         - { nome: "Mystic Tomato", quantidade: 1 }
         - { nome: "Goblin Thief", quantidade: 1 }
-        - { nome: "Level Limit - Area B", quantidade: 2 }
+        - { nome: "Dian Keto the Cure Master", quantidade: 1 }
+        - { nome: "Level Limit - Area B", quantidade: 1 }
         - { nome: "Lightning Vortex", quantidade: 1 }
         - { nome: "Mystical Space Typhoon", quantidade: 1 }
         - { nome: "Poison of the Old Man", quantidade: 1 }
@@ -157,7 +162,6 @@ personagens:
         - { nome: "Token Thanksgiving", quantidade: 1 }
         - { nome: "Dark Hole", quantidade: 1 }
         - { nome: "Call of the Haunted", quantidade: 1 }
-        - { nome: "Gravity Bind", quantidade: 2 }
         - { nome: "Mirror Force", quantidade: 1 }
         - { nome: "Seven Tools of the Bandit", quantidade: 1 }
         - { nome: "Solemn Wishes", quantidade: 2 }

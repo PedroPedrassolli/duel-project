@@ -34,7 +34,9 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
 8. **Os rivais usam o deck deles num jogo da série, sem afrouxar a banlist** (GXP-380, GXP-381). A revisão da
    página de onde saiu cada lista fica em `fonte`. No lugar da carta que a banlist não deixa entra outra
    da época com papel parecido, no máximo 7 por deck, escritas em `trocas`. Duas listas levavam uma Fusão
-   sem os materiais (*St. Joan* e *Labyrinth Tank*) e ganharam os que faltavam.
+   sem os materiais (*St. Joan* e *Labyrinth Tank*) e ganharam os que faltavam. A Rebecca trocou três
+   cartas que impedem os ataques por cartas de cura (GXP-387): com elas, 61% dos duelos passavam de 50
+   turnos, e agora são 19%.
 9. **As quatro lendas fecham a trilha do DM** (GXP-384), nas posições 21 a 24, para quem vê a era; para os
    outros elas seguem no fim da trilha do GX. O grupo delas diz isso em `era_com_dm`, e o prêmio delas,
    escrito em `premio`, é o mesmo de antes. Abrir a chave guarda a liberação da Maga Negra para quem já
@@ -49,8 +51,12 @@ Vitórias do deck inicial do DM, com o computador jogando dos dois lados, o do j
 | --- | --- | --- | --- | --- |
 | 83% | 70% | 75% | 72% | 44% |
 
+Depois dessa medida, a troca no deck da Rebecca subiu a vitória contra ela de 54% para 69% (80 duelos).
+
 ## Consequências
 
+- O teste de ponta a ponta roda com a era aberta só para o admin (`era-dm.spec.ts`): o jogador vê o site de
+  sempre, e o admin passa pela loja, pela trilha e por um duelo.
 - Uma carta tem época de verdade no banco antes de a era abrir, e abrir ou fechar é um clique.
 - O deck só com cartas do DM fica uma época atrás do GX quando a era abre: vencer o GX com ele paga o
   prêmio de uma época de diferença.

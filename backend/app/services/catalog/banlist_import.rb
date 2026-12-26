@@ -18,7 +18,7 @@ module Catalog
 
     def entries(banlist_id)
       statuses = @list.statuses
-      Card.where(name: statuses.keys).pluck(:id, :name).map do |card_id, name|
+      Card.where(name: statuses.keys).order(:id).pluck(:id, :name).map do |card_id, name|
         { banlist_id:, card_id:, status: Importer::STATUSES.fetch(statuses[name]) }
       end
     end

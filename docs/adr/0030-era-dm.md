@@ -35,6 +35,10 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
    página de onde saiu cada lista fica em `fonte`. No lugar da carta que a banlist não deixa entra outra
    da época com papel parecido, no máximo 7 por deck, escritas em `trocas`. Duas listas levavam uma Fusão
    sem os materiais (*St. Joan* e *Labyrinth Tank*) e ganharam os que faltavam.
+9. **As quatro lendas fecham a trilha do DM** (GXP-384), nas posições 21 a 24, para quem vê a era; para os
+   outros elas seguem no fim da trilha do GX. O grupo delas diz isso em `era_com_dm`, e o prêmio delas,
+   escrito em `premio`, é o mesmo de antes. Abrir a chave guarda a liberação da Maga Negra para quem já
+   venceu o Jaden, para ninguém perder um personagem que já podia enfrentar.
 
 ## A dificuldade dos rivais
 

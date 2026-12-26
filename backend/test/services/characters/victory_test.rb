@@ -41,6 +41,20 @@ class Characters::VictoryTest < ActiveSupport::TestCase
     assert_equal [ "Master of Oz", nil ], [ rewards(match).dig("card", "name"), rewards(match)["unlocked"] ]
   end
 
+  it "com a era DM aberta, vencer o Jaden fecha a trilha do GX; fechada, libera a primeira lenda" do
+    load_character_cards("jaden")
+    next_one = lambda do |access|
+      %w[new_eras dm_era].zip([ "everyone", access ]) { |key, value| GameSetting.find_or_initialize_by(key:).update!(value: { access: value }) }
+      Current.reset
+      user.character_wins.delete_all
+      match = finished("jaden")
+      Characters::Victory.new(match).call
+      rewards(match).dig("unlocked", "id")
+    end
+
+    assert_equal [ "dark_magician_girl", nil ], %w[off everyone].map(&next_one)
+  end
+
   it "o último personagem não libera ninguém" do
     load_character_cards("yugi")
     match = finished("yugi")

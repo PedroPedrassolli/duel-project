@@ -45,7 +45,7 @@ module Accounts
 
     def choose!(key)
       character = self.class.character_for(key)
-      raise Refused, "Escolha um avatar da lista." unless DORMS.key?(key) || Characters::Roster.shown_to(@user).include?(character)
+      raise Refused, "Escolha um avatar da lista." unless DORMS.key?(key) || Characters::Roster.find_for(@user, character&.id)
       raise Refused, "Vença #{character.name} para usar esta carta." if character && !@user.character_wins.exists?(character: character.id)
 
       @user.update!(avatar: key)

@@ -1,15 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, mockSession, apiError, mockCatalog } from "./support.ts";
+import { expectAccessible, mockSession, apiError, mockCatalog, IMAGE } from "./support.ts";
 
 const cards = [
   { id: 1, name: "Dark Magician", name_pt: "Mago Negro", card_type: "Monster", image: 46986414 },
   { id: 2, name: "Pot of Greed", name_pt: "Pote da Ganância", card_type: "Spell", image: 55144522 },
   { id: 3, name: "Clear World", name_pt: "Mundo Claro", card_type: "Spell", image: 511000306 },
 ];
-const PIXEL = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
-  "base64",
-);
 const shop = {
   balance: 120,
   level: 3,
@@ -77,7 +73,7 @@ async function mockShop(page: Page, images: string[] = [], failFirst = false) {
     const url = new URL(route.request().url());
     images.push(url.pathname);
     if (failFirst && !url.search.includes("tentativa")) return route.abort();
-    return route.fulfill({ contentType: "image/png", body: PIXEL });
+    return route.fulfill(IMAGE);
   });
   await mockSession(page, { loggedIn: true });
   await mockCatalog(page, { cards, packs });

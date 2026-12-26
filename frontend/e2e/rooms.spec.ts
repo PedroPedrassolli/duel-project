@@ -6,6 +6,7 @@ import {
   apiError,
   mockCatalog,
   withoutRealtime,
+  mockImages,
 } from "./support.ts";
 
 type Room = {
@@ -134,6 +135,7 @@ test("mostra os lugares e as opções, e fica pronto com um deck", async ({ page
 });
 
 test("o deck da sala é escolhido na mesma janela das outras telas (GXP-357)", async ({ page }) => {
+  await mockImages(page);
   await mockRoom(page);
   await page.route("**/api/decks", (route) =>
     route.fulfill({

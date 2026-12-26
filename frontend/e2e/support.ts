@@ -70,6 +70,15 @@ export async function mockSession(
   };
 }
 
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+  "base64",
+);
+export const IMAGE = { contentType: "image/png", body: PIXEL };
+
+export const mockImages = (page: Page) =>
+  page.route(/\.pages\.dev\//, (route) => route.fulfill(IMAGE));
+
 export function apiError(status: number, message?: string) {
   return { status, json: { error: { status, message } } };
 }

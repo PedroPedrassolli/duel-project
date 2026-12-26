@@ -1,0 +1,1857 @@
+# As cartas centrais de cada arquétipo: as que as listas de torneio, os guias e os jogadores da época mais repetiam.
+# Os códigos são os da família na engine. Sem código, o deck é do arquétipo quando começa por uma das centrais.
+- nome: "Infernity"
+  codigos: [11]
+  centrais:
+    - "Infernity Necromancer"
+    - "Infernity Archfiend"
+    - "Infernity Launcher"
+    - "Infernity Barrier"
+    - "Infernity Beetle"
+    - "Infernity Inferno"
+    - "Stygian Street Patrol"
+    - "Infernity Mirage"
+- nome: "Blackwing"
+  codigos: [51]
+  centrais:
+    - "Blackwing - Sirocco the Dawn"
+    - "Blackwing - Shura the Blue Flame"
+    - "Blackwing - Bora the Spear"
+    - "Blackwing - Blizzard the Far North"
+    - "Blackwing - Kalut the Moon Shadow"
+    - "Icarus Attack"
+    - "Blackwing - Vayu the Emblem of Honor"
+    - "Black Whirlwind"
+    - "Blackwing - Gale the Whirlwind"
+    - "Cards for Black Feathers"
+- nome: "X-Saber"
+  codigos: [13]
+  centrais:
+    - "XX-Saber Boggart Knight"
+    - "XX-Saber Faultroll"
+    - "XX-Saber Fulhelmknight"
+    - "XX-Saber Emmersblade"
+    - "XX-Saber Darksoul"
+    - "Gottoms' Emergency Call"
+    - "X-Saber Pashuul"
+    - "X-Saber Airbellum"
+- nome: "Fabled"
+  codigos: [53]
+  centrais:
+    - "Fabled Grimro"
+    - "The Fabled Cerburrel"
+    - "The Fabled Chawa"
+    - "Snipe Hunter"
+    - "The Fabled Ganashia"
+    - "Fabled Krus"
+- nome: "Scrap"
+  codigos: [36]
+  centrais:
+    - "Scrap Beast"
+    - "Scrap Chimera"
+    - "Scrap Goblin"
+    - "Scrap Golem"
+    - "Scrapstorm"
+    - "Scrapyard"
+- nome: "Karakuri"
+  codigos: [17]
+  centrais:
+    - "Karakuri Strategist mdl 248 \"Nishipachi\""
+    - "Karakuri Watchdog mdl 313 \"Saizan\""
+    - "Karakuri Ninja mdl 919 \"Kuick\""
+- nome: "T.G."
+  codigos: [39]
+  centrais:
+    - "T.G. Cyber Magician"
+    - "T.G. Rush Rhino"
+    - "T.G. Striker"
+    - "T.G. Warwolf"
+- nome: "Dragunity"
+  codigos: [41]
+  centrais:
+    - "Dragunity Dux"
+    - "Dragunity Legionnaire"
+    - "Dragunity Phalanx"
+    - "Dragunity Aklys"
+    - "Dragon Ravine"
+    - "Cards of Consonance"
+- nome: "Flamvell"
+  codigos: [44]
+  centrais:
+    - "Flamvell Firedog"
+    - "Flamvell Magician"
+    - "Rekindling"
+- nome: "Laval"
+  codigos: [57]
+  centrais:
+    - "Laval Cannon"
+    - "Laval Volcano Handmaiden"
+    - "Molten Conduction Field"
+    - "Rekindling"
+    - "Laval Magma Cannoneer"
+    - "Laval Lakeside Lady"
+- nome: "Six Samurai"
+  codigos: [61, 32]
+  centrais:
+    - "Legendary Six Samurai - Kageki"
+    - "Legendary Six Samurai - Kizan"
+    - "Kagemusha of the Six Samurai"
+    - "Shien's Smoke Signal"
+    - "Six Samurai United"
+    - "Double-Edged Sword Technique"
+    - "Grandmaster of the Six Samurai"
+    - "Musakani Magatama"
+- nome: "Malefic"
+  codigos: [35]
+  centrais:
+    - "Malefic Cyber End Dragon"
+    - "Beast King Barbaros"
+    - "Gravekeeper's Commandant"
+    - "Necrovalley"
+    - "Malefic Stardust Dragon"
+    - "Royal Tribute"
+- nome: "Earthbound Immortal"
+  codigos: [33]
+  centrais:
+    - "Earthbound Immortal Aslla piscu"
+    - "Earthbound Immortal Chacu Challhua"
+    - "Mausoleum of the Emperor"
+    - "Earthbound Wave"
+- nome: "Fortune Lady"
+  codigos: [49]
+  centrais:
+    - "Fortune Lady Light"
+    - "Fortune Lady Dark"
+    - "Future Visions"
+    - "Fortune's Future"
+    - "Fortune Lady Water"
+    - "Fortune Lady Wind"
+    - "Fortune Lady Fire"
+- nome: "Morphtronic"
+  codigos: [38]
+  centrais:
+    - "Morphtronic Celfon"
+    - "Morphtronic Scopen"
+    - "Junk Box"
+    - "Morphtronic Radion"
+    - "Morphtronic Boomboxen"
+    - "Morphtronic Slingen"
+    - "Machine Duplication"
+- nome: "Assault Mode"
+  codigos: [4175]
+  centrais:
+    - "Stardust Dragon/Assault Mode"
+    - "Assault Beast"
+    - "Assault Mode Activate"
+- nome: "Machina"
+  codigos: [54, 81]
+  centrais:
+    - "Red Gadget"
+    - "Yellow Gadget"
+    - "Green Gadget"
+    - "Machina Gearframe"
+    - "Machina Fortress"
+- nome: "Synchron"
+  codigos: [4119]
+  centrais:
+    - "Quickdraw Synchron"
+- nome: "Junk"
+  codigos: [67]
+  centrais:
+    - "Quickdraw Synchron"
+    - "Synchron Explorer"
+    - "Doppelwarrior"
+    - "Level Eater"
+    - "Junk Synchron"
+    - "Tuning"
+    - "Unknown Synchron"
+- nome: "Koa'ki Meiru"
+  codigos: [29]
+  centrais:
+    - "Koa'ki Meiru Guardian"
+- nome: "Naturia"
+  codigos: [42]
+  centrais:
+    - "Naturia Bamboo Shoot"
+- nome: "Genex"
+  codigos: [2]
+  centrais:
+    - "Genex Controller"
+    - "Genex Undine"
+- nome: "Ice Barrier"
+  codigos: [47]
+  centrais:
+    - "Ice Master"
+    - "Cold Enchanter"
+    - "Mother Grizzly"
+    - "Blizzed, Defender of the Ice Barrier"
+    - "Water Hazard"
+- nome: "Steelswarm"
+  codigos: [4106, 10]
+  centrais:
+    - "Steelswarm Mantis"
+    - "Evilswarm Castor"
+    - "Steelswarm Caller"
+    - "Evilswarm Kerykeion"
+    - "Steelswarm Cell"
+    - "Infestation Infection"
+    - "Steelswarm Girastag"
+    - "Infestation Pandemic"
+- nome: "Reptilianne"
+  codigos: [60]
+  centrais:
+    - "Reptilianne Vaskii"
+    - "Snowman Eater"
+    - "Reptilianne Naga"
+    - "Fires of Doomsday"
+- nome: "Jurrac"
+  codigos: [34]
+  centrais:
+    - "Jurrac Guaiba"
+    - "Jurrac Monoloph"
+    - "Jurrac Protops"
+    - "Jurrac Stauriko"
+    - "Jurrac Velo"
+    - "Jurassic World"
+    - "Jurrac Herra"
+    - "Jurrac Spinos"
+- nome: "Watt"
+  codigos: [14]
+  centrais:
+    - "Wattpheasant"
+    - "Wattgiraffe"
+    - "Wattwoodpecker"
+    - "Watthopper"
+    - "Wattcobra"
+    - "Wattkiwi"
+    - "Wattfox"
+    - "Wattcine"
+    - "Wattjustment"
+- nome: "Vylon"
+  codigos: [48]
+  centrais:
+    - "Vylon Cube"
+    - "Vylon Material"
+    - "Vylon Prism"
+    - "Vylon Tetra"
+    - "Vylon Component"
+    - "Vylon Sphere"
+- nome: "Nordic"
+  codigos: [66]
+  centrais:
+    - "Guldfaxe of the Nordic Beasts"
+    - "Tanngnjostr of the Nordic Beasts"
+    - "Gleipnir, the Fetters of Fenrir"
+- nome: "Gem-Knight"
+  codigos: [4167]
+  centrais:
+    - "Gem-Knight Garnet"
+    - "Gem-Knight Lazuli"
+    - "Gem-Knight Obsidian"
+    - "Gem-Armadillo"
+    - "Gem-Turtle"
+    - "Gem-Knight Fusion"
+    - "Gem-Knight Tourmaline"
+- nome: "Gishki"
+  codigos: [58]
+  centrais:
+    - "Gishki Shadow"
+    - "Gishki Abyss"
+    - "Gishki Vision"
+    - "Gishki Zielgigas"
+    - "Salvage"
+    - "Gishki Aquamirror"
+    - "Gishki Beast"
+- nome: "Gusto"
+  codigos: [16]
+  centrais:
+    - "Gusto Gulldo"
+    - "Pilica, Descendant of Gusto"
+    - "Gusto Egul"
+- nome: "Reactor"
+  codigos: [99]
+  centrais:
+    - "Fake Explosion"
+    - "Trap Reactor・Y FI"
+    - "Solidarity"
+    - "Summon Reactor・SK"
+    - "Spell Reactor・RE"
+- nome: "Symphonic Warrior"
+  codigos: [24678]
+  centrais:
+    - "Symphonic Warrior Basses"
+    - "Symphonic Warrior Guitaar"
+    - "Symphonic Warrior Drumss"
+    - "Symphonic Warrior Piaano"
+- nome: "Meklord"
+  codigos: [19]
+  centrais:
+    - "Meklord Army of Wisel"
+    - "Meklord Army of Granel"
+    - "Meklord Army of Skiel"
+    - "Meklord Emperor Wisel"
+    - "Meklord Emperor Granel"
+    - "Boon of the Meklord Emperor"
+- nome: "Ally of Justice"
+  codigos: [1]
+  centrais:
+    - "Ally of Justice Quarantine"
+    - "Ally of Justice Core Destroyer"
+    - "Ally of Justice Cycle Reader"
+    - "Ally of Justice Nullfier"
+- nome: "Horus the Black Flame Dragon"
+  codigos: [3]
+  centrais:
+    - "Horus the Black Flame Dragon LV6"
+    - "Masked Dragon"
+    - "Horus the Black Flame Dragon LV8"
+    - "Luster Dragon"
+- nome: "Amazoness"
+  codigos: [4]
+  centrais:
+    - "Amazoness Archer"
+    - "Amazoness Fighter"
+    - "Amazoness Sage"
+    - "Amazoness Archers"
+    - "Amazoness Blowpiper"
+    - "Amazoness Chain Master"
+    - "Amazoness Queen"
+    - "Amazoness Swords Woman"
+    - "Amazoness Trainee"
+    - "Amazoness Spellcaster"
+- nome: "Arcana Force"
+  codigos: [5]
+  centrais:
+    - "Arcana Force IV - The Emperor"
+    - "Nova Summoner"
+    - "Herald of Orange Light"
+    - "Arcana Force 0 - The Fool"
+    - "Second Coin Toss"
+    - "Valhalla, Hall of the Fallen"
+    - "Arcana Force XVIII - The Moon"
+    - "Arcana Force VII - The Chariot"
+    - "Arcana Force III - The Empress"
+- nome: "Dark World"
+  codigos: [6]
+  centrais:
+    - "Broww, Huntsman of Dark World"
+    - "Snoww, Unlight of Dark World"
+    - "Beiige, Vanguard of Dark World"
+    - "Grapha, Dragon Lord of Dark World"
+    - "Dragged Down into the Grave"
+    - "The Gates of Dark World"
+- nome: "Ancient Gear"
+  codigos: [7]
+  centrais:
+    - "Ancient Gear Gadget"
+    - "Ancient Gear Reactor Dragon"
+    - "Ancient Gear Wyvern"
+    - "Ancient Gear Hunting Hound"
+    - "Ancient Gear Catapult"
+    - "Ancient Gear Fortress"
+    - "Geartown"
+    - "Ancient Gear Box"
+    - "Ancient Gear Workshop"
+- nome: "Elemental HERO"
+  codigos: [8]
+  centrais:
+    - "Elemental HERO Stratos"
+    - "E - Emergency Call"
+    - "Miracle Fusion"
+- nome: "Masked HERO (Mask Change)"
+  codigos: [8]
+  centrais:
+    - "Elemental HERO Shadow Mist"
+    - "Elemental HERO Bubbleman"
+    - "Tin Goldfish"
+    - "E - Emergency Call"
+    - "A Hero Lives"
+    - "Mask Change"
+    - "Elemental HERO Stratos"
+- nome: "Destiny HERO"
+  codigos: [49160]
+  centrais:
+    - "Destiny HERO - Diamond Dude"
+    - "Destiny HERO - Malicious"
+    - "Destiny Draw"
+    - "Destiny HERO - Dogma"
+    - "Destiny HERO - Plasma"
+- nome: "Evil HERO"
+  codigos: [24584]
+  centrais:
+    - "Miracle Fusion"
+    - "Dark Calling"
+    - "Evil HERO Malicious Edge"
+    - "Elemental HERO Neos Alius"
+    - "Elemental HERO Prisma"
+    - "E - Emergency Call"
+    - "Evil HERO Infernal Prodigy"
+- nome: "Neos e Neo-Spacian"
+  codigos: [9, 31, 30]
+  centrais:
+    - "Elemental HERO Neos"
+    - "Elemental HERO Neos Alius"
+    - "Elemental HERO Prisma"
+    - "Neo Space"
+    - "Neo Space Pathfinder"
+    - "Neo-Spacian Aqua Dolphin"
+    - "Neo-Spacian Grand Mole"
+    - "E - Emergency Call"
+- nome: "Alien"
+  codigos: [12]
+  centrais:
+    - "Alien Warrior"
+    - "Alien Dog"
+    - "Alien Ammonite"
+    - "Mysterious Triangle"
+    - "Alien Kid"
+    - "Planet Pollutant Virus"
+    - "Alien Overlord"
+    - "Alien Telepath"
+    - "Alien Mars"
+- nome: "Ojama"
+  codigos: [15]
+  centrais:
+    - "Ojama Black"
+    - "Ojama Green"
+    - "Ojama Yellow"
+    - "Ojama Blue"
+    - "Ojama Country"
+    - "Polymerization"
+- nome: "Frog Monarch"
+  codigos: [18]
+  centrais:
+    - "Light and Darkness Dragon"
+    - "Swap Frog"
+    - "Substitoad"
+    - "Soul Exchange"
+    - "Dupe Frog"
+    - "Treeborn Frog"
+- nome: "B.E.S."
+  codigos: [21]
+  centrais:
+    - "B.E.F. Zelos"
+    - "Boss Rush"
+    - "B.E.S. Big Core"
+    - "B.E.S. Covered Core"
+    - "B.E.S. Crystal Core"
+    - "B.E.S. Tetran"
+    - "B.E.S. Big Core MK-2"
+    - "B.E.S. Big Core MK-3"
+- nome: "Vehicroid (Roid)"
+  codigos: [22]
+  centrais:
+    - "Steamroid"
+    - "Drillroid"
+    - "Submarineroid"
+    - "Vehicroid Connection Zone"
+    - "Gyroid"
+    - "Expressroid"
+    - "Truckroid"
+    - "Stealthroid"
+    - "Power Bond"
+    - "Polymerization"
+    - "UFOroid"
+- nome: "Cloudian"
+  codigos: [24]
+  centrais:
+    - "Cloudian - Altus"
+    - "Cloudian - Storm Dragon"
+    - "Cloudian - Cirrostratus"
+    - "Cloudian - Turbulence"
+    - "Salvage"
+    - "Cloudian - Smoke Ball"
+- nome: "Gladiator Beast"
+  codigos: [4121]
+  centrais:
+    - "Test Tiger"
+    - "Gladiator Beast War Chariot"
+    - "Gladiator Beast Laquari"
+    - "Gladiator Beast Equeste"
+    - "Elemental HERO Prisma"
+    - "Gladiator Beast Samnite"
+    - "Gladiator Beast Murmillo"
+    - "Gladiator Beast Bestiari"
+    - "Gladiator Beast Secutor"
+    - "Gladiator Beast Retiari"
+    - "Gladiator Beast Darius"
+- nome: "Dark Scorpion"
+  codigos: [26]
+  centrais:
+    - "Don Zaloog"
+    - "Dark Scorpion - Meanae the Thorn"
+    - "Dark Scorpion Burglars"
+    - "Dark Scorpion - Chick the Yellow"
+- nome: "Iron Chain"
+  codigos: [37]
+  centrais:
+    - "Iron Chain Repairman"
+    - "Iron Chain Coil"
+- nome: "Batteryman"
+  codigos: [40]
+  centrais:
+    - "Batteryman Industrial Strength"
+    - "Batteryman Charger"
+    - "Batteryman AA"
+    - "Batteryman Micro-Cell"
+    - "Short Circuit"
+- nome: "Gravekeeper's"
+  codigos: [46]
+  centrais:
+    - "Gravekeeper's Spy"
+    - "Gravekeeper's Recruiter"
+    - "Gravekeeper's Descendant"
+    - "Gravekeeper's Commandant"
+    - "Royal Tribute"
+    - "Gravekeeper's Assailant"
+    - "Necrovalley"
+    - "Gravekeeper's Stele"
+- nome: "Volcanic"
+  codigos: [50]
+  centrais:
+    - "Volcanic Rocket"
+    - "Blaze Accelerator"
+    - "Volcanic Shell"
+    - "Volcanic Scattershot"
+- nome: "Crystal Beast"
+  codigos: [4148]
+  centrais:
+    - "Crystal Beast Sapphire Pegasus"
+    - "Crystal Beast Amethyst Cat"
+    - "Crystal Beast Amber Mammoth"
+    - "Crystal Beast Topaz Tiger"
+    - "Crystal Promise"
+    - "Crystal Release"
+    - "Rare Value"
+    - "Crystal Beast Ruby Carbuncle"
+    - "Ancient City - Rainbow Ruins"
+    - "Crystal Blessing"
+    - "Crystal Abundance"
+    - "Crystal Beacon"
+- nome: "Monarchs"
+  codigos: []
+  centrais:
+    - "Light and Darkness Dragon"
+    - "Vanity's Fiend"
+    - "Swap Frog"
+    - "Soul Exchange"
+    - "Dark Dust Spirit"
+    - "Treeborn Frog"
+- nome: "Exodia"
+  codigos: [64]
+  centrais:
+    - "Emissary of the Afterlife"
+    - "Cyber Valley"
+    - "Legacy of Yata-Garasu"
+    - "Exodia the Forbidden One"
+    - "Right Arm of the Forbidden One"
+    - "Left Arm of the Forbidden One"
+    - "Right Leg of the Forbidden One"
+    - "Left Leg of the Forbidden One"
+- nome: "Lightsworn"
+  codigos: [56]
+  centrais:
+    - "Ryko, Lightsworn Hunter"
+    - "Lumina, Lightsworn Summoner"
+    - "Judgment Dragon"
+    - "Lyla, Lightsworn Sorceress"
+    - "Solar Recharge"
+    - "Garoth, Lightsworn Warrior"
+    - "Jain, Lightsworn Paladin"
+    - "Ehren, Lightsworn Monk"
+    - "Aurkus, Lightsworn Druid"
+    - "Celestia, Lightsworn Angel"
+    - "Wulf, Lightsworn Beast"
+- nome: "Red-Eyes"
+  codigos: [59]
+  centrais:
+    - "Red-Eyes Darkness Metal Dragon"
+    - "The Black Stone of Legend"
+    - "Black Metal Dragon"
+    - "Catalyst Field"
+    - "Red-Eyes Fusion"
+    - "Red-Eyes Black Dragon"
+    - "Red-Eyes Black Flare Dragon"
+    - "Red-Eyes Spirit"
+- nome: "Worm"
+  codigos: [62]
+  centrais:
+    - "Worm Xex"
+    - "Worm Cartaros"
+    - "Worm Yagan"
+    - "W Nebula Meteorite"
+    - "Worm King"
+- nome: "Mist Valley"
+  codigos: [55]
+  centrais:
+    - "Mist Valley Watcher"
+    - "Mist Valley Falcon"
+    - "Mist Condor"
+    - "Genex Ally Birdman"
+    - "Divine Wind of Mist Valley"
+- nome: "Monstros LV"
+  codigos: [65]
+  centrais:
+    - "Level Up!"
+- nome: "The Agent"
+  codigos: [68]
+  centrais:
+    - "The Agent of Mystery - Earth"
+    - "Master Hyperion"
+    - "Mystical Shine Ball"
+    - "The Agent of Creation - Venus"
+    - "Archlord Kristya"
+- nome: "Archfiend"
+  codigos: [69]
+  centrais:
+    - "Terrorking Archfiend"
+    - "Pandemonium"
+    - "Axe of Despair"
+- nome: "Guardian"
+  codigos: [82]
+  centrais:
+    - "Guardian Eatos"
+- nome: "Penguin"
+  codigos: [90]
+  centrais:
+    - "Flying Penguin"
+    - "The Great Emperor Penguin"
+    - "Nightmare Penguin"
+    - "Penguin Soldier"
+    - "Nopenguin"
+- nome: "Sphinx"
+  codigos: [92]
+  centrais:
+    - "Andro Sphinx"
+    - "Sphinx Teleia"
+    - "Pyramid of Light"
+- nome: "Toon"
+  codigos: [98]
+  centrais:
+    - "Toon Dark Magician"
+    - "The Black Stone of Legend"
+    - "Eater of Millions"
+    - "Toon Kingdom"
+    - "Toon Table of Contents"
+    - "Comic Hand"
+    - "Red-Eyes Toon Dragon"
+    - "Toon Cyber Dragon"
+- nome: "Harpie"
+  codigos: [100]
+  centrais:
+    - "Harpie Queen"
+    - "Hysteric Party"
+    - "Harpies' Hunting Ground"
+    - "Harpie Lady 1"
+- nome: "Koala"
+  codigos: [103]
+  centrais:
+    - "Big Koala"
+    - "Des Kangaroo"
+    - "Sea Koala"
+    - "Tree Otter"
+    - "Polymerization"
+- nome: "Cyber Dragon"
+  codigos: [4243]
+  centrais:
+    - "Cyber Dragon"
+    - "Cyber Dragon Drei"
+    - "Cyber Dragon Core"
+    - "Cyber Repair Plant"
+    - "Power Bond"
+- nome: "Cyberdark"
+  codigos: [16531]
+  centrais:
+    - "Cyberdark Horn"
+    - "Hunter Dragon"
+- nome: "Goblin (batedores)"
+  codigos: [172]
+  centrais:
+    - "Goblin Attack Force"
+    - "Goblin Elite Attack Force"
+    - "Giant Orc"
+    - "Goblin Decoy Squad"
+- nome: "Jinzo"
+  codigos: [188]
+  centrais:
+    - "Jinzo"
+    - "Jinzo - Returner"
+- nome: "Charmer"
+  codigos: [191]
+  centrais:
+    - "Unpossessed"
+    - "Dharc the Dark Charmer"
+    - "Lyna the Light Charmer"
+    - "Familiar-Possessed - Dharc"
+    - "Familiar-Possessed - Lyna"
+    - "Magician's Valkyria"
+    - "Secret Village of the Spellcasters"
+- nome: "Familiar-Possessed"
+  codigos: [192]
+  centrais:
+    - "Unpossessed"
+    - "Dharc the Dark Charmer"
+    - "Lyna the Light Charmer"
+    - "Familiar-Possessed - Dharc"
+    - "Familiar-Possessed - Lyna"
+    - "Magician's Valkyria"
+    - "Secret Village of the Spellcasters"
+- nome: "Armed Dragon"
+  codigos: [273]
+  centrais:
+    - "Armed Dragon LV5"
+    - "Armed Dragon LV3"
+    - "Armed Dragon LV7"
+- nome: "Clear"
+  codigos: [1296]
+  centrais:
+    - "Clear Vice Dragon"
+    - "Clear Rage Golem"
+    - "Clear Phantom"
+    - "Clear Cube"
+    - "Clear World"
+    - "Clear Vicious Knight"
+- nome: "Yubel"
+  codigos: [413]
+  centrais:
+    - "Yubel"
+    - "Yubel - Terror Incarnate"
+    - "Yubel - The Ultimate Nightmare"
+- nome: "Relinquished"
+  codigos: [272]
+  centrais:
+    - "Manju of the Ten Thousand Hands"
+    - "Djinn Releaser of Rituals"
+    - "Relinquished"
+    - "Black Illusion Ritual"
+    - "Djinn Disserere of Rituals"
+    - "Djinn Presider of Rituals"
+    - "Preparation of Rites"
+- nome: "Venom"
+  codigos: [80]
+  centrais:
+    - "Vennominaga the Deity of Poisonous Snakes"
+    - "Vennominon the King of Poisonous Snakes"
+    - "Snake Rain"
+    - "Offering to the Snake Deity"
+    - "Rise of the Snake Deity"
+- nome: "Gadget"
+  codigos: [81]
+  centrais:
+    - "Machina Fortress"
+    - "Machina Gearframe"
+    - "Solidarity"
+    - "Red Gadget"
+    - "Yellow Gadget"
+    - "Green Gadget"
+- nome: "Allure Queen"
+  codigos: [20]
+  centrais:
+    - "Allure Queen LV3"
+    - "Allure Queen LV5"
+    - "Allure Queen LV7"
+    - "Queen's Bodyguard"
+- nome: "Nephthys"
+  codigos: [287]
+  centrais:
+    - "Sacred Phoenix of Nephthys"
+    - "Hand of Nephthys"
+- nome: "Ultimate Insect"
+  codigos: [93]
+  centrais:
+    - "Flying Kamakiri 1"
+    - "Ultimate Insect LV1"
+    - "Ultimate Insect LV3"
+    - "Ultimate Insect LV5"
+    - "Howling Insect"
+- nome: "Simorgh"
+  codigos: [301]
+  centrais:
+    - "Dark Simorgh"
+- nome: "Zumbis"
+  codigos: []
+  centrais:
+    - "Goblin Zombie"
+    - "Zombie Master"
+    - "Book of Life"
+    - "Pyramid Turtle"
+- nome: "Silent Swordsman"
+  codigos: [231]
+  centrais:
+    - "Silent Swordsman"
+    - "Silent Sword Slash"
+    - "Silent Swordsman LV3"
+- nome: "Dark Magician"
+  codigos: [4258]
+  centrais:
+    - "Dark Magician"
+    - "Magician's Rod"
+    - "Magician of Dark Illusion"
+    - "Dark Magical Circle"
+    - "Magician Navigation"
+    - "Eternal Soul"
+    - "Illusion Magic"
+    - "Dark Magic Attack"
+- nome: "Mermail"
+  codigos: [116, 119]
+  centrais:
+    - "Atlantean Heavy Infantry"
+    - "Atlantean Marksman"
+    - "Mermail Abysslinde"
+    - "Mermail Abysspike"
+    - "Abyss-sphere"
+    - "Genex Undine"
+    - "Atlantean Dragoons"
+    - "Mermail Abyssmegalo"
+    - "Genex Controller"
+- nome: "Atlantean"
+  codigos: [119]
+  centrais:
+    - "Neptabyss, the Atlantean Prince"
+    - "Atlantean Heavy Infantry"
+    - "Atlantean Marksman"
+    - "Mermail Abyssmegalo"
+    - "Atlantean Dragoons"
+    - "Genex Undine"
+- nome: "Heraldic Beast"
+  codigos: [118]
+  centrais:
+    - "Heraldic Beast Aberconway"
+    - "Heraldic Beast Leo"
+    - "Kagetokage"
+    - "Advanced Heraldry Art"
+- nome: "Nimble"
+  codigos: [120]
+  centrais:
+    - "Baby Raccoon Tantan"
+    - "Baby Raccoon Ponpoko"
+    - "Nimble Momonga"
+    - "Nimble Sunfish"
+    - "Nimble Manta"
+    - "Nimble Angler"
+- nome: "Brotherhood of the Fire Fist"
+  codigos: [121]
+  centrais:
+    - "Brotherhood of the Fire Fist - Bear"
+    - "Coach Soldier Wolfbark"
+    - "Fire Formation - Tenki"
+    - "Fire Formation - Tensu"
+    - "Brotherhood of the Fire Fist - Gorilla"
+    - "Brotherhood of the Fire Fist - Dragon"
+    - "Brotherhood of the Fire Fist - Boar"
+    - "Onslaught of the Fire Kings"
+    - "Fire Formation - Tensen"
+- nome: "Noble Knight"
+  codigos: [122]
+  centrais:
+    - "Noble Knight Borz"
+    - "Noble Knight Drystan"
+    - "Noble Knight Gawayn"
+    - "Noble Knight Medraut"
+    - "Gwenhwyfar, Queen of Noble Arms"
+    - "Noble Arms - Arfeudutyr"
+    - "Noble Arms - Excaliburn"
+    - "Noble Arms - Gallatin"
+    - "Noble Arms of Destiny"
+    - "Noble Arms - Caliburn"
+- nome: "Hazy Flame"
+  codigos: [125]
+  centrais:
+    - "Hazy Flame Cerbereus"
+    - "Hazy Flame Hydra"
+    - "Hazy Flame Peryton"
+    - "Fire Formation - Tenki"
+    - "Hazy Pillar"
+    - "Hazy Flame Sphynx"
+- nome: "ZW com Utopia"
+  codigos: [126, 4223]
+  centrais:
+    - "Photon Thrasher"
+    - "Kagetokage"
+    - "Goblindbergh"
+    - "ZW - Lightning Blade"
+    - "ZW - Tornado Bringer"
+    - "Star Drawing"
+    - "Xyz Change Tactics"
+- nome: "Duston"
+  codigos: [128]
+  centrais:
+    - "White Duston"
+    - "House Duston"
+    - "Starduston"
+    - "Diamond Duston"
+    - "Yellow Duston"
+    - "Blue Duston"
+- nome: "Fire King"
+  codigos: [129]
+  centrais:
+    - "Fire King Avatar Barong"
+    - "Fire King Avatar Yaksha"
+    - "Fire King High Avatar Garunix"
+    - "Fire Formation - Tenki"
+    - "Rekindling"
+    - "Circle of the Fire Kings"
+- nome: "Gimmick Puppet"
+  codigos: [4227]
+  centrais:
+    - "Gimmick Puppet Magnet Doll"
+    - "Gimmick Puppet Dreary Doll"
+    - "Gimmick Puppet Scissor Arms"
+    - "Gimmick Puppet Gear Changer"
+    - "Junk Puppet"
+    - "Rank-Up-Magic Argent Chaos Force"
+    - "Gimmick Puppet Shadow Feeler"
+    - "Gimmick Puppet Egg Head"
+    - "Gimmick Puppet Des Troy"
+    - "Gimmick Puppet Humpty Dumpty"
+- nome: "Battlin' Boxer"
+  codigos: [132]
+  centrais:
+    - "Battlin' Boxer Glassjaw"
+    - "Battlin' Boxer Switchitter"
+    - "Battlin' Boxer Sparrer"
+    - "Battlin' Boxer Headgeared"
+- nome: "Bujin"
+  codigos: [136]
+  centrais:
+    - "Bujin Mikazuchi"
+    - "Bujin Yamato"
+    - "Bujingi Crane"
+    - "Fire Formation - Tenki"
+    - "Bujingi Turtle"
+    - "Bujincarnation"
+    - "Bujingi Quilin"
+- nome: "Ghostrick"
+  codigos: [141]
+  centrais:
+    - "Ghostrick Jiangshi"
+    - "Ghostrick Specter"
+    - "Ghostrick Mary"
+    - "Needle Ceiling"
+- nome: "Vampire"
+  codigos: [142]
+  centrais:
+    - "Vampire Duke"
+    - "Mezuki"
+    - "Vampire Sorcerer"
+    - "Pyramid Turtle"
+    - "Vampire Kingdom"
+    - "Shadow Vampire"
+    - "Book of Life"
+- nome: "Sylvan"
+  codigos: [144]
+  centrais:
+    - "Sylvan Hermitree"
+    - "Sylvan Sagequoia"
+    - "Sylvan Marshalleaf"
+    - "Miracle Fertilizer"
+    - "Sylvan Charity"
+    - "Sylvan Komushroomo"
+    - "Kuribandit"
+    - "Sylvan Princessprout"
+    - "Mount Sylvania"
+    - "Sylvan Peaskeeper"
+- nome: "Artifact"
+  codigos: [151]
+  centrais:
+    - "Artifact Moralltach"
+    - "Artifact Ignition"
+    - "Artifact Sanctum"
+    - "Artifact Beagalltach"
+- nome: "Mystical Beast of the Forest"
+  codigos: [361]
+  centrais:
+    - "Obedience Schooled"
+    - "Valerifawn, Mystical Beast of the Forest"
+    - "Kalantosa, Mystical Beast of the Forest"
+    - "Uniflora, Mystical Beast of the Forest"
+- nome: "Shark"
+  codigos: [430]
+  centrais:
+    - "Double Fin Shark"
+    - "Hammer Shark"
+    - "Silent Angler"
+    - "Saber Shark"
+    - "Water Hazard"
+    - "Xyz Remora"
+- nome: "Umbral Horror"
+  codigos: [135]
+  centrais:
+    - "Umbral Horror Ghoul"
+    - "Umbral Horror Unform"
+    - "Umbral Horror Will o' the Wisp"
+    - "Recurring Nightmare"
+- nome: "Traptrix"
+  codigos: [138]
+  centrais:
+    - "Traptrix Myrmeleo"
+- nome: "Malicevorous"
+  codigos: [139]
+  centrais:
+    - "Malicevorous Knife"
+    - "Malicevorous Fork"
+    - "Malicevorous Spoon"
+- nome: "Bounzer"
+  codigos: [107]
+  centrais:
+    - "Phantom Bounzer"
+    - "Hammer Bounzer"
+    - "Blade Bounzer"
+    - "Bounzer Guard"
+- nome: "Butterspy"
+  codigos: [106]
+  centrais:
+    - "Swallowtail Butterspy"
+    - "Moonlit Papillon"
+    - "Morpho Butterspy"
+    - "Blue Mountain Butterspy"
+    - "Butterflyoke"
+    - "Butterspy Protection"
+- nome: "Fishborg"
+  codigos: [150]
+  centrais:
+    - "Fishborg Archer"
+    - "Fishborg Doctor"
+    - "Double Fin Shark"
+    - "Oh F!sh!"
+    - "Fishborg Launcher"
+    - "Fishborg Planter"
+- nome: "Bamboo Sword"
+  codigos: []
+  centrais:
+    - "Royal Magical Library"
+    - "Golden Bamboo Sword"
+    - "Cursed Bamboo Sword"
+- nome: "Mecha Phantom Beast"
+  codigos: [4123]
+  centrais:
+    - "Mecha Phantom Beast Megaraptor"
+    - "Mecha Phantom Beast O-Lion"
+    - "Mecha Phantom Beast Tetherwolf"
+    - "Draw Muscle"
+    - "Aerial Recharge"
+    - "Spiritual Wind Art - Miyabi"
+    - "Mecha Phantom Beast Hamstrat"
+    - "Mecha Phantom Beast Harrliard"
+- nome: "Ninja"
+  codigos: [43, 97]
+  centrais:
+    - "Earth Armor Ninja"
+    - "Ninja Grandmaster Hanzo"
+    - "Senior Silver Ninja"
+    - "Armor Ninjitsu Art of Alchemy"
+- nome: "Evol"
+  codigos: [78]
+  centrais:
+    - "Evoltile Najasho"
+    - "Evoltile Westlo"
+    - "Evolsaur Cerato"
+    - "Evo-Force"
+    - "Evolsaur Diplo"
+    - "Evolsaur Vulcano"
+- nome: "Constellar"
+  codigos: [83]
+  centrais:
+    - "Constellar Algiedi"
+    - "Constellar Kaus"
+    - "Constellar Pollux"
+    - "Constellar Sombre"
+    - "Fire Formation - Tenki"
+- nome: "Evilswarm"
+  codigos: [10]
+  centrais:
+    - "Evilswarm Heliotrope"
+    - "Evilswarm Castor"
+    - "Evilswarm Kerykeion"
+    - "Evilswarm Mandragora"
+    - "Evilswarm Azzathoth"
+    - "Infestation Pandemic"
+    - "Evilswarm Thunderbird"
+- nome: "Gagaga e Gogogo"
+  codigos: [84, 89, 130, 143]
+  centrais:
+    - "Gagaga Magician"
+    - "Gagaga Sister"
+    - "Onomatopaira"
+    - "Gagagarevenge"
+    - "Gagaga Girl"
+- nome: "Photon e Galaxy"
+  codigos: [85, 123]
+  centrais:
+    - "Galaxy-Eyes Photon Dragon"
+    - "Galaxy Wizard"
+    - "Galaxy Expedition"
+    - "Galaxy Knight"
+    - "Galaxy Soldier"
+    - "Return of the Dragon Lords"
+    - "Galaxy Zero"
+    - "Galaxy-Eyes Cloudragon"
+    - "Accellight"
+    - "Photon Stream of Destruction"
+- nome: "Inzektor"
+  codigos: [86]
+  centrais:
+    - "Inzektor Hornet"
+    - "Inzektor Dragonfly"
+    - "Inzektor Centipede"
+    - "Inzektor Giga-Mantis"
+- nome: "Wind-Up"
+  codigos: [88]
+  centrais:
+    - "Wind-Up Magician"
+    - "Wind-Up Shark"
+    - "Wind-Up Rabbit"
+    - "Wind-Up Rat"
+    - "Wind-Up Factory"
+    - "Wind-Up Hunter"
+- nome: "Hieratic"
+  codigos: [105]
+  centrais:
+    - "Hieratic Dragon of Eset"
+    - "Hieratic Dragon of Nebthet"
+    - "Hieratic Dragon of Su"
+    - "Hieratic Dragon of Tefnuit"
+    - "Labradorite Dragon"
+    - "Hieratic Seal of Convocation"
+- nome: "Prophecy (Spellbook)"
+  codigos: [110]
+  centrais:
+    - "High Priestess of Prophecy"
+    - "Temperance of Prophecy"
+    - "Spellbook Magician of Prophecy"
+    - "Spellbook Library of the Crescent"
+    - "Spellbook of Power"
+    - "Spellbook of Secrets"
+    - "Spellbook of the Master"
+    - "The Grand Spellbook Tower"
+    - "Spellbook of Eternity"
+    - "Spellbook of Fate"
+    - "Spellbook of Wisdom"
+    - "World of Prophecy"
+    - "Spellbook of Life"
+- nome: "Heroic"
+  codigos: [111]
+  centrais:
+    - "Heroic Challenger - Thousand Blades"
+    - "Heroic Challenger - Assault Halberd"
+    - "Heroic Challenger - Double Lance"
+    - "Heroic Challenger - Extra Sword"
+    - "Photon Thrasher"
+    - "Goblindbergh"
+- nome: "Chronomaly"
+  codigos: [112]
+  centrais:
+    - "Chronomaly Nebra Disk"
+    - "Chronomaly Golden Jet"
+    - "Chronomaly Crystal Skull"
+    - "Chronomaly Crystal Bones"
+    - "Double Cyclone"
+- nome: "Madolche"
+  codigos: [113]
+  centrais:
+    - "Madolche Anjelly"
+    - "Madolche Hootcake"
+    - "Madolche Messengelato"
+    - "Madolche Ticket"
+    - "Madolche Chateau"
+    - "Madolche Magileine"
+    - "Madolche Mewfeuille"
+    - "Madolchepalooza"
+- nome: "Geargia"
+  codigos: [114]
+  centrais:
+    - "Geargiaccelerator"
+    - "Geargiauger"
+    - "Geargiarsenal"
+    - "Geargiano"
+    - "Geargiarmor"
+    - "Geargiagear"
+- nome: "Dino Rabbit"
+  codigos: []
+  centrais:
+    - "Kabazauls"
+    - "Sabersaurus"
+    - "Jurrac Guaiba"
+- nome: "Empowered Warrior"
+  codigos: [202]
+  centrais:
+    - "Terratiger, the Empowered Warrior"
+    - "Dragodies, the Empowered Warrior"
+    - "Empowerment"
+    - "Ventdra, the Empowered Warrior"
+    - "Dragonox, the Empowered Warrior"
+- nome: "Resonator (Red Dragon Archfiend)"
+  codigos: [87, 4165]
+  centrais:
+    - "Red Resonator"
+    - "Red Sprinter"
+    - "Wandering King Wildwind"
+    - "Vice Dragon"
+    - "Resonator Call"
+    - "Synkron Resonator"
+    - "Dark Resonator"
+    - "Resonant Destruction"
+- nome: "Star Seraph"
+  codigos: [134]
+  centrais:
+    - "Star Seraph Sovereignty"
+    - "Star Seraph Scepter"
+- nome: "Magician (Pêndulo)"
+  codigos: [152]
+  centrais:
+    - "Performapal Skullcrobat Joker"
+    - "Oafdragon Magician"
+    - "Duelist Alliance"
+    - "Performapal Pendulum Sorcerer"
+    - "Wisdom-Eye Magician"
+    - "Pendulum Call"
+    - "Xiangsheng Magician"
+    - "Dragonpulse Magician"
+- nome: "Odd-Eyes"
+  codigos: [153]
+  centrais:
+    - "Sky Iris"
+    - "Odd-Eyes Fusion"
+- nome: "Superheavy Samurai"
+  codigos: [154]
+  centrais:
+    - "Superheavy Samurai Big Benkei"
+    - "Superheavy Samurai Scales"
+    - "Superheavy Samurai Trumpeter"
+    - "Superheavy Samurai Soulpiercer"
+    - "Superheavy Samurai Battleball"
+    - "Superheavy Samurai Soulbuster Gauntlet"
+    - "Superheavy Samurai Thief"
+    - "Superheavy Samurai Transporter"
+    - "Superheavy Samurai Drum"
+- nome: "Melodious"
+  codigos: [155]
+  centrais:
+    - "Soprano the Melodious Songstress"
+    - "Shopina the Melodious Maestra"
+    - "Aria the Melodious Diva"
+    - "Sonata the Melodious Diva"
+    - "1st Movement Solo"
+    - "Celestial Transformation"
+    - "Elegy the Melodious Diva"
+    - "Mozarta the Melodious Maestra"
+    - "Solo the Melodious Songstress"
+    - "Score the Melodious Diva"
+    - "Polymerization"
+    - "Canon the Melodious Diva"
+    - "Transmodify"
+- nome: "Satellarknight"
+  codigos: [156]
+  centrais:
+    - "Satellarknight Altair"
+    - "Satellarknight Unukalhai"
+    - "Satellarknight Deneb"
+    - "Satellarknight Vega"
+    - "Stellarnova Alpha"
+- nome: "Shaddoll"
+  codigos: [157]
+  centrais:
+    - "Shaddoll Hedgehog"
+    - "Shaddoll Dragon"
+    - "Shaddoll Squamata"
+    - "Shaddoll Fusion"
+    - "Kuribandit"
+    - "Shaddoll Beast"
+    - "Shaddoll Falco"
+    - "Sinister Shadow Games"
+    - "Shaddoll Core"
+- nome: "Yang Zing"
+  codigos: [158]
+  centrais:
+    - "Bixi, Water of the Yang Zing"
+    - "Bi'an, Earth of the Yang Zing"
+    - "Suanni, Fire of the Yang Zing"
+    - "Chiwen, Light of the Yang Zing"
+    - "Jiaotu, Darkness of the Yang Zing"
+    - "Yang Zing Path"
+    - "Powerful Rebirth"
+- nome: "Performapal"
+  codigos: [159]
+  centrais:
+    - "Performapal Skullcrobat Joker"
+    - "Performapal Pendulum Sorcerer"
+    - "Performapal Silver Claw"
+    - "Performage Damage Juggler"
+    - "Performage Mirror Conductor"
+    - "Performapal Monkeyboard"
+    - "Performapal Lizardraw"
+    - "Performage Plushfire"
+- nome: "Kuriboh"
+  codigos: [164]
+  centrais:
+    - "Junkuriboh"
+    - "Kuriboh"
+    - "Winged Kuriboh"
+    - "The Flute of Summoning Kuriboh"
+    - "Winged Kuriboh LV10"
+    - "Kuribohrn"
+    - "Rainbow Kuriboh"
+    - "Detonate"
+    - "Transcendent Wings"
+    - "Winged Kuriboh LV9"
+- nome: "Fluffal e Frightfur"
+  codigos: [169, 195, 173]
+  centrais:
+    - "Fluffal Wings"
+    - "Fluffal Dog"
+    - "Fluffal Bear"
+    - "Edge Imp Sabres"
+    - "Edge Imp Chain"
+    - "Frightfur Fusion"
+    - "Polymerization"
+    - "Toy Vendor"
+- nome: "Qliphort"
+  codigos: [170]
+  centrais:
+    - "Qliphort Scout"
+    - "Qliphort Carrier"
+    - "Qliphort Helix"
+    - "Qliphort Disk"
+    - "Summoner's Art"
+    - "Saqlifice"
+    - "Qliphort Shell"
+- nome: "Deskbot"
+  codigos: [171]
+  centrais:
+    - "Deskbot 003"
+    - "Deskbot 001"
+    - "Deskbot 002"
+    - "Deskbot 004"
+    - "Deskbot 005"
+    - "Deskbot 006"
+    - "Deskbot 009"
+    - "Machine Duplication"
+    - "Deskbot 007"
+    - "Deskbot 008"
+    - "Deskbot Base"
+- nome: "D/D"
+  codigos: [175, 174]
+  centrais:
+    - "D/D Necro Slime"
+    - "D/D Swirl Slime"
+    - "D/D Savant Kepler"
+    - "D/D Savant Copernicus"
+    - "D/D/D Oblivion King Abyss Ragnarok"
+    - "Dark Contract with the Gate"
+    - "D/D Lamia"
+    - "D/D Savant Thomas"
+    - "Dark Contract with the Swamp King"
+    - "D/D Orthros"
+    - "Dark Contract with the Witch"
+    - "D/D Savant Galilei"
+- nome: "Burning Abyss"
+  codigos: [177]
+  centrais:
+    - "Graff, Malebranche of the Burning Abyss"
+    - "Scarm, Malebranche of the Burning Abyss"
+    - "Cir, Malebranche of the Burning Abyss"
+    - "Farfa, Malebranche of the Burning Abyss"
+    - "Rubic, Malebranche of the Burning Abyss"
+    - "The Terminus of the Burning Abyss"
+    - "Cagna, Malebranche of the Burning Abyss"
+    - "Alich, Malebranche of the Burning Abyss"
+- nome: "U.A."
+  codigos: [178]
+  centrais:
+    - "U.A. Mighty Slugger"
+    - "U.A. Perfect Ace"
+    - "U.A. Midfielder"
+    - "U.A. Stadium"
+    - "U.A. Signing Deal"
+    - "U.A. Powered Jersey"
+    - "U.A. Dreadnought Dunker"
+    - "U.A. Rival Rebounder"
+    - "U.A. Turnover Tactics"
+    - "U.A. Penalty Box"
+- nome: "Yosenju"
+  codigos: [179]
+  centrais:
+    - "Yosenju Kama 1"
+    - "Yosenju Kama 2"
+    - "Yosenju Kama 3"
+    - "Yosenju Shinchu L"
+    - "Fire Formation - Tenki"
+    - "Yosenjus' Secret Move"
+- nome: "Nekroz"
+  codigos: [180]
+  centrais:
+    - "Shurit, Strategist of the Nekroz"
+    - "Senju of the Thousand Hands"
+    - "Nekroz of Clausolas"
+    - "Nekroz of Brionac"
+    - "Manju of the Ten Thousand Hands"
+    - "Nekroz of Valkyrus"
+    - "Nekroz Mirror"
+    - "Nekroz Cycle"
+    - "Nekroz Kaleidoscope"
+    - "Nekroz of Unicore"
+    - "Nekroz of Gungnir"
+    - "Nekroz of Decisive Armor"
+    - "Nekroz of Trishula"
+    - "Book of Eclipse"
+- nome: "Ritual Beast"
+  codigos: [181]
+  centrais:
+    - "Ritual Beast Tamer Elder"
+    - "Spiritual Beast Cannahawk"
+    - "Spiritual Beast Rampengu"
+    - "Ritual Beast Tamer Zeframpilica"
+    - "Ritual Beast Steeds"
+    - "Spiritual Beast Apelio"
+    - "Spiritual Beast Pettlephin"
+    - "Ritual Beast Ambush"
+    - "Ritual Beast Tamer Wen"
+- nome: "Raidraptor"
+  codigos: [186]
+  centrais:
+    - "Raidraptor - Sharp Lanius"
+    - "Raidraptor - Tribute Lanius"
+    - "Raidraptor - Vanishing Lanius"
+    - "Raidraptor - Mimicry Lanius"
+    - "Raidraptor - Nest"
+    - "Raidraptor - Fuzzy Lanius"
+    - "Raidraptor - Singing Lanius"
+    - "Raidraptor - Last Strix"
+    - "Icarus Attack"
+- nome: "Infernoid"
+  codigos: [187]
+  centrais:
+    - "Infernoid Harmadik"
+    - "Infernoid Patrulea"
+    - "Infernoid Seitsemas"
+    - "Infernoid Attondel"
+    - "Reasoning"
+    - "Monster Gate"
+    - "Void Seer"
+    - "Infernoid Devyaty"
+    - "Infernoid Onuncu"
+    - "Infernoid Antra"
+    - "Raiden, Hand of the Lightsworn"
+- nome: "Gaia The Fierce Knight"
+  codigos: [189]
+  centrais:
+    - "Charging Gaia the Fierce Knight"
+    - "Gateway to Chaos"
+    - "Spiral Spear Strike"
+- nome: "PSY-Frame"
+  codigos: [193]
+  centrais:
+    - "PSY-Frame Multi-Threader"
+    - "PSY-Framegear Alpha"
+    - "PSY-Framegear Beta"
+    - "PSY-Framegear Gamma"
+    - "PSY-Framegear Delta"
+    - "PSY-Frame Circuit"
+    - "Demise of the Land"
+    - "PSY-Frame Overload"
+    - "PSY-Frame Driver"
+- nome: "Zefra"
+  codigos: [196]
+  centrais:
+    - "Ritual Beast Tamer Zefrawendi"
+    - "Satellarknight Zefrathuban"
+    - "Oracle of Zefra"
+    - "Stellarknight Zefraxciton"
+- nome: "Performage"
+  codigos: [198]
+  centrais:
+    - "Performage Damage Juggler"
+    - "Performage Mirror Conductor"
+    - "Performapal Skullcrobat Joker"
+    - "Performapal Silver Claw"
+    - "Performage Plushfire"
+    - "Performapal Pendulum Sorcerer"
+    - "Performage Hat Tricker"
+    - "Guiding Ariadne"
+    - "Performapal Monkeyboard"
+    - "Jigabyte"
+    - "Performapal Lizardraw"
+- nome: "Igknight"
+  codigos: [200]
+  centrais:
+    - "Igknight Gallant"
+    - "Igknight Margrave"
+    - "Igknight Paladin"
+    - "Igknight Templar"
+    - "Igknight Squire"
+    - "Igknight Crusader"
+    - "Summoner's Art"
+- nome: "Aroma"
+  codigos: [201]
+  centrais:
+    - "Aromaseraphy Angelica"
+    - "Aromage Jasmine"
+    - "Aromage Cananga"
+    - "Aromage Rosemary"
+    - "Aroma Garden"
+    - "Humid Winds"
+    - "Aromage Bergamot"
+    - "Dried Winds"
+- nome: "Speedroid"
+  codigos: [8214]
+  centrais:
+    - "Speedroid Terrortop"
+    - "Speedroid Taketomborg"
+    - "Speedroid Red-Eyed Dice"
+    - "Speed Recovery"
+    - "Speedroid Tri-Eyed Dice"
+- nome: "Prediction Princess"
+  codigos: [204]
+  centrais:
+    - "Prediction Princess Tarotrei"
+    - "Prediction Princess Coinorma"
+    - "Manju of the Ten Thousand Hands"
+    - "Prediction Ritual"
+    - "Book of Eclipse"
+- nome: "Majespecter"
+  codigos: [208]
+  centrais:
+    - "Archfiend Eccentrick"
+    - "Majespecter Raccoon - Bunbuku"
+    - "Dragonpit Magician"
+    - "Performapal Skullcrobat Joker"
+    - "Majespecter Cat - Nekomata"
+    - "Majespecter Fox - Kyubi"
+    - "Majespecter Tempest"
+    - "Majespecter Toad - Ogama"
+    - "Master Pendulum, the Dracoslayer"
+    - "Performapal Pendulum Sorcerer"
+    - "Performapal Silver Claw"
+    - "Duelist Alliance"
+- nome: "Graydle"
+  codigos: [209]
+  centrais:
+    - "Graydle Eagle"
+    - "Graydle Alligator"
+    - "Graydle Impact"
+    - "Graydle Slime"
+    - "Gameciel, the Sea Turtle Kaiju"
+    - "Graydle Cobra"
+    - "Graydle Split"
+    - "Graydle Parasite"
+- nome: "Kozmo"
+  codigos: [210]
+  centrais:
+    - "Kozmo Tincan"
+    - "Kozmo Strawman"
+    - "Kozmo Sliprider"
+    - "Kozmotown"
+    - "Kozmo Farmgirl"
+    - "Kozmoll Wickedwitch"
+    - "Kozmo Landwalker"
+    - "Kozmo Forerunner"
+    - "Kozmo Dark Destroyer"
+    - "Kozmoll Dark Lady"
+- nome: "Kaiju"
+  codigos: [211]
+  centrais:
+    - "Gameciel, the Sea Turtle Kaiju"
+    - "Dogoran, the Mad Flame Kaiju"
+    - "Interrupted Kaiju Slumber"
+    - "Thunder King, the Lightningstrike Kaiju"
+    - "Gadarla, the Mystery Dust Kaiju"
+    - "Trade-In"
+    - "Kyoutou Waterfront"
+    - "The Kaiju Files"
+- nome: "Buster Blader (Destruction Sword)"
+  codigos: [214, 215]
+  centrais:
+    - "Buster Blader, the Destruction Swordmaster"
+    - "Buster Blader"
+    - "Dragon Buster Destruction Sword"
+    - "Buster Whelp of the Destruction Swordsman"
+    - "Cards of Consonance"
+    - "Emblem of Dragon Destroyer"
+    - "Destruction Swordsman Fusion"
+- nome: "Dinomist"
+  codigos: [216]
+  centrais:
+    - "Dinomist Rex"
+    - "Dinomist Brachion"
+    - "Dinomist Pteran"
+    - "Dinomist Plesios"
+    - "Dinomist Charge"
+    - "Dinomist Rush"
+    - "Dinomist Ceratops"
+    - "Dinomist Stegosaur"
+- nome: "Shiranui"
+  codigos: [217]
+  centrais:
+    - "Shiranui Solitaire"
+    - "Shiranui Spiritmaster"
+    - "Fairy Tail - Snow"
+    - "Mezuki"
+    - "Uni-Zombie"
+    - "Shiranui Samurai"
+- nome: "The Phantom Knights"
+  codigos: [4315, 219]
+  centrais:
+    - "The Phantom Knights of Silent Boots"
+    - "The Phantom Knights of Ancient Cloak"
+    - "The Phantom Knights of Ragged Gloves"
+    - "Phantom Knights' Fog Blade"
+- nome: "Super Quant"
+  codigos: [220]
+  centrais:
+    - "Super Quantum Red Layer"
+- nome: "Blue-Eyes"
+  codigos: [221]
+  centrais:
+    - "Blue-Eyes White Dragon"
+    - "Blue-Eyes Alternative White Dragon"
+    - "Sage with Eyes of Blue"
+    - "The White Stone of Ancients"
+    - "The Melody of Awakening Dragon"
+    - "Trade-In"
+    - "Return of the Dragon Lords"
+    - "Dragon Spirit of White"
+- nome: "Lunalight"
+  codigos: [223]
+  centrais:
+    - "Lunalight Blue Cat"
+    - "Lunalight Tiger"
+    - "Fire Formation - Tenki"
+    - "Lunalight Wolf"
+    - "Lunalight Kaleido Chick"
+    - "Luna Light Perfume"
+    - "Lunalight Black Sheep"
+    - "Lunalight White Rabbit"
+    - "Polymerization"
+    - "Lunalight Reincarnation Dance"
+- nome: "Amorphage"
+  codigos: [224]
+  centrais:
+    - "Amorphage Gluttony"
+    - "Amorphage Pride"
+    - "Amorphage Infection"
+    - "Amorphage Lechery"
+    - "Amorphage Goliath"
+    - "Amorphage Sloth"
+- nome: "Metalfoes"
+  codigos: [225]
+  centrais:
+    - "Metalfoes Steelen"
+    - "Metalfoes Silverd"
+    - "Metalfoes Goldriver"
+    - "Metalfoes Volflame"
+    - "Archfiend Eccentrick"
+    - "Majespecter Raccoon - Bunbuku"
+    - "Painful Decision"
+    - "Metalfoes Fusion"
+    - "Metalfoes Combination"
+    - "Raremetalfoes Bismugear"
+    - "Majespecter Unicorn - Kirin"
+- nome: "Triamid"
+  codigos: [226]
+  centrais:
+    - "Triamid Hunter"
+    - "Triamid Dancer"
+    - "Triamid Master"
+    - "Triamid Cruiser"
+    - "Triamid Fortress"
+    - "Triamid Kingolem"
+    - "Triamid Pulse"
+    - "Triamid Sphinx"
+- nome: "Cubic"
+  codigos: [227]
+  centrais:
+    - "Vijam the Cubic Seed"
+    - "Crimson Nova the Dark Cubic Lord"
+    - "Duza the Meteor Cubic Vessel"
+    - "Cubic Karma"
+    - "Cubic Wave"
+    - "Unification of the Cubic Lords"
+    - "Dark Garnex the Cubic Beast"
+    - "Buster Gundil the Cubic Behemoth"
+    - "Geira Guile the Cubic King"
+- nome: "Cipher"
+  codigos: [229]
+  centrais:
+    - "Cipher Wing"
+- nome: "Flower Cardian"
+  codigos: [230]
+  centrais:
+    - "Flower Cardian Paulownia"
+    - "Flower Cardian Willow with Calligrapher"
+    - "Flower Cardian Willow"
+    - "Flower Cardian Zebra Grass"
+    - "Flower Cardian Clover with Boar"
+    - "Flower Cardian Peony with Butterfly"
+    - "Flower Cardian Cherry Blossom with Curtain"
+    - "Flower Cardian Pine"
+    - "Flower Gathering"
+    - "Flower Stacking"
+    - "Recardination"
+    - "Super Koi Koi"
+- nome: "Crystron"
+  codigos: [234]
+  centrais:
+    - "Crystron Sulfefnir"
+    - "Crystron Rosenix"
+    - "Crystron Thystvern"
+    - "Crystron Citree"
+    - "Crystron Quan"
+    - "Crystron Impact"
+    - "Crystron Rion"
+- nome: "Chemicritter"
+  codigos: [235]
+  centrais:
+    - "Poly-Chemicritter Dioxogre"
+    - "Poly-Chemicritter Hydragon"
+    - "Chemicritter Hydron Hawk"
+    - "Chemicritter Carbo Crab"
+    - "Chemicritter Oxy Ox"
+    - "Catalyst Field"
+    - "Burnout"
+    - "Blazewing Butterfly"
+    - "Supervise"
+    - "Unleash Your Power!"
+    - "Gemini Trap Hole"
+- nome: "Abyss Actor"
+  codigos: [4332, 8428]
+  centrais:
+    - "Abyss Actor - Sassy Rookie"
+    - "Abyss Actor - Wild Hope"
+    - "Abyss Actor - Trendy Understudy"
+    - "Abyss Actor - Superstar"
+    - "Abyss Script - Rise of the Abyss King"
+- nome: "Subterror"
+  codigos: [237]
+  centrais:
+    - "Subterror Behemoth Stalagmo"
+    - "Subterror Behemoth Umastryx"
+    - "The Hidden City"
+    - "Subterror Nemesis Warrior"
+- nome: "SPYRAL"
+  codigos: [238]
+  centrais:
+    - "SPYRAL Super Agent"
+    - "SPYRAL Quik-Fix"
+    - "SPYRAL GEAR - Drone"
+    - "Machine Duplication"
+    - "SPYRAL GEAR - Big Red"
+    - "Set Rotation"
+    - "SPYRAL Resort"
+    - "Foolish Burial Goods"
+    - "SPYRAL MISSION - Rescue"
+- nome: "Darklord"
+  codigos: [239]
+  centrais:
+    - "Vanity's Fiend"
+    - "Darklord Nasten"
+    - "Darklord Superbia"
+    - "Darklord Ixchel"
+    - "Darklord Contact"
+    - "Banishment of the Darklords"
+    - "Trade-In"
+    - "Darklord Zerato"
+    - "Darklord Rebellion"
+    - "Darklord Tezcatlipoca"
+    - "Darklord Enchantment"
+- nome: "Windwitch"
+  codigos: [240]
+  centrais:
+    - "Windwitch - Glass Bell"
+    - "Windwitch - Ice Bell"
+    - "Windwitch - Snow Bell"
+- nome: "Zoodiac"
+  codigos: [241]
+  centrais:
+    - "Zoodiac Whiptail"
+    - "Zoodiac Thoroughblade"
+    - "Fire Formation - Tenki"
+    - "Zoodiac Ratpier"
+    - "Zoodiac Barrage"
+    - "Cosmic Cyclone"
+- nome: "Predaplant"
+  codigos: [4339, 243]
+  centrais:
+    - "Predaplant Sarraceniant"
+    - "Predaplant Spinodionaea"
+    - "Predaplant Chlamydosundew"
+    - "Predapruning"
+    - "Polymerization"
+    - "Predaplant Darlingtonia Cobra"
+    - "Predaplant Cordyceps"
+    - "Predaponics"
+    - "Predaplast"
+- nome: "Lyrilusc"
+  codigos: [247]
+  centrais:
+    - "Lyrilusc - Cobalt Sparrow"
+    - "Lyrilusc - Sapphire Swallow"
+    - "Lyrilusc - Turquoise Warbler"
+- nome: "Supreme King"
+  codigos: [248]
+  centrais:
+    - "Odd-Eyes Pendulum Dragon"
+    - "Supreme King Dragon Darkwurm"
+    - "Supreme King Gate Infinity"
+    - "Supreme King Gate Zero"
+- nome: "True Draco"
+  codigos: [249]
+  centrais:
+    - "Dragonic Diagram"
+    - "Dinomight Knight, the True Dracofighter"
+    - "Master Peace, the True Dracoslaying King"
+    - "True Draco Heritage"
+    - "True King's Return"
+    - "True Draco Apocalypse"
+- nome: "Black Luster Soldier"
+  codigos: [4303]
+  centrais:
+    - "Black Luster Soldier - Super Soldier"
+    - "Gateway to Chaos"
+    - "Super Soldier Ritual"
+    - "Black Luster Soldier - Envoy of the Beginning"
+    - "Arisen Gaia the Fierce Knight"
+    - "Charging Gaia the Fierce Knight"
+    - "Beginning Knight"
+    - "Evening Twilight Knight"
+    - "Black Luster Soldier"
+    - "Manju of the Ten Thousand Hands"
+    - "Super Soldier Rebirth"
+- nome: "Aquaactress"
+  codigos: [4301, 8397]
+  centrais:
+    - "Aquaactress Arowana"
+    - "Aquaactress Guppy"
+    - "Aquaactress Tetra"
+    - "Mother Grizzly"
+    - "Aquarium Stage"
+    - "Aquarium Set"
+    - "Aquarium Lighting"
+    - "Surface"
+    - "Aqua Story - Urashima"
+- nome: "Fairy Tail"
+  codigos: [466]
+  centrais:
+    - "Fairy Tail - Luna"
+    - "Fairy Tail - Snow"
+    - "Fairy Tail - Rella"
+    - "Fairy Tail - Sleeper"
+- nome: "Dracoslayer"
+  codigos: [199]
+  centrais:
+    - "Master Pendulum, the Dracoslayer"
+    - "Guiding Ariadne"
+    - "Luster Pendulum, the Dracoslayer"
+- nome: "Magnet Warrior"
+  codigos: [12390, 4198]
+  centrais:
+    - "Alpha The Electromagnet Warrior"
+    - "Beta The Electromagnet Warrior"
+    - "Gamma The Electromagnet Warrior"
+    - "Berserkion the Electromagna Warrior"
+    - "Valkyrion the Magna Warrior"
+    - "Alpha The Magnet Warrior"
+    - "Beta The Magnet Warrior"
+    - "Gamma The Magnet Warrior"
+    - "Block Dragon"
+    - "Magnetic Field"
+    - "Magnet Conversion"

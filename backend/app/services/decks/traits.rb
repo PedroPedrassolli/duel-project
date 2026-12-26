@@ -29,6 +29,7 @@ module Decks
     FIGHTS = 1700
     BIG = { 5 => 2200, 6 => 2200 }.freeze
     BIGGEST = 2600
+    ONLY_FAMILY = /If you control a (?:face-up )?monster that is not an? "([^"]+)" monster, destroy this card/
     BURDEN = /Neither player can Special Summon(?: monsters)?\.|When your opponent activates "|restored with "/
     MOST_RACES = 4
     MOST_ATTRIBUTES = 2
@@ -62,7 +63,7 @@ module Decks
     def attributes = @helps.attributes.size > MOST_ATTRIBUTES ? [] : @helps.attributes
     def name = card.name
     def titles = @titles ||= [ name, *card.text.to_s.scan(TITLES).flatten ]
-    def keys = @keys ||= titles.map(&:downcase)
+    def keys = @keys ||= titles.map(&:downcase).flat_map { |title| [ title, "#{title}s" ] }
     def titled?(name) = keys.include?(name.downcase)
     def in_family?(name) = titled?(name) || (name.length > SHORTEST && of_family?(name))
     def of_family?(name)
@@ -108,7 +109,6 @@ module Decks
     end
 
     def cites?(other) = mentions?(other) || other.mentions?(self)
-    def related?(other) = families.intersect?(other.families)
     def other_scale?(other) = scale && other.scale && scale.low? != other.scale.low?
     def wins_with?(other) = card.text.to_s.match?(WINS) && mentions?(other)
     def needs_all? = extra? || type?("Ritual") || (monster? && card.text.to_s.match?(SPECIAL_ONLY))
@@ -136,6 +136,7 @@ module Decks
     def picky? = asks_for_kind? || levels?
     def levels? = !monster? && !@helps.levels.nil? && !@invokes_extra
     def burden? = card.text.to_s.match?(BURDEN)
+    def dies_beside?(other) = other.monster? && (family = card.text.to_s[ONLY_FAMILY, 1]) && !other.in_family?(family)
     def forbids?(other) = other.needs_all? && card.text.to_s.scan(FORBIDS).flatten.any? { |phrase| !phrase.match?(/except|the turn/) && CardFilter.new(phrase).accepts?(other) }
     def summons?(other) = calling.any? { |filter| filter.accepts?(other) }
     def calling = @calling ||= card.text.to_s.scan(SUMMONS).flatten.map { |phrase| CardFilter.new(phrase) }

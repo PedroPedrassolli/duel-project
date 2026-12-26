@@ -12,7 +12,7 @@ module Decks
       @points = points
     end
 
-    def to_a = (summoners + fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
+    def to_a = (summoners + demands + fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
 
     def fusion_spells(fusions)
       useful = @main.select { |spell| spell.fusion_spell? && spell.card.text.match?(Materials::FROM_HAND) && fusions.any? { |fusion| spell.fuses?(fusion) } }
@@ -32,6 +32,15 @@ module Decks
       cards = @main.select { |traits| @seeds.any? { |seed| seed.summoned_by == traits.name } }
       cards + @main.select { |traits| @seeds.exclude?(traits) && cards.any? { |card| card.names?(traits) } }
     end
+
+    def demands
+      return [] if @seeds.reject(&:extra?).many?
+
+      gates = @seeds.reject(&:extra?).flat_map { |seed| seed.purpose.gates }.reject { |gate| gate.extra? || @seeds.any? { |seed| seed.extra? && gate.met_by?(seed) } }
+      gates.flat_map { |gate| best(@main.select { |traits| @seeds.exclude?(traits) && gate.met_by?(traits) && at_home?(traits, gate) }).first(gate.amount) }
+    end
+
+    def at_home?(traits, gate) = gate.specific? || traits.monster? || traits.quoted.empty? || @seeds.any? { |seed| traits.mentions?(seed) }
 
     def rituals = @seeds.select(&:ritual?).flat_map { |seed| best(@main.select { |other| seed.partner?(other) }).first(RITUALS) }
 

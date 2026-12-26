@@ -13,9 +13,9 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
   def traits(name, types: %w[Effect], **card) = Decks::Traits.new(Card.new(name:, card_type: "Monster", monster_types: types, **card), [])
   def xyz(name, rank, text = "2 Level #{rank} monsters") = traits(name, types: %w[Xyz], level: rank, text:)
 
-  def plan(*extra, seeds: [], close: {}, strong: {}, bases: [])
+  def plan(*extra, seeds: [], close: {}, strong: {}, bases: [], needed: [])
     stand = Stand.new([ *monsters, *extra ], close, strong, bases)
-    Decks::ExtraPlan.new(seeds, monsters.index_with(3), stand, stand)
+    Decks::ExtraPlan.new(seeds, monsters.index_with(3), stand, stand, needed)
   end
 
   let(:monsters) { [ 2, 3, 4, 5, 6 ].map { |level| traits("Nível #{level}", level:) } }
@@ -24,6 +24,12 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     ours, other = xyz("Do tema", 4), xyz("De fora", 4)
 
     assert_equal({ "Do tema" => 5, "De fora" => 0 }, plan(ours, other, close: { "Do tema" => 1 }, strong: { "De fora" => 5 }).worth.transform_keys(&:name))
+  end
+
+  it "o monstro do Extra Deck que a escolhida pede em campo puxa o deck como o do arquétipo" do
+    asked, other = xyz("Pedido", 4), xyz("De fora", 3)
+
+    assert_equal({ "Pedido" => 5, "De fora" => 0 }, plan(asked, other, needed: [ asked ]).worth.transform_keys(&:name))
   end
 
   it "não planeja o que a coleção não consegue invocar" do
@@ -55,9 +61,9 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     assert_equal [ masked ], plan(masked, other, strong: { "De fora" => 1 }).picks(monsters.index_with(9).merge(change => 3), 1)
   end
 
-  it "o monstro de que a escolhida nasce vai para o Extra Deck mesmo quando sai pouco" do
-    base, other = xyz("Base", 6), xyz("De fora", 4)
-    deck = { monsters.third => 9, monsters.last => 2 }
+  it "o monstro de que a escolhida nasce vai para o Extra Deck mesmo quando o deck não o invoca" do
+    base, other = xyz("Base", 7), xyz("De fora", 4)
+    deck = monsters.index_with(9)
 
     assert_equal [ other ], plan(base, other).picks(deck, 15)
     assert_equal [ base, other ], plan(base, other, bases: [ base ]).picks(deck, 15)

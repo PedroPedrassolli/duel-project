@@ -13,6 +13,7 @@ module Decks
     PULL = 5
     ROUNDS = 4
     LIKELY = 0.3
+    NEEDED = 3
 
     attr_reader :theme
 
@@ -33,7 +34,7 @@ module Decks
 
     def compose
       plan_again if pendulum?
-      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, extras: extra_plan.worth, pendulum: extra_plan.pendulum, plans:)
+      @main = Combination.new(pool.index_with { |traits| @points.of(traits) }, seeds: @seeds.keys, bases: @theme.bases, extras: extra_plan.worth, pendulum: extra_plan.pendulum, plans:)
       @rooms = pendulum? ? PENDULUM_ROOMS : ROOMS
       @least = pendulum? ? USEFUL : -Float::INFINITY
       @left_out = []
@@ -51,7 +52,7 @@ module Decks
 
     def plan_again
       @points = Points.new(@theme, pendulum: true)
-      @pool = @start = @fixed = @partners = @extra_plan = nil
+      @pool = @start = @fixed = @partners = @extra_plan = @needed = nil
     end
 
     def fill
@@ -65,8 +66,8 @@ module Decks
 
     def idle?(traits)
       return @main.deck.keys.none? { |other| traits.partner?(other) } if traits.ritual?
-      return true if astray?(traits)
-      return false if @main.chance(traits) >= LIKELY && !alone?(traits)
+      return true if astray?(traits) || outnumbered?(traits)
+      return false if (@main.chance(traits) >= LIKELY && !alone?(traits)) || (traits.monster? && @main.named?(traits))
 
       return true if traits.support? || traits.purpose.gates.any?
 
@@ -74,6 +75,7 @@ module Decks
     end
 
     def astray?(traits) = traits.support? && traits.quoted.any? && !Staples.points.key?(traits.name) && ours.none? { |other| other != traits && traits.mentions?(other) }
+    def outnumbered?(traits) = @main.deck.sum { |other, copies| traits.dies_beside?(other) ? copies : 0 } > @main.deck.sum { |other, copies| other.monster? ? copies : 0 } / 2
     def ours = (@main.deck.keys + invocable).select { |traits| @theme.ours?(traits) }
     def invocable = @invocable ||= @theme.candidates.select(&:extra?)
 
@@ -91,11 +93,11 @@ module Decks
       @fixed ||= @seeds.reject { |traits, _copies| traits.extra? }.tap do |fixed|
         wanted = @seeds.one? ? @seeds.keys.reject(&:extra?) + partners.to_a : partners.to_a
         wanted.each { |traits| put(fixed, traits, Validator::MAX_COPIES) }
-        fusion_spells(possible_seeds).each { |spell| put(fixed, spell, FUSION_SPELLS) }
+        put_fusion_spells(fixed, possible_seeds)
       end
     end
 
-    def start = @start ||= fixed.dup.tap { |start| fusion_spells(family_fusions).each { |spell| put(start, spell, FUSION_SPELLS) } }
+    def start = @start ||= fixed.dup.tap { |start| put_fusion_spells(start, family_fusions) }
     def room_for(traits, copies) = [ copies - @main.deck.fetch(traits, 0), SIZE - @main.deck.values.sum ].min.clamp(0, copies)
 
     def put(deck, traits, most)
@@ -103,12 +105,26 @@ module Decks
       deck[traits] = deck.fetch(traits, 0) + copies if copies.positive?
     end
 
-    def partners = @partners ||= Partners.new(@seeds.keys + @theme.bases, allowed, @ready, @points)
+    def partners = @partners ||= Partners.new(@seeds.keys + @theme.bases + needed.first(1), allowed, @ready, @points)
     def allowed = @allowed ||= @theme.candidates.reject { |traits| !@seeds.key?(traits) && (traits.burden? || @seeds.keys.any? { |seed| traits.forbids?(seed) }) }
 
     def copies(cards) = cards.index_with { |traits| @stock.copies(traits) }
-    def possible_seeds = @seeds.keys.select { |seed| seed.needs_fusion_spell? && ExtraPicks.new(copies(allowed.reject(&:extra?))).possible?(seed) }
-    def fusion_spells(cards) = partners.fusion_spells(cards.select(&:needs_fusion_spell?)).first(1)
+    def possible = @possible ||= ExtraPicks.new(copies(allowed.reject(&:extra?)))
+    def possible_seeds = (@seeds.keys + needed.first(1)).select { |seed| seed.needs_fusion_spell? && possible.possible?(seed) }
+
+    def needed
+      @needed ||= @seeds.keys.reject(&:extra?).flat_map { |seed| seed.purpose.gates.select { |gate| gate.extra? || gate.exact? } }.flat_map do |gate|
+        @theme.candidates.select { |traits| traits.extra? && gate.met_by?(traits) }.sort_by { |traits| [ -@points.of(traits), traits.name ] }.lazy.select { |traits| possible.possible?(traits) }.first(NEEDED)
+      end
+    end
+
+
+    def put_fusion_spells(deck, fusions)
+      partners.fusion_spells(fusions.select(&:needs_fusion_spell?)).each do |spell|
+        missing = FUSION_SPELLS - deck.sum { |traits, copies| traits.fusion_spell? ? copies : 0 }
+        put(deck, spell, deck.fetch(spell, 0) + missing)
+      end
+    end
 
     def family_fusions
       family = allowed.select { |traits| @theme.follows(traits) >= Theme::LINKED && traits.monster? && !traits.extra? }
@@ -125,7 +141,7 @@ module Decks
       end
     end
 
-    def extra_plan = @extra_plan ||= ExtraPlan.new(@seeds.keys, copies(pool), @theme, @points)
+    def extra_plan = @extra_plan ||= ExtraPlan.new(@seeds.keys, copies(pool), @theme, @points, needed)
 
     def complete(rooms, worth: -Float::INFINITY)
       loop do

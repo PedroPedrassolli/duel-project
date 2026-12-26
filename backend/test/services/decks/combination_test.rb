@@ -61,13 +61,32 @@ class Decks::CombinationTest < ActiveSupport::TestCase
     assert_equal [ 0, 0.8 ], chances.map { |chance| chance.round(1) }
   end
 
+  it "a carta escolhida pede o que precisa com mais força que as outras" do
+    sworn = traits("Jurado", text: "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by Tributing 1 \"Dragão\".")
+    gains = [ [ sworn ], [] ].map do |seeds|
+      deck = Decks::Combination.new([ sworn, dragon ].index_with(1), seeds:)
+      deck.add(sworn, 3)
+      deck.gains([ dragon ])[dragon] - 1
+    end
+
+    assert_in_delta Decks::Combination::CHOSEN, gains.first / gains.last
+  end
+
+  it "o monstro do Extra Deck que a escolhida pede já está garantido, e não pesa contra ela" do
+    base = Decks::Traits.new(Card.new(name: "Base", card_type: "Monster", monster_types: %w[Synchro], text: "1 Tuner + 1 or more non-Tuner monsters"), [])
+    malefic = traits("Maléfico", text: "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by banishing 1 \"Base\" from your Extra Deck.")
+    chances = [ [], [ base ] ].map { |bases| Decks::Combination.new({ malefic => 1 }, seeds: [ malefic ], bases:).chance(malefic) }
+
+    assert_equal [ 0, 1 ], chances
+  end
+
   it "quem outra carta do deck pede pelo nome tem para que servir; quem só é da família dela, não" do
     sage = traits("Sábio", text: "You can add 1 \"Guerreiro\" from your Deck to your hand.")
     family = traits("Chefe", text: "You can add 1 \"Dragão\" monster from your Deck to your hand.")
     deck = Decks::Combination.new([ warrior, dragon, sage, family ].index_with(1)).tap { |combination| [ sage, family ].each { |card| combination.add(card, 3) } }
 
-    assert deck.wanted?(warrior)
-    refute deck.wanted?(dragon)
+    assert_equal [ true, false ], [ warrior, dragon ].map { |card| deck.named?(card) }
+    assert_equal [ true, false ], [ warrior, dragon ].map { |card| deck.wanted?(card) }
   end
 
   it "o material que uma Fusão do deck pede pelo nome tem para que servir, desde que ela dê para fazer" do

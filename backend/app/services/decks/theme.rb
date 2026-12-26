@@ -44,16 +44,17 @@ module Decks
     def candidates = @stock.playable
     def follows(traits) = @follows[traits] ||= [ linked(traits), @group.include?(traits) ? GROUP * @group.closeness : 0, kin(traits) ].max
     def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= half
-    def family?(traits) = @seeds.sum { |seed, copies| seed.related?(traits) ? copies : 0 } >= half
+    def family?(traits) = @seeds.sum { |seed, copies| codes(seed).map { |code| code & Traits::FAMILY }.intersect?(traits.families) ? copies : 0 } >= half
     def ours?(traits) = follows(traits) >= LINKED || family?(traits)
     def families
-      @families ||= @seeds.flat_map { |seed, copies| seed.codes.map { |code| [ code, copies ] } }.group_by(&:first)
+      @families ||= @seeds.flat_map { |seed, copies| codes(seed).map { |code| [ code, copies ] } }.group_by(&:first)
                           .select { |_code, pairs| pairs.sum(&:last) >= PART * @seeds.values.sum }.keys
     end
 
     def asked?(traits) = @seeds.keys.any? { |seed| seed.scale.nil? && seed.wants?(traits) } || (traits.monster? && traits.race == tribe)
     def matches?(traits) = !@seeds.key?(traits) && (follows(traits).positive? || asked?(traits))
-    def bases = @bases ||= candidates.select { |extra| extra.extra? && @seeds.keys.any? { |seed| !seed.extra? && seed.summoned_by && seed.names?(extra) } }
+    def bases = @bases ||= candidates.select { |extra| extra.extra? && @seeds.keys.any? { |seed| !seed.extra? && seed.needs_all? && seed.names?(extra) } }
+    def central?(traits) = (@center ||= Archetypes.center(@seeds.keys.map(&:name), families)).include?(traits.name)
     def pull(traits) = [ follows(traits), asked?(traits) ? ASKED : 0 ].max
 
     private
@@ -83,13 +84,14 @@ module Decks
 
     def link(seed, traits)
       return CITED if seed.names?(traits) || traits.names?(seed)
-      return LINKED if family(seed).intersect?(traits.codes) || together?(seed, traits)
+      return LINKED if family(seed).intersect?(traits.codes) || together?(seed, traits) || central?(traits)
       return seed.scale ? ALLY : LINKED if seed.cites?(traits) || helps_family?(seed, traits)
 
       [ family(seed).map { |code| code & Traits::FAMILY }.intersect?(traits.families) ? RELATED : 0, seed.scale && seed.wants?(traits) ? asked(seed) : 0 ].max
     end
 
-    def family(seed) = (@family ||= {})[seed] ||= seed.codes & families
+    def family(seed) = (@family ||= {})[seed] ||= codes(seed) & families
+    def codes(seed) = (@codes ||= {})[seed] ||= seed.codes.presence || @stock.playable.select { |traits| traits.monster? && seed.names?(traits) }.flat_map(&:codes).uniq
     def asked(seed) = seed.codes.any? ? HELPS : ASKED
 
     def together?(seed, traits)

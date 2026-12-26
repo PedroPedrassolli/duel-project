@@ -117,6 +117,14 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
     assert_operator openings.index { |cards| cards.any? { |card| card["rarity"] == "ultra_rare" } }, :<=, 4
   end
 
+  it "o primeiro pacote da conta entra no contador da ultra rara como 1" do
+    Economy::Ledger.post!(user, 600, reason: "duel", key: "partida:1")
+    Shop::Draw.expects(:call).with { |*_args, pity:, **| pity == 1 }.returns([ { id: pack_a.pack_cards.first.card_id, rarity: "common" } ])
+
+    buy
+    assert_equal 201, response.status
+  end
+
   it "a ultra rara garantida zera o contador na mesma compra: as outras nove voltam à chance normal" do
     Economy::Ledger.post!(user, 600, reason: "duel", key: "partida:1")
     19.times { |index| user.pack_openings.create!(pack: pack_a, purchase_key: "antiga-#{index}", position: 0, seed: 1, cards: [ { id: 1, rarity: "rare" } ]) }

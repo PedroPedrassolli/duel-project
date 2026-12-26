@@ -3,10 +3,11 @@ import { moment } from "../dates.ts";
 import { AvatarBadge } from "../account/AvatarBadge.tsx";
 import { useSession } from "../account/api.ts";
 import { imageUrl } from "../catalog/cards.ts";
+import { LoadError } from "../LoadError.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { duration, ending, RESULTS } from "./replays.ts";
 import { useMatchList, type Against, type MatchSummary } from "./api.ts";
-import { BusyButton } from "../BusyButton.tsx";
+import { MoreButton } from "../MoreButton.tsx";
 
 const FILTERS: [Against, string][] = [
   ["", "Todos"],
@@ -61,11 +62,7 @@ function ReplayList(props: {
           </button>
         ))}
       </div>
-      {list.isError && (
-        <p role="alert" className="form-error">
-          {list.error.message}
-        </p>
-      )}
+      <LoadError what="os replays" query={list} />
       {list.isSuccess && rows.length === 0 && (
         <p>
           Nenhum duelo aqui nos últimos {days} dias. <Link to="/jogar">Jogar um duelo</Link>
@@ -76,18 +73,7 @@ function ReplayList(props: {
           <ReplayRow key={match.id} match={match} />
         ))}
       </ul>
-      {list.hasNextPage && (
-        <p className="actions">
-          <BusyButton
-            type="button"
-            className="secondary"
-            busy={list.isFetchingNextPage}
-            onClick={() => list.fetchNextPage()}
-          >
-            Carregar mais
-          </BusyButton>
-        </p>
-      )}
+      <MoreButton list={list} />
     </>
   );
 }

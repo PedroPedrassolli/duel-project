@@ -86,6 +86,8 @@ class Admin::ModerationTest < ActiveSupport::TestCase
     assert_equal "Diga quanto DP muda.", assert_raises(Admin::Moderation::Refused) { moderation.adjust_dp!(jaden, 0) }.message
     error = assert_raises(Admin::Moderation::Refused) { moderation.adjust_dp!(jaden, -1_000_001) }
     assert_equal "O ajuste vai até 1.000.000 DP, para mais ou para menos.", error.message
+    moderation.adjust_dp!(jaden, 1_000_000)
+    assert_equal 1_000_200, Economy::Ledger.balance(jaden)
   end
 
   it "encerrar a partida travada acaba sem vencedor e sem prêmio, reabre a sala, avisa os dois e registra a ação" do
@@ -105,5 +107,26 @@ class Admin::ModerationTest < ActiveSupport::TestCase
     assert_equal "O motivo pode ter até 500 caracteres.", assert_raises(Admin::Moderation::Refused) { moderation("x" * 501) }.message
     moderation(" #{"x" * 500} ").unban!(jaden)
     assert_equal "x" * 500, AdminAction.sole.reason
+  end
+end
+
+class Admin::ModerationConcurrencyTest < ActiveSupport::TestCase
+  self.use_transactional_tests = false
+
+  it "ajustes de DP ao mesmo tempo registram cada um o seu antes e depois" do
+    jaden, admin = %w[Jaden Crowler].map do |name|
+      User.create!(email: "#{name.downcase}@example.com", password: "duelista123", nickname: name, age_group: "18+")
+    end
+    Array.new(4) do
+      Thread.new do
+        ActiveRecord::Base.connection_pool.with_connection { Admin::Moderation.new(admin, "Bônus").adjust_dp!(User.find(jaden.id), 10) }
+      end
+    end.each(&:join)
+
+    changes = AdminAction.where(user: jaden).order(:id).map { |action| [ action.before["dp"], action.after["dp"] ] }
+    assert_equal [ [ 0, 10 ], [ 10, 20 ], [ 20, 30 ], [ 30, 40 ] ], changes.sort
+  ensure
+    AdminAction.delete_all
+    [ jaden, admin ].each { |user| user&.destroy! }
   end
 end

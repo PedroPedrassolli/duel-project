@@ -27,6 +27,7 @@ import { InstallApp } from "../install/InstallApp.tsx";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
+import { MoreButton } from "../MoreButton.tsx";
 import { Choices } from "../catalog/Choices.tsx";
 import { useCardLanguage } from "../catalog/language.ts";
 import type { Language } from "../catalog/cards.ts";
@@ -302,8 +303,8 @@ function AvatarDialog(props: { open: boolean; user: User; profile: Profile; onCl
             <BusyButton
               type="button"
               aria-pressed={choice.key === current}
-              busy={choose.isPending}
-              disabled={!choice.unlocked}
+              busy={choose.isPending && choose.variables === choice.key}
+              disabled={choose.isPending || !choice.unlocked}
               aria-describedby={choice.unlocked ? undefined : `avatar-${choice.key}-dica`}
               onClick={() => choose.mutate(choice.key)}
             >
@@ -462,18 +463,7 @@ function DpHistory({ history }: { history: ReturnType<typeof useDpHistory> }) {
           </li>
         ))}
       </ul>
-      {history.hasNextPage && (
-        <p className="actions">
-          <BusyButton
-            type="button"
-            className="secondary"
-            busy={history.isFetchingNextPage}
-            onClick={() => history.fetchNextPage()}
-          >
-            Carregar mais
-          </BusyButton>
-        </p>
-      )}
+      <MoreButton list={history} />
     </section>
   );
 }

@@ -117,14 +117,22 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
     assert_operator openings.index { |cards| cards.any? { |card| card["rarity"] == "ultra_rare" } }, :<=, 4
   end
 
-  it "o contador da ultra rara começa em 1, sobe a cada pacote e recomeça quando ela sai" do
-    Economy::Ledger.post!(user, 500, reason: "duel", key: "partida:1")
-    counted = []
-    Shop::Draw.stubs(:call).with { |*_args, pity:, **| counted << pity }
-              .returns([ { id: 1, rarity: "rare" } ], [ { id: 1, rarity: "rare" } ], [ { id: 1, rarity: "ultra_rare" } ], [ { id: 1, rarity: "rare" } ])
+  it "o primeiro pacote da conta entra no contador da ultra rara como 1" do
+    Economy::Ledger.post!(user, 600, reason: "duel", key: "partida:1")
+    Shop::Draw.expects(:call).with { |*_args, pity:, **| pity == 1 }.returns([ { id: pack_a.pack_cards.first.card_id, rarity: "common" } ])
 
-    Shop::Purchase.new(user, pack_a, count: 10, key: "compra-0001").send(:draw_packs, Random.new(1))
-    assert_equal [ 1, 2, 3, 1, 2, 3, 4, 5, 6, 7 ], counted
+    buy
+    assert_equal 201, response.status
+  end
+
+  it "a ultra rara garantida zera o contador na mesma compra: as outras nove voltam à chance normal" do
+    Economy::Ledger.post!(user, 600, reason: "duel", key: "partida:1")
+    19.times { |index| user.pack_openings.create!(pack: pack_a, purchase_key: "antiga-#{index}", position: 0, seed: 1, cards: [ { id: 1, rarity: "rare" } ]) }
+    streaks = []
+    Shop::Draw.stubs(:call).with { |*_args, pity:, **| streaks << pity }.returns([ { id: pack_a.pack_cards.first.card_id, rarity: "ultra_rare" } ], [ { id: pack_a.pack_cards.first.card_id, rarity: "common" } ])
+
+    buy(count: 10)
+    assert_equal [ 20, *1..9 ], streaks
   end
 
   it "o sorteio da compra recebe as cartas do pacote que o jogador já tem" do

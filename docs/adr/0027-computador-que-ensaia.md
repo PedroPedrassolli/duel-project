@@ -2,6 +2,7 @@
 
 - **Data:** 22/12/2026
 - **Situação:** aceita (GXP-331). Os itens 1 a 3 mudaram em 24/12/2026 (GXP-364), no fim deste ADR.
+  As regras de resposta mudaram em 26/12/2026 (GXP-378).
 
 ## Contexto
 
@@ -125,3 +126,19 @@ Do decklight veio a ideia de ensaiar só com o que o jogador veria e de jogar at
 
 **Para comparar com o computador antigo** (os números do ADR 0028 são com ele), use o código de antes:
 `git worktree add ../antes 37eb922`.
+
+## Mudança de 26/12/2026: uma armadilha de cada vez (GXP-378)
+
+Assistindo a duelos entre decks de arquétipo, o erro que mais se repetia era gastar carta à toa: o
+computador ativava a Força do Espelho em cima da própria Prisão Dimensional, no mesmo ataque. Foram 192
+vezes em 120 duelos.
+
+- **Como ficou:** se a última carta da corrente é dele, ele não ativa outra armadilha nem mágica rápida.
+  Efeito de monstro que se ativa por gatilho continua valendo. A regra vale para todos os personagens,
+  com ou sem ensaio.
+- **Quanto vale:** nos mesmos decks e mãos, o computador das regras simples vence 59,5% (margem de 3,4) contra
+  ele mesmo sem a mudança, em 400 duelos. Contra o deck inicial, nenhum grupo de personagens ficou mais
+  difícil além da margem (24 duelos por personagem).
+- **Ensaio mais rápido:** a nota da mesa lê só código, posição, tipo, ataque e defesa
+  (`Duel::Query.table`), e os acontecimentos do duelo só são montados quando há uma pergunta. Cada ensaio
+  passou de 4,7 para 3,8 ms, com as mesmas jogadas.

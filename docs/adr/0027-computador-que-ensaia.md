@@ -2,7 +2,7 @@
 
 - **Data:** 22/12/2026
 - **Situação:** aceita (GXP-331). Os itens 1 a 3 mudaram em 24/12/2026 (GXP-364), no fim deste ADR.
-  As regras simples mudaram em 26/12/2026 (GXP-378 e GXP-386).
+  As regras simples mudaram em 26/12/2026 (GXP-378 e GXP-386), e todos passaram a ensaiar (GXP-388).
 
 ## Contexto
 
@@ -72,7 +72,8 @@ sempre com os mesmos decks, as mesmas mãos e os dois lados.
    jogador. No ensaio, além de embaralhar os decks, `rehearsal.lua` troca cada monstro virado do oponente
    e uma carta da mão dele por um monstro comum, de força média. O oponente do ensaio
    (`Bots::QuietRival`) invoca essa carta, ataca com o que está à vista e não ativa nada.
-4. **No GX, ensaiam os professores, os chefes e as lendas**, que são o fim da trilha. Os alunos, os
+4. **No GX, ensaiam os professores, os chefes e as lendas**, que são o fim da trilha (desde 26/12/2026,
+   todos ensaiam, no fim deste ADR). Os alunos, os
    Cavaleiros das Sombras e os rivais seguem as regras simples, para não assustar quem está começando.
    Ligar um grupo é pôr `ensaia: true` nele no `personagens.yml`. Um personagem pode ter `computador` e
    `ensaia` próprios, que valem no lugar dos do grupo: o Trudge e o Gong, primeiros da trilha deles, e a
@@ -182,3 +183,30 @@ decks de arquétipo, nada mudou além da margem.
 **Tentamos e tiramos**, porque não venceram mais: sorteio com peso por tipo de jogada, vários sorteios
 das cartas do oponente, armadilha do próprio lado dentro do ensaio, ataques e respostas ensaiados e pesos
 novos na nota da mesa.
+
+## Mudança de 26/12/2026: todos ensaiam o turno (GXP-388)
+
+O Pedro pediu que todos os personagens joguem melhor, inclusive os do começo. Os alunos, os Cavaleiros das
+Sombras e os rivais do GX, e a Luna do 5D's, passaram a ensaiar o turno. O nível de cada um é o mesmo: 5
+ensaios por plano nos alunos e na Luna, 12 nos outros dois grupos. Os decks não mudaram. Na era DM, só os
+finalistas ensaiam, como no plano dela.
+
+Vitórias do deck inicial, jogado por um computador simples que erra de propósito uma em cada cinco vezes,
+nas mesmas mãos, antes do GXP-378 e agora:
+
+| Grupo | Antes | Agora | Margem |
+| --- | --- | --- | --- |
+| Alunos | 44% | 25% | 8 |
+| Cavaleiros das Sombras | 30% | 11% | 9 |
+| Rivais e vilões | 55% | 35% | 11 |
+| Professores | 23% | 23% | 13 |
+| Chefes | 22% | 18% | 6 |
+| Lendas | 31% | 30% | 9 |
+
+Os mais duros são o Abidos (5%), o Zaloog (9%), a Camula e o Kagemaru (10%). O Chumley, primeiro da trilha,
+foi de 57% para 26%, e a Luna, de 43% para 29%. Nas outras eras, nenhum grupo passou da margem.
+
+**No servidor**, a vez mais longa desses grupos gasta 0,3 s de processador, menos que a das lendas (0,5 s).
+
+Voltar atrás num grupo é tirar o `ensaia: true` dele no `personagens.yml`. Num personagem só, é pôr
+`ensaia: false` nele.

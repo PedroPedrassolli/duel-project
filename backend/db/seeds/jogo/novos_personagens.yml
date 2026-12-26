@@ -58,7 +58,6 @@ personagens:
     carta_simbolo: "Ancient Fairy Dragon"
     premio: 800
     computador: 1
-    ensaia: false
     deck:
       nome: "Mundo dos Espíritos"
       nivel: 4

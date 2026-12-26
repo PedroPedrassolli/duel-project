@@ -10,9 +10,9 @@
 # carta_simbolo: o prêmio da primeira vitória contra o personagem.
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 grupos:
-  - { id: alunos, nome: "Alunos da Academia", curto: "Alunos", computador: 1 }
-  - { id: sombras, nome: "Cavaleiros das Sombras", curto: "Cavaleiros", computador: 2 }
-  - { id: rivais, nome: "Rivais e vilões", curto: "Rivais", computador: 2 }
+  - { id: alunos, nome: "Alunos da Academia", curto: "Alunos", computador: 1, ensaia: true }
+  - { id: sombras, nome: "Cavaleiros das Sombras", curto: "Cavaleiros", computador: 2, ensaia: true }
+  - { id: rivais, nome: "Rivais e vilões", curto: "Rivais", computador: 2, ensaia: true }
   - { id: professores, nome: "Professores", curto: "Professores", computador: 2, ensaia: true }
   - { id: chefes, nome: "Chefes", curto: "Chefes", computador: 2, ensaia: true }
   - { id: lendas, nome: "Lendas de Duel Monsters", curto: "Lendas", computador: 3, ensaia: true }

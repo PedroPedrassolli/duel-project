@@ -11,12 +11,12 @@ end
 
 Auxiliary.dncheck = Auxiliary.dpcheck(Card.GetCode)
 
-local function key_of(group, last)
+local function key_of(group)
 	local ids = {}
 	for card in group:Iter() do
 		ids[#ids + 1] = card:GetCardID()
 	end
-	return table.concat(ids, ",") .. "|" .. last:GetCardID()
+	return table.concat(ids, ",")
 end
 
 local function searcher(effect, player, min, max, check)
@@ -28,7 +28,7 @@ local function searcher(effect, player, min, max, check)
 			return false
 		end
 		chosen:AddCard(card)
-		local key = key_of(chosen, card)
+		local key = key_of(chosen) .. "|" .. card:GetCardID()
 		local result = known[key]
 		if result == nil then
 			budget.steps = budget.steps + 1
@@ -94,4 +94,17 @@ function Auxiliary.SelectUnselectGroup(group, effect, player, min, max, check, c
 		end
 	end
 	return chosen
+end
+
+local original_select_mix = Fusion.SelectMix
+local MIXES = setmetatable({}, { __mode = "k" })
+
+function Fusion.SelectMix(card, player, pool, chosen, ...)
+	local known = MIXES[chosen] or {}
+	MIXES[chosen] = known
+	local key = key_of(chosen + card)
+	if known[key] == nil then
+		known[key] = original_select_mix(card, player, pool, chosen, ...) or false
+	end
+	return known[key]
 end

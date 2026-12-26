@@ -35,7 +35,7 @@ class Duel::ResponseEncoderTest < ActiveSupport::TestCase
   it "recusa o que não tem a forma da pergunta" do
     [ [ :select_idlecmd, { command: "voar" } ], [ :select_idlecmd, { command: "summon", index: 999 } ],
       [ :select_card, { indexes: [] } ], [ :select_card, { indexes: "1" } ], [ :select_position, { position: 3 } ],
-      [ :select_chain, { index: 1.5 } ], [ :select_place, { places: [ 300 ] } ], [ :rock_paper_scissors, { hand: nil } ],
+      [ :select_chain, { index: 1.5 } ], [ :select_chain, { index: "dois" } ], [ :select_place, { places: [ 300 ] } ], [ :rock_paper_scissors, { hand: nil } ],
       [ :mensagem_nova, {} ] ].each do |type, choice|
       assert_raises(Duel::ResponseEncoder::InvalidChoice, "#{type} #{choice}") { encode(type, choice) }
     end

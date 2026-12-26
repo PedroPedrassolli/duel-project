@@ -75,7 +75,7 @@ export const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((statu
   unlock_hint: status === "locked" ? "Vença Dr. Vellian Crowler para liberar." : undefined,
   signature: { id: 1, name: "Ancient Gear Golem", image: 83104731 },
 }));
-export const SIDE = {
+const SIDE = {
   lp: 8000,
   deck: 30,
   extra: 0,
@@ -154,7 +154,7 @@ export const DECK = {
   errors: [],
 };
 
-export const MATCH_LIST = [
+const MATCH_LIST = [
   {
     id: 30,
     result: "loss",
@@ -181,7 +181,7 @@ export const MATCH_LIST = [
   },
 ];
 
-export const ADMIN_USER = {
+const ADMIN_USER = {
   id: 2,
   nickname: "WWWWWWWWWWWWWWWWWWWW",
   email: "jaden.yuki.do.dormitorio.vermelho.da.academia@example.com",
@@ -193,7 +193,7 @@ export const ADMIN_USER = {
   email_verified: true,
   banned: { at: "2026-11-28T15:00:00Z", until: null, reason: "Usou bot nos duelos. ".repeat(6) },
 };
-export const SWITCH = { enabled: true, message: "" };
+const SWITCH = { enabled: true, message: "" };
 const setting = (key: string, value: object) => ({
   key,
   value,
@@ -202,7 +202,7 @@ const setting = (key: string, value: object) => ({
   changed_by: "Crowler",
   changed_at: "2026-11-28T15:00:00Z",
 });
-export const REPORT = {
+const REPORT = {
   id: 12,
   state: "new",
   reason: "card_rules",
@@ -212,7 +212,7 @@ export const REPORT = {
   user: { id: 3, nickname: "WWWWWWWWWWWWWWWWWWWW" },
   created_at: "2026-11-28T15:00:00Z",
 };
-export const ACTION = {
+const ACTION = {
   id: 3,
   kind: "adjust_dp",
   reason: "Compensação pelo duelo que travou no meio da corrente. ".repeat(3),
@@ -224,7 +224,7 @@ export const ACTION = {
   user_id: 2,
 };
 
-export const DP_MOVEMENT = {
+const DP_MOVEMENT = {
   id: 4,
   amount: 2849,
   balance_after: 12320,
@@ -232,7 +232,7 @@ export const DP_MOVEMENT = {
   note: null,
   created_at: "2026-11-28T15:00:00Z",
 };
-export const CHALLENGES = [
+const CHALLENGES = [
   {
     number: 1,
     label: "Causar 10.000 ou mais de dano de batalha num duelo",
@@ -244,13 +244,13 @@ export const CHALLENGES = [
 const ERA_CHALLENGES = [
   { number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false, possible: true },
 ];
-export const NO_PROGRESS = ["dm", "gx", "5ds", "zexal", "arcv"].map((id) => ({
+const NO_PROGRESS = ["dm", "gx", "5ds", "zexal", "arcv"].map((id) => ({
   id,
   owned: 0,
   cards: 1500,
   percent: 0,
 }));
-export const MISSIONS = [
+const MISSIONS = [
   {
     id: "torneio_slifer_red",
     name: "Torneio Slifer Vermelho com um nome bem comprido",
@@ -262,7 +262,7 @@ export const MISSIONS = [
     repeats: false,
   },
 ];
-export const DAILY = [
+const DAILY = [
   {
     id: "dano_20000",
     name: "Causar 20.000 de dano",
@@ -275,7 +275,7 @@ export const DAILY = [
   },
 ];
 const metric = (p75: number) => ({ p75, count: 40 });
-export const VITALS = {
+const VITALS = {
   route: "/duelo/:id",
   visits: 105,
   metrics: {
@@ -296,6 +296,30 @@ export const VITALS = {
   },
   navigations: { navigate: 90, reload: 15 },
   targets: { lcp_target: "img.card-art-com-um-nome-de-classe-bem-comprido", cls_target: null },
+};
+
+export const PROFILE = {
+  nickname: "WWWWWWWWWWWWWWWWWWWW",
+  avatar: null,
+  member_since: "2026-11-08T12:00:00Z",
+  level: 2,
+  dp: 1234,
+  next_level: { earned: 450, from: 300, to: 600 },
+  record: {
+    player: { wins: 120, losses: 80, draws: 3 },
+    character: { wins: 14, losses: 30, draws: 0 },
+    surrenders: 12,
+    streak: 4,
+    best_streak: 17,
+  },
+  characters: { beaten: 3, total: 14, cards: [{ name: "Master of Oz", image: 81866673 }] },
+  challenges: { done: 50, total: 102 },
+  collection: { owned: 1200, cards: 3548, percent: 33.8 },
+  decks: 12,
+  avatars: [
+    { key: "red", label: "Dormitório vermelho", unlocked: true },
+    { key: "yellow", label: "Dormitório amarelo", unlocked: true },
+  ],
 };
 
 export async function mockApi(page: Page, delay = 0, overrides: Record<string, unknown> = {}) {
@@ -390,29 +414,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
         eras: { done: 0, total: 1, challenges: ERA_CHALLENGES },
       },
       "/api/admin/vitals": [VITALS],
-      "/api/me/profile": {
-        nickname: "WWWWWWWWWWWWWWWWWWWW",
-        avatar: null,
-        member_since: "2026-11-08T12:00:00Z",
-        level: 2,
-        dp: 1234,
-        next_level: { earned: 450, from: 300, to: 600 },
-        record: {
-          player: { wins: 120, losses: 80, draws: 3 },
-          character: { wins: 14, losses: 30, draws: 0 },
-          surrenders: 12,
-          streak: 4,
-          best_streak: 17,
-        },
-        characters: { beaten: 3, total: 14, cards: [{ name: "Master of Oz", image: 81866673 }] },
-        challenges: { done: 50, total: 102 },
-        collection: { owned: 1200, cards: 3548, percent: 33.8 },
-        decks: 12,
-        avatars: [
-          { key: "red", label: "Dormitório vermelho", unlocked: true },
-          { key: "yellow", label: "Dormitório amarelo", unlocked: true },
-        ],
-      },
+      "/api/me/profile": PROFILE,
       "/api/matches/5/replay": {
         id: 5,
         turn: 1,
@@ -469,7 +471,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
 
 const rewardLine = (key: string, label: string, dp: number) => ({ key, label, dp });
 
-export const FINISHED_MATCH = {
+const FINISHED_MATCH = {
   ...MATCH,
   status: "finished",
   winner_team: 0,
@@ -587,6 +589,26 @@ const PLACE_PROMPT = {
   },
 };
 
+const drawnCard = (id: number, rarity: string) => ({ id, rarity, new: id === 1, rare_slot: false });
+export const PURCHASE = {
+  "/api/shop": { ...SHOP, balance: 1000 },
+  "/api/shop/purchases": {
+    balance: 500,
+    openings: Array(10).fill([
+      drawnCard(1, "common"),
+      drawnCard(1, "common"),
+      drawnCard(2, "common"),
+      drawnCard(2, "rare"),
+      { ...drawnCard(1, "ultra_rare"), rare_slot: true },
+    ]),
+  },
+};
+
+export async function buyTen(page: Page) {
+  await page.getByRole("button", { name: "Comprar 10 (500 DP)" }).first().click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Ver tudo" })).toBeVisible();
+}
+
 const MANY_DECKS = {
   "/api/decks": Array.from({ length: 50 }, (_, index) => ({
     ...DECK,
@@ -662,6 +684,17 @@ export const STATES: OpenState[] = [
     open: async (page) => {
       await page.getByRole("button", { name: "Completar sozinho" }).click();
       await expect(page.getByRole("list", { name: "O que saber deste deck" })).toBeVisible();
+    },
+  },
+  { name: "Pacote sendo aberto", path: "/loja", overrides: PURCHASE, open: buyTen },
+  {
+    name: "Compra de 10 pacotes com todas as cartas à vista",
+    path: "/loja",
+    overrides: PURCHASE,
+    open: async (page) => {
+      await buyTen(page);
+      await page.getByRole("button", { name: "Ver tudo" }).click();
+      await expect(page.getByRole("list", { name: "Cartas da compra" })).toBeVisible();
     },
   },
   {

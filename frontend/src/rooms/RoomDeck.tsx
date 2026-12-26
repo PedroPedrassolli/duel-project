@@ -7,7 +7,8 @@ import { BusyButton } from "../BusyButton.tsx";
 import { useDecks } from "../decks/api.ts";
 import { deckSizeProblem, deckStatus } from "../decks/deck.ts";
 import { deckArt, suggestedDeck } from "../decks/deckChoice.ts";
-import { eraLimitProblem, eraName, fitsEraLimit } from "../eras/eras.ts";
+import { eraLimitProblem, fitsEraLimit } from "../eras/eras.ts";
+import { useEraName } from "../eras/useEras.ts";
 import { LoadError } from "../LoadError.tsx";
 import { OptionStatus } from "../OptionStatus.tsx";
 import { roomAction, type Room, type RoomPlayer } from "./api.ts";
@@ -21,6 +22,7 @@ export function RoomDeck(props: {
   onLeave: () => void;
   onUpdate: (room: Room | undefined) => unknown;
 }) {
+  const eraName = useEraName();
   const { room, me } = props;
   const query = useDecks(true);
   const decks = query.data ?? [];

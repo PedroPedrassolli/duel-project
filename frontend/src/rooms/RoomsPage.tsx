@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
 import { useNewEras } from "../brand.ts";
-import { ERAS, eraLimitText, isEra } from "../eras/eras.ts";
+import { eraLimitText, isEra, JOINED_ERAS, SPLIT_ERAS } from "../eras/eras.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { createRoom, roomAction, useOpenRooms, type RoomFlags, type RoomOptions } from "./api.ts";
 import { useMaintenance } from "../useMaintenance.ts";
@@ -20,7 +20,6 @@ const OPTIONS: { key: keyof RoomFlags; label: string }[] = [
   { key: "banlist", label: "Banlist" },
   { key: "destiny_draw", label: "Saque do Destino" },
 ];
-const ERA_LIMITS = ERAS.slice(0, -1);
 
 export function RoomsPage() {
   const session = useSession();
@@ -39,6 +38,7 @@ export function RoomsPage() {
   const [asking, setAsking] = useState(false);
   const roomsOff = useMaintenance("rooms");
   const newEras = useNewEras();
+  const limits = (session.data?.dm_rooms ? SPLIT_ERAS : JOINED_ERAS).slice(0, -1);
   const client = useQueryClient();
   const rooms = useOpenRooms(Boolean(user));
   const mine = rooms.data?.mine;
@@ -215,7 +215,7 @@ export function RoomsPage() {
                         })
                       }
                     >
-                      {ERA_LIMITS.map((era) => (
+                      {limits.map((era) => (
                         <option key={era.id} value={era.id}>
                           {eraLimitText(era.id)}
                         </option>

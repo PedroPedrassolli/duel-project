@@ -26,7 +26,7 @@ import {
 } from "./filters.ts";
 import { currentQuery, replaceQuery } from "../catalog/query.ts";
 import { useCardLanguage } from "../catalog/language.ts";
-import { eraName } from "../eras/eras.ts";
+import { useEraName } from "../eras/useEras.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -42,6 +42,7 @@ function matchText(names: string[]) {
 }
 
 export function ShopPage() {
+  const eraName = useEraName();
   const session = useSession();
   const user = session.data?.user;
   const shopOff = useMaintenance("shop");

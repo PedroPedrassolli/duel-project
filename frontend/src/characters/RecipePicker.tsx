@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { EraTabs } from "../eras/EraTabs.tsx";
-import { eraName, type EraId } from "../eras/eras.ts";
+import { type EraId } from "../eras/eras.ts";
+import { useEraName } from "../eras/useEras.ts";
 import { OptionCard } from "../OptionCard.tsx";
 import { beatenByEra, recipeStatus, useRecipeStock, type Character } from "./api.ts";
 
@@ -12,6 +13,7 @@ export function RecipePicker(props: {
   onEra: (era: EraId) => void;
   onPick: (id: string) => void;
 }) {
+  const eraName = useEraName();
   const { era } = props;
   const stock = useRecipeStock();
   return (

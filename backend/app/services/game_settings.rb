@@ -74,14 +74,16 @@ module GameSettings
     error = AdminAction.reason_error(text)
     raise Invalid, error if error
 
+    dm_era = DmEra.open?
     GameSetting.transaction do
       row = GameSetting.lock.find_or_initialize_by(key:)
       raise Conflict, "Outro admin mudou este valor. Confira o valor de agora." unless (row.persisted? ? row.version : 0) == version.to_i
 
       before, after = yield(row, row.value || DEFAULTS.fetch(key))
       AdminAction.create!(admin:, kind: "setting", reason: text, before: { key => before }, after: { key => after })
+      Current.game_settings = nil
+      Catalog::BanlistImport.new.call unless DmEra.open? == dm_era
     end
-    Current.game_settings = nil
   rescue ActiveRecord::RecordNotUnique
     raise Conflict, "Outro admin mudou este valor. Confira o valor de agora."
   end

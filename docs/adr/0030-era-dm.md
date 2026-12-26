@@ -28,11 +28,22 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
 6. **Os personagens do DM ficam num arquivo só deles** (`personagens_dm.yml`). A trilha tem duas
    versões na memória, com e sem eles.
 7. **A banlist conta os decks do DM só com a era aberta para todos**, porque ela vale na sala, e a
-   carta que um deles solta (ADR 0029) mudaria o jogo de quem ainda não vê a era.
-7. **Os rivais usam o deck deles num jogo da série, sem afrouxar a banlist** (GXP-380). A revisão da
+   carta que um deles solta (ADR 0029) mudaria o jogo de quem ainda não vê a era. Abrir ou fechar a
+   chave regrava a banlist na hora (`Catalog::BanlistImport`). Os 20 rivais soltam só duas cartas: *Temple
+   of the Kings* (3 cópias, do Odion) e *Exchange of the Spirit* (1, da Ishizu).
+8. **Os rivais usam o deck deles num jogo da série, sem afrouxar a banlist** (GXP-380, GXP-381). A revisão da
    página de onde saiu cada lista fica em `fonte`. No lugar da carta que a banlist não deixa entra outra
    da época com papel parecido, no máximo 7 por deck, escritas em `trocas`. Duas listas levavam uma Fusão
    sem os materiais (*St. Joan* e *Labyrinth Tank*) e ganharam os que faltavam.
+
+## A dificuldade dos rivais
+
+Vitórias do deck inicial do DM, com o computador jogando dos dois lados, o do jogador no nível mais fácil
+(26/12/2026, 315 duelos por grupo, margem de 5 pontos):
+
+| Amigos | Reino | Castelo | Cidade | Finalistas |
+| --- | --- | --- | --- | --- |
+| 83% | 70% | 75% | 72% | 44% |
 
 ## Consequências
 

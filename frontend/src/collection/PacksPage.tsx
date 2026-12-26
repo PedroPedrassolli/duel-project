@@ -37,7 +37,7 @@ export function PacksPage() {
   const collection = useCollection(Boolean(user));
   const [filters, setFilters] = useState(() => shelfFilters(currentQuery()));
   const deferred = useDeferredValue(filters);
-  useEffect(() => replaceQuery(shelfQuery(deferred)), [deferred]);
+  useEffect(() => replaceQuery("/colecao/pacotes", shelfQuery(deferred)), [deferred]);
 
   if (session.isSuccess && !user) {
     return <SignInFirst title="Coleção por pacote" reason="para ver a sua coleção" />;

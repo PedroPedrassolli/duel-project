@@ -11,6 +11,7 @@ import { currentQuery, filtersFromQuery, filtersQuery, replaceQuery } from "./qu
 import { BusyButton } from "../BusyButton.tsx";
 import { useSession } from "../account/api.ts";
 import { useCollection } from "../collection/api.ts";
+import { count } from "../format.ts";
 import { OwnedCopies } from "./OwnedCopies.tsx";
 
 const PAGE = 60;
@@ -39,7 +40,10 @@ export function Catalog() {
   );
   const packNames = catalog.data?.packNames ?? NO_PACKS;
 
-  useEffect(() => replaceQuery({ ...filtersQuery(deferred), pacote: pack }), [deferred, pack]);
+  useEffect(
+    () => replaceQuery("/cartas", { ...filtersQuery(deferred), pacote: pack }),
+    [deferred, pack],
+  );
 
   function update(change: Partial<Filters>) {
     setFilters((old) => ({ ...old, ...change }));
@@ -48,7 +52,7 @@ export function Catalog() {
 
   function select(id: number) {
     setSelected(id);
-    replaceQuery({ carta: id > 0 ? String(id) : "" });
+    replaceQuery("/cartas", { carta: id > 0 ? String(id) : "" });
   }
 
   if (catalog.isError && !catalog.data) {
@@ -106,9 +110,7 @@ export function Catalog() {
         )}
         <section className="results" aria-label="Cartas">
           <p role="status">
-            {catalog.data
-              ? `${results.length} ${results.length === 1 ? "carta" : "cartas"}`
-              : "Carregando as cartas…"}
+            {catalog.data ? count(results.length, "carta", "cartas") : "Carregando as cartas…"}
           </p>
           {catalog.data && results.length === 0 && (
             <p className="muted">

@@ -3,6 +3,7 @@ import { mockSession } from "./support.ts";
 import { expectLoaded, layoutProblems } from "./layoutCheck.ts";
 import { PAGES, STATES, mockApi } from "./layoutMocks.ts";
 import { ERA_DATA, ERA_PAGES, ERA_STATES } from "./eraMocks.ts";
+import { STARTER_STATES } from "./starterMocks.ts";
 
 const WIDTHS = [320, 360, 390, 412, 768, 1024, 1280, 1440];
 
@@ -145,7 +146,7 @@ for (const [path, name, account] of PAGES) {
   });
 }
 
-for (const state of [...STATES, ...ERA_STATES]) {
+for (const state of [...STATES, ...ERA_STATES, ...STARTER_STATES]) {
   test(`${state.name}: nada sai da tela, corta ou fica um em cima do outro`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await mockSession(page, { loggedIn: true });

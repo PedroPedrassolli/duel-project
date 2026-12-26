@@ -29,7 +29,7 @@ module Bots
     end
 
     def cards(engine, side, location, viewer)
-      engine.query_location(side, location).map { |card| card && seen(card, side == viewer) }
+      engine.query_table(side, location).map { |card| card && seen(card, side == viewer) }
     end
 
     def seen(card, mine)

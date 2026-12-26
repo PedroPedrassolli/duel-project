@@ -119,13 +119,8 @@ module Duel
 
     def finished? = @status == STATUS_END
 
-    def query_location(team, location)
-      info = Native::QueryInfo.new
-      info[:flags] = Query::CARD_FLAGS
-      info[:con] = team
-      info[:loc] = location
-      Query.cards(read_query { |length| Native.query_location(@handle, length, info) })
-    end
+    def query_location(team, location) = Query.cards(read_location(team, location, Query::CARD_FLAGS))
+    def query_table(team, location) = Query.table(read_location(team, location, Query::TABLE_FLAGS))
 
     def query_field = Query.field(read_query { |length| Native.query_field(@handle, length) })
 
@@ -210,6 +205,14 @@ module Duel
       info[:seq] = 0
       info[:pos] = POS_FACEDOWN_DEFENSE
       Native.new_card(@handle, info)
+    end
+
+    def read_location(team, location, flags)
+      info = Native::QueryInfo.new
+      info[:flags] = flags
+      info[:con] = team
+      info[:loc] = location
+      read_query { |length| Native.query_location(@handle, length, info) }
     end
 
     def read_query

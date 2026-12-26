@@ -11,7 +11,7 @@ class Bots::TableScoreTest < ActiveSupport::TestCase
   def score(lp: [ 8000, 8000 ], team: 0, **cards)
     engine = Object.new
     engine.define_singleton_method(:query_field) { lp.map { |value| { lp: value } } }
-    engine.define_singleton_method(:query_location) { |team, location| cards.fetch([ { 4 => :monsters, 2 => :hand, 8 => :spells }[location], team ].join("_").to_sym, []) }
+    engine.define_singleton_method(:query_table) { |team, location| cards.fetch([ { 4 => :monsters, 2 => :hand, 8 => :spells }[location], team ].join("_").to_sym, []) }
     Bots::TableScore.call(engine, team)
   end
 

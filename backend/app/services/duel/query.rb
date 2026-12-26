@@ -30,6 +30,9 @@ module Duel
     LAST = 0x80000000
     CARD_FLAGS = CODE | POSITION | TYPE | LEVEL | RANK | ATTACK | DEFENSE | BASE_ATTACK | BASE_DEFENSE | EQUIP_CARD | TARGET_CARD |
                  OVERLAY_CARD | COUNTERS | OWNER | STATUS | IS_PUBLIC | SCALE
+    TABLE_FLAGS = CODE | POSITION | TYPE | ATTACK | DEFENSE
+    TABLE_CARD = "x6L<x6L<x6L<x6l<x6l<"
+    TABLE_CARD_SIZE = 63
     DISABLED = 0x1
     PLACE = "CCL<L<"
     PLACE_SIZE = 10
@@ -41,6 +44,17 @@ module Duel
       finish = reader.u32 + 4
       cards = []
       cards << card(reader) while reader.offset < finish
+      cards
+    end
+
+    def table(bytes)
+      cards = []
+      offset = 4
+      while offset < bytes.bytesize
+        empty = bytes.unpack1("S<", offset:).zero?
+        cards << (%i[code position type atk def].zip(bytes.unpack(TABLE_CARD, offset:)).to_h unless empty)
+        offset += empty ? 2 : TABLE_CARD_SIZE
+      end
       cards
     end
 

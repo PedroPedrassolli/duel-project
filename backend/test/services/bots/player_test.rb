@@ -279,6 +279,16 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(chain(traps.last(1)), events: [ activation ]))).must_equal({ index: -1 })
     end
 
+    it "não gasta outra armadilha em cima da própria, mas usa o gatilho dos monstros" do
+      link = { type: "chain", id: 8, code: MIRROR_FORCE, controller: 0, location: 0x08, sequence: 1, position: 5 }
+      target = side(1, monsters: [ monster(STONE, atk: 1300) ])
+      trigger = chain([ card(SNIPE_HUNTER, location: 0x04, description: 1) ], spe_count: 1)
+
+      _(bot.choose(table(chain(traps, spe_count: 1), events: [ attack, link ]))).must_equal({ index: -1 })
+      _(bot.choose(table(chain(traps, spe_count: 1), events: [ attack, link.merge(controller: 1) ]))).must_equal({ index: 0 })
+      _(bot.choose(table(trigger, theirs: target, events: [ attack, link ]))).must_equal({ index: 0 })
+    end
+
     it "deixa passar no próprio lance, depois que a corrente resolveu, sem lance e quando o nível falha" do
       mine = attack.merge(attacker: attack[:attacker].merge(controller: 0))
 

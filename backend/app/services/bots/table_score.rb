@@ -51,7 +51,7 @@ module Bots
 
     def their_spell(card) = card[:position].anybits?(FACE_DOWN) ? READY_TRAP : OPEN_SPELL
 
-    def cards(engine, team, location) = engine.query_location(team, location).compact
+    def cards(engine, team, location) = engine.query_table(team, location).compact
 
     def positive(value) = [ value.to_i, 0 ].max
   end

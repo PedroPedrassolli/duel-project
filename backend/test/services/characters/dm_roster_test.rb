@@ -86,6 +86,10 @@ describe "rivais da era DM" do
     end
   end
 
+  it "não travam o duelo: no máximo uma carta que impede os ataques enquanto fica na mesa" do
+    rivals.each { |character| _(character.deck.main.values_at("Gravity Bind", "Level Limit - Area B").compact.sum).must_be :<=, 1, character.id }
+  end
+
   it "não soltam nenhuma proibida: só o Templo dos Reis e a Troca de Espírito pedem uma banlist mais solta" do
     statuses = Catalog::DefaultBanlist.new(self.class.seeds, dm: false).statuses
     looser = rivals.flat_map do |character|

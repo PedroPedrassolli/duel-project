@@ -18,6 +18,18 @@ class Bots::PlayerTest < ActiveSupport::TestCase
   RAIGEKI_BREAK = 4178474
   MOBIUS = 4929256
   EXILED_FORCE = 74131780
+  RIGHT_ARM = 70903634
+  EXODIA = 33396948
+  RA = 10000010
+  KING_OF_THE_SKULL_SERVANTS = 36021814
+  DNA_SURGERY = 74701381
+  TRIBE_INFECTING_VIRUS = 33184167
+  SPELLCASTER = 0x2
+  DRAGON = 0x2000
+  DARK = 0x20
+  TORRENTIAL_TRIBUTE = 53582587
+  WABOKU = 12607053
+  CANNON_SOLDIER = 11384280
 
   def bot(skill: 3, random: FixedRandom.new(0.99)) = Bots::Player.new(team: 0, skill:, random:, codes: [ DARK_MAGICIAN ])
 
@@ -27,8 +39,8 @@ class Bots::PlayerTest < ActiveSupport::TestCase
     { team:, lp: 8000, hand: [], monsters: monsters + [ nil ] * (5 - monsters.size), spells: spells + [ nil ] * (5 - spells.size), field_spell: }
   end
 
-  def table(prompt, mine: side(0), theirs: side(1), phase: "main1", events: [], turn: 1)
-    { turn:, phase:, prompt:, events:, sides: [ mine, theirs ] }
+  def table(prompt, mine: side(0), theirs: side(1), phase: "main1", events: [], turn: 1, turn_team: 1)
+    { turn:, turn_team:, phase:, prompt:, events:, sides: [ mine, theirs ] }
   end
 
   def card(code, location: 0x02, sequence: 0, controller: 0, **extra) = { code:, controller:, location:, sequence:, **extra }
@@ -66,6 +78,13 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(idle(activatable: [ card(AXE) ]), mine:))[:command]).must_equal "activate"
     end
 
+    it "só troca os próprios monstros por dano quando falta pouco para vencer" do
+      cannon = idle(activatable: [ card(CANNON_SOLDIER, location: 0x04) ], to_bp: false)
+
+      _(bot.choose(table(cannon))[:command]).must_equal "end"
+      _(bot.choose(table(cannon, theirs: side(1).merge(lp: 1000)))[:command]).must_equal "activate"
+    end
+
     it "ativa o mesmo efeito no máximo duas vezes por turno" do
       player = bot
       prompt = idle(activatable: [ card(POT_OF_GREED, description: 1) ], to_bp: false)
@@ -100,6 +119,18 @@ class Bots::PlayerTest < ActiveSupport::TestCase
     it "baixa armadilha e Magia Rápida, não a magia normal" do
       _(bot.choose(table(idle(ssetable: [ card(POT_OF_GREED), card(MIRROR_FORCE, sequence: 1) ])))).must_equal({ command: "sset", index: 1 })
       _(bot.choose(table(idle(ssetable: [ card(POT_OF_GREED) ], to_bp: false)))).must_equal({ command: "end" })
+    end
+
+    it "guarda as partes do Exodia na mão" do
+      pieces = [ card(RIGHT_ARM), card(EXODIA) ]
+
+      _(bot.choose(table(idle(summonable: pieces, msetable: pieces, to_bp: false)))).must_equal({ command: "end" })
+      _(bot.choose(table(idle(summonable: [ *pieces, card(STONE) ])))).must_equal({ command: "summon", index: 2 })
+    end
+
+    it "conta o ATK ? do Dragão Alado de Rá como alto e o de um monstro pequeno como zero" do
+      _(bot.choose(table(idle(summonable: [ card(GEMINI_ELF), card(RA) ])))).must_equal({ command: "summon", index: 1 })
+      _(bot.choose(table(idle(summonable: [ card(KING_OF_THE_SKULL_SERVANTS), card(GEMINI_ELF) ])))).must_equal({ command: "summon", index: 1 })
     end
 
     it "muda de posição: para o ataque antes da batalha, para a defesa depois" do
@@ -197,6 +228,13 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(pick(506, hand, min: 2)).must_equal({ indexes: [ 1, 2 ] })
     end
 
+    it "leva a parte do Exodia para a mão, mas não a descarta nem a invoca do deck" do
+      cards = [ card(BLUE_EYES), card(RIGHT_ARM) ]
+      chosen = [ 506, 501, 509 ].map { |hint| bot.choose(table({ type: "select_card", player: 0, cards:, min: 1, max: 1, hint: }))[:indexes] }
+
+      _(chosen).must_equal [ [ 1 ], [ 0 ], [ 0 ] ]
+    end
+
     it "uma por vez, a de melhor nota, até poder concluir" do
       prompt = { type: "select_unselect_card", player: 0, finishable: false, cancelable: false, min: 1, max: 1, hint: 502, selectable: field, unselectable: [] }
 
@@ -289,6 +327,24 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(trigger, theirs: target, events: [ attack, link ]))).must_equal({ index: 0 })
     end
 
+    it "não usa a Tributo Torrencial na própria invocação nem responde no próprio turno a um lance antigo" do
+      summon = { type: "summon", id: 8, kind: "normal", code: GEMINI_ELF, controller: 0, location: 0x04, sequence: 0, position: 1 }
+      torrential = card(TORRENTIAL_TRIBUTE, location: 0x08, description: 1)
+
+      _(bot.choose(table(chain([ torrential ], spe_count: 1), events: [ summon ]))).must_equal({ index: -1 })
+      _(bot.choose(table(chain([ torrential ], spe_count: 1), events: [ summon.merge(controller: 1) ]))).must_equal({ index: 0 })
+      _(bot.choose(table(chain(traps), events: [ attack ], turn_team: 0))).must_equal({ index: -1 })
+    end
+
+    it "guarda o Waboku para quando é atacado" do
+      waboku = chain([ card(WABOKU, location: 0x08) ])
+      summon = { type: "summon", id: 8, kind: "normal", code: BLUE_EYES, controller: 1, location: 0x04, sequence: 0, position: 1 }
+
+      _(bot.choose(table(waboku, events: [ summon ]))).must_equal({ index: -1 })
+      _(bot.choose(table(waboku, events: [ attack ], phase: "end"))).must_equal({ index: -1 })
+      _(bot.choose(table(waboku, events: [ attack ], phase: "battle"))).must_equal({ index: 0 })
+    end
+
     it "deixa passar no próprio lance, depois que a corrente resolveu, sem lance e quando o nível falha" do
       mine = attack.merge(attacker: attack[:attacker].merge(controller: 0))
 
@@ -308,6 +364,26 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(prompt))).must_equal({ position: 0x1 })
       _(bot.choose(table(prompt.merge(code: DARK_MAGICIAN), theirs:))).must_equal({ position: 0x1 })
       _(bot.choose(table(prompt.merge(positions: 0x2), theirs:))).must_equal({ position: 0x2 })
+    end
+
+    it "declara o tipo e o atributo que o próprio deck mais tem" do
+      surgery = { type: "chain", code: DNA_SURGERY, controller: 0 }
+
+      _(bot.choose(table({ type: "announce_race", player: 0, available: SPELLCASTER | DRAGON, count: 1 }, events: [ surgery ]))).must_equal({ mask: SPELLCASTER })
+      _(bot.choose(table({ type: "announce_attrib", player: 0, available: 0x7F, count: 1 }))).must_equal({ mask: DARK })
+    end
+
+    it "declara o tipo do oponente quando a carta castiga quem é dele ou quando é ele quem pergunta" do
+      prompt = { type: "announce_race", player: 0, available: SPELLCASTER | DRAGON, count: 1 }
+      theirs = side(1, monsters: [ monster(BLUE_EYES, atk: 3000) ])
+
+      [ { code: TRIBE_INFECTING_VIRUS, controller: 0 }, { code: DNA_SURGERY, controller: 1 } ].each do |link|
+        _(bot.choose(table(prompt, theirs:, events: [ { type: "chain", **link } ]))).must_equal({ mask: DRAGON })
+      end
+    end
+
+    it "sem tipo que sirva, declara um ao acaso" do
+      _(bot.choose(table({ type: "announce_race", player: 0, available: DRAGON, count: 1 }))).must_equal({ mask: DRAGON })
     end
 
     it "aceita o efeito, mantém a ordem e, no resto, escolhe ao acaso" do

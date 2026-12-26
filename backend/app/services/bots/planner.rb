@@ -38,12 +38,14 @@ module Bots
 
     def next_step(prompt)
       question = Rehearsal.question(prompt, @team)
-      index = @steps.index { |step| step.question == question }
-      return unless index
+      @steps.each_with_index do |step, index|
+        choice = (step.move ? step.move.in(prompt) : step.choice) if step.question == question
+        next unless choice
 
-      step = @steps[index]
-      @steps = @steps.drop(index + 1)
-      step.choice
+        @steps = @steps.drop(index + 1)
+        return choice
+      end
+      nil
     end
 
     def rehearse(view)

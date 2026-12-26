@@ -5,6 +5,7 @@ module Bots
     MAX_ACTIONS = 15
     MAX_ATTACKS = 5
     RISKY_ATTACK = 1500
+    UNKNOWN_ATTACK = -2
 
     MONSTER = 0x1
     TRAP = 0x4
@@ -14,12 +15,26 @@ module Bots
     ATTACK = 0x1
     DEFENSE = 0x4
 
+    TO_HAND = 506
     ATTACK_TARGET = 549
     MOMENTS = %w[attack summon chain chain_solved].freeze
-    GOOD_FOR_OWNER = [ 506, 508, 509, 518, 527 ].freeze
+    GOOD_FOR_OWNER = [ TO_HAND, 508, 509, 518, 527 ].freeze
 
     RULES = %i[select_idlecmd select_battlecmd select_card select_unselect_card select_tribute select_chain
-               select_effectyn select_yesno select_position sort_card sort_chain].freeze
+               select_effectyn select_yesno select_position sort_card sort_chain announce_race announce_attrib].freeze
+
+    HUNTER_WITH_7_WEAPONS = 1_525_329
+    REGULATION_OF_TRIBE = 296_499
+    TRIBE_INFECTING_VIRUS = 33_184_167
+    ARRAY_OF_REVEALING_LIGHT = 69_296_555
+    GEOMANCER_OF_THE_ICE_BARRIER = 56_704_140
+    SWORD_BREAKER = 64_689_404
+    SHIENS_ADVISOR = 98_126_725
+    AIMED_AT_THEM = [ HUNTER_WITH_7_WEAPONS, REGULATION_OF_TRIBE, TRIBE_INFECTING_VIRUS, ARRAY_OF_REVEALING_LIGHT,
+                      GEOMANCER_OF_THE_ICE_BARRIER, SWORD_BREAKER, SHIENS_ADVISOR ].freeze
+
+    EXODIA_PIECES = [ 33_396_948, 8_124_921, 44_519_536, 70_903_634, 7_902_349 ].freeze
+    PIECE_VALUE = 9000
 
     DARK_HOLE = 53_129_443
     HEAVY_STORM = 19_613_556
@@ -39,6 +54,14 @@ module Bots
     BREAKER = 71_413_901
     MOBIUS = 4_929_256
     CLIFF_THE_TRAP_REMOVER = 6_967_870
+    WABOKU = 12_607_053
+    ALTAR_FOR_TRIBUTE = 21_070_956
+    INTERDIMENSIONAL_MATTER_TRANSPORTER = 36_261_276
+    DEAL_OF_PHANTOM = 69_122_763
+    CANNON_SOLDIER = 11_384_280
+    TOON_CANNON_SOLDIER = 79_875_176
+    AMAZONESS_ARCHER = 91_869_203
+    GEAR_GOLEM = 30_190_809
     CAREFUL = {
       DARK_HOLE => :behind_in_monsters,
       HEAVY_STORM => :behind_in_spells,
@@ -57,13 +80,23 @@ module Bots
       RAIGEKI_BREAK => :their_cards,
       ABYSS_SOLDIER => :their_cards,
       BRIONAC => :their_cards,
-      CHICK_THE_YELLOW => :their_cards
+      CHICK_THE_YELLOW => :their_cards,
+      WABOKU => :under_attack,
+      ALTAR_FOR_TRIBUTE => :under_attack,
+      INTERDIMENSIONAL_MATTER_TRANSPORTER => :under_attack,
+      DEAL_OF_PHANTOM => :under_attack,
+      CANNON_SOLDIER => :almost_won,
+      TOON_CANNON_SOLDIER => :almost_won,
+      AMAZONESS_ARCHER => :almost_won,
+      GEAR_GOLEM => :almost_won
     }.freeze
+    ALMOST_WON = 1000
 
     def initialize(team:, skill:, random:, codes:)
       @team = team
       @skill = skill
       @random = random
+      @codes = codes
       @guesser = RandomPlayer.new(random, codes)
       @activated = Hash.new(0)
       @attacks = Hash.new(0)
@@ -129,6 +162,8 @@ module Bots
       when :their_spells then spells(theirs).any?
       when :their_monsters then monsters(theirs).any?
       when :their_cards then monsters(theirs).any? || spells(theirs).any?
+      when :under_attack then under_attack?
+      when :almost_won then theirs[:lp] <= ALMOST_WON
       else true
       end
     end
@@ -136,20 +171,22 @@ module Bots
     def normal_summon(prompt)
       cards = prompt[:summonable]
       strongest = monsters(mine).map { |card| card[:atk].to_i }.max.to_i
-      options = cards.each_index.reject { |i| weak_tribute?(cards[i][:code], strongest) }
+      options = cards.each_index.reject { |i| weak_tribute?(cards[i][:code], strongest) || exodia?(cards[i][:code]) }
       index = options.max_by { |i| attack_of(cards[i][:code]) }
       return unless index
-      return if attack_of(cards[index][:code]) < threat && prompt[:msetable].any? { |card| no_tribute?(card[:code]) }
+      return if attack_of(cards[index][:code]) < threat && prompt[:msetable].any? { |card| can_set?(card[:code]) }
 
       { command: "summon", index: }
     end
 
     def weak_tribute?(code, strongest) = level_of(code) >= 5 && attack_of(code) <= strongest
 
-    def no_tribute?(code) = level_of(code) <= 4
+    def can_set?(code) = level_of(code) <= 4 && !exodia?(code)
+
+    def exodia?(code) = EXODIA_PIECES.include?(code)
 
     def set_monster(prompt)
-      options = prompt[:msetable].each_index.select { |i| no_tribute?(prompt[:msetable][i][:code]) }
+      options = prompt[:msetable].each_index.select { |i| can_set?(prompt[:msetable][i][:code]) }
       index = options.max_by { |i| defense_of(prompt[:msetable][i][:code]) }
       { command: "mset", index: } if index
     end
@@ -241,6 +278,8 @@ module Bots
     end
 
     def score(card, hint)
+      return (hint == TO_HAND ? PIECE_VALUE : -PIECE_VALUE) if exodia?(card[:code]) && card[:controller] == @team
+
       value = value_of(card)
       good_for_owner = GOOD_FOR_OWNER.include?(hint)
       (card[:controller] == @team) == good_for_owner ? value : -value
@@ -270,25 +309,29 @@ module Bots
     end
 
     def own_effect(chains)
-      index = chains.index { |card| usable?(card) && !(my_link? && ambush?(card[:code])) }
+      index = chains.index { |card| usable?(card) && !(my_move? && ambush?(card[:code])) }
       return -1 unless index
 
       count_use(chains[index])
       index
     end
 
-    def my_link? = last_event&.values_at(:type, :controller) == [ "chain", @team ]
-
     def last_event = @view[:events].to_a.reverse.find { |item| MOMENTS.include?(item[:type]) }
 
-    def response_types
+    def mover
       event = last_event
-      return unless event && event[:type] != "chain_solved"
+      event && (event[:type] == "attack" ? event.dig(:attacker, :controller) : event[:controller])
+    end
 
-      controller = event[:type] == "attack" ? event.dig(:attacker, :controller) : event[:controller]
-      return if controller == @team
+    def my_move? = mover == @team
+    def their_move? = mover == 1 - @team
+    def under_attack? = their_move? && last_event[:type] == "attack" && @view[:phase] == "battle"
 
-      event[:type] == "chain" ? COUNTER : TRAP | QUICKPLAY
+    def response_types
+      return unless their_move?
+      return COUNTER if last_event[:type] == "chain"
+
+      TRAP | QUICKPLAY if @view[:turn_team] != @team
     end
 
     def select_effectyn(prompt) = { yes: worth_it?(prompt[:code]) }
@@ -299,6 +342,20 @@ module Bots
       preferred = attack ? [ ATTACK, DEFENSE ] : [ DEFENSE, ATTACK ]
       position = preferred.find { |bit| prompt[:positions].anybits?(bit) }
       position ? { position: } : guess(prompt)
+    end
+
+    def announce_race(prompt) = declare(prompt, :race)
+    def announce_attrib(prompt) = declare(prompt, :attribute)
+
+    def declare(prompt, trait)
+      codes = aimed_at_them? ? monsters(theirs).filter_map { |card| card[:code] } : @codes
+      options = codes.filter_map { |code| card(code)&.public_send(trait) }.select { |bits| bits.anybits?(prompt[:available]) }
+      best = options.tally.max_by(prompt[:count], &:last).map(&:first)
+      best.size == prompt[:count] ? { mask: best.sum } : guess(prompt)
+    end
+
+    def aimed_at_them?
+      last_event&.dig(:type) == "chain" && (their_move? || AIMED_AT_THEM.include?(last_event[:code]))
     end
 
     def sort_card(_prompt) = {}
@@ -317,7 +374,14 @@ module Bots
     end
 
     def card(code) = Duel::Engine.cards.find(code)
-    def attack_of(code) = [ card(code)&.attack || 0, 0 ].max
+
+    def attack_of(code)
+      found = card(code)
+      return 0 unless found
+
+      found.attack == UNKNOWN_ATTACK && found.level >= 7 ? found.level * 400 : [ found.attack, 0 ].max
+    end
+
     def defense_of(code) = [ card(code)&.defense || 0, 0 ].max
     def level_of(code) = card(code)&.level || 0
     def type?(code, flags) = (card(code)&.type || 0).anybits?(flags)

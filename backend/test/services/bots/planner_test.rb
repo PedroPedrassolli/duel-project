@@ -34,8 +34,7 @@ class Bots::PlannerTest < ActiveSupport::TestCase
   end
 
   def step(code, choice)
-    prompt = idle(code)[:prompt]
-    Bots::Rehearsal::Step.new(question: Bots::Rehearsal.question(prompt, 0), move: Bots::Move.new(prompt, { command: "end" }, 0), choice:)
+    Bots::Rehearsal::Step.new(question: Bots::Rehearsal.question(idle(code)[:prompt], 0), move: nil, choice:)
   end
 
   def plays_by_rule = Bots::Player.any_instance.stubs(:choose).returns(:pela_regra)
@@ -66,6 +65,28 @@ class Bots::PlannerTest < ActiveSupport::TestCase
     Bots::Rehearsal.any_instance.stubs(:best_steps).returns([ step(1, :a), step(2, :b), step(3, :c), step(4, :d) ], [])
 
     assert_equal %i[a b d pela_regra], ([ 1, 2, 4, 5 ].map { |code| planner.choose(idle(code)) })
+  end
+
+  describe "quando a mão não é a do ensaio" do
+    let(:rehearsed) { hand(GEMINI_ELF, MIRROR_FORCE) }
+    let(:choice) { { command: "sset", index: 1 } }
+
+    before do
+      plays_by_rule
+      move = Bots::Move.new(rehearsed, choice, 0)
+      planned = Bots::Rehearsal::Step.new(question: Bots::Rehearsal.question(rehearsed, 0), move:, choice:)
+      Bots::Rehearsal.any_instance.stubs(:best_steps).returns([ planned ], [])
+    end
+
+    def hand(*codes) = { type: :select_idlecmd, summonable: [], ssetable: codes.map { |code| { code:, controller: 0 } } }
+
+    it "baixa a mesma carta, que mudou de lugar na lista" do
+      assert_equal({ command: "sset", index: 2 }, planner.choose(idle(1, prompt: hand(DARK_CORE, GEMINI_ELF, MIRROR_FORCE))))
+    end
+
+    it "não baixa outra carta no lugar da que falta" do
+      assert_equal :pela_regra, planner.choose(idle(1, prompt: hand(GEMINI_ELF, DARK_CORE)))
+    end
   end
 
   it "ensaia até 4 vezes por turno, com 3 segundos para o turno, e volta a ensaiar no turno seguinte" do

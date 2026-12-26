@@ -200,8 +200,8 @@ jobs:
           curl -fsS -o engine.json http://localhost:8080/up/engine
           grep -q '"ok":true' engine.json
           echo "::notice title=Engine no container::$(cat engine.json)"
-          if ! jq -e '.yjit and .jemalloc' engine.json > /dev/null; then
-            echo "::error title=YJIT e jemalloc::esperava os dois true no /up/engine"
+          if ! jq -e '.yjit and .jemalloc and .timeslice_ms == 10' engine.json > /dev/null; then
+            echo "::error title=YJIT, jemalloc e vez de 10 ms::esperava true, true e 10 no /up/engine"
             exit 1
           fi
           docker exec backend bin/rails engine:conferir | tee conferir.txt

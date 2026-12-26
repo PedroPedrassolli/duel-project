@@ -60,6 +60,7 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
       user.card_conversions.create!(key: "c1", amount: 10, spent: { card.id => 10 }, seed: 1, card:, new_card: false)
       user.character_wins.create!(character: "chumley", wins: 3)
       user.character_wins.create!(character: "gx-antigo", wins: 1)
+      user.starter_deck_receipts.create!(era: "5ds")
       log_in
 
       get export_api_me_path
@@ -74,6 +75,7 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
       _(file["secret_codes"].map { |row| row["code"] }).must_equal [ "↑↑↓↓" ]
       _(file["conversions"].map { |row| row.slice("spent", "card") }).must_equal [ { "spent" => { "D.D. Assailant" => 10 }, "card" => "D.D. Assailant" } ]
       _(file["characters"].map { |row| row.slice("character", "wins") }).must_equal [ { "character" => "Chumley", "wins" => 3 }, { "character" => "gx-antigo", "wins" => 1 } ]
+      _(file["starter_decks"].pluck("era")).must_equal [ "5D's" ]
     end
 
     it "traz o banimento e as ações do admin na conta, sem dizer quem foi o admin" do
@@ -148,7 +150,8 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
     "collection_cards.user_id" => "collection", "decks.user_id" => "decks", "dp_transactions.user_id" => "dp",
     "game_settings.updated_by_id" => "moderation", "match_players.user_id" => "matches", "mission_completions.user_id" => "missions",
     "pack_openings.user_id" => "pack_openings", "player_records.user_id" => "duel_record", "room_players.user_id" => "room",
-    "rooms.owner_id" => "room", "sessions.user_id" => "sessions", "user_challenges.user_id" => "challenges"
+    "rooms.owner_id" => "room", "sessions.user_id" => "sessions",
+    "starter_deck_receipts.user_id" => "starter_decks", "user_challenges.user_id" => "challenges"
   }.freeze
 
   def db = ActiveRecord::Base.connection
@@ -184,5 +187,6 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
     user.card_conversions.create!(key: "c1", amount: 10, spent: { card.id => 10 }, seed: 1, card:, new_card: false)
     user.character_wins.create!(character: "chumley", wins: 1)
     user.character_unlocks.create!(character: "zane")
+    user.starter_deck_receipts.create!(era: "gx")
   end
 end

@@ -1,0 +1,53 @@
+.deck-fan {
+  position: relative;
+  display: block;
+  height: 7.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 90% at 50% 100%, rgb(114 98 226 / 0.35), transparent 70%),
+    var(--color-surface-2);
+}
+
+.deck-fan-card,
+.deck-fan-back {
+  position: absolute;
+  bottom: -1.75rem;
+  left: 50%;
+  width: 5.25rem;
+  height: auto;
+  border-radius: 5px;
+  box-shadow: 0 10px 22px -8px rgb(0 0 0 / 0.9);
+  transform-origin: 50% 100%;
+}
+
+.deck-fan-back {
+  aspect-ratio: 421 / 614;
+  translate: -50% -0.6rem;
+  background: var(--card-back);
+}
+
+.fan-3-0 {
+  translate: -130% 0;
+  rotate: -10deg;
+}
+
+.fan-3-1,
+.fan-1-0 {
+  z-index: 1;
+  translate: -50% -0.6rem;
+}
+
+.fan-3-2 {
+  translate: 30% 0;
+  rotate: 10deg;
+}
+
+.fan-2-0 {
+  translate: -95% 0;
+  rotate: -7deg;
+}
+
+.fan-2-1 {
+  translate: -5% 0;
+  rotate: 7deg;
+}

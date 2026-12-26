@@ -5,7 +5,6 @@ import {
   apiError,
   mockCatalog,
   withoutRealtime,
-  mockImages,
 } from "./support.ts";
 
 const CARDS = [
@@ -2834,7 +2833,6 @@ test("no celular, as posições vêm em dois cartões grandes lado a lado, dentr
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await mockImages(page);
   await mockPrompt(page, {
     type: "select_position",
     player: 0,

@@ -34,6 +34,27 @@ class GameSettingsTest < ActiveSupport::TestCase
     assert_equal [ "setting", 75, 70 ], [ action.kind, action.before.dig("rarity_weights", "common"), action.after.dig("rarity_weights", "common") ]
   end
 
+  it "a banlist fica mais solta para os rivais do DM só enquanto a era está aberta para todos" do
+    forbidden = [ "Temple of the Kings", "Exchange of the Spirit", "Pot of Greed" ].each_with_index.map do |name, index|
+      Card.create!(engine_code: 990_100 + index, name:, card_type: "Spell", source_page: 1)
+    end
+    Catalog::BanlistImport.new.call
+    list = -> { forbidden.map { |card| BanlistEntry.find_by(card:)&.status } }
+    closed = %w[forbidden forbidden forbidden]
+    assert_equal closed, list.call
+
+    change("new_eras", { "access" => "everyone" })
+    lists = %w[admins everyone admins].each_with_index.map do |access, version|
+      change("dm_era", { "access" => access }, version:)
+      list.call
+    end
+    assert_equal [ closed, [ nil, "limited", "forbidden" ], closed ], lists
+
+    change("dm_era", { "access" => "everyone" }, version: 3)
+    GameSettings.reset!("new_eras", admin:, reason: "Teste", version: 1)
+    assert_equal closed, list.call
+  end
+
   it "recusa peso fora de 0 a 100, soma diferente de 100 e pacote sem nenhuma rara" do
     errors = [
       { "common" => "muitos", "rare" => 18, "super_rare" => 5, "ultra_rare" => 2 },

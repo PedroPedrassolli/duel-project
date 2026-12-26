@@ -12,26 +12,27 @@ describe "rivais da era DM" do
   end
 
   let(:pool) { self.class.pool }
-  let(:groups) { %w[amigos reino castelo] }
+  let(:groups) { %w[amigos reino castelo cidade finalistas] }
   let(:rivals) { Characters::Roster.trail(DmEra::ID).select { |character| groups.include?(character.group.id) } }
 
   def copies(deck) = deck.main.merge(deck.extra)
   def materials(fusion) = pool.fetch(fusion)["texto"].scan(/"([^"]+)"/).flatten.map { |name| name.delete("#") }
 
-  it "abrem a trilha do DM na ordem da história, dos amigos do Yugi ao castelo do Pegasus" do
-    _(rivals.map(&:id)).must_equal %w[tea mokuba serenity rebecca weevil rex mako mai panik keith paradox pegasus]
-    _(rivals.map(&:position)).must_equal (1..12).to_a
+  it "abrem a trilha do DM na ordem da história, dos amigos do Yugi aos finalistas da Batalha da Cidade" do
+    _(rivals.map(&:id)).must_equal %w[tea mokuba serenity rebecca weevil rex mako mai panik keith paradox pegasus
+                                      espa rare_hunter strings arkana ishizu odion bakura marik]
+    _(rivals.map(&:position)).must_equal (1..20).to_a
     _(rivals.chunk_while { |one, other| one.group == other.group }.map { |group| [ group.first.group.id, group.size ] }).must_equal groups.product([ 4 ])
   end
 
-  it "jogam no nível mais fácil até o Reino dos Duelistas, e nenhum ensaia o turno" do
-    _(rivals.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 4
-    _(rivals.select(&:rehearses)).must_be_empty
+  it "jogam no nível mais fácil até o Reino dos Duelistas, e só os finalistas ensaiam o turno" do
+    _(rivals.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 12
+    _(rivals.select(&:rehearses)).must_equal rivals.last(4)
   end
 
   it "pagam pela posição, com a mesma conta do GX" do
-    _(rivals.map(&:victory_bonus)).must_equal (1..12).map { |position| position * (39 + position) }
-    _(rivals.map(&:victory_bonus).minmax).must_equal [ 40, 612 ]
+    _(rivals.map(&:victory_bonus)).must_equal (1..20).map { |position| position * (39 + position) }
+    _(rivals.map(&:victory_bonus).minmax).must_equal [ 40, 1180 ]
   end
 
   it "só aparecem para quem vê a era DM" do
@@ -50,7 +51,7 @@ describe "rivais da era DM" do
       _(1..8).must_include character.deck.level
       _(character.deck.source).must_be_kind_of Integer
     end
-    _(rivals.map { |character| character.deck.source }.uniq.size).must_equal 12
+    _(rivals.map { |character| character.deck.source }.uniq.size).must_equal 20
   end
 
   it "têm 40 cartas no Main, até 3 cópias, só cartas do jogo e as Fusões no Extra" do
@@ -67,8 +68,10 @@ describe "rivais da era DM" do
     end
   end
 
-  it "têm os materiais das Fusões que levam" do
+  it "conseguem invocar as Fusões que levam: pelos materiais ou pelo Templo dos Reis" do
     rivals.select { |character| character.deck.extra.any? }.each do |character|
+      next if character.deck.main.key?("Temple of the Kings")
+
       character.deck.extra.each_key { |fusion| _(materials(fusion) - character.deck.main.keys).must_be_empty "#{character.id}: #{fusion}" }
       _(character.deck.main.keys & [ "Polymerization", "Fusion Gate" ]).wont_be_empty
     end
@@ -83,12 +86,12 @@ describe "rivais da era DM" do
     end
   end
 
-  it "não deixam a banlist mais solta" do
+  it "não soltam nenhuma proibida: só o Templo dos Reis e a Troca de Espírito pedem uma banlist mais solta" do
     statuses = Catalog::DefaultBanlist.new(self.class.seeds, dm: false).statuses
     looser = rivals.flat_map do |character|
       copies(character.deck).select { |name, count| count > Catalog::DefaultBanlist::COPIES.fetch(statuses[name], 3) }.keys
     end
 
-    _(looser).must_be_empty
+    _(looser.uniq.sort).must_equal [ "Exchange of the Spirit", "Temple of the Kings" ]
   end
 end

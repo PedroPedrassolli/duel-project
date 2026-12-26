@@ -1,8 +1,8 @@
 require "test_helper"
 
 class Decks::ExtraPicksTest < ActiveSupport::TestCase
-  def traits(name, types: %w[Effect], type: "Monster", **card)
-    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: types, **card), [])
+  def traits(name, types: %w[Effect], type: "Monster", codes: [], **card)
+    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: types, **card), codes)
   end
 
   def picks(main, copies = 3) = Decks::ExtraPicks.new(main.to_h { |traits| [ traits, copies ] })
@@ -21,6 +21,14 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
     refute possible?(wingman, avian, burst)
     refute possible?(wingman, avian, polymerization)
     assert possible?(contact, avian, burst)
+  end
+
+  it "a Fusão que pede atributos diferentes não sai com monstros de um atributo só" do
+    knight = traits("Gilti-Gearfried", types: %w[Fusion], text: "2 Warrior monsters with different Attributes")
+    light, dark = %w[LIGHT DARK].map { |attribute| traits("Guerreiro #{attribute}", race: "Warrior", card_attribute: attribute) }
+
+    refute possible?(knight, light, polymerization)
+    assert possible?(knight, light, dark, polymerization)
   end
 
   it "a Fusão que outra carta invoca pede essa carta" do
@@ -63,7 +71,7 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
   it "a Fusão confere quantidade, Gemini e a lista de quem tem que participar, e a de cinco monstros pede a magia que usa o cemitério" do
     raptinus = traits("Raptinus", types: %w[Fusion], text: "1 Gemini monster + 1 Gemini monster")
     divine = traits("Divine Neos", types: %w[Fusion], text: "Must be Fusion Summoned using any 5 \"Neos\", \"Neo-Spacian\", or \"HERO\" monsters, including at least 1 \"Neos\" monster and 1 \"Neo-Spacian\" monster.")
-    gemini, hero, neos, mole = traits("Alius", types: %w[Gemini Effect]), traits("Elemental HERO Heat"), traits("Elemental HERO Neos"), traits("Neo-Spacian Mole")
+    gemini, hero, neos, mole = traits("Alius", types: %w[Gemini Effect]), traits("Elemental HERO Heat", codes: [ 0x3008 ]), traits("Elemental HERO Neos", codes: [ 0x3008, 0x9 ]), traits("Neo-Spacian Mole", codes: [ 0x1f ])
 
     assert possible?(raptinus, gemini, polymerization)
     refute picks([ gemini, polymerization ], 1).possible?(raptinus)
@@ -91,7 +99,7 @@ class Decks::ExtraPicksTest < ActiveSupport::TestCase
 
   it "o nível escrito por extenso também conta" do
     venom = traits("Greedy Venom", types: %w[Fusion], text: "1 \"Predaplant\" monster + 1 DARK monster whose original Level is 8 or higher")
-    plant = traits("Predaplant Cobra", card_attribute: "DARK", level: 3)
+    plant = traits("Predaplant Cobra", codes: [ 0x10f3 ], card_attribute: "DARK", level: 3)
 
     refute possible?(venom, plant, polymerization)
     assert possible?(venom, plant, traits("Oito", card_attribute: "DARK", level: 8), polymerization)

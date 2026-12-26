@@ -22,7 +22,7 @@ module Decks
 
     private
 
-    def named?(traits) = names.empty? || names.any? { |name| traits.name.downcase.include?(name.downcase) }
+    def named?(traits) = names.empty? || names.any? { |name| traits.in_family?(name) }
 
     def fits?(card)
       (races.empty? || races.include?(card.race)) && (attributes.empty? || attributes.include?(card.card_attribute)) && (levels.nil? || levels.cover?(card.level.to_i))

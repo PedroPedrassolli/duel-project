@@ -5,8 +5,8 @@ class Decks::PartnersTest < ActiveSupport::TestCase
     def of(traits) = points_of.fetch(traits.name) { traits.quality }
   end
 
-  def traits(name, type: "Monster", types: %w[Effect], **card)
-    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: type == "Monster" ? types : [], attack: 1000, **card), [])
+  def traits(name, type: "Monster", types: %w[Effect], codes: [], **card)
+    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: type == "Monster" ? types : [], attack: 1000, **card), codes)
   end
 
   def spell(name, text, **card) = traits(name, type: "Spell", text:, **card)
@@ -22,8 +22,8 @@ class Decks::PartnersTest < ActiveSupport::TestCase
   end
 
   it "o Ritual e a magia dele se acham pelo nome ou pelo que a magia pede" do
-    gishki = traits("Evigishki Gustkraken", types: %w[Ritual], card_attribute: "WATER", level: 6, text: "You can Ritual Summon this card with any \"Gishki\" Ritual Spell.")
-    mirror = spell("Gishki Aquamirror", "This card can be used to Ritual Summon any \"Gishki\" Ritual Monster.", property: "Ritual")
+    gishki = traits("Evigishki Gustkraken", types: %w[Ritual], codes: [ 0x3a ], card_attribute: "WATER", level: 6, text: "You can Ritual Summon this card with any \"Gishki\" Ritual Spell.")
+    mirror = spell("Gishki Aquamirror", "This card can be used to Ritual Summon any \"Gishki\" Ritual Monster.", property: "Ritual", codes: [ 0x3a ])
     chant = spell("Earth Chant", "This card can be used to Ritual Summon any EARTH Ritual Monster.", property: "Ritual")
 
     assert_equal [ "Gishki Aquamirror" ], names(partners(gishki, mirror, chant).to_a)
@@ -62,7 +62,7 @@ class Decks::PartnersTest < ActiveSupport::TestCase
   end
 
   it "a magia de Fusão tem que invocar a Fusão do deck, e a do próprio tema vem antes" do
-    fusion = traits("Gem-Knight Ruby", types: %w[Fusion], race: "Pyro", text: "A + B")
+    fusion = traits("Gem-Knight Ruby", types: %w[Fusion], codes: [ 0x1047 ], race: "Pyro", text: "A + B")
     polymerization = spell("Polymerization", "Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field.", property: "Normal")
     own = spell("Gem-Knight Fusion", "Fusion Summon 1 \"Gem-Knight\" Fusion Monster from your Extra Deck, using monsters from your hand or field.", property: "Normal")
     dark = spell("Dark Fusion", "Fusion Summon 1 Fiend Fusion Monster from your Extra Deck, using monsters from your hand or field.", property: "Normal")

@@ -1,14 +1,14 @@
 require "test_helper"
 
 class Decks::RequestTest < ActiveSupport::TestCase
-  def traits(name, type: "Monster", types: %w[Effect], **card)
-    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: type == "Monster" ? types : [], **card), [])
+  def traits(name, type: "Monster", types: %w[Effect], codes: [], **card)
+    Decks::Traits.new(Card.new(name:, card_type: type, monster_types: type == "Monster" ? types : [], **card), codes)
   end
 
   def met(text, *cards) = cards.select { |card| Decks::Request.new(text).met_by?(card) }.map(&:name)
 
   it "sozinho, o nome pede aquela carta; com monstro ou carta depois, pede a família" do
-    bubbleman, neos, shuffle = traits("Elemental HERO Bubbleman"), traits("Elemental HERO Neos"), traits("Bubble Shuffle", type: "Spell")
+    bubbleman, neos, shuffle = traits("Elemental HERO Bubbleman", codes: [ 0x3008 ]), traits("Elemental HERO Neos", codes: [ 0x3008 ]), traits("Bubble Shuffle", type: "Spell")
 
     assert_equal [ "Elemental HERO Bubbleman" ], met("face-up \"Elemental HERO Bubbleman\"", bubbleman, neos, shuffle)
     assert_equal [ "Elemental HERO Bubbleman", "Elemental HERO Neos" ], met("1 \"Elemental HERO\" monster", bubbleman, neos, shuffle)

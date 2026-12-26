@@ -81,7 +81,7 @@ class Decks::TraitsTest < ActiveSupport::TestCase
   it "separa a mesma família da família parente, e sabe quem cita quem" do
     neos, burst, disk = traits("Elemental HERO Neos Alius"), traits("Elemental HERO Burstinatrix"), traits("Destiny HERO - Disk Commander")
 
-    assert_equal [ true, false ], [ burst, disk ].map { |other| neos.same_family?(other) }
+    assert_equal [ true, false ], [ burst, disk ].map { |other| neos.codes.intersect?(other.codes) }
     assert_equal [ true, true ], [ burst, disk ].map { |other| neos.related?(other) }
     assert traits("Black Whirlwind").cites?(traits("Blackwing - Gale the Whirlwind"))
     assert traits("Blackwing - Gale the Whirlwind").cites?(traits("Black Whirlwind"))
@@ -111,7 +111,7 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     savant, wizard = traits("D/D Savant Kepler"), traits("Endymion, the Master Magician")
 
     refute savant.related?(wizard)
-    assert savant.same_family?(traits("D/D Proud Ogre"))
+    assert savant.codes.intersect?(traits("D/D Proud Ogre").codes)
   end
 
   it "sabe qual carta impede a outra de entrar em campo" do
@@ -148,7 +148,7 @@ class Decks::TraitsTest < ActiveSupport::TestCase
   end
 
   it "palavra que aparece em muitos nomes sem ser arquétipo não faz família" do
-    refute traits("Cross Counter").same_family?(traits("Counter Cleaner"))
+    refute traits("Cross Counter").codes.intersect?(traits("Counter Cleaner").codes)
   end
 
   it "sabe quem luta bem sozinho, e o monstro de tributo precisa de mais ataque" do

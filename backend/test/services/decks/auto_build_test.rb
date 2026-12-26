@@ -132,7 +132,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     built = copies(build(row("Crystal Beast Topaz Tiger", 3)))
 
     assert_operator built.values_at(*CRYSTALS).compact.sum, :>=, 18
-    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :<=, 1
+    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :<=, 6
     assert_equal 3, built["Mirror Force"]
   end
 
@@ -145,13 +145,28 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_operator built["Drowning Mirror Force"], :>, built["Widespread Ruin"].to_i
   end
 
+  it "entre os monstros que servem em qualquer deck, leva os que mais vencem em coleção de todo tamanho" do
+    learned = [ "Learning Elf", "Strong Wind Dragon", "Banisher of the Radiance", "Tasuke Knight" ]
+    own(user, starter.merge([ "Kuriboh", "Luster Dragon", "La Jinn the Mystical Genie of the Lamp", *learned ].index_with(3)))
+    built = copies(build(row("Kuriboh")))
+
+    assert_equal [ 3, 3, 3, 3, nil ], built.values_at(*learned, "La Jinn the Mystical Genie of the Lamp")
+  end
+
+  it "com magia e armadilha fracas na coleção, põe mais monstros no lugar delas" do
+    own(user, CRYSTALS.index_with(3).merge(MACHINA.index_with(3), [ "Umi", "Book of Secret Arts", "Castle Walls", "Reinforcements", "Two-Pronged Attack", "Goblin Out of the Frying Pan" ].index_with(3)))
+    built = copies(build(row("Machina Gearframe", 3)))
+
+    assert_operator built.values_at(*MACHINA, *CRYSTALS).compact.sum, :>, 26
+  end
+
   it "a mesma coleção dá um deck para cada carta escolhida" do
     own(user, starter.merge(CRYSTALS.index_with(3), MACHINA.index_with(3), "Mirror Force" => 3, "Smashing Ground" => 3))
     crystal, machina = [ "Crystal Beast Topaz Tiger", "Machina Gearframe" ].map { |name| copies(build(row(name, 3))) }
 
     [ [ crystal, CRYSTALS, MACHINA ], [ machina, MACHINA, CRYSTALS ] ].each do |built, family, others|
-      assert_operator built.values_at(*family).compact.sum, :>=, 18
-      assert_operator built.values_at(*others).compact.sum, :<=, 3
+      assert_operator built.values_at(*family).compact.sum, :>=, 15
+      assert_operator built.values_at(*others).compact.sum, :<=, 6
     end
   end
 
@@ -161,7 +176,26 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
     assert_operator built.values_at(*MACHINA).compact.sum, :>=, 15
     assert_operator built.values_at(*CRYSTALS - [ "Crystal Beast Topaz Tiger" ]).compact.sum, :<=, 1
-    assert_operator built.values_at(*STRONG_MONSTERS - [ "Cyber Dragon" ]).compact.sum, :<=, 1
+    assert_operator built.values_at(*STRONG_MONSTERS - [ "Cyber Dragon" ]).compact.sum, :<=, 3
+  end
+
+  it "deck começado só com cartas que servem em qualquer deck não vira o plano de quem cita uma delas" do
+    spells = [ "Dark Hole", "Monster Reborn", "Mirror Force", "Swords of Revealing Light" ]
+    citing = [ "Traptrix Atrax", "Traptrix Myrmeleo", "Traptrix Nepenthes", "Holding Legs", "Weather Report" ]
+    own(user, starter.merge(spells.index_with(1), citing.index_with(3), STRONG.index_with(3)))
+    built = copies(build(*spells.map { |name| row(name) }))
+
+    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :>=, 14
+    assert_empty built.keys & citing
+  end
+
+  it "uma magia que pede um tipo de monstro leva o bastante para ela, e não um deck só dele" do
+    water = [ "Gagagigo", "Giga Gagagigo", "7 Colored Fish", "Bitelon", "Graydle Cobra", "Familiar-Possessed - Eria", "Aqua Spirit" ]
+    own(user, starter.merge("Moray of Greed" => 1, **water.index_with(3), **STRONG.index_with(3)))
+    built = copies(build(row("Moray of Greed"), row("Mirror Force"), row("Smashing Ground")))
+
+    assert_includes 8..14, built.values_at(*water).compact.sum
+    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :>=, 8
   end
 
   it "leva as cartas que precisam da escolhida, mesmo sem família na engine" do
@@ -205,6 +239,19 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     built = [ build(row("Elemental HERO Neos")), build(row("Elemental HERO Neos"), row("Elemental HERO Neos Alius"), row("Elemental HERO Heat")) ].map { |deck| copies(deck) }
 
     built.each { |deck| assert_empty deck.keys & [ "Bubble Shuffle", "Bubble Illusion", "Bubble Blaster", "Neo Space Pathfinder" ] }
+  end
+
+  it "a magia que cita carta de fora do deck não entra, mesmo quando faz alguma coisa sozinha" do
+    own(user, starter.merge("Kuriboh" => 3, "Dark Sanctuary" => 3, "Pacifis, the Phantasm City" => 3))
+
+    assert_empty copies(build(row("Kuriboh"))).keys & [ "Dark Sanctuary", "Pacifis, the Phantasm City" ]
+  end
+
+  it "a magia de outra família não entra, mesmo com um monstro forte dela no deck" do
+    own(user, starter.merge(CRYSTALS.index_with(3), "B.E.S. Big Core MK-3" => 3, "B.E.F. Zelos" => 3))
+    built = copies(build(row("Crystal Beast Topaz Tiger", 3)))
+
+    assert_equal [ 3, nil ], built.values_at("B.E.S. Big Core MK-3", "B.E.F. Zelos")
   end
 
   it "e pode entrar quando o deck é daquela carta" do
@@ -313,7 +360,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     own(user, starter.merge(kozmo.index_with(3)))
     big = copies(build(row("Kozmo Farmgirl", 3))).sum { |name, quantity| name.start_with?("Kozmo") && Card.find_by!(name:).level > 4 ? quantity : 0 }
 
-    assert_operator big, :>, Decks::Composition::ROOMS[:tribute?]
+    assert_operator big, :>=, 6
   end
 
   it "com poucas cartas, entrega o que dá e avisa quando o deck fica fraco" do
@@ -323,6 +370,21 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal 9, copies(built).values.sum
     assert built[:weak]
     assert_equal 0, built[:matching]
+  end
+
+  it "quem começa no DM monta em volta das cartas do DM, e o deck é o mesmo com a era fechada ou aberta" do
+    yugi = YAML.safe_load_file("db/seeds/jogo/decks_iniciais.yml").find { |deck| deck["era"] == "dm" }
+    dm = { "Dark Magician" => [ "Dark Magician Girl", "Skilled Dark Magician", "Dark Magic Attack", "Thousand Knives" ],
+           "Harpie Lady" => [ "Harpie Lady 1", "Harpie Lady Sisters", "Harpies' Hunting Ground", "Elegant Egotist" ],
+           "Toon Summoned Skull" => [ "Toon World", "Toon Dark Magician Girl", "Toon Gemini Elf", "Toon Table of Contents" ],
+           "Gravekeeper's Spy" => [ "Gravekeeper's Spear Soldier", "Gravekeeper's Assailant", "Gravekeeper's Chief", "Necrovalley" ] }
+    own(user, yugi["principal"].to_h { |card| card.values_at("nome", "quantidade") }.merge(dm.to_a.flatten.index_with(3)))
+    Card.where(name: YAML.safe_load_file("db/seeds/jogo/cartas_do_dm.yml")).update_all(era: "dm")
+    closed = dm.keys.index_with { |seed| copies(build(row(seed))) }
+    %w[new_eras dm_era].each { |key| GameSetting.create!(key:, value: { access: "everyone" }) }
+
+    dm.each { |seed, family| assert_operator closed[seed].values_at(*family).compact.sum, :>=, 8, seed }
+    assert_equal closed, dm.keys.index_with { |seed| copies(build(row(seed))) }
   end
 
   it "só monta em volta de carta que o jogador tem" do

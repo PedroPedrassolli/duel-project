@@ -14,6 +14,8 @@ module Decks
     HELPS = 0.4
     SAME_RACE = 0.15
     MOST_GROUPS = 4
+    TRIBE = 3
+    MOSTLY = 0.7
 
     def self.options(seeds, stock, ready)
       theme = new(seeds, stock)
@@ -22,8 +24,16 @@ module Decks
       Groups.new(seeds, theme, stock, ready).best(MOST_GROUPS).map { |group| new(seeds, stock, group) }.presence || [ theme ]
     end
 
+    def self.intent(seeds)
+      return seeds if seeds.one?
+
+      seeds.reject { |traits, _copies| anywhere?(traits) }.presence || seeds.select { |traits, _copies| traits.monster? }
+    end
+
+    def self.anywhere?(traits) = Staples.points.key?(traits.name) || (traits.fusion_spell? && traits.fuses.names.empty?)
+
     def initialize(seeds, stock, group = Group.none)
-      @seeds = seeds
+      @seeds = self.class.intent(seeds)
       @stock = stock
       @group = group
       @shares = (stock.playable | seeds.keys).index_with { |traits| share(traits) }
@@ -33,21 +43,35 @@ module Decks
     def enough? = usual(ENOUGH).positive? && usual(ENOUGH) >= CLOSE * whole
     def candidates = @stock.playable
     def follows(traits) = @follows[traits] ||= [ linked(traits), @group.include?(traits) ? GROUP * @group.closeness : 0, kin(traits) ].max
-    def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= HALF * @seeds.values.sum
-    def family?(traits) = @seeds.sum { |seed, copies| seed.related?(traits) ? copies : 0 } >= HALF * @seeds.values.sum
+    def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= half
+    def family?(traits) = @seeds.sum { |seed, copies| seed.related?(traits) ? copies : 0 } >= half
+    def ours?(traits) = follows(traits) >= LINKED || family?(traits)
     def families
       @families ||= @seeds.flat_map { |seed, copies| seed.codes.map { |code| [ code, copies ] } }.group_by(&:first)
                           .select { |_code, pairs| pairs.sum(&:last) >= PART * @seeds.values.sum }.keys
     end
 
-    def matches?(traits) = !@seeds.key?(traits) && follows(traits).positive?
+    def asked?(traits) = @seeds.keys.any? { |seed| seed.scale.nil? && seed.wants?(traits) } || (traits.monster? && traits.race == tribe)
+    def matches?(traits) = !@seeds.key?(traits) && (follows(traits).positive? || asked?(traits))
+    def bases = @bases ||= candidates.select { |extra| extra.extra? && @seeds.keys.any? { |seed| !seed.extra? && seed.summoned_by && seed.names?(extra) } }
+    def pull(traits) = [ follows(traits), asked?(traits) ? ASKED : 0 ].max
 
     private
 
     def linked(traits) = [ (@shares.fetch(traits) + own(traits)) / whole, CITED ].min.clamp((chosen?(traits) ? LINKED : 0)..)
 
     def chosen?(traits) = @seeds.keys.any?(&:scale) && families.intersect?(traits.codes)
-    def own(traits) = CITED * @seeds.fetch(traits, 0) / @seeds.values.sum.to_f
+    def own(traits) = CITED * @seeds.fetch(traits, 0) / everyone
+    def everyone = [ @seeds.values.sum, 1 ].max.to_f
+    def half = @seeds.any? ? HALF * @seeds.values.sum : Float::INFINITY
+
+    def tribe
+      return @tribe if defined?(@tribe)
+
+      races = @seeds.keys.select(&:monster?).map(&:race)
+      race, times = races.tally.max_by(&:last)
+      @tribe = race if families.empty? && races.size >= TRIBE && times >= MOSTLY * races.size
+    end
     def whole = @whole ||= (@seeds.size > 1 && [ usual(CENTER), usual(1) ].find(&:positive?)) || LINKED
 
     def usual(copies)
@@ -55,21 +79,27 @@ module Decks
       @ranked.fetch(copies - 1, 0)
     end
 
-    def share(traits) = @seeds.sum { |seed, copies| seed == traits ? 0 : copies * link(seed, traits) } / @seeds.values.sum.to_f
+    def share(traits) = @seeds.sum { |seed, copies| seed == traits ? 0 : copies * link(seed, traits) } / everyone
 
     def link(seed, traits)
       return CITED if seed.names?(traits) || traits.names?(seed)
-      return LINKED if seed.same_family?(traits) || together?(seed, traits)
-      return seed.scale ? ALLY : LINKED if seed.cites?(traits)
+      return LINKED if family(seed).intersect?(traits.codes) || together?(seed, traits)
+      return seed.scale ? ALLY : LINKED if seed.cites?(traits) || helps_family?(seed, traits)
 
-      [ seed.related?(traits) ? RELATED : 0, seed.wants?(traits) ? asked(seed) : 0 ].max
+      [ family(seed).map { |code| code & Traits::FAMILY }.intersect?(traits.families) ? RELATED : 0, seed.scale && seed.wants?(traits) ? asked(seed) : 0 ].max
     end
 
-    def asked(seed) = seed.scale && seed.codes.any? ? HELPS : ASKED
+    def family(seed) = (@family ||= {})[seed] ||= seed.codes & families
+    def asked(seed) = seed.codes.any? ? HELPS : ASKED
 
     def together?(seed, traits)
       (@fusions ||= {})[seed] ||= @stock.playable.select(&:extra?).map { |extra| Materials.new(extra) }.select { |materials| materials.cites?(seed) }
       @fusions[seed].any? { |materials| materials.names?(traits) }
+    end
+
+    def helps_family?(seed, traits)
+      (@kin ||= {})[seed] ||= @stock.playable.select { |other| family(seed).intersect?(other.codes) }.to_set { |other| other.name.downcase }
+      @kin[seed].intersect?(traits.quoted_keys)
     end
 
     def kin(traits)

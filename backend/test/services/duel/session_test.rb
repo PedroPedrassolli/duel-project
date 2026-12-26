@@ -54,6 +54,21 @@ class Duel::SessionTest < ActiveSupport::TestCase
       assert_equal expected, session([]).respond(responses[0])
     end
 
+    it "dois duelos ao mesmo tempo seguem cada um na sua engine, sem refazer, mesmo com a mesa mostrada no meio" do
+      expected = [ reference(0), reference(1), reference(2) ]
+      ids = %w[um outro]
+      ids.each { |id| session([], id:).start }
+      Duel::Engine.expects(:new).never
+
+      expected.each_with_index do |messages, step|
+        ids.each do |id|
+          current = session(responses.first(step), id:)
+          current.with_engine(&:query_field)
+          assert_equal messages, current.respond(responses[step])
+        end
+      end
+    end
+
     it "sem o duelo no cache, refaz pelo replay e chega às mesmas mensagens" do
       assert_equal reference(10), session(responses.first(10)).respond(responses[10])
     end

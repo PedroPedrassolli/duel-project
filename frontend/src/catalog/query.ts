@@ -43,8 +43,10 @@ export function currentQuery() {
   return new URLSearchParams(location.search);
 }
 
-export function replaceQuery(changes: Record<string, string>) {
+export function replaceQuery(page: string, changes: Record<string, string>) {
   const url = new URL(location.href);
+  const alreadyLeft = url.pathname.replace(/\/$/, "") !== page;
+  if (alreadyLeft) return;
   for (const [name, value] of Object.entries(changes)) {
     if (value === "") url.searchParams.delete(name);
     else url.searchParams.set(name, value);

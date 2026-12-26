@@ -44,6 +44,7 @@ Rails.application.routes.draw do
         resource :recipe, only: %i[show create], module: :characters
       end
     end
+    resources :starter_decks, only: :create
     resources :matches, only: %i[index show] do
       post :responses, on: :member, action: :respond
       post :surrender, on: :member

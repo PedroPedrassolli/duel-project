@@ -1,0 +1,251 @@
+# O deck inicial de cada época, do plano "Era DM e um deck inicial por época" (GXP-375).
+# mecanica: o que o deck ensina, no convite. passos: como ele joga, na tela de receber.
+# capa: três cartas do deck, da esquerda para a direita. destiny: as cartas marcadas no Deck Edit.
+- era: "dm"
+  nome: "Mago e Cavaleiro"
+  dono: "Yugi"
+  mecanica: "Monstros fortes, tributos e magias clássicas."
+  passos:
+    - "Baixe um monstro de Nível 4 por turno e segure o campo."
+    - "Ofereça um ou dois deles como tributo para chamar um monstro maior."
+    - "Abra caminho com as magias e ataque com o Mago Negro."
+  capa: ["Dark Magician Girl", "Dark Magician", "Gaia the Dragon Champion"]
+  destiny: ["Swords of Revealing Light", "Dark Hole", "Mirror Force"]
+  principal:
+    - { nome: "Dark Magician", quantidade: 1 }
+    - { nome: "Dark Magician Girl", quantidade: 1 }
+    - { nome: "Summoned Skull", quantidade: 1 }
+    - { nome: "Buster Blader", quantidade: 1 }
+    - { nome: "Gaia The Fierce Knight", quantidade: 1 }
+    - { nome: "Curse of Dragon", quantidade: 1 }
+    - { nome: "Gemini Elf", quantidade: 2 }
+    - { nome: "Skilled Dark Magician", quantidade: 2 }
+    - { nome: "Breaker the Magical Warrior", quantidade: 1 }
+    - { nome: "Zombyra the Dark", quantidade: 1 }
+    - { nome: "Obnoxious Celtic Guard", quantidade: 2 }
+    - { nome: "Alpha The Magnet Warrior", quantidade: 1 }
+    - { nome: "Beta The Magnet Warrior", quantidade: 2 }
+    - { nome: "Gamma The Magnet Warrior", quantidade: 1 }
+    - { nome: "Big Shield Gardna", quantidade: 1 }
+    - { nome: "Giant Soldier of Stone", quantidade: 1 }
+    - { nome: "Kuriboh", quantidade: 1 }
+    - { nome: "Sangan", quantidade: 1 }
+    - { nome: "Polymerization", quantidade: 2 }
+    - { nome: "Dark Hole", quantidade: 1 }
+    - { nome: "Monster Reborn", quantidade: 1 }
+    - { nome: "Swords of Revealing Light", quantidade: 1 }
+    - { nome: "Fissure", quantidade: 1 }
+    - { nome: "Mystical Space Typhoon", quantidade: 1 }
+    - { nome: "Dark Magic Attack", quantidade: 1 }
+    - { nome: "Thousand Knives", quantidade: 1 }
+    - { nome: "Mystic Box", quantidade: 1 }
+    - { nome: "Horn of the Unicorn", quantidade: 1 }
+    - { nome: "Celtic Guardian", quantidade: 1 }
+    - { nome: "Mirror Force", quantidade: 1 }
+    - { nome: "Magic Cylinder", quantidade: 1 }
+    - { nome: "Spellbinding Circle", quantidade: 1 }
+    - { nome: "Magical Hats", quantidade: 1 }
+    - { nome: "Trap Hole", quantidade: 1 }
+    - { nome: "Dust Tornado", quantidade: 1 }
+  extra:
+    - { nome: "Gaia the Dragon Champion", quantidade: 1 }
+    - { nome: "Dark Paladin", quantidade: 1 }
+- era: "gx"
+  nome: "Heróis e Fusão"
+  dono: "Jaden"
+  mecanica: "Junte dois heróis com a Polimerização, e a Fusão sai do Extra Deck."
+  passos:
+    - "Tenha dois heróis na mão ou no campo."
+    - "Jogue a Polimerização e escolha a Fusão no Extra Deck."
+    - "Ataque: o Homem-Alado das Chamas tira PV pelo monstro que derruba."
+  capa: ["Elemental HERO Thunder Giant", "Elemental HERO Flame Wingman", "Elemental HERO Sparkman"]
+  destiny: ["Miracle Fusion", "Dark Hole", "Mirror Force"]
+  principal:
+    - { nome: "Elemental HERO Avian", quantidade: 2 }
+    - { nome: "Elemental HERO Burstinatrix", quantidade: 2 }
+    - { nome: "Elemental HERO Sparkman", quantidade: 2 }
+    - { nome: "Elemental HERO Clayman", quantidade: 1 }
+    - { nome: "Elemental HERO Bubbleman", quantidade: 1 }
+    - { nome: "Elemental HERO Wildheart", quantidade: 2 }
+    - { nome: "Elemental HERO Neos Alius", quantidade: 3 }
+    - { nome: "Elemental HERO Stratos", quantidade: 1 }
+    - { nome: "Elemental HERO Prisma", quantidade: 1 }
+    - { nome: "Elemental HERO Bladedge", quantidade: 1 }
+    - { nome: "Winged Kuriboh", quantidade: 1 }
+    - { nome: "Card Trooper", quantidade: 1 }
+    - { nome: "Cyber Dragon", quantidade: 1 }
+    - { nome: "Gemini Elf", quantidade: 2 }
+    - { nome: "Polymerization", quantidade: 2 }
+    - { nome: "E - Emergency Call", quantidade: 3 }
+    - { nome: "Reinforcement of the Army", quantidade: 1 }
+    - { nome: "Miracle Fusion", quantidade: 2 }
+    - { nome: "Skyscraper", quantidade: 1 }
+    - { nome: "Monster Reborn", quantidade: 1 }
+    - { nome: "Dark Hole", quantidade: 1 }
+    - { nome: "Mystical Space Typhoon", quantidade: 1 }
+    - { nome: "Fissure", quantidade: 1 }
+    - { nome: "Smashing Ground", quantidade: 1 }
+    - { nome: "Hero Signal", quantidade: 1 }
+    - { nome: "Mirror Force", quantidade: 1 }
+    - { nome: "Magic Cylinder", quantidade: 1 }
+    - { nome: "Draining Shield", quantidade: 1 }
+    - { nome: "Trap Hole", quantidade: 1 }
+  extra:
+    - { nome: "Elemental HERO Flame Wingman", quantidade: 1 }
+    - { nome: "Elemental HERO Thunder Giant", quantidade: 1 }
+    - { nome: "Elemental HERO Rampart Blaster", quantidade: 1 }
+    - { nome: "Elemental HERO Tempest", quantidade: 1 }
+    - { nome: "Elemental HERO Mudballman", quantidade: 1 }
+    - { nome: "Elemental HERO Wildedge", quantidade: 1 }
+    - { nome: "Elemental HERO Shining Flare Wingman", quantidade: 1 }
+    - { nome: "Elemental HERO Steam Healer", quantidade: 1 }
+    - { nome: "Elemental HERO Wild Wingman", quantidade: 1 }
+    - { nome: "Elemental HERO Plasma Vice", quantidade: 1 }
+    - { nome: "Elemental HERO Phoenix Enforcer", quantidade: 1 }
+- era: "5ds"
+  nome: "Sucata e Sincro"
+  dono: "Yusei"
+  mecanica: "Some um Regulador a outro monstro, e um Sincro sai do Extra Deck."
+  passos:
+    - "Invoque o Sucata Sincron: ele traz do Cemitério um monstro de Nível 2 ou menos."
+    - "Some os Níveis dos dois e chame um Sincro desse Nível."
+    - "Quando a soma der 8, o Dragão da Poeira Estelar protege o seu campo."
+  capa: ["Junk Synchron", "Junk Warrior", "Stardust Dragon"]
+  destiny: ["Junk Synchron", "Dark Hole", "Mirror Force"]
+  principal:
+    - { nome: "Junk Synchron", quantidade: 3 }
+    - { nome: "Speed Warrior", quantidade: 2 }
+    - { nome: "Quillbolt Hedgehog", quantidade: 2 }
+    - { nome: "Doppelwarrior", quantidade: 2 }
+    - { nome: "Junk Servant", quantidade: 1 }
+    - { nome: "Tuningware", quantidade: 1 }
+    - { nome: "Debris Dragon", quantidade: 1 }
+    - { nome: "Quickdraw Synchron", quantidade: 1 }
+    - { nome: "Turret Warrior", quantidade: 1 }
+    - { nome: "Sabersaurus", quantidade: 3 }
+    - { nome: "Gemini Elf", quantidade: 3 }
+    - { nome: "X-Saber Airbellum", quantidade: 2 }
+    - { nome: "X-Saber Galahad", quantidade: 1 }
+    - { nome: "Cyber Dragon", quantidade: 1 }
+    - { nome: "Sonic Chick", quantidade: 1 }
+    - { nome: "Reinforcement of the Army", quantidade: 1 }
+    - { nome: "Tuning", quantidade: 1 }
+    - { nome: "Monster Reborn", quantidade: 1 }
+    - { nome: "Dark Hole", quantidade: 1 }
+    - { nome: "Mystical Space Typhoon", quantidade: 1 }
+    - { nome: "Fissure", quantidade: 2 }
+    - { nome: "Smashing Ground", quantidade: 1 }
+    - { nome: "Scrap-Iron Scarecrow", quantidade: 1 }
+    - { nome: "Call of the Haunted", quantidade: 1 }
+    - { nome: "Mirror Force", quantidade: 1 }
+    - { nome: "Magic Cylinder", quantidade: 1 }
+    - { nome: "Trap Hole", quantidade: 1 }
+    - { nome: "Bottomless Trap Hole", quantidade: 1 }
+    - { nome: "Dust Tornado", quantidade: 1 }
+  extra:
+    - { nome: "Junk Warrior", quantidade: 1 }
+    - { nome: "Stardust Dragon", quantidade: 1 }
+    - { nome: "Road Warrior", quantidade: 1 }
+    - { nome: "Nitro Warrior", quantidade: 1 }
+    - { nome: "Turbo Warrior", quantidade: 1 }
+    - { nome: "Junk Archer", quantidade: 1 }
+    - { nome: "Junk Destroyer", quantidade: 1 }
+    - { nome: "X-Saber Urbellum", quantidade: 1 }
+    - { nome: "Magical Android", quantidade: 1 }
+    - { nome: "Black Rose Dragon", quantidade: 1 }
+    - { nome: "Ally of Justice Catastor", quantidade: 1 }
+    - { nome: "Colossal Fighter", quantidade: 1 }
+- era: "zexal"
+  nome: "Gagaga e Utopia"
+  dono: "Yuma"
+  mecanica: "Dois monstros do mesmo Nível viram um Xyz."
+  passos:
+    - "Coloque dois monstros de Nível 4 no campo."
+    - "Empilhe os dois e chame a Utopia do Extra Deck."
+    - "Gaste uma matéria da Utopia para parar um ataque."
+  capa: ["Gagaga Magician", "Number 39: Utopia", "Number C39: Utopia Ray"]
+  destiny: ["Goblindbergh", "Dark Hole", "Mirror Force"]
+  principal:
+    - { nome: "Gagaga Magician", quantidade: 3 }
+    - { nome: "Gagaga Girl", quantidade: 1 }
+    - { nome: "Goblindbergh", quantidade: 3 }
+    - { nome: "Zubaba Knight", quantidade: 2 }
+    - { nome: "Gogogo Golem", quantidade: 1 }
+    - { nome: "Gogogo Giant", quantidade: 3 }
+    - { nome: "Dododo Warrior", quantidade: 1 }
+    - { nome: "Kagetokage", quantidade: 3 }
+    - { nome: "Photon Thrasher", quantidade: 2 }
+    - { nome: "Tin Goldfish", quantidade: 2 }
+    - { nome: "Cyber Dragon", quantidade: 1 }
+    - { nome: "Gagaga Gardna", quantidade: 1 }
+    - { nome: "ZW - Unicorn Spear", quantidade: 1 }
+    - { nome: "Reinforcement of the Army", quantidade: 1 }
+    - { nome: "Monster Reborn", quantidade: 1 }
+    - { nome: "Dark Hole", quantidade: 1 }
+    - { nome: "Mystical Space Typhoon", quantidade: 1 }
+    - { nome: "Fissure", quantidade: 2 }
+    - { nome: "Smashing Ground", quantidade: 1 }
+    - { nome: "Double or Nothing!", quantidade: 1 }
+    - { nome: "Xyz Energy", quantidade: 1 }
+    - { nome: "Call of the Haunted", quantidade: 1 }
+    - { nome: "Mirror Force", quantidade: 1 }
+    - { nome: "Magic Cylinder", quantidade: 1 }
+    - { nome: "Trap Hole", quantidade: 1 }
+    - { nome: "Bottomless Trap Hole", quantidade: 1 }
+    - { nome: "Heartfelt Appeal", quantidade: 1 }
+    - { nome: "Dust Tornado", quantidade: 1 }
+  extra:
+    - { nome: "Number 39: Utopia", quantidade: 2 }
+    - { nome: "Number C39: Utopia Ray", quantidade: 1 }
+    - { nome: "Gagaga Cowboy", quantidade: 1 }
+    - { nome: "Maestroke the Symphony Djinn", quantidade: 1 }
+    - { nome: "Number 17: Leviathan Dragon", quantidade: 1 }
+    - { nome: "Number 50: Blackship of Corn", quantidade: 1 }
+    - { nome: "Blade Armor Ninja", quantidade: 1 }
+    - { nome: "Diamond Dire Wolf", quantidade: 1 }
+    - { nome: "Muzurhythm the String Djinn", quantidade: 1 }
+- era: "arcv"
+  nome: "Olhos Anômalos"
+  dono: "Yuya"
+  mecanica: "Duas Escalas na mesa, e a mão inteira desce de uma vez."
+  passos:
+    - "Antes de baixar monstros, ponha o Mago Observador das Estrelas e o do Tempo nas Zonas de Pêndulo."
+    - "Faça a Invocação-Pêndulo: os monstros de Nível 2 a 7 da sua mão descem juntos."
+    - "Os Pêndulos derrubados vão para o Extra Deck e voltam na próxima Invocação-Pêndulo."
+  capa: ["Stargazer Magician", "Odd-Eyes Pendulum Dragon", "Timegazer Magician"]
+  destiny: ["Performapal Skullcrobat Joker", "Dark Hole", "Mirror Force"]
+  principal:
+    - { nome: "Odd-Eyes Pendulum Dragon", quantidade: 3 }
+    - { nome: "Performapal Skullcrobat Joker", quantidade: 3 }
+    - { nome: "Performapal Whip Snake", quantidade: 3 }
+    - { nome: "Performapal Silver Claw", quantidade: 3 }
+    - { nome: "Performapal Lizardraw", quantidade: 2 }
+    - { nome: "Performapal Partnaga", quantidade: 2 }
+    - { nome: "Performapal Drummerilla", quantidade: 2 }
+    - { nome: "Performapal Kaleidoscorp", quantidade: 1 }
+    - { nome: "Performapal Sleight Hand Magician", quantidade: 1 }
+    - { nome: "Stargazer Magician", quantidade: 2 }
+    - { nome: "Timegazer Magician", quantidade: 2 }
+    - { nome: "Foucault's Cannon", quantidade: 1 }
+    - { nome: "Pendulum Call", quantidade: 1 }
+    - { nome: "Sky Iris", quantidade: 1 }
+    - { nome: "Duelist Alliance", quantidade: 1 }
+    - { nome: "Monster Reborn", quantidade: 1 }
+    - { nome: "Dark Hole", quantidade: 1 }
+    - { nome: "Mystical Space Typhoon", quantidade: 1 }
+    - { nome: "Fissure", quantidade: 2 }
+    - { nome: "Smashing Ground", quantidade: 1 }
+    - { nome: "Mirror Force", quantidade: 1 }
+    - { nome: "Call of the Haunted", quantidade: 1 }
+    - { nome: "Trap Hole", quantidade: 1 }
+    - { nome: "Bottomless Trap Hole", quantidade: 1 }
+    - { nome: "Magic Cylinder", quantidade: 1 }
+    - { nome: "Performapal Pinch Helper", quantidade: 1 }
+  extra:
+    - { nome: "Odd-Eyes Rebellion Dragon", quantidade: 1 }
+    - { nome: "Beast-Eyes Pendulum Dragon", quantidade: 1 }
+    - { nome: "Odd-Eyes Meteorburst Dragon", quantidade: 1 }
+    - { nome: "Odd-Eyes Absolute Dragon", quantidade: 1 }
+    - { nome: "Odd-Eyes Vortex Dragon", quantidade: 1 }
+    - { nome: "Dark Rebellion Xyz Dragon", quantidade: 1 }
+    - { nome: "Number 39: Utopia", quantidade: 1 }

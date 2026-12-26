@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { apiError } from "./support.ts";
 
-const CARDS = [
+export const CARDS = [
   {
     id: 1,
     code: 46986414,
@@ -55,7 +55,7 @@ export const SHOP = {
     chances: { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 },
   })),
 };
-const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((status, index) => ({
+export const CHARACTERS = (["beaten", "unlocked", "locked"] as const).map((status, index) => ({
   id: `personagem-${index}`,
   position: index + 1,
   name: "Dr. Vellian Crowler",

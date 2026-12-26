@@ -13,7 +13,7 @@ import {
 } from "./api.ts";
 import { BuildDialog } from "./BuildDialog.tsx";
 import { deckStatus, lastUsedDeck } from "./deck.ts";
-import { imageUrl } from "../catalog/cards.ts";
+import { DeckFan } from "./DeckFan.tsx";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { RecipeDialog } from "../characters/RecipeDialog.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
@@ -204,27 +204,9 @@ export function DecksPage() {
 
 function DeckTile({ deck, lastUsed }: { deck: DeckSummary; lastUsed: boolean }) {
   const status = deckStatus(deck);
-  const cover = deck.cover ?? [];
   return (
     <li className={lastUsed ? "deck-tile last-used" : "deck-tile"}>
-      <span className="deck-fan" aria-hidden="true">
-        {cover.length === 0 ? (
-          <span className="deck-fan-back" />
-        ) : (
-          cover.map((image, index) => (
-            <img
-              key={image}
-              className={`deck-fan-card fan-${cover.length}-${index}`}
-              src={imageUrl(image, "m")}
-              alt=""
-              width={268}
-              height={391}
-              loading="lazy"
-              decoding="async"
-            />
-          ))
-        )}
-      </span>
+      <DeckFan cover={deck.cover ?? []} />
       {lastUsed && <span className="deck-last-used">Último usado</span>}
       <h2 className="deck-tile-name">{deck.name}</h2>
       <p className="deck-tile-status">

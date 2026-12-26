@@ -21,7 +21,16 @@ export type Character = {
   status: CharacterStatus;
   unlock_hint?: string;
 };
-export type Characters = { characters: Character[] };
+export type Starter = {
+  era: string;
+  name: string;
+  owner: string;
+  mechanic: string;
+  steps: string[];
+  cover: number[];
+  received: boolean;
+};
+export type Characters = { characters: Character[]; starters?: Starter[] };
 
 export function nextCharacter(characters: Character[]) {
   return characters.find((character) => character.status === "unlocked");
@@ -52,6 +61,10 @@ export async function startDuel(character: string, deckId: string, replace = fal
   );
   return body.data.match_id;
 }
+
+export const receiveStarter = async (era: string) =>
+  (await request<{ data: { deck_id: number | null } }>("POST", "/api/starter_decks", { era })).data
+    .deck_id;
 
 export type RecipeMissing = {
   card_id: number;

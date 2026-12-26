@@ -25,6 +25,8 @@ const SHEETS = [
   "./styles.css",
   "./duel/duel.css",
   "./decks/decks.css",
+  "./decks/deck-fan.css",
+  "./characters/starter-deck.css",
   "./shop/shop.css",
   "./shop/packs.css",
   "./collection/collection.css",

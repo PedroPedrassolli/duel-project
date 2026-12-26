@@ -1,6 +1,6 @@
 require "test_helper"
 
-describe Catalog::Importer do
+class Catalog::ImporterTest < ActiveSupport::TestCase
   let(:importer) { Catalog::Importer.new(Rails.root.join("test/fixtures/files/catalogo")) }
 
   def card(code) = Card.find_by!(engine_code: code)

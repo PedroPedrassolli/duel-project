@@ -73,7 +73,7 @@ function Collection() {
   );
   const packNames = catalog.data?.packNames ?? NO_PACKS;
   useEffect(
-    () => replaceQuery({ ...filtersQuery(deferred), pacote: pack, ver: shown }),
+    () => replaceQuery("/colecao", { ...filtersQuery(deferred), pacote: pack, ver: shown }),
     [deferred, pack, shown],
   );
 
@@ -153,7 +153,7 @@ function Collection() {
             wide={wide}
             onClose={() => {
               setSelected(0);
-              replaceQuery({ carta: "" });
+              replaceQuery("/colecao", { carta: "" });
             }}
           >
             <OwnedCopies copies={collection.data ? (owned.get(selected) ?? 0) : undefined} />
@@ -182,7 +182,7 @@ function Collection() {
                     missing={copies === 0 && shown !== "faltam"}
                     onSelect={() => {
                       setSelected(card.id);
-                      replaceQuery({ carta: String(card.id) });
+                      replaceQuery("/colecao", { carta: String(card.id) });
                       if (fresh.has(card.id)) markSeen([card.id]);
                     }}
                   >

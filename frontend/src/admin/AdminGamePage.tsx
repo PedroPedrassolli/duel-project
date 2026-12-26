@@ -30,7 +30,7 @@ const NUMBERS: Record<string, string> = {
 
 const SWITCHES = ["shop", "characters", "rooms", "sign_up"];
 
-const NEW_ERAS: Record<string, string> = {
+const WHO_SEES: Record<string, string> = {
   off: "Ninguém",
   admins: "Admins",
   everyone: "Todos",
@@ -64,7 +64,7 @@ function GameSettings() {
       <AdminNav />
       <LoadError what="os valores do jogo" query={settings} />
       {settings.data &&
-        ["rarity_weights", "anti_farm", ...SWITCHES, "new_eras"].map((key) => {
+        ["rarity_weights", "anti_farm", ...SWITCHES, "new_eras", "dm_era"].map((key) => {
           const item = find(key);
           return (
             item && (
@@ -227,10 +227,25 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
           name={item.key}
           title="Quem vê as cartas, os pacotes e os personagens novos"
           value={String(values.access)}
-          options={NEW_ERAS}
+          options={WHO_SEES}
           onChange={(access) => set("access", access)}
         />
         <Numbers item={item} names={["bonus_percent"]} values={values} onChange={set} />
+      </>
+    );
+  }
+
+  if (item.key === "dm_era") {
+    return (
+      <>
+        <Choices
+          name={item.key}
+          title="Quem vê o DM separado do GX, com os personagens dele"
+          value={String(values.access)}
+          options={WHO_SEES}
+          onChange={(access) => set("access", access)}
+        />
+        <p className="hint">Só vale para quem também vê as novas eras.</p>
       </>
     );
   }

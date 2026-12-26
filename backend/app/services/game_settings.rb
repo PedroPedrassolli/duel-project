@@ -8,7 +8,8 @@ module GameSettings
     "rarity_weights" => { "common" => 75, "rare" => 18, "super_rare" => 5, "ultra_rare" => 2 }.freeze,
     "anti_farm" => { "short_turns" => 3, "short_minutes" => 1, "short_dp" => 10, "daily_cap" => 50_000 }.freeze,
     **SWITCHES.index_with(SWITCH_ON),
-    "new_eras" => { "access" => "off", "bonus_percent" => 50 }.freeze
+    "new_eras" => { "access" => "off", "bonus_percent" => 50 }.freeze,
+    "dm_era" => { "access" => "off" }.freeze
   }.freeze
   LIMITS = { "short_turns" => 0..20, "short_minutes" => 0..30, "short_dp" => 0..1000, "daily_cap" => 100..1_000_000 }.freeze
   BONUS_PERCENT = 0..200
@@ -89,7 +90,8 @@ module GameSettings
     case key
     when "rarity_weights" then weights(value)
     when "anti_farm" then LIMITS.to_h { |name, range| [ name, integer(value, name, range) ] }
-    when "new_eras" then access(value)
+    when "new_eras" then new_eras(value)
+    when "dm_era" then { "access" => access(value, "a era DM") }
     else switch(value)
     end
   end
@@ -102,11 +104,15 @@ module GameSettings
     numbers
   end
 
-  def access(value)
-    raise Invalid, "Escolha quem vê as novas eras." unless NewEras::ACCESS.include?(value["access"])
+  def new_eras(value)
+    { "access" => access(value, "as novas eras"),
+      "bonus_percent" => integer(DEFAULTS.fetch("new_eras").merge(value), "bonus_percent", BONUS_PERCENT) }
+  end
 
-    value = DEFAULTS.fetch("new_eras").merge(value)
-    { "access" => value["access"], "bonus_percent" => integer(value, "bonus_percent", BONUS_PERCENT) }
+  def access(value, what)
+    raise Invalid, "Escolha quem vê #{what}." unless NewEras::ACCESS.include?(value["access"])
+
+    value["access"]
   end
 
   def switch(value)

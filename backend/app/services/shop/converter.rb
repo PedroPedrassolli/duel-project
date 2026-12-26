@@ -11,11 +11,11 @@ module Shop
       owned.filter_map { |card_id, quantity| { card_id:, quantity: quantity - kept[card_id], kept: kept[card_id] } if quantity > kept[card_id] }
     end
 
-    def self.prizes(user, amount, era) = ConverterGroup.find_by!(amount:).cards.shown_to(user).where(era:).order(:id).ids
+    def self.prizes(user, amount, era) = ConverterGroup.find_by!(amount:).cards.shown_to(user).where(era: DmEra.stored(era, false)).order(:id).ids
 
     def self.spare(user) = stock(user).to_h { |card| card.values_at(:card_id, :quantity) }
 
-    def initialize(user, cards, key:, era: Card::ERAS.first)
+    def initialize(user, cards, key:, era: DmEra::JOINED)
       @user = user
       @cards = cards
       @key = key

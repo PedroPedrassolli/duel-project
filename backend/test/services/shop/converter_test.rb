@@ -73,6 +73,18 @@ class Shop::ConverterTest < ActiveSupport::TestCase
     assert_not_includes Shop::Converter.prizes(user, 10, "gx"), new_card.id
   end
 
+  it "DM e GX saem juntos, com a era DM fechada ou aberta" do
+    group = ConverterGroup.find_by!(amount: 10).cards
+    old = Shop::Converter.prizes(user, 10, "gx")
+    group.first.update!(era: "dm")
+
+    assert_equal group.count, old.size
+    assert_equal old, Shop::Converter.prizes(user, 10, "gx")
+    %w[new_eras dm_era].each { |key| GameSetting.create!(key:, value: { access: "everyone" }) }
+    Current.reset
+    assert_equal old, Shop::Converter.prizes(user, 10, "gx")
+  end
+
   it "recusa fora de 10 a 99 e cópia que não é repetida" do
     error = assert_raises(Shop::Converter::Invalid) { convert({ trap_hole.id => 7 }) }
     assert_equal "Escolha de 10 a 99 cartas.", error.message

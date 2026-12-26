@@ -81,6 +81,19 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_nil Room.sole.max_era
   end
 
+  it "sala só com cartas do DM existe quando a era está aberta para todos" do
+    owner = session_for(jaden)
+    created = lambda do |access|
+      %w[new_eras dm_era].zip([ "everyone", access ]) { |key, value| GameSetting.find_or_initialize_by(key:).update!(value: { access: value }) }
+      owner.post api_rooms_path, params: { max_era: "dm", replace: true }, as: :json
+      owner.response.status
+    end
+
+    jaden.update!(role: "admin")
+    assert_equal [ 422, 422, 201 ], %w[off admins everyone].map(&created)
+    assert_equal "dm", Room.sole.max_era
+  end
+
   it "lista as salas públicas esperando gente, sem as privadas e as paradas há mais de 1 hora" do
     first = room_for(jaden)
     second = room_for(syrus)
@@ -292,6 +305,17 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
       card.update!(era: "5ds")
       sessions.each { |session| session.post ready_api_room_path(room.code), params: { ready: true }, as: :json }
       assert_equal [ true, true ], room.players.reload.map(&:ready)
+    end
+
+    it "na sala só do DM, uma carta do GX no deck não passa" do
+      room = ready_room
+      room.update!(max_era: "dm")
+      deck = jaden.decks.sole
+      Card.where(id: deck.deck_cards.select(:card_id)).update_all(era: "dm")
+      assert_empty room.deck_errors(deck.reload)
+
+      deck.deck_cards.first.card.update!(era: "gx")
+      assert_equal [ "O deck tem carta do GX, e a sala só aceita o DM." ], room.deck_errors(deck.reload)
     end
 
     it "carta das novas eras ainda em teste não entra na sala nem com o dono admin, e tira do duelo quem já estava pronto" do

@@ -1,7 +1,7 @@
 class Card < ApplicationRecord
   include Upcoming
 
-  ERA_NAMES = { "gx" => "GX", "5ds" => "5D's", "zexal" => "ZEXAL", "arcv" => "Arc-V" }.freeze
+  ERA_NAMES = { "dm" => "DM", "gx" => "GX", "5ds" => "5D's", "zexal" => "ZEXAL", "arcv" => "Arc-V" }.freeze
   ERAS = ERA_NAMES.keys.freeze
 
   has_many :pack_cards, dependent: :destroy

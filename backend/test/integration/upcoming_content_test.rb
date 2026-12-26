@@ -204,6 +204,83 @@ class UpcomingContentTest < ActionDispatch::IntegrationTest
     assert_equal [ "Dragão Pêndulo", "Texto em português", 1_016_178_681 ], sent.call("off").values_at("name_pt", "text_pt", "image")
   end
 
+  describe "a era DM" do
+    CHANGED = %w[cards#index cards#details packs#index banlists#index collections#show shop#show].freeze
+
+    def dm_open_to(access) = GameSettings.update!("dm_era", { "access" => access }, admin:, reason: "Teste", version: GameSetting.find_by(key: "dm_era")&.version || 0)
+
+    def pages
+      PAGES.transform_values do |path|
+        get instance_exec(&path)
+        [ response.status, response.headers["Cache-Control"], response.body.sub(/"csrf_token":"[^"]*"/, "") ]
+      end
+    end
+
+    def store_as(era)
+      Card.where(era: %w[dm gx]).update_all(era:)
+      Pack.where(era: %w[dm gx]).update_all(era:)
+      Catalog::Snapshot.reset!
+    end
+
+    def answers(user)
+      log_in(user)
+      %w[gx dm].map do |era|
+        store_as(era)
+        pages
+      end
+    end
+
+    before do
+      freeze_time
+      player.collection_cards.create!(card: old_card, quantity: 2, obtained_at: Time.current)
+      deck.deck_cards.create!(card: old_card, section: "main", quantity: 1)
+    end
+
+    it "fechada, toda página responde igual, guardada a carta como DM ou como GX, seja qual for a chave das novas eras" do
+      %w[off admins everyone].each do |access|
+        open_to(access)
+        [ player, admin ].each do |user|
+          as_gx, as_dm = answers(user)
+          assert_equal as_gx, as_dm, "novas eras: #{access}, #{user.nickname}"
+        end
+      end
+    end
+
+    it "só para admins, o jogador recebe tudo igual, e o admin vê o DM separado numa resposta que nenhum cache compartilha" do
+      open_to("everyone")
+      dm_open_to("admins")
+      as_gx, as_dm = answers(player)
+      assert_equal as_gx, as_dm
+      assert_match(/public/, as_dm["cards#index"].second)
+
+      as_gx, as_dm = answers(admin)
+      different = as_dm.reject { |page, answer| answer == as_gx[page] }
+      assert_equal CHANGED, different.keys
+      %w[cards#index packs#index collections#show shop#show].each { |page| assert_match(/"(era|id)":"dm"/, different[page].last) }
+      assert_match(/private/, as_dm["cards#index"].second)
+      assert_includes as_dm["sessions#show"].last, '"dm_era":true'
+    end
+
+    it "aberta para todos, o deck, a coleção e as cartas de cada época separam o DM; o conversor segue com DM e GX juntos" do
+      open_to("everyone")
+      dm_open_to("everyone")
+      as_gx, as_dm = answers(player)
+      different = as_dm.reject { |page, answer| answer == as_gx[page] }.keys
+      assert_equal CHANGED + %w[decks#index], different
+
+      get api_decks_path
+      assert_equal [ "dm" ], response.parsed_body["data"].pluck("era")
+      get api_collection_path
+      assert_equal [ [ "dm", 1 ], [ "arcv", 0 ] ], response.parsed_body.dig("meta", "eras").map { |era| era.values_at("id", "owned") }
+      get details_api_cards_path(era: "gx")
+      assert_empty response.parsed_body["data"]
+      get details_api_cards_path(era: "dm")
+      assert_includes response.parsed_body["data"].keys, old_card.id.to_s
+      get api_session_path
+      assert response.parsed_body["dm_era"]
+    end
+  end
+
   it "nas salas, carta das novas eras só vale quando está aberto para todos, porque o outro jogador também a veria" do
     log_in(admin)
     CollectionCard.add!(admin, { card.id => 3 })

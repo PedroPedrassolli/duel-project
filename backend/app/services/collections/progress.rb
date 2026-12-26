@@ -1,6 +1,7 @@
 module Collections
   class Progress
     def initialize(user)
+      @user = user
       @owned_ids = user.collection_cards.select(:card_id)
       @cards = Card.shown_to(user)
       @packs = Pack.shown_to(user)
@@ -10,8 +11,13 @@ module Collections
     def first_pool = progress(Card.where(upcoming: false))
 
     def eras
-      @cards.group(:era).count.sort_by { |era, _cards| Card::ERAS.index(era) }
-            .map { |era, cards| { id: era, **counts(owned: @cards.where(id: @owned_ids, era:).count, cards:) } }
+      cards = @cards.group(:era).count
+      owned = @cards.where(id: @owned_ids).group(:era).count
+      open = DmEra.open_to?(@user)
+      DmEra.eras(open).filter_map do |era|
+        stored = DmEra.stored(era, open)
+        { id: era, **counts(owned: owned.values_at(*stored).compact.sum, cards: cards.values_at(*stored).compact.sum) } if cards.values_at(*stored).any?
+      end
     end
 
     def packs

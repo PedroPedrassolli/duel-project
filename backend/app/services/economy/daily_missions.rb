@@ -51,7 +51,7 @@ module Economy
       when "duelos" then duels.size
       when "vitorias" then duels.count { |duel| duel[:win] }
       when "vitorias_contra_personagens" then duels.count { |duel| duel[:win] && duel[:character] }
-      when "vitorias_contra_epoca_mais_nova" then duels.count { |duel| duel[:win] && EraWin.of(duel[:player], eras:).newer_rival? }
+      when "vitorias_contra_epoca_mais_nova" then duels.count { |duel| duel[:win] && EraWin.of(duel[:player], @user, eras:).newer_rival? }
       else duels.sum { |duel| duel[:counters][goal].to_i }
       end
     end

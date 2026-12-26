@@ -4,12 +4,14 @@ import { expectAccessible, mockCatalog, mockSession, apiError } from "./support.
 const SWITCH = { enabled: true, message: "" };
 const WEIGHTS = { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 };
 const NEW_ERAS = { access: "off", bonus_percent: 50 };
+const DM_ERA = { access: "off" };
 const FARM = { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 };
 
 const VALUES: Record<string, object> = {
   rarity_weights: WEIGHTS,
   anti_farm: FARM,
   new_eras: NEW_ERAS,
+  dm_era: DM_ERA,
 };
 
 const setting = (key: string, value: object, extra: object = {}) => ({
@@ -26,6 +28,7 @@ const DEFAULTS = [
   setting("rarity_weights", WEIGHTS),
   setting("anti_farm", FARM),
   ...["shop", "characters", "rooms", "sign_up"].map((key) => setting(key, SWITCH)),
+  setting("dm_era", DM_ERA),
   setting("new_eras", NEW_ERAS),
 ];
 
@@ -198,6 +201,34 @@ test("a chave das novas eras tem três posições, nasce desligada e manda a esc
     method: "PUT",
     path: "/api/admin/settings/new_eras",
     body: { value: { access: "admins", bonus_percent: 40 }, reason: "Ensaio geral", version: 0 },
+  });
+});
+
+test("a chave da era DM nasce desligada, diz que depende das novas eras e manda só quem vê", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, admin: true });
+  const sent = await mockSettings(page, () => ({
+    list: [
+      ...DEFAULTS.filter((item) => item.key !== "dm_era"),
+      setting("dm_era", { access: "admins" }, CHANGED),
+    ],
+  }));
+  await page.goto("/admin/jogo");
+
+  const era = page.getByRole("region", { name: "Era DM" });
+  await expect(era.getByRole("radio", { name: "Ninguém" })).toBeChecked();
+  await expect(era).toContainText("Só vale para quem também vê as novas eras.");
+  await era.getByRole("radio", { name: "Admins" }).check();
+  await era.getByLabel("Motivo").fill("Ensaio geral");
+  await expectAccessible(page);
+  await era.getByRole("button", { name: "Salvar" }).click();
+
+  await expect(era.getByRole("radio", { name: "Admins" })).toBeChecked();
+  expect(sent.find((item) => item.method === "PUT")).toEqual({
+    method: "PUT",
+    path: "/api/admin/settings/dm_era",
+    body: { value: { access: "admins" }, reason: "Ensaio geral", version: 0 },
   });
 });
 

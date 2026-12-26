@@ -73,9 +73,19 @@ class GameSettingsTest < ActiveSupport::TestCase
     assert_equal [ true, true ], [ NewEras.open?, NewEras.open_to?(nil) ]
   end
 
+  it "a era DM nasce desligada e só aceita uma das três posições" do
+    error = assert_raises(GameSettings::Invalid) { change("dm_era", { "access" => "testers" }) }
+    assert_equal "Escolha quem vê a era DM.", error.message
+
+    change("dm_era", { "access" => "admins", "bonus_percent" => 10 })
+    assert_equal({ "access" => "admins" }, GameSetting.sole.value)
+    GameSettings.reset!("dm_era", admin:, reason: "Volta", version: 1)
+    assert_equal "off", DmEra.access
+  end
+
   it "o prêmio por época nasce em 50%, aceita de 0 a 200, e a chave salva antes dele fica com o padrão" do
     GameSetting.create!(key: "new_eras", value: { access: "admins" }, version: 1)
-    assert_equal [ 50, { "access" => "admins", "bonus_percent" => 50 } ], [ NewEras.bonus_percent, GameSettings.listing.last[:value] ]
+    assert_equal [ 50, { "access" => "admins", "bonus_percent" => 50 } ], [ NewEras.bonus_percent, GameSettings.listing.find { |item| item[:key] == "new_eras" }[:value] ]
 
     error = assert_raises(GameSettings::Invalid) { change("new_eras", { "access" => "admins", "bonus_percent" => 201 }, version: 1) }
     assert_equal "Prêmio por época: use um número inteiro de 0 a 200.", error.message

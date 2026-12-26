@@ -1,0 +1,35 @@
+# ADR 0030: Era DM separada do GX, atrás de uma chave
+
+- **Data:** 25/12/2026
+- **Situação:** aceita (GXP-379). O plano e a demo das telas estão no GXP-375.
+
+## Contexto
+
+Até aqui DM e GX eram uma época só, a do jogo de referência. O Pedro quer a seção da era DM, com os
+personagens dela e um deck inicial por época. São vários PRs, e o jogo continua no ar enquanto isso.
+
+## Decisão
+
+1. **Uma chave própria no admin** (`game_settings`, `dm_era`), com as três posições da `new_eras` (ADR
+   0026): ninguém, admins e todos. Só vale para quem também vê as novas eras.
+2. **O banco já guarda `dm`; quem decide o que aparece é uma regra só**, o `DmEra`. Com a chave fechada
+   para quem olha, a carta guardada como DM aparece como GX (`shown`), e buscar o GX traz as duas
+   (`stored`). Nenhum lugar compara ou mostra `era` direto do banco.
+3. **Com a chave fechada, o jogo é igual ao de antes.** O `upcoming_content_test.rb` abre todas as
+   rotas de leitura com as cartas guardadas como GX e depois como DM, e as respostas têm de ser as
+   mesmas.
+4. **DM e GX seguem juntos onde separar tiraria algo do jogador:** no conversor (15 dos 90 grupos
+   ficariam sem nenhuma carta do DM), nas missões e desafios de "um deck só com cartas de DM e GX", em
+   "cartas de cada época" e na montagem automática.
+5. **Os personagens do DM ficam num arquivo só deles** (`personagens_dm.yml`). A trilha tem duas
+   versões na memória, com e sem eles.
+6. **A banlist conta os decks do DM só com a era aberta para todos**, porque ela vale na sala, e a
+   carta que um deles solta (ADR 0029) mudaria o jogo de quem ainda não vê a era.
+
+## Consequências
+
+- Uma carta tem época de verdade no banco antes de a era abrir, e abrir ou fechar é um clique.
+- O deck só com cartas do DM fica uma época atrás do GX quando a era abre: vencer o GX com ele paga o
+  prêmio de uma época de diferença.
+- Sala "só DM" existe só com a era aberta para todos, como toda regra de sala.
+- Depois da abertura, e de um tempo sem precisar voltar, a chave e o `DmEra` saem.

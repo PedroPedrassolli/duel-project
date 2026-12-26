@@ -56,7 +56,7 @@ module Decks
       era = Era.newest(@entries.filter_map { |entry| @cards[entry.card_id]&.era })
       return [] unless @max_era && era && Era.behind(@max_era, era).positive?
 
-      [ "O deck tem carta do #{Card::ERA_NAMES[era]}, e a sala só aceita até o #{Card::ERA_NAMES[@max_era]}." ]
+      [ "O deck tem carta do #{Card::ERA_NAMES[era]}, e a sala só aceita #{"até " unless @max_era == Card::ERAS.first}o #{Card::ERA_NAMES[@max_era]}." ]
     end
 
     def card_errors

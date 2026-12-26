@@ -21,6 +21,7 @@ export type Session = {
   room?: { code: string; owner: boolean; status: "waiting" | "dueling" } | null;
   maintenance?: Partial<Record<Switch, string>>;
   new_eras?: boolean;
+  dm_era?: boolean;
 };
 
 export type Switch = "shop" | "characters" | "rooms" | "sign_up";

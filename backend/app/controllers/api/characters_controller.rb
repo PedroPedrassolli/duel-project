@@ -9,7 +9,8 @@ class Api::CharactersController < Api::BaseController
     roster = Characters::Roster.shown_to(current_user)
     signatures = Card.where(name: roster.map(&:signature)).index_by(&:name)
     characters = roster.map { |character| character_json(character, progress, signatures[character.signature]) }
-    render json: { data: { characters: } }
+    starters = Decks::EraStarter.listing(current_user) if DmEra.open_to?(current_user)
+    render json: { data: { characters:, starters: }.compact }
   end
 
   def duel

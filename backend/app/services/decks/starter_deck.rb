@@ -7,12 +7,19 @@ module Decks
     module_function
 
     def give_to(user)
+      return give_first_era(user) if DmEra.open_to?(user)
+
       entries = self.entries
       now = Time.current
       user.collection_cards.insert_all!(entries.group_by(&:card_id).map do |card_id, rows|
         { card_id:, quantity: rows.sum(&:quantity), obtained_at: now, seen_at: now }
       end)
       user.decks.create!(name: NAME).deck_cards.insert_all!(entries.select(&:section).map(&:to_h))
+    end
+
+    def give_first_era(user)
+      EraStarter.find("dm").give_to(user)
+      user.collection_cards.update_all(seen_at: Time.current)
     end
 
     def entries

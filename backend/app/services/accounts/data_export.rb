@@ -9,8 +9,8 @@ module Accounts
 
     def as_json(*)
       { exported_at: Time.current, account: @user.slice(*ACCOUNT), duel_record:, sessions:, collection:, decks:, dp:,
-        pack_openings:, matches:, challenges:, missions:, secret_codes:, conversions:, characters:, kept_unlocks:, admin_actions:,
-        moderation:, room:, bug_reports: }.as_json
+        pack_openings:, matches:, challenges:, missions:, secret_codes:, conversions:, characters:, kept_unlocks:, starter_decks:,
+        admin_actions:, moderation:, room:, bug_reports: }.as_json
     end
 
     private
@@ -84,6 +84,10 @@ module Accounts
 
     def kept_unlocks
       @user.character_unlocks.order(:created_at, :id).map { |row| { character: Characters::Roster.name_of(row.character), kept_at: row.created_at } }
+    end
+
+    def starter_decks
+      @user.starter_deck_receipts.order(:created_at, :id).map { |row| { era: Card::ERA_NAMES.fetch(row.era), received_at: row.created_at } }
     end
 
     def admin_actions = columns(@user.admin_actions, :kind, :reason, :before, :after, :created_at)

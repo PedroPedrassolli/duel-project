@@ -119,3 +119,30 @@ test("no celular, o aviso de frase recusada sai de cima dos pontos de vida sozin
   await alert.evaluate((node) => node.getAnimations().forEach((animation) => animation.finish()));
   await expect(alert).toBeHidden();
 });
+
+for (const [width, height] of [
+  [1280, 800],
+  [390, 844],
+] as const) {
+  test(`no replay em ${width}x${height}, cada campo fica ao lado do seu nome e nenhum texto sai do botão`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await mockSession(page, { loggedIn: true });
+    await mockApi(page);
+    await page.goto("/duelo/5/replay");
+    const buttons = page.locator(".replay-buttons button");
+    await expect(buttons).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    const overflow = await buttons.evaluateAll((all) =>
+      all.map((button) => button.scrollWidth - button.clientWidth),
+    );
+    expect(overflow).toEqual([0, 0, 0]);
+    for (const label of ["Ir para o turno", "Velocidade"]) {
+      const name = await page.getByText(label, { exact: true }).boundingBox();
+      const field = await page.getByLabel(label).boundingBox();
+      expect(field?.x).toBeGreaterThan(name?.x ?? 0);
+      expect(field?.y).toBeLessThan((name?.y ?? 0) + (name?.height ?? 0));
+    }
+  });
+}

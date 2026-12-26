@@ -21,7 +21,7 @@ class Characters::VictoryTest < ActiveSupport::TestCase
     first = finished("chumley")
     Characters::Victory.new(first).call
     again = finished("chumley")
-    Characters::Victory.new(again).call
+    assert_no_queries_match(/INSERT INTO "character_wins"/) { Characters::Victory.new(again).call }
 
     assert_equal({ "total" => 900, "card" => { "id" => oz.id, "name" => "Master of Oz", "image" => oz.image_code },
                    "unlocked" => { "id" => "syrus", "name" => "Syrus" } }, rewards(first))

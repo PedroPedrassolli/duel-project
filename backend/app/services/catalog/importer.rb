@@ -16,7 +16,7 @@ module Catalog
         [ PackCard, BanlistEntry, ConverterGroupCard ].each(&:delete_all)
         import_cards
         import_packs
-        import_banlist
+        BanlistImport.new(@directory).call
         import_converter
       end
       { cards: Card.count, packs: Pack.count, pack_cards: PackCard.count,
@@ -131,20 +131,6 @@ module Catalog
       end
       sources.flat_map { |other| other["cartas"] } + pack["cartas"]
     end
-
-    def import_banlist
-      banlist = DefaultBanlist.new(@directory)
-      Banlist.upsert({ name: DEFAULT_BANLIST, source_revision: banlist.source }, unique_by: :name, record_timestamps: true)
-      banlist_id = Banlist.find_by!(name: DEFAULT_BANLIST).id
-      insert(BanlistEntry, banlist.statuses.filter_map { |name, status| banlist_row(banlist_id, name, status) })
-    end
-
-    def banlist_row(banlist_id, name, status)
-      id = card_id("nome" => name) || new_card_ids[name]
-      id && { banlist_id:, card_id: id, status: STATUSES.fetch(status) }
-    end
-
-    def new_card_ids = @new_card_ids ||= new_cards.to_h { |card| [ card["nome"], @card_ids.fetch(card["passcode"]) ] }
 
     def import_converter
       groups = load("conversor.yml")["grupos"]

@@ -7,6 +7,8 @@ grupos:
   - { id: amigos, nome: "Amigos do Yugi", curto: "Amigos", computador: 1, era: dm }
   - { id: reino, nome: "Reino dos Duelistas", curto: "Reino", computador: 1, era: dm }
   - { id: castelo, nome: "Castelo do Pegasus", curto: "Castelo", computador: 2, era: dm }
+  - { id: cidade, nome: "Batalha da Cidade", curto: "Cidade", computador: 2, era: dm }
+  - { id: finalistas, nome: "Finalistas", curto: "Finalistas", computador: 2, era: dm, ensaia: true }
 personagens:
   - id: tea
     nome: "Téa"
@@ -474,3 +476,337 @@ personagens:
         - { nome: "Waboku", quantidade: 2 }
       extra:
         - { nome: "Thousand-Eyes Restrict", quantidade: 3 }
+  - id: espa
+    nome: "Espa Roba"
+    grupo: cidade
+    descricao: "Poderes psíquicos e o Jinzo, que cala as armadilhas."
+    carta_simbolo: "Jinzo"
+    deck:
+      nome: "Deck Psíquico"
+      nivel: 4
+      fonte: 6002693
+      trocas:
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Oscillo Hero", quantidade: 3 }
+        - { nome: "The Illusory Gentleman", quantidade: 3 }
+        - { nome: "Big Eye", quantidade: 1 }
+        - { nome: "Cyber Raider", quantidade: 3 }
+        - { nome: "Hiro's Shadow Scout", quantidade: 2 }
+        - { nome: "Jinzo", quantidade: 1 }
+        - { nome: "Jinzo 7", quantidade: 2 }
+        - { nome: "Magician of Faith", quantidade: 2 }
+        - { nome: "Reflect Bounder", quantidade: 1 }
+        - { nome: "The Fiend Megacyber", quantidade: 2 }
+        - { nome: "Amplifier", quantidade: 2 }
+        - { nome: "Mesmeric Control", quantidade: 2 }
+        - { nome: "Mind Control", quantidade: 3 }
+        - { nome: "Mind Wipe", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Senri Eye", quantidade: 2 }
+        - { nome: "Gift of the Martyr", quantidade: 1 }
+        - { nome: "Altar for Tribute", quantidade: 2 }
+        - { nome: "Mind Haxorz", quantidade: 2 }
+        - { nome: "The Eye of Truth", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+  - id: rare_hunter
+    nome: "Caçador Raro"
+    grupo: cidade
+    descricao: "Junta as cinco partes do Exodia. Vença antes disso."
+    carta_simbolo: "Exodia the Forbidden One"
+    deck:
+      nome: "Selo Rompido"
+      nivel: 4
+      fonte: 6015029
+      trocas:
+        - { sai: "Foolish Burial", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Foolish Burial", entra: "Card Destruction", quantidade: 1 }
+        - { sai: "Graceful Charity", entra: "Reload", quantidade: 1 }
+        - { sai: "Last Will", entra: "Swords of Revealing Light", quantidade: 1 }
+        - { sai: "Last Will", entra: "Upstart Goblin", quantidade: 1 }
+        - { sai: "Painful Choice", entra: "Waboku", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Left Arm of the Forbidden One", quantidade: 1 }
+        - { nome: "Left Leg of the Forbidden One", quantidade: 1 }
+        - { nome: "Right Arm of the Forbidden One", quantidade: 1 }
+        - { nome: "Right Leg of the Forbidden One", quantidade: 1 }
+        - { nome: "Three-Headed Geedo", quantidade: 1 }
+        - { nome: "Exodia the Forbidden One", quantidade: 1 }
+        - { nome: "Gear Golem the Moving Fortress", quantidade: 1 }
+        - { nome: "Hannibal Necromancer", quantidade: 1 }
+        - { nome: "Mystic Tomato", quantidade: 3 }
+        - { nome: "Royal Magical Library", quantidade: 2 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Stone Statue of the Aztecs", quantidade: 2 }
+        - { nome: "Thunder Dragon", quantidade: 3 }
+        - { nome: "Toon Cannon Soldier", quantidade: 1 }
+        - { nome: "Dark Factory of Mass Production", quantidade: 3 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Toon Table of Contents", quantidade: 3 }
+        - { nome: "Upstart Goblin", quantidade: 3 }
+        - { nome: "Card Destruction", quantidade: 1 }
+        - { nome: "Reload", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Legacy of Yata-Garasu", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 3 }
+        - { nome: "Time Machine", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 1 }
+  - id: strings
+    nome: "Strings"
+    grupo: cidade
+    descricao: "Uma geleia que renasce cada vez que você a destrói."
+    carta_simbolo: "Revival Jam"
+    deck:
+      nome: "Gosma Imortal"
+      nivel: 6
+      fonte: 6014520
+      trocas:
+        - { sai: "Sinister Serpent", entra: "Penguin Soldier", quantidade: 1 }
+        - { sai: "Tribe-Infecting Virus", entra: "Mother Grizzly", quantidade: 1 }
+        - { sai: "Witch of the Black Forest", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Graceful Charity", entra: "Mystical Space Typhoon", quantidade: 1 }
+        - { sai: "Mass Driver", entra: "Dark Hole", quantidade: 1 }
+        - { sai: "Mass Driver", entra: "Swords of Revealing Light", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Humanoid Slime", quantidade: 2 }
+        - { nome: "Worm Drake", quantidade: 2 }
+        - { nome: "Abyss Soldier", quantidade: 2 }
+        - { nome: "Ameba", quantidade: 2 }
+        - { nome: "Granadora", quantidade: 1 }
+        - { nome: "Mother Grizzly", quantidade: 3 }
+        - { nome: "Penguin Soldier", quantidade: 2 }
+        - { nome: "Revival Jam", quantidade: 3 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Suijin", quantidade: 2 }
+        - { nome: "Mystic Tomato", quantidade: 1 }
+        - { nome: "A Legendary Ocean", quantidade: 1 }
+        - { nome: "Card of Safe Return", quantidade: 2 }
+        - { nome: "Creature Swap", quantidade: 2 }
+        - { nome: "Emergency Provisions", quantidade: 1 }
+        - { nome: "Jam Breeding Machine", quantidade: 2 }
+        - { nome: "Polymerization", quantidade: 2 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Jam Defender", quantidade: 2 }
+        - { nome: "Metal Reflect Slime", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+      extra:
+        - { nome: "Humanoid Worm Drake", quantidade: 3 }
+  - id: arkana
+    nome: "Arkana"
+    grupo: cidade
+    descricao: "O outro mestre do Mago Negro, que sai de trás da cortina."
+    carta_simbolo: "Dark Magic Curtain"
+    deck:
+      nome: "Truque de Mãos"
+      nivel: 7
+      fonte: 6014525
+      trocas:
+        - { sai: "Graceful Charity", entra: "Mystical Space Typhoon", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+      principal:
+        - { nome: "Aqua Madoor", quantidade: 2 }
+        - { nome: "Dark Magician", quantidade: 3 }
+        - { nome: "Gemini Elf", quantidade: 1 }
+        - { nome: "Rogue Doll", quantidade: 2 }
+        - { nome: "Breaker the Magical Warrior", quantidade: 1 }
+        - { nome: "Dark Elf", quantidade: 3 }
+        - { nome: "Magician of Faith", quantidade: 2 }
+        - { nome: "Nimble Momonga", quantidade: 3 }
+        - { nome: "Skilled Dark Magician", quantidade: 2 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Dark Magic Attack", quantidade: 1 }
+        - { nome: "Dark Magic Curtain", quantidade: 2 }
+        - { nome: "Magic Formula", quantidade: 1 }
+        - { nome: "Earthquake", quantidade: 1 }
+        - { nome: "Ectoplasmer", quantidade: 2 }
+        - { nome: "Scapegoat", quantidade: 1 }
+        - { nome: "Silent Doom", quantidade: 2 }
+        - { nome: "Thousand Knives", quantidade: 1 }
+        - { nome: "Tribute Doll", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Ceasefire", quantidade: 1 }
+        - { nome: "Light of Intervention", quantidade: 1 }
+        - { nome: "Solemn Wishes", quantidade: 1 }
+        - { nome: "Soul Resurrection", quantidade: 1 }
+        - { nome: "Tragedy", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+  - id: ishizu
+    nome: "Ishizu"
+    grupo: finalistas
+    descricao: "Enche os cemitérios e depois troca cada um pelo deck."
+    carta_simbolo: "Exchange of the Spirit"
+    deck:
+      nome: "Chamado de Baixo"
+      nivel: 5
+      fonte: 6014450
+      trocas:
+        - { sai: "Cyber Jar", entra: "Man-Eater Bug", quantidade: 1 }
+        - { sai: "Foolish Burial", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Upstart Goblin", quantidade: 1 }
+        - { sai: "Reasoning", entra: "Monster Gate", quantidade: 1 }
+        - { sai: "Ultimate Offering", entra: "Waboku", quantidade: 1 }
+      principal:
+        - { nome: "A Cat of Ill Omen", quantidade: 2 }
+        - { nome: "Agido", quantidade: 2 }
+        - { nome: "Mask of Darkness", quantidade: 1 }
+        - { nome: "Morphing Jar", quantidade: 1 }
+        - { nome: "Thunder Dragon", quantidade: 3 }
+        - { nome: "Zolga", quantidade: 2 }
+        - { nome: "Man-Eater Bug", quantidade: 1 }
+        - { nome: "Mystic Tomato", quantidade: 1 }
+        - { nome: "Book of Taiyou", quantidade: 1 }
+        - { nome: "Temple of the Kings", quantidade: 2 }
+        - { nome: "Cestus of Dagla", quantidade: 1 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Reasoning", quantidade: 1 }
+        - { nome: "Reload", quantidade: 2 }
+        - { nome: "Soul Release", quantidade: 2 }
+        - { nome: "The Shallow Grave", quantidade: 1 }
+        - { nome: "Toon Table of Contents", quantidade: 3 }
+        - { nome: "Upstart Goblin", quantidade: 2 }
+        - { nome: "Monster Gate", quantidade: 1 }
+        - { nome: "Blast Held by a Tribute", quantidade: 1 }
+        - { nome: "Legacy of Yata-Garasu", quantidade: 3 }
+        - { nome: "Jar of Greed", quantidade: 3 }
+        - { nome: "Reckless Greed", quantidade: 1 }
+        - { nome: "Exchange of the Spirit", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 1 }
+  - id: odion
+    nome: "Odion"
+    grupo: finalistas
+    descricao: "Guarda o templo com armadilhas que viram monstros."
+    carta_simbolo: "Embodiment of Apophis"
+    deck:
+      nome: "O Guardião do Templo"
+      nivel: 7
+      fonte: 6002626
+      trocas:
+        - { sai: "Night Assailant", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Sinister Serpent", entra: "Mystic Tomato", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Upstart Goblin", quantidade: 1 }
+      principal:
+        - { nome: "D.D. Assailant", quantidade: 2 }
+        - { nome: "Magician of Faith", quantidade: 1 }
+        - { nome: "Mask of Darkness", quantidade: 2 }
+        - { nome: "Mystical Beast of Serket", quantidade: 3 }
+        - { nome: "Night Assailant", quantidade: 1 }
+        - { nome: "Nimble Momonga", quantidade: 3 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Spirit Reaper", quantidade: 3 }
+        - { nome: "Mystic Tomato", quantidade: 2 }
+        - { nome: "Temple of the Kings", quantidade: 3 }
+        - { nome: "Ground Collapse", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Upstart Goblin", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Divine Wrath", quantidade: 2 }
+        - { nome: "Dust Tornado", quantidade: 1 }
+        - { nome: "Embodiment of Apophis", quantidade: 3 }
+        - { nome: "Jar of Greed", quantidade: 3 }
+        - { nome: "Judgment of Anubis", quantidade: 3 }
+        - { nome: "Magic Jammer", quantidade: 1 }
+        - { nome: "Trap Jammer", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 1 }
+      extra:
+        - { nome: "Master of Oz", quantidade: 3 }
+  - id: bakura
+    nome: "Bakura"
+    grupo: finalistas
+    descricao: "O espírito do Anel do Milênio e os demônios do cemitério."
+    carta_simbolo: "Dark Necrofear"
+    deck:
+      nome: "Senhor do Submundo"
+      nivel: 8
+      fonte: 5227754
+      trocas:
+        - { sai: "Night Assailant", entra: "Headless Knight", quantidade: 1 }
+        - { sai: "Delinquent Duo", entra: "Dark Hole", quantidade: 1 }
+        - { sai: "Dimension Fusion", entra: "Soul Release", quantidade: 2 }
+        - { sai: "Graceful Charity", entra: "Card Destruction", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+        - { sai: "Return from the Different Dimension", entra: "Waboku", quantidade: 1 }
+      principal:
+        - { nome: "Headless Knight", quantidade: 2 }
+        - { nome: "The Earl of Demise", quantidade: 1 }
+        - { nome: "The Portrait's Secret", quantidade: 1 }
+        - { nome: "Dark Necrofear", quantidade: 3 }
+        - { nome: "Giant Germ", quantidade: 3 }
+        - { nome: "Kryuel", quantidade: 2 }
+        - { nome: "Mask of Darkness", quantidade: 1 }
+        - { nome: "Night Assailant", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Slate Warrior", quantidade: 3 }
+        - { nome: "Wall of Illusion", quantidade: 3 }
+        - { nome: "Eternal Rest", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "The Shallow Grave", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Soul Release", quantidade: 2 }
+        - { nome: "Card Destruction", quantidade: 1 }
+        - { nome: "Bark of Dark Ruler", quantidade: 2 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Magic Jammer", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Seven Tools of the Bandit", quantidade: 1 }
+        - { nome: "Solemn Wishes", quantidade: 2 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 1 }
+  - id: marik
+    nome: "Marik"
+    grupo: finalistas
+    descricao: "O Dragão Alado de Rá, um golem de lava e a roda do pesadelo."
+    carta_simbolo: "The Winged Dragon of Ra"
+    deck:
+      nome: "Fênix Divina"
+      nivel: 8
+      fonte: 6015053
+      trocas:
+        - { sai: "Delinquent Duo", entra: "Dark Hole", quantidade: 1 }
+        - { sai: "Graceful Charity", entra: "Monster Reborn", quantidade: 1 }
+        - { sai: "Pot of Greed", entra: "Jar of Greed", quantidade: 1 }
+        - { sai: "Ring of Destruction", entra: "Magic Cylinder", quantidade: 1 }
+        - { sai: "Ultimate Offering", entra: "Waboku", quantidade: 1 }
+      principal:
+        - { nome: "Gil Garth", quantidade: 1 }
+        - { nome: "Dark Jeroid", quantidade: 1 }
+        - { nome: "Gilasaurus", quantidade: 2 }
+        - { nome: "Goblin Attack Force", quantidade: 1 }
+        - { nome: "Granadora", quantidade: 1 }
+        - { nome: "Helpoemer", quantidade: 1 }
+        - { nome: "Lava Golem", quantidade: 1 }
+        - { nome: "Mystic Tomato", quantidade: 1 }
+        - { nome: "Newdoria", quantidade: 1 }
+        - { nome: "Revival Jam", quantidade: 1 }
+        - { nome: "Sangan", quantidade: 1 }
+        - { nome: "Slate Warrior", quantidade: 3 }
+        - { nome: "Spirit Reaper", quantidade: 2 }
+        - { nome: "The Winged Dragon of Ra", quantidade: 1 }
+        - { nome: "Twin-Headed Behemoth", quantidade: 1 }
+        - { nome: "Vampire Lord", quantidade: 1 }
+        - { nome: "Viser Des", quantidade: 1 }
+        - { nome: "Brain Control", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 1 }
+        - { nome: "Premature Burial", quantidade: 1 }
+        - { nome: "Snatch Steal", quantidade: 1 }
+        - { nome: "Soul Exchange", quantidade: 1 }
+        - { nome: "United We Stand", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 1 }
+        - { nome: "Dust Tornado", quantidade: 1 }
+        - { nome: "Metal Reflect Slime", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Nightmare Wheel", quantidade: 2 }
+        - { nome: "Sakuretsu Armor", quantidade: 1 }
+        - { nome: "Solemn Wishes", quantidade: 1 }
+        - { nome: "Jar of Greed", quantidade: 1 }
+        - { nome: "Magic Cylinder", quantidade: 1 }
+        - { nome: "Waboku", quantidade: 1 }

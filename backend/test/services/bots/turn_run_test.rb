@@ -4,6 +4,8 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
   GEMINI_ELF = 69_140_098
   MYSTIC_TOMATO = 83_011_277
   POLYMERIZATION = 24_094_653
+  DIVINE_WRATH = 49_010_598
+  SPELLS = Duel::Query::SPELLS
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
   UP = DuelPuzzle::FACE_UP_ATTACK
@@ -38,6 +40,15 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
   it "o oponente ataca também com o que já está à vista" do
     run_turn([ [ 0, GEMINI_ELF, MZONE, 0, UP ] ]) do |_result, engine|
       assert_equal 8000 - 1900 - 1700, engine.query_field.second[:lp]
+    end
+  end
+
+  it "no turno do oponente, não anula o próprio efeito" do
+    cards = [ [ 0, GEMINI_ELF, MZONE, 0, UP ], [ 1, MYSTIC_TOMATO, MZONE, 0, DOWN ], [ 1, DIVINE_WRATH, SPELLS, 0, DOWN ], [ 1, POLYMERIZATION, HAND, 0, DOWN ] ]
+    decks = Array.new(2) { { main: [ MYSTIC_TOMATO, POLYMERIZATION ] * 20, extra: [] } }
+
+    run_turn(cards, decks:, opening: [ move("end") ]) do |_result, engine|
+      assert_includes engine.query_table(1, SPELLS).compact.pluck(:code), DIVINE_WRATH
     end
   end
 

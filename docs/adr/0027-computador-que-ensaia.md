@@ -2,7 +2,7 @@
 
 - **Data:** 22/12/2026
 - **Situação:** aceita (GXP-331). Os itens 1 a 3 mudaram em 24/12/2026 (GXP-364), no fim deste ADR.
-  As regras de resposta mudaram em 26/12/2026 (GXP-378).
+  As regras simples mudaram em 26/12/2026 (GXP-378 e GXP-386).
 
 ## Contexto
 
@@ -142,3 +142,43 @@ vezes em 120 duelos.
 - **Ensaio mais rápido:** a nota da mesa lê só código, posição, tipo, ataque e defesa
   (`Duel::Query.table`), e os acontecimentos do duelo só são montados quando há uma pergunta. Cada ensaio
   passou de 4,7 para 3,8 ms, com as mesmas jogadas.
+
+## Mudança de 26/12/2026: cartas usadas contra o próprio dono (GXP-386)
+
+Contamos 23 mil ativações em duelos dos personagens e dos 20 rivais da era DM, comparando a nota da mesa
+antes e depois de cada uma, e assistimos aos duelos dos que menos vencem. O que mudou nas regras simples:
+
+1. **Armadilha não responde ao próprio lance.** Ele usava o Tributo Torrencial e o Julgamento Solene na
+   própria invocação. No próprio turno, também não responde mais a um ataque ou a uma invocação do turno
+   anterior.
+2. **Exodia:** as partes ficam na mão. Ele as busca, mas não as invoca, não as baixa e não as descarta.
+3. **ATK "?"** de monstro de nível 7 ou mais conta como 400 por nível. Antes valia zero, e o Dragão
+   Alado de Rá ficava na mão.
+4. **Tipo e atributo declarados:** o que o próprio deck mais tem (DNA Surgery), ou o do oponente quando a
+   carta castiga quem é dele (Tribe-Infecting Virus) ou quando é ele quem pergunta (Earthshaker).
+5. **Cartas com hora certa** (`Bots::Player::CAREFUL`): o Waboku e outras três esperam o ataque, e quem
+   troca monstro ou PV por pouco dano (Cannon Soldier, Gear Golem) espera o oponente ter até 1.000 PV.
+
+E no ensaio:
+
+- A jogada do plano vale pela carta, não pela posição na lista (`Bots::Move`). Quando a mão real era
+  outra, ele baixava a carta errada.
+- O ensaio guarda o último lance (ataque, invocação ou ativação). Sem ele, achava que ia anular o próprio efeito com a
+  Divine Wrath e preferia não pôr monstro na mesa.
+
+**Medições**, com os mesmos decks e mãos, 72 duelos por rival contra o deck inicial da era DM, jogado por um
+computador simples que erra de propósito:
+
+| Rival | Antes | Depois |
+| --- | --- | --- |
+| Weevil | vence 22% | 29% |
+| Caçador Raro | vence 3%; põe parte do Exodia na mesa em 50% dos duelos | 8%; 6% |
+| Marik | vence 85%; usa o Rá em 8% dos duelos | 81%; 14% |
+
+Vitórias do deck inicial por grupo da era DM: Amigos 81% para 83%, Reino dos Duelistas 71% para 67%,
+Castelo 72% para 70%, Cidade 74% para 73%, Finalistas 42% para 44%, com margem de uns 5 pontos. Entre
+decks de arquétipo, nada mudou além da margem.
+
+**Tentamos e tiramos**, porque não venceram mais: sorteio com peso por tipo de jogada, vários sorteios
+das cartas do oponente, armadilha do próprio lado dentro do ensaio, ataques e respostas ensaiados e pesos
+novos na nota da mesa.

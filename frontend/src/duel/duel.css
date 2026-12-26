@@ -1991,6 +1991,18 @@ button.pile {
   grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 40%), 1fr));
   gap: 0.5rem;
 
+  @media (22rem <= width < 30rem) {
+    &:has(> :last-child:nth-child(3n + 4)) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+      label {
+        padding-inline: 0.15rem;
+        font-size: 0.75rem;
+        hyphens: auto;
+      }
+    }
+  }
+
   label {
     position: relative;
     display: grid;
@@ -2013,7 +2025,7 @@ button.pile {
   }
 
   .pick-thumb {
-    width: 4.25rem;
+    width: min(4.25rem, 100%);
   }
 
   .pick-detail {

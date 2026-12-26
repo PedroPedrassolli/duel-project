@@ -146,3 +146,24 @@ for (const [width, height] of [
     }
   });
 }
+
+for (const [cards, rows] of [
+  [7, [4, 3]],
+  [6, [3, 3]],
+] as const) {
+  test(`no celular, escolher entre ${cards} cartas não deixa uma sozinha na última linha`, async ({
+    page,
+  }) => {
+    const hand = Array.from({ length: cards }, (_, sequence) => ({
+      code: 46986414,
+      controller: 0,
+      location: 2,
+      sequence,
+    }));
+    const prompt = { type: "select_card", player: 0, min: 1, max: 1, cards: hand };
+    await openDuel(page, { ...MATCH, view: { ...MATCH.view, prompt } }, [390, 844]);
+    const picks = page.getByRole("dialog").locator(".picks > li");
+    await expect(picks).toHaveCount(cards);
+    expect((await rowsOf(picks)).map((row) => row.count)).toEqual(rows);
+  });
+}

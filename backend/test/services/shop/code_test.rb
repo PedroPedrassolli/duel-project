@@ -27,7 +27,9 @@ class Shop::CodeTest < ActiveSupport::TestCase
   it "depois disso, o mesmo código só confirma os pacotes" do
     Shop::Code.redeem(user, "← → ○")
 
-    assert_equal({ packs: [ "Pack B" ], again: true, dp: 0, cards: [] }, Shop::Code.redeem(user, "←→○"))
+    assert_no_queries_match(/INSERT INTO "code_unlocks"/) do
+      assert_equal({ packs: [ "Pack B" ], again: true, dp: 0, cards: [] }, Shop::Code.redeem(user, "←→○"))
+    end
     assert_equal [ 10_000, [ [ "Clear Wall", 1 ], [ "Trap Hole", 1 ] ] ], [ Economy::Ledger.balance(user), owned ]
   end
 

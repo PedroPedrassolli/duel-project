@@ -11,7 +11,7 @@ class PlayerRecord < ApplicationRecord
     match.players.each do |player|
       next unless accounts.include?(player.user_id)
 
-      record = create_or_find_by!(user_id: player.user_id)
+      record = find_or_create_by!(user_id: player.user_id)
       record.with_lock do
         record.add(against:, **outcome(match.winner_team, match.finish_reason, player.team))
         record.save!
@@ -20,7 +20,7 @@ class PlayerRecord < ApplicationRecord
   end
 
   def self.count_mission!(user, result:, counts:)
-    record = create_or_find_by!(user_id: user.id)
+    record = find_or_create_by!(user_id: user.id)
     record.with_lock do
       record.count_mission(result:, counts:)
       record.save!

@@ -40,6 +40,8 @@ test("situação: liberados, dá para comprar com o saldo de agora e trancados",
   assert.deepEqual(ids(shownPacks(PACKS, ALL, 250, NONE)), [1, 2, 3]);
   assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, status: "liberados" }, 250, NONE)), [1, 2]);
   assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, status: "comprar" }, 250, NONE)), [2]);
+  assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, status: "comprar" }, 100, NONE)), [2]);
+  assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, status: "comprar" }, 99, NONE)), []);
   assert.deepEqual(ids(shownPacks(PACKS, { ...ALL, status: "trancados" }, 250, NONE)), [3]);
 });
 

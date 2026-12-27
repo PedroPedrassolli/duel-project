@@ -18,7 +18,10 @@ export function combatPreview(
   const other = target.atk;
   if (atk > other)
     return `Seu ${atk} contra ATK ${other}: ele é destruído e o oponente perde ${atk - other} PV.`;
-  if (atk === other) return `Seu ${atk} empata com o ATK ${other}: os dois são destruídos.`;
+  if (atk === other) {
+    const result = atk === 0 ? "nada é destruído" : "os dois são destruídos";
+    return `Seu ${atk} empata com o ATK ${other}: ${result}.`;
+  }
   return `Seu ${atk} contra ATK ${other}: o seu é destruído e você perde ${other - atk} PV.`;
 }
 

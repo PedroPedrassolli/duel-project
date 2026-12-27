@@ -1,10 +1,16 @@
+import type { Avatar } from "../api.ts";
+import { dormClass } from "../account/avatar.ts";
 import { imageUrl } from "../catalog/cards.ts";
 import { initial } from "./lpGauge.ts";
 
-export function Portrait({ name, image }: { name: string; image?: number }) {
+export function Portrait({ name, avatar }: { name: string; avatar?: Avatar | null }) {
   return (
-    <span className="side-portrait" aria-hidden="true">
-      {image ? <img src={imageUrl(image, "p")} alt="" decoding="async" /> : initial(name)}
+    <span className={`side-portrait${dormClass(avatar)}`} aria-hidden="true">
+      {avatar?.image ? (
+        <img src={imageUrl(avatar.image, "p")} alt="" decoding="async" />
+      ) : (
+        initial(name)
+      )}
     </span>
   );
 }

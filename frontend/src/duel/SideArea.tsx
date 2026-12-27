@@ -163,7 +163,7 @@ export function SideArea(
   const info = (
     <div className="side-info">
       <span className="side-player">
-        <Portrait name={name} image={props.portraits?.get(team)} />
+        <Portrait name={name} avatar={props.portraits?.get(team)} />
         {side.notes && <SideNotes team={team} name={name} notes={side.notes} />}
       </span>
       <strong>{name}</strong>

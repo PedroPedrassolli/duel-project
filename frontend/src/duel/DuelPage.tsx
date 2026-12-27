@@ -3,7 +3,6 @@ import "./duel.css";
 import { ApiError } from "../api.ts";
 import { Link, useParams } from "react-router";
 import { useSession } from "../account/api.ts";
-import { useCharacters } from "../characters/api.ts";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { NO_CARDS, NO_PACKS, useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
@@ -37,6 +36,7 @@ import { cardLabel, type PromptCard } from "./promptParts.ts";
 import { opponentShownCodes } from "./announce.ts";
 import { ResultDialog } from "./ResultDialog.tsx";
 import { EmotePicker } from "./Emotes.tsx";
+import { namesOf, portraitsOf } from "./duelists.ts";
 import { useEmoteBubbles } from "./useEmoteBubbles.ts";
 import { lastCoin, lpChanges, useFreshEvents } from "./motion.ts";
 import { useMotion, useShortcuts } from "./motionSetting.ts";
@@ -58,7 +58,6 @@ export function DuelPage() {
   const session = useSession();
   const user = session.data?.user;
   const { match, addEmote } = useDuelMatch(id, user?.id);
-  const characters = useCharacters(Boolean(match.data?.character));
   const [motion, setMotion] = useMotion();
   const [shortcuts, setShortcuts] = useShortcuts();
   const playback = usePlayback(match.data, motion);
@@ -116,9 +115,7 @@ export function DuelPage() {
 
   const state = shown ?? match.data;
   const live = state.status === "dueling";
-  const names = [0, 1].map(
-    (team) => state.players.find((player) => player.team === team)?.nickname ?? "Duelista",
-  );
+  const names = namesOf(state.players);
   const prompt = live ? state.view.prompt : undefined;
   const play = lastPlay(state.view.events ?? [], state.you);
   const theirTurn = live && state.view.turn_team !== state.you;
@@ -126,10 +123,7 @@ export function DuelPage() {
   const byPlace = commandsByPlace(prompt);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
-  const signature = characters.data?.characters.find(
-    (character) => character.id === state.character,
-  )?.signature?.image;
-  const portraits = signature === undefined ? undefined : new Map([[1 - state.you, signature]]);
+  const portraits = portraitsOf(state.players);
   const commandPrompt = Boolean(prompt && isCommandPrompt(prompt));
   const common = {
     you: state.you,

@@ -15,12 +15,12 @@ export function HandChoice(props: PromptProps) {
     <>
       <div className="rps-versus" aria-hidden="true">
         <span className="rps-duelist">
-          <Portrait name={duelist(props.you)} image={props.portraits?.get(props.you)} />
+          <Portrait name={duelist(props.you)} avatar={props.portraits?.get(props.you)} />
           Você
         </span>
         <span className="rps-x">×</span>
         <span className="rps-duelist">
-          <Portrait name={duelist(opponent)} image={props.portraits?.get(opponent)} />
+          <Portrait name={duelist(opponent)} avatar={props.portraits?.get(opponent)} />
           {duelist(opponent)}
         </span>
       </div>

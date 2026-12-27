@@ -3,6 +3,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import { request, type Avatar } from "../api.ts";
 import type { CardDetail } from "../catalog/api.ts";
 import type { ChainMode } from "./chainSetting.ts";
+import type { Duelist } from "./duelists.ts";
 import type { EmotePlayer } from "./emotes.ts";
 import { POLL_MS } from "../realtime/poll.ts";
 import type { RealtimeMode } from "../realtime/useRealtime.ts";
@@ -130,7 +131,7 @@ export type MatchState = {
   rewards?: Rewards | null;
   seq: number;
   you: number;
-  players: ({ team: number; nickname: string; emote?: string; emote_at?: string } & Sleeve)[];
+  players: (Duelist & { emote?: string; emote_at?: string } & Sleeve)[];
   view: View;
   frames?: Frame[];
 };
@@ -163,7 +164,7 @@ export type ReplayTurn = {
   turn: number;
   turns: number;
   you: number;
-  players: { team: number; nickname: string }[];
+  players: Duelist[];
   frames: { step: number; view: View }[];
 };
 

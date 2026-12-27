@@ -10,6 +10,7 @@ import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { useReplayTurn } from "./api.ts";
+import { namesOf, portraitsOf } from "./duelists.ts";
 import { Board } from "./Board.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
 import { DuelDetail } from "./DuelDetail.tsx";
@@ -107,10 +108,15 @@ export function ReplayPage() {
     );
   }
 
-  const names = [0, 1].map(
-    (team) => data.players.find((player) => player.team === team)?.nickname ?? "Duelista",
-  );
-  const boardProps = { view: current.view, names, cards, language, onCard: setSelected };
+  const names = namesOf(data.players);
+  const boardProps = {
+    view: current.view,
+    names,
+    portraits: portraitsOf(data.players),
+    cards,
+    language,
+    onCard: setSelected,
+  };
   return (
     <main className="page duel-page replay-page">
       <h1 className="visually-hidden">Replay do duelo de {names.join(" contra ")}</h1>

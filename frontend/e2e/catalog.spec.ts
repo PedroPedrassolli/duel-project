@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, mockSession, apiError } from "./support.ts";
+import { expectAccessible, mockSession, apiError, IMAGE } from "./support.ts";
 
 const cards = [
   {
@@ -62,16 +62,9 @@ async function mockApi(page: Page) {
   });
 }
 
-const PIXEL = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
-  "base64",
-);
-
 async function mockImages(page: Page) {
   await page.route(/\.pages\.dev\//, (route) =>
-    route.request().url().includes("/55144522.")
-      ? route.abort()
-      : route.fulfill({ contentType: "image/png", body: PIXEL }),
+    route.request().url().includes("/55144522.") ? route.abort() : route.fulfill(IMAGE),
   );
 }
 
@@ -264,9 +257,7 @@ test("as 6 primeiras cartas da lista vêm na frente; as outras, só perto da tel
 
 test("imagem que falha uma vez tenta de novo e aparece", async ({ page }) => {
   await page.route(/\/cards\/m\/46986414\.webp/, (route) =>
-    route.request().url().includes("tentativa=")
-      ? route.fulfill({ contentType: "image/png", body: PIXEL })
-      : route.abort(),
+    route.request().url().includes("tentativa=") ? route.fulfill(IMAGE) : route.abort(),
   );
   await page.goto("/cartas");
 

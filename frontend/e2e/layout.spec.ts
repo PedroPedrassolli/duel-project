@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support.ts";
-import { expectLoaded, layoutProblems, WIDTHS } from "./layoutCheck.ts";
+import { expectLoaded, layoutProblems, openAndFit } from "./layoutCheck.ts";
 import { PAGES, STATES, mockApi } from "./layoutMocks.ts";
 import { ERA_DATA, ERA_PAGES, ERA_STATES } from "./eraMocks.ts";
 import { STARTER_STATES } from "./starterMocks.ts";
@@ -89,30 +89,26 @@ const violations = (page: Page) =>
   page.evaluate(() => (window as unknown as { violations: string[] }).violations);
 
 for (const [path, name, account] of PAGES) {
-  test(`${name} fica inteira em todas as larguras, sem violar a CSP`, async ({ page }) => {
+  test(`${name} fica inteira em todos os tamanhos, sem violar a CSP`, async ({ page }) => {
     await mockSession(page, { loggedIn: account !== false, admin: account === "admin" });
     const missing = await mockApi(page);
     await recordViolations(page);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 800 });
+    await openAndFit(page, name, async () => {
       await page.goto(path);
       await expectLoaded(page, missing);
-      expect(await layoutProblems(page), `${name} em ${width}px`).toEqual([]);
-      expect(await violations(page), `${name} em ${width}px`).toEqual([]);
-    }
+    });
+    expect(await violations(page), name).toEqual([]);
   });
 }
 
 for (const [path, name] of ERA_PAGES) {
-  test(`com as cinco épocas, ${name} fica inteira em todas as larguras`, async ({ page }) => {
+  test(`com as cinco épocas, ${name} fica inteira em todos os tamanhos`, async ({ page }) => {
     await mockSession(page, { loggedIn: true });
     const missing = await mockApi(page, 0, ERA_DATA);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 800 });
+    await openAndFit(page, name, async () => {
       await page.goto(path);
       await expectLoaded(page, missing);
-      expect(await layoutProblems(page), `${name} em ${width}px`).toEqual([]);
-    }
+    });
   });
 }
 
@@ -149,16 +145,10 @@ for (const state of [...STATES, ...ERA_STATES, ...STARTER_STATES]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await mockSession(page, { loggedIn: true });
     const missing = await mockApi(page, 0, state.overrides);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: width < 768 ? 800 : 900 });
+    await openAndFit(page, state.name, async () => {
       await page.goto(state.path);
       await expectLoaded(page, missing);
       await state.open(page);
-      expect(await layoutProblems(page), `${state.name} em ${width}px`).toEqual([]);
-      const scrolled = await page
-        .locator("dialog[open]")
-        .evaluateAll((dialogs) => dialogs.map((dialog) => dialog.scrollTop).filter(Boolean));
-      expect(scrolled, `${state.name} em ${width}px abre rolada`).toEqual([]);
-    }
+    });
   });
 }

@@ -204,12 +204,7 @@ test("cada personagem é uma carta com a arte em cima, a etiqueta do andamento, 
   );
   await expect(items.first().locator(".character-tag")).toHaveText("Trancado");
   await expect(items.first().locator(".character-lock-icon")).toBeVisible();
-  expect(
-    await items
-      .first()
-      .locator(".character-art img")
-      .evaluate((img) => getComputedStyle(img).filter),
-  ).toContain("brightness");
+  await expect(items.first().locator(".character-art img")).toHaveCSS("filter", /brightness/);
   await expectAccessible(page);
 });
 

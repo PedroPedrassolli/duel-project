@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { View } from "./api.ts";
-import { pilesOf } from "./piles.ts";
+import { pilesOf, usableIn } from "./piles.ts";
 
 const SIDE = {
   lp: 8000,
@@ -61,4 +61,16 @@ test("as cartas à vista do Extra do oponente ficam no fim da pilha dele", () =>
     extra?.cards.map((item) => item.place),
     ["1-64-10", "1-64-9"],
   );
+});
+
+test("as cartas para usar são as que o servidor mandou naquela pilha, menos as viradas para baixo", () => {
+  const grave = [{ code: 1 }, { hidden: true }, { code: 3 }];
+  const [pile] = pilesOf(viewOf({ grave }, {}), NAMES);
+  assert.ok(pile);
+  const usable = usableIn(pile, new Set(["0-16", "0-16-0", "0-16-1", "0-32-2", "1-16-2"]));
+  assert.deepEqual(
+    usable.map((item) => item.place),
+    ["0-16-0"],
+  );
+  assert.deepEqual(usableIn(pile), []);
 });

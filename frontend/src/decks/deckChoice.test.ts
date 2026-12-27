@@ -30,6 +30,14 @@ test("trocar de época marca o primeiro deck dela, e a época vazia não marca n
   assert.deepEqual(chooseDeck(DECKS, "3", "zexal"), { era: "zexal", listed: [], deck: undefined });
 });
 
+test("sem deck guardado, o seletor abre num deck que pode duelar, e não no que ainda está vazio", () => {
+  const empty = (id: number) => deck(id, "gx", { counts: { main: 0, extra: 0 } });
+  const decks = [empty(1), deck(2, "dm"), empty(3), deck(4, "gx")];
+  assert.equal(chooseDeck(decks, "").deck?.id, 2);
+  assert.equal(chooseDeck(decks, "", "gx").deck?.id, 4);
+  assert.equal(chooseDeck([empty(1), empty(3)], "").deck?.id, 1);
+});
+
 test("o deck ainda sem cartas fica com os do GX, e sem nenhum deck nada fica marcado", () => {
   const choice = chooseDeck([deck(1), deck(2)], "2");
   assert.equal(choice.era, "gx");

@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { type CardSummary, useCardDetail } from "../catalog/api.ts";
-import { type Language, cardText, displayName } from "../catalog/cards.ts";
+import { type Language, displayName } from "../catalog/cards.ts";
+import { CardEffects } from "../catalog/CardEffects.tsx";
 import { Stats } from "../catalog/Stats.tsx";
 import { engineDetail } from "./engineCards.ts";
 
@@ -10,11 +12,15 @@ export function CardText(props: {
 }) {
   const summary = props.code ? props.cards.get(props.code) : undefined;
   const detail = useCardDetail(summary?.id ?? 0);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (box.current) box.current.scrollTop = 0;
+  }, [props.code]);
   if (!summary) return null;
   const card = engineDetail(summary) ?? detail.data;
-  const shown = card && cardText(card, props.language);
   return (
     <section
+      ref={box}
       className="card-text"
       aria-labelledby="card-text-title"
       aria-live="polite"
@@ -22,10 +28,11 @@ export function CardText(props: {
     >
       <h3 id="card-text-title">{displayName(summary, props.language)}</h3>
       <Stats card={summary} />
-      <p>
-        {shown?.text ?? (detail.isError ? "Não deu para carregar o texto." : "Carregando o texto…")}
-      </p>
-      {shown?.note && <p className="muted">{shown.note}</p>}
+      {card ? (
+        <CardEffects card={card} language={props.language} heading="h4" />
+      ) : (
+        <p>{detail.isError ? "Não deu para carregar o texto." : "Carregando o texto…"}</p>
+      )}
     </section>
   );
 }

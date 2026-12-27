@@ -77,17 +77,19 @@ export function PromptDialog(
           Ver a mesa
         </button>
       </header>
-      {props.chain.length > 0 && (
-        <ChainStack
-          chain={props.chain}
-          you={props.you}
-          names={props.names}
-          cards={props.cards}
-          language={props.language}
-        />
-      )}
-      <RevealedCards {...props} onPreview={setPreview} />
-      <PromptBody {...props} onCard={setPreview} />
+      <div className="prompt-scroll">
+        {props.chain.length > 0 && (
+          <ChainStack
+            chain={props.chain}
+            you={props.you}
+            names={props.names}
+            cards={props.cards}
+            language={props.language}
+          />
+        )}
+        <RevealedCards {...props} onPreview={setPreview} />
+        <PromptBody {...props} onCard={setPreview} />
+      </div>
       <ErrorLine error={props.error} />
       <CardText code={preview} cards={props.cards} language={props.language} />
     </dialog>

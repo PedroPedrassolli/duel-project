@@ -4683,6 +4683,18 @@ button.picker-close {
   font-size: 0.875rem;
 }
 
+.pendulum-effect {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--frame-spell);
+  border-radius: 0 8px 8px 0;
+  background: rgb(53 184 146 / 0.12);
+
+  .text-title {
+    margin-top: 0;
+    color: var(--color-text);
+  }
+}
+
 .era-tabs:has(> :nth-child(6)) button {
   @media (width < 24rem) {
     padding-inline: 0.1rem;

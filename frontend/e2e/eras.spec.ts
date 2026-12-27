@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible, mockSession } from "./support.ts";
 import { mockApi } from "./layoutMocks.ts";
-import { ERA_DATA, ERA_MATCH, ERA_MATERIALS, RECIPES } from "./eraMocks.ts";
+import { ERA_DATA, ERA_MATCH, ERA_MATERIALS, RECIPES, openPendulumInHand } from "./eraMocks.ts";
 
 test("as abas de época separam as cartas, e os filtros ganham Classe, escala e os tipos novos", async ({
   page,
@@ -125,6 +125,64 @@ test("a carta Pêndulo mostra a escala, a época e os dois textos; a Xyz mostra 
   await page.goto("/cartas?carta=3");
   await expect(detail).toContainText("★ Classe 4");
   await expect(detail).not.toContainText("Efeito de Pêndulo");
+});
+
+const ODD_EYES = ERA_DATA["/api/cards"].find((card) => card.scale !== undefined);
+const MONSTER_TEXT = "O poder do pêndulo irradia deste cavaleiro.";
+const PENDULUM_TEXT = "Uma vez por turno: compre 1 card.";
+
+for (const [kind, monster_types, texts, headings] of [
+  [
+    "de Pêndulo sem efeito de monstro",
+    ["Pendulum", "Normal"],
+    { text_pt: MONSTER_TEXT, pendulum_text_pt: PENDULUM_TEXT },
+    ["Efeito de Pêndulo · Escala 4", "Descrição do monstro, sem efeito"],
+  ],
+  ["de Pêndulo sem efeito de Pêndulo", ["Pendulum", "Effect"], { text_pt: MONSTER_TEXT }, []],
+] as const) {
+  test(`na mão, a carta ${kind} mostra só o que ela tem`, async ({ page }) => {
+    const id = ODD_EYES?.id ?? 0;
+    await mockSession(page, { loggedIn: true });
+    await mockApi(page, 0, {
+      ...ERA_DATA,
+      "/api/cards": ERA_DATA["/api/cards"].map((card) =>
+        card.id === id ? { ...card, monster_types } : card,
+      ),
+      "/api/cards/details": { ...ERA_DATA["/api/cards/details"], [id]: texts },
+      "/api/matches/5": ERA_MATCH,
+    });
+    await page.goto("/duelo/5");
+    await openPendulumInHand(page);
+    const text = page.getByRole("dialog").locator(".card-text");
+    await expect(text).toContainText(MONSTER_TEXT);
+    await expect(text.getByRole("heading", { level: 4 })).toHaveText([...headings]);
+    await expect(text.locator(".text")).toHaveCount(headings.length || 1);
+  });
+}
+
+test("na Zona de Pêndulo e no Extra do oponente, a carta também mostra os dois textos", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_MATCH });
+  await page.goto("/duelo/5");
+  const theirs = page.getByRole("region", { name: /^Lado de/ }).first();
+  const expectBoth = async () => {
+    const headings = page.locator("article.detail .text-title");
+    await expect(headings).toHaveText(["Efeito de Pêndulo · Escala 4", "Efeito do monstro"]);
+  };
+  await theirs.getByRole("button", { name: /escala de Pêndulo 1$/ }).click();
+  await expectBoth();
+  await page.reload();
+  await theirs
+    .getByRole("button", { name: /^Extra/ })
+    .first()
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Dragão Pêndulo/ })
+    .click();
+  await expectBoth();
 });
 
 test("a coleção conta cada época, e o deck diz a época mais nova e separa o Extra", async ({

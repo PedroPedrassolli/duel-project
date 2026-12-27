@@ -1,16 +1,8 @@
 import type { ReactNode } from "react";
+import { CardEffects } from "./CardEffects.tsx";
 import { CardImage } from "./CardImage.tsx";
 import type { CardDetail } from "./api.ts";
-import {
-  type Language,
-  cardText,
-  frame,
-  displayName,
-  IMAGE_WIDTHS,
-  levelText,
-  pendulumText,
-  typeLine,
-} from "./cards.ts";
+import { type Language, frame, displayName, IMAGE_WIDTHS, levelText, typeLine } from "./cards.ts";
 import { eraName } from "../eras/eras.ts";
 import { label, ATTRIBUTES, BANLIST, RARITIES } from "./labels.ts";
 import { ExternalLink } from "../ExternalLink.tsx";
@@ -51,10 +43,6 @@ export function Detail({
       </li>
     ),
   ].filter(Boolean);
-  const { text, note } = pending
-    ? { text: pending === "failed" ? "Não deu para carregar o texto." : "Carregando o texto…" }
-    : cardText(card, language);
-  const scaleText = pending ? undefined : pendulumText(card, language);
   return (
     <article className={`detail frame-${frame(card)}`}>
       <div key={card.id} className="detail-image-box">
@@ -87,15 +75,13 @@ export function Detail({
         )}
       </div>
       {now}
-      {scaleText && (
-        <>
-          <h3 className="text-title">Efeito de Pêndulo</h3>
-          <p className="text">{scaleText}</p>
-          <h3 className="text-title">Efeito do monstro</h3>
-        </>
+      {pending ? (
+        <p className="text">
+          {pending === "failed" ? "Não deu para carregar o texto." : "Carregando o texto…"}
+        </p>
+      ) : (
+        <CardEffects card={card} language={language} heading="h3" />
       )}
-      <p className="text">{text}</p>
-      {note && <p className="muted">{note}</p>}
       {monster && (
         <dl className="detail-stats">
           <div>

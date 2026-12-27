@@ -1761,16 +1761,23 @@ button.pile {
     border-radius: 6px;
   }
 
-  @media (width < 30rem) {
+  @media (width < 30rem) or (height < 30rem) {
     grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  @media (width < 16rem) {
+    grid-template-columns: minmax(0, 1fr);
+
+    img,
+    .card-placeholder {
+      display: none;
+    }
   }
 }
 
 .card-text {
-  max-height: 12rem;
   margin-top: 0.75rem;
   padding: 0.5rem 0.75rem;
-  overflow-y: auto;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: rgb(11 19 36 / 0.45);
@@ -1783,7 +1790,77 @@ button.pile {
   p {
     margin: 0.25rem 0 0;
     font-size: 0.9375rem;
+    white-space: pre-line;
   }
+
+  .pendulum-effect {
+    margin-top: 0.5rem;
+  }
+}
+
+.duel-dialog:is(.card-actions, .prompt-dialog):modal {
+  display: flex;
+  flex-direction: column;
+
+  > * {
+    flex: none;
+  }
+
+  > :is(.card-actions-body, .prompt-scroll) {
+    flex-shrink: 1;
+    margin: -0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  > .card-text {
+    flex-shrink: 1000;
+    min-height: min(12rem, 24dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      linear-gradient(transparent, var(--color-surface) 60%) bottom / 100% 3rem no-repeat local,
+      linear-gradient(transparent, rgb(114 98 226 / 0.55)) bottom / 100% 1.5rem no-repeat;
+  }
+
+  @media (width >= 30rem) and (height < 30rem) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    width: min(56rem, 100%);
+
+    &:not(:has(> .card-text)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    > .card-text {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      margin-top: 0;
+    }
+  }
+
+  @media (height < 18rem) or ((height < 30rem) and (width < 30rem)) {
+    display: block;
+
+    > :is(.card-actions-body, .prompt-scroll, .card-text) {
+      overflow: visible;
+    }
+  }
+}
+
+.card-actions > .card-text > h3 {
+  display: none;
+}
+
+.duel-dialog .picks ~ .actions {
+  position: sticky;
+  bottom: -0.25rem;
+  margin-block: -0.5rem 0;
+  padding-block: 0.5rem;
+  background: var(--color-surface);
 }
 
 .duel-more {

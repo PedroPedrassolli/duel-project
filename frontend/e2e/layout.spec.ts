@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support.ts";
 import { expectLoaded, layoutProblems, openAndFit } from "./layoutCheck.ts";
-import { PAGES, STATES, mockApi } from "./layoutMocks.ts";
+import { FULL_PILES, PAGES, STATES, mockApi, openGrave } from "./layoutMocks.ts";
 import { ERA_DATA, ERA_PAGES, ERA_STATES } from "./eraMocks.ts";
 import { STARTER_STATES } from "./starterMocks.ts";
 
@@ -72,6 +72,19 @@ test("no iPhone com notch e barra de gesto, nada fica embaixo delas", async ({ p
       expect(await layoutProblems(page), where).toEqual([]);
       expect(await outsideSafeArea(page, insets), where).toEqual([]);
     }
+  }
+});
+
+test("no iPhone com notch, a janela das pilhas não fica embaixo dele", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { "/api/matches/5": FULL_PILES });
+  const cdp = await page.context().newCDPSession(page);
+  for (const [width, height, insets] of NOTCHED) {
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets });
+    await page.setViewportSize({ width, height });
+    await page.goto("/duelo/5");
+    await openGrave(page);
+    expect(await outsideSafeArea(page, insets), `${width}x${height}`).toEqual([]);
   }
 });
 

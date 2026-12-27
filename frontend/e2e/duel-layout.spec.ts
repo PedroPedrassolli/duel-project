@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { apiError, mockSession } from "./support.ts";
-import { FINISHED_MATCH, MATCH, mockApi } from "./layoutMocks.ts";
+import { FINISHED_MATCH, FULL_PILES, MATCH, mockApi, openGrave } from "./layoutMocks.ts";
 
 async function openDuel(page: Page, match: object, [width, height]: [number, number]) {
   await page.setViewportSize({ width, height });
@@ -165,5 +165,30 @@ for (const [cards, rows] of [
     const picks = page.getByRole("dialog").locator(".picks > li");
     await expect(picks).toHaveCount(cards);
     expect((await rowsOf(picks)).map((row) => row.count)).toEqual(rows);
+  });
+}
+
+for (const size of [
+  [320, 568],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1280, 800],
+] as [number, number][]) {
+  test(`trocar de pilha não tira nenhum botão do lugar, em ${size.join("x")}`, async ({ page }) => {
+    await openDuel(page, FULL_PILES, size);
+    await openGrave(page);
+    const dialog = page.getByRole("dialog");
+    const owners = dialog.getByRole("group", { name: "De quem são as cartas" }).getByRole("button");
+    const piles = dialog.locator(".pile-choices button");
+    await expectAlignedRows(owners, [2]);
+    await expectAlignedRows(piles, [3]);
+    const buttons = [owners.first(), piles.first(), dialog.getByRole("button", { name: "Fechar" })];
+    const places = () => Promise.all(buttons.map((button) => button.boundingBox()));
+    const before = await places();
+    for (const name of ["Banidas 4", "Extra 15", "WWWWWWWWWWWWWWWWWWWW", "Banidas 2", "Você"]) {
+      await dialog.getByRole("button", { name }).click();
+      expect(await places(), name).toEqual(before);
+    }
   });
 }

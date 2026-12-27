@@ -593,6 +593,24 @@ const PLACE_PROMPT = {
   },
 };
 
+const pileOf = (total: number) =>
+  Array.from({ length: total }, (_, index) => ({ code: index % 2 === 0 ? 46986414 : 83764718 }));
+
+const matchWithPiles = (mine: object, theirs: object = {}) => ({
+  ...MATCH,
+  view: {
+    ...MATCH.view,
+    sides: [
+      { ...SIDE, team: 0, extra_cards: [], ...mine },
+      { ...SIDE, team: 1, ...theirs },
+    ],
+  },
+});
+export const FULL_PILES = matchWithPiles(
+  { grave: pileOf(30), banished: pileOf(4), extra: 15, extra_cards: pileOf(15) },
+  { banished: [{ hidden: true }, { code: 83764718 }] },
+);
+
 const drawnCard = (id: number, rarity: string) => ({ id, rarity, new: id === 1, rare_slot: false });
 export const PURCHASE = {
   "/api/shop": { ...SHOP, balance: 1000 },
@@ -665,6 +683,15 @@ const buildDeck = async (page: Page) => {
   await expect(page.getByRole("button", { name: "Criar este deck" })).toBeVisible();
 };
 
+export const openGrave = async (page: Page) => {
+  const dialog = page.getByRole("dialog", { name: /^Seu cemitério/ });
+  if (await dialog.isVisible()) return;
+  await page
+    .getByRole("button", { name: /^Seu cemitério/ })
+    .and(page.locator(":visible"))
+    .click();
+};
+
 export const STATES: OpenState[] = [
   {
     name: "Montar deck automático escolhendo a carta",
@@ -722,6 +749,26 @@ export const STATES: OpenState[] = [
     overrides: { "/api/matches/5": LONG_CHAIN },
     open: (page) =>
       expect(page.getByRole("list", { name: /^Corrente com 9 elos/ }).first()).toBeVisible(),
+  },
+  {
+    name: "Duelo com o cemitério vazio aberto",
+    path: "/duelo/5",
+    overrides: { "/api/matches/5": matchWithPiles({ grave: [] }) },
+    open: async (page) => {
+      await openGrave(page);
+      await expect(page.getByText("Seu cemitério está vazio.")).toBeVisible();
+    },
+  },
+  {
+    name: "Duelo com 30 cartas no cemitério aberto",
+    path: "/duelo/5",
+    overrides: { "/api/matches/5": FULL_PILES },
+    open: async (page) => {
+      await openGrave(page);
+      await expect(
+        page.getByRole("list", { name: "Seu cemitério" }).getByRole("listitem"),
+      ).toHaveCount(30);
+    },
   },
   {
     name: "Duelo escolhendo a zona na mesa",

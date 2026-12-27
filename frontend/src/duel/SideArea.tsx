@@ -3,7 +3,8 @@ import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
 import { chainLinksByPlace, targetPlaces } from "./actionable.ts";
-import type { Pile, Props } from "./boardTypes.ts";
+import type { Props } from "./boardTypes.ts";
+import { BANISHED, EXTRA, GRAVE, pileAt } from "./piles.ts";
 import { CardView } from "./CardView.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { lpPercent } from "./lpGauge.ts";
@@ -11,7 +12,7 @@ import { sleeveLook } from "../sleeve.ts";
 import { SideNotes } from "./SideNotes.tsx";
 
 export function SideArea(
-  props: Props & { side: Side; opponent?: boolean; onPile: (pile: Pile) => void },
+  props: Props & { side: Side; opponent?: boolean; onPile: (key: string) => void },
 ) {
   const { side } = props;
   const name = props.names[side.team] ?? "Duelista";
@@ -26,14 +27,7 @@ export function SideArea(
   const pick = (place: string) => <ZoneButton {...props} place={`${team}-${place}`} />;
   const links = chainLinksByPlace(props.chain);
   const linkBadge = (place: string) => <ChainBadge links={links.get(`${team}-${place}`)} />;
-  const open = (title: string, cards: HandCard[], location: number) => () =>
-    props.onPile({
-      title,
-      cards: cards
-        .map((card, index) => ({ card, place: `${team}-${location}-${index}` }))
-        .reverse(),
-    });
-  const openExtraUp = open(`Extra à vista de ${name}`, side.extra_up ?? [], 64);
+  const open = (location: number) => () => props.onPile(pileAt(team, location));
   const field = (
     <div className="field-grid">
       <div
@@ -94,7 +88,7 @@ export function SideArea(
         aimed={aimed("16")}
         label={label("Cemitério", "Seu cemitério")}
         pile={side.grave}
-        onOpen={open(label("Cemitério", "Seu cemitério"), side.grave, 16)}
+        onOpen={open(GRAVE)}
       />
       <div
         className={side.deck <= LOW_DECK ? "zone pile pile-deck low" : "zone pile pile-deck"}
@@ -119,14 +113,14 @@ export function SideArea(
           label="Seu Extra"
           pile={side.extra_cards}
           hideTop
-          onOpen={open("Seu Extra", side.extra_cards, 64)}
+          onOpen={open(EXTRA)}
         />
       ) : side.extra_up ? (
         <button
           type="button"
           className="zone pile pile-extra"
           aria-label={`Extra de ${name}, ${count(side.extra)}, ${side.extra_up.length} com a face para cima`}
-          onClick={openExtraUp}
+          onClick={open(EXTRA)}
         >
           <TopCard {...props} code={side.extra_up.at(-1)?.code ?? 0} />
           <span className="pile-count" aria-hidden="true">
@@ -184,7 +178,7 @@ export function SideArea(
         className="pile-banished"
         data-actionable={lit("32")}
         data-target={aimed("32")}
-        onClick={open(label("Cartas banidas", "Suas cartas banidas"), side.banished, 32)}
+        onClick={open(BANISHED)}
       >
         Banidas {side.banished.length}
       </button>
@@ -198,12 +192,12 @@ export function SideArea(
               type="button"
               className="side-extra"
               data-actionable={lit("64")}
-              onClick={open("Seu Extra", side.extra_cards, 64)}
+              onClick={open(EXTRA)}
             >
               Extra {side.extra_cards.length}
             </button>
           ) : side.extra_up ? (
-            <button type="button" className="side-extra" onClick={openExtraUp}>
+            <button type="button" className="side-extra" onClick={open(EXTRA)}>
               Extra {side.extra} ({side.extra_up.length} à vista)
             </button>
           ) : (
@@ -216,7 +210,7 @@ export function SideArea(
           data-actionable={lit("16")}
           data-target={aimed("16")}
           aria-label={`${label("Cemitério", "Seu cemitério")}, ${count(side.grave.length)}`}
-          onClick={open(label("Cemitério", "Seu cemitério"), side.grave, 16)}
+          onClick={open(GRAVE)}
         >
           {side.grave.at(-1)?.code ? (
             <TopCard {...props} code={side.grave.at(-1)?.code ?? 0} />

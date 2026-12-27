@@ -1,6 +1,23 @@
 import { expect, type Page } from "@playwright/test";
 
-export const WIDTHS = [320, 360, 390, 412, 768, 1024, 1280, 1440];
+type Size = [number, number];
+
+const PHONES: Size[] = [
+  [390, 844],
+  [320, 568],
+  [360, 640],
+  [412, 915],
+  [600, 960],
+  [844, 390],
+];
+const COMPUTERS: Size[] = [
+  [1280, 800],
+  [768, 1024],
+  [1024, 768],
+  [1100, 800],
+  [1440, 900],
+  [1920, 1080],
+];
 
 function pageProblems(page: Page) {
   return page.evaluate(() => {
@@ -258,4 +275,31 @@ export async function expectLoaded(page: Page, missing: string[]) {
   await expect(page.getByRole("status").filter({ hasText: /^Carregando/ })).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   expect(missing, "chamadas da API sem resposta de teste").toEqual([]);
+}
+
+async function resize(page: Page, [width, height]: Size) {
+  await page.setViewportSize({ width, height });
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
+
+export async function expectFits(page: Page, name: string, sizes = [...PHONES, ...COMPUTERS]) {
+  for (const size of sizes) {
+    await resize(page, size);
+    expect(await layoutProblems(page), `${name} em ${size.join("x")}`).toEqual([]);
+  }
+}
+
+export async function openAndFit(page: Page, name: string, open: () => Promise<unknown>) {
+  for (const sizes of [PHONES, COMPUTERS]) {
+    const [first] = sizes;
+    if (first) await resize(page, first);
+    await open();
+    const scrolled = await page
+      .locator("dialog[open]")
+      .evaluateAll((dialogs) => dialogs.map((dialog) => dialog.scrollTop).filter(Boolean));
+    expect(scrolled, `${name} abre rolada`).toEqual([]);
+    await expectFits(page, name, sizes);
+  }
 }

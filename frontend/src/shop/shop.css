@@ -258,6 +258,10 @@
     inset 0 2px 0 var(--pack),
     inset 0 0 0 1px var(--color-border);
 
+  @media (width < 18rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   @media (width >= 48rem) {
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr);

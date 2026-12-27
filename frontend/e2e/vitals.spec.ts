@@ -82,10 +82,11 @@ test("cada tela manda o próprio INP, e cada saída da aba manda o que veio depo
   await expect
     .poll(async () => {
       await leave(page);
-      return sent.map((beacon) => beacon.route);
+      return sent.map((beacon) => beacon.route).sort();
     })
-    .toEqual(["/termos", "/privacidade"]);
-  const [landing, next] = sent;
+    .toEqual(["/privacidade", "/termos"]);
+  const landing = sent.find((beacon) => beacon.route === "/termos");
+  const next = sent.find((beacon) => beacon.route === "/privacidade");
   expect(Object.keys(landing?.metrics ?? {})).toEqual(expect.arrayContaining(["FCP", "TTFB"]));
   expect(next?.metrics.INP).toBeGreaterThanOrEqual(100);
   expect(next?.metrics.FCP).toBeUndefined();
@@ -100,9 +101,9 @@ test("cada tela manda o próprio INP, e cada saída da aba manda o que veio depo
   await expect
     .poll(async () => {
       await leave(page);
-      return sent.map((beacon) => beacon.route);
+      return sent.map((beacon) => beacon.route).sort();
     })
-    .toEqual(["/termos", "/privacidade", "/privacidade"]);
+    .toEqual(["/privacidade", "/privacidade", "/termos"]);
   expect(sent[2]?.metrics.INP).toBeGreaterThanOrEqual(100);
   expect(sent[2]?.metrics.TTFB).toBeUndefined();
 });

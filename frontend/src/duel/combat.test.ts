@@ -25,6 +25,13 @@ test("contra monstro em ataque: destrói, empata ou perde, com o dano", () => {
   );
 });
 
+test("dois monstros com 0 de ATK empatam sem destruir ninguém, como na engine", () => {
+  assert.equal(
+    combatPreview(card({ atk: 0 }), card({ atk: 0 })),
+    "Seu 0 empata com o ATK 0: nada é destruído.",
+  );
+});
+
 test("contra monstro em defesa: passa sem dano, empata ou o atacante leva o dano", () => {
   const attacker = card({ atk: 1800 });
   assert.equal(
@@ -45,10 +52,6 @@ test("virado para baixo não revela a DEF, e sem atacante ou alvo não há prév
   assert.equal(
     combatPreview(card({ atk: 1000 }), { face_down: true, defense: true }),
     "Está virado para baixo: o resultado depende da DEF dele.",
-  );
-  assert.equal(
-    combatPreview(card({ atk: 0 }), card({ atk: 0 })),
-    "Seu 0 empata com o ATK 0: os dois são destruídos.",
   );
   assert.equal(combatPreview(undefined, card({ atk: 1 })), null);
   assert.equal(combatPreview(card({ atk: 1 }), null), null);

@@ -17,6 +17,15 @@ const TOKEN = "token-de-teste";
 type Duel = { match_id: number; room_code: string | null };
 export type SessionRoom = { code: string; owner: boolean; status: "waiting" | "dueling" };
 
+const PIXEL = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+  "base64",
+);
+export const IMAGE = { contentType: "image/png", body: PIXEL };
+
+const mockImages = (page: Page) =>
+  page.context().route(/\.pages\.dev\//, (route) => route.fulfill(IMAGE));
+
 export async function mockSession(
   page: Page,
   {
@@ -38,6 +47,7 @@ export async function mockSession(
   let currentRoom = room;
   let currentMaintenance = maintenance;
 
+  await mockImages(page);
   await page.route("**/api/session", async (route) => {
     const request = route.request();
     if (request.method() === "GET") {

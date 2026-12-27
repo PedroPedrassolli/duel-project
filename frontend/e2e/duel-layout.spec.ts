@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { apiError, mockSession } from "./support.ts";
-import { FINISHED_MATCH, FULL_PILES, MATCH, mockApi, openGrave } from "./layoutMocks.ts";
+import { FINISHED_MATCH, USABLE_PILES, MATCH, mockApi, openGrave } from "./layoutMocks.ts";
 
 async function openDuel(page: Page, match: object, [width, height]: [number, number]) {
   await page.setViewportSize({ width, height });
@@ -176,7 +176,7 @@ for (const size of [
   [1280, 800],
 ] as [number, number][]) {
   test(`trocar de pilha não tira nenhum botão do lugar, em ${size.join("x")}`, async ({ page }) => {
-    await openDuel(page, FULL_PILES, size);
+    await openDuel(page, USABLE_PILES, size);
     await openGrave(page);
     const dialog = page.getByRole("dialog");
     const owners = dialog.getByRole("group", { name: "De quem são as cartas" }).getByRole("button");

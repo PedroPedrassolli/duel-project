@@ -1543,6 +1543,141 @@ for (const [label, width] of [
   });
 }
 
+const inPile = (code: number, location: number, sequence: number) => ({
+  code,
+  controller: 0,
+  location,
+  sequence,
+});
+const [MAGE, REBORN, DRAGON] = [46986414, 83764718, 89631139] as const;
+
+function stateWithPiles(prompt: object, piles: object = {}) {
+  const [mine, theirs] = STATE.view.sides;
+  const grave = [{ code: MAGE }, { code: REBORN }, { code: DRAGON }];
+  const extra_cards = [{ code: DRAGON }, { code: MAGE }];
+  const side = { ...mine, grave, extra: 2, extra_cards, ...piles };
+  return { ...STATE, view: { ...STATE.view, sides: [side, theirs], prompt } };
+}
+
+test("a aba e a carta que dá para usar acendem, no cemitério e no Extra, e o filtro mostra só ela", async ({
+  page,
+}) => {
+  const match = await mockMatch(page);
+  match.set(
+    stateWithPiles({
+      type: "select_idlecmd",
+      player: 0,
+      activatable: [inPile(MAGE, 16, 0)],
+      spsummonable: [inPile(DRAGON, 64, 0)],
+    }),
+  );
+  await page.goto("/duelo/5");
+  await page.getByRole("button", { name: "Seu cemitério, 3 cartas, tem carta para usar" }).click();
+  const dialog = page.getByRole("dialog");
+  const cards = dialog.getByRole("listitem");
+  await expect(dialog.getByRole("button", { name: "Você (2 para usar)" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Syrus", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Banidas 0", exact: true })).toBeVisible();
+  await expect(cards).toHaveText([/^Mago Negro.*Usar$/, /^Blue-Eyes/, "Renascer do Monstro"]);
+  await expect(dialog.locator(".pile-use")).toHaveCount(1);
+  await expectAccessible(page);
+
+  await dialog.getByRole("button", { name: "Ver só ela" }).click();
+  await expect(cards).toHaveText([/^Mago Negro/]);
+  await dialog.getByRole("button", { name: "Ver todas" }).click();
+  await expect(cards).toHaveCount(3);
+
+  await dialog.getByRole("button", { name: "Extra 2 (1 para usar)" }).click();
+  await expect(cards).toHaveText([/^Blue-Eyes White Dragon.*Usar$/, "Mago Negro"]);
+  await cards.first().getByRole("button").click();
+  await expect(page.getByRole("button", { name: /Invoca/ })).toBeVisible();
+});
+
+test("sem carta para usar, nada acende na janela e o filtro não aparece", async ({ page }) => {
+  const match = await mockMatch(page);
+  match.set(stateWithPiles({ type: "select_idlecmd", player: 0, to_ep: true }));
+  await page.goto("/duelo/5");
+  await page.getByRole("button", { name: "Seu cemitério, 3 cartas", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("listitem")).toHaveText([
+    "Blue-Eyes White Dragon",
+    "Renascer do Monstro",
+    "Mago Negro",
+  ]);
+  await expect(dialog.getByText(/✦|Dá para|Ver só/)).toHaveCount(0);
+});
+
+test("quando um efeito pede uma carta do cemitério, a que dá para escolher e a escolhida ficam diferentes", async ({
+  page,
+}) => {
+  const match = await mockMatch(page);
+  const cards = [inPile(MAGE, 16, 0), inPile(REBORN, 16, 1)];
+  match.set(stateWithPiles({ type: "select_card", player: 0, min: 1, max: 1, cards }));
+  await page.goto("/duelo/5");
+  const openGrave = async () => {
+    await page.getByRole("button", { name: "Ver a mesa" }).click();
+    await page.getByRole("button", { name: /^Seu cemitério, 3 cartas/ }).click();
+  };
+  await openGrave();
+  const dialog = page.locator("dialog.pile-dialog[open]");
+  const card = (name: string) => dialog.getByRole("listitem").filter({ hasText: name });
+  await expect(dialog.getByText("Dá para escolher 2 de 3")).toBeVisible();
+  await expect(card("Mago Negro")).toContainText("Escolher");
+  await card("Mago Negro").getByRole("button").click();
+
+  await openGrave();
+  await expect(card("Mago Negro")).toContainText("Escolhida");
+  await expect(card("Renascer do Monstro")).toContainText("Escolher");
+  const borders = await dialog
+    .locator(".pile-card")
+    .evaluateAll((all) => all.map((row) => getComputedStyle(row).borderColor));
+  expect(new Set(borders).size).toBe(3);
+});
+
+test("no celular, o Extra acende na mesa, e o cemitério acende quando a carta está nas banidas", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const banished = [{ code: MAGE }];
+  match.set(stateWithPiles({ type: "select_idlecmd", player: 0 }, { banished }));
+  await page.goto("/duelo/5");
+  const extra = page.getByRole("button", { name: /^Extra 2/ });
+  const grave = page.getByRole("button", { name: /^Seu cemitério/ });
+  const look = (button: typeof extra) =>
+    button.evaluate((node) => getComputedStyle(node).boxShadow + getComputedStyle(node).background);
+  await expect(extra).not.toContainText("tem carta para usar");
+  const dark = [await look(extra), await look(grave)];
+
+  match.set(
+    stateWithPiles(
+      {
+        type: "select_idlecmd",
+        player: 0,
+        spsummonable: [inPile(DRAGON, 64, 0)],
+        activatable: [inPile(MAGE, 32, 0)],
+      },
+      { banished },
+    ),
+  );
+  await page.reload();
+  await expect(extra).toContainText("tem carta para usar");
+  await expect(grave).toHaveAccessibleName("Seu cemitério, 3 cartas, tem carta para usar");
+  expect(await look(extra)).not.toBe(dark[0]);
+  expect(await look(grave)).not.toBe(dark[1]);
+
+  const place = await extra.boundingBox();
+  await page.mouse.click((place?.x ?? 0) + 5, (place?.y ?? 0) - 12);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading")).toHaveText("Seu Extra (2)");
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+
+  await grave.click();
+  await dialog.getByRole("button", { name: "Banidas 1 (1 para usar)" }).click();
+  await expect(dialog.getByText("Dá para usar esta carta")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^Ver só/ })).toHaveCount(0);
+});
+
 test("o histórico conta as jogadas e a corrente mostra os elos abertos", async ({ page }) => {
   const match = await mockMatch(page);
   const spell = { code: 83764718, controller: 0, location: 8, sequence: 0, position: 1 };

@@ -24,6 +24,16 @@ class PlayerRecordTest < ActiveSupport::TestCase
     assert_equal counters(player_losses: 2), record(syrus)
   end
 
+  it "quem já tem placar só atualiza o dele, sem o banco recusar um segundo" do
+    PlayerRecord.count!(finished(winner: 0))
+    second = finished(winner: 0)
+
+    assert_no_queries_match(/INSERT INTO "player_records"/) do
+      PlayerRecord.count!(second)
+      PlayerRecord.count_mission!(jaden, result: :win, counts: true)
+    end
+  end
+
   it "empate e derrota zeram a sequência, a melhor fica; desistir conta para quem desistiu" do
     [ finished(winner: 0), finished(winner: 0), finished(winner: nil, reason: "time_limit"), finished(winner: 0),
       finished(winner: 1, reason: "surrender"), finished(winner: 1, reason: "timeout") ].each { |match| PlayerRecord.count!(match) }

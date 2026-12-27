@@ -68,8 +68,8 @@ const ERA_CARDS: CardSummary[] = [
 ];
 
 const TEXTS = {
-  text: "This card has a very long monster effect. ".repeat(8),
-  text_pt: "Se este card batalhar um monstro do oponente, o dano de batalha é dobrado. ".repeat(5),
+  text: "This card has a very long monster effect. ".repeat(16),
+  text_pt: "Se este card batalhar um monstro do oponente, o dano de batalha é dobrado. ".repeat(10),
   packs: DETAIL.packs,
   source: "https://yugipedia.com/index.php?curid=338854",
 };
@@ -81,8 +81,8 @@ const extras = Object.fromEntries(
       ? TEXTS
       : {
           ...TEXTS,
-          pendulum_text: "Once per turn, during your End Phase. ".repeat(6),
-          pendulum_text_pt: "Uma vez por turno, durante a sua Fase Final. ".repeat(6),
+          pendulum_text: "Once per turn, during your End Phase. ".repeat(10),
+          pendulum_text_pt: "Uma vez por turno, durante a sua Fase Final. ".repeat(10),
         },
   ]),
 );
@@ -480,6 +480,30 @@ export const ERA_MATERIALS = {
   },
 };
 
+export const ERA_SEARCH = {
+  ...ERA_MATCH,
+  view: {
+    ...ERA_MATCH.view,
+    prompt: {
+      type: "select_card",
+      player: 0,
+      min: 1,
+      max: 1,
+      cancelable: false,
+      hint: 506,
+      cards: Array.from({ length: 12 }, (_, sequence) => ({
+        code: sequence === 1 ? MAGICIAN : ODD_EYES,
+        controller: 0,
+        location: 1,
+        sequence,
+      })),
+    },
+  },
+};
+
+export const openPendulumInHand = (page: Page) =>
+  page.getByRole("list", { name: "Sua mão" }).getByRole("button").nth(1).click();
+
 const copyDeck = async (page: Page) => {
   await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
   await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
@@ -568,6 +592,21 @@ export const ERA_STATES: OpenState[] = [
       await page.getByRole("button", { name: /^Em vigor para .*2 efeitos$/ }).click();
       await expect(page.getByRole("dialog", { name: /^Em vigor para/ })).toBeVisible();
     },
+  },
+  {
+    name: "Duelo com a carta de Pêndulo da mão aberta",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATCH },
+    open: async (page) => {
+      await openPendulumInHand(page);
+      await expect(page.getByRole("heading", { name: /^Efeito de Pêndulo/ })).toBeVisible();
+    },
+  },
+  {
+    name: "Duelo escolhendo entre 12 cartas de Pêndulo",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_SEARCH },
+    open: (page) => page.getByRole("radio").first().check(),
   },
   {
     name: "Duelo desanexando a matéria do Xyz",

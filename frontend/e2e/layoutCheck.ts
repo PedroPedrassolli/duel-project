@@ -141,6 +141,8 @@ function boxProblems(page: Page) {
     const scrollsSideways = (element: Element) =>
       ["auto", "scroll"].includes(getComputedStyle(element).overflowX) &&
       element.scrollWidth > element.clientWidth;
+    const scrollsDown = (element: Element) =>
+      ["auto", "scroll"].includes(getComputedStyle(element).overflowY);
     const clipsContent = (element: Element) => {
       const style = getComputedStyle(element);
       return style.overflowX !== "visible" || style.overflowY !== "visible";
@@ -219,6 +221,18 @@ function boxProblems(page: Page) {
       if (beside && below) found.add(`botões separados do nome deles: ${name(group)}`);
     }
 
+    const hides = (element: Element) =>
+      scrollsDown(element) && element.scrollHeight > element.clientHeight + 2 && shown(element);
+    for (const box of scope.querySelectorAll("*")) {
+      if (!hides(box)) continue;
+      if (upTo(box, null).slice(1).some(hides))
+        found.add(`rolagem dentro de outra rolagem: ${name(box)}`);
+      const limit = parseFloat(getComputedStyle(box).maxHeight);
+      const room = parseFloat(getComputedStyle(scope).maxHeight);
+      if (box !== scope && limit && scope.getBoundingClientRect().height < room - 2)
+        found.add(`texto escondido com espaço sobrando na janela: ${name(box)}`);
+    }
+
     const items: { element: Element; boxes: DOMRect[] }[] = [];
     for (const element of scope.querySelectorAll("*")) {
       if (!shown(element) || tiny(element.getBoundingClientRect())) continue;
@@ -242,6 +256,17 @@ function boxProblems(page: Page) {
         const lost = visible.height < 1 ? 0 : box.width - visible.width;
         if (!ellipsis && !sideways && !decorative && lost > 2)
           found.add(`texto cortado pela caixa de fora: ${name(element)}`);
+        const parents = upTo(element, document.body);
+        const scroller = parents.findIndex(scrollsDown);
+        const unreachable = (scroller < 0 ? parents : parents.slice(0, scroller)).some((node) => {
+          const clip = node.getBoundingClientRect();
+          const closed = ["hidden", "clip"].includes(getComputedStyle(node).overflowY);
+          return closed && clip.height > 2 && box.bottom > clip.bottom + 2;
+        });
+        const clamped = parents.some((node) => getComputedStyle(node).webkitLineClamp !== "none");
+        const painted = element.checkVisibility({ contentVisibilityAuto: true });
+        if (unreachable && !clamped && painted && !decorative)
+          found.add(`texto cortado embaixo, sem rolagem: ${name(element)}`);
         const control = element.closest(controls);
         if (control && control !== element && !placedOnTop(element, control)) {
           const outer = control.getBoundingClientRect();

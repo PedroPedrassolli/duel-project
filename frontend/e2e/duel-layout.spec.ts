@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { apiError, mockSession } from "./support.ts";
+import { expectWholeText } from "./cardTextCheck.ts";
+import { ERA_DATA, ERA_MATCH, ERA_SEARCH, openPendulumInHand } from "./eraMocks.ts";
 import { FINISHED_MATCH, USABLE_PILES, MATCH, mockApi, openGrave } from "./layoutMocks.ts";
 
 async function openDuel(page: Page, match: object, [width, height]: [number, number]) {
@@ -190,5 +192,44 @@ for (const size of [
       await dialog.getByRole("button", { name }).click();
       expect(await places(), name).toEqual(before);
     }
+  });
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [320, 568],
+  [844, 390],
+  [1280, 800],
+] as const) {
+  test(`em ${width}x${height}, a carta de Pêndulo da mão mostra os dois textos e os botões de jogar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await mockSession(page, { loggedIn: true });
+    await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_MATCH });
+    await page.goto("/duelo/5");
+    await openPendulumInHand(page);
+    await expectWholeText(page);
+    for (const name of ["Colocar na Zona de Pêndulo", "Cancelar"])
+      await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+  });
+
+  test(`em ${width}x${height}, escolher entre 12 cartas mostra o texto e o confirmar sem rolar a lista`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await mockSession(page, { loggedIn: true });
+    await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_SEARCH });
+    await page.goto("/duelo/5");
+    await page.getByRole("radio").first().check();
+    const text = page.locator(".card-text");
+    const confirm = page.getByRole("button", { name: "Confirmar" });
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await expect(text).toBeInViewport({ ratio: 1 });
+    await expectWholeText(page);
+    await page.getByRole("radio").nth(1).check();
+    await expect(text.getByRole("heading")).toHaveText("Mago Negro");
+    expect(await text.evaluate((box) => box.scrollTop)).toBe(0);
+    await expect(confirm).toBeInViewport({ ratio: 1 });
   });
 }

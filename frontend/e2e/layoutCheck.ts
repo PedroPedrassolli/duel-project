@@ -202,6 +202,23 @@ function boxProblems(page: Page) {
         found.add(`janela rola para o lado: ${name(scope)}`);
     }
 
+    for (const group of scope.querySelectorAll("*")) {
+      const style = getComputedStyle(group);
+      if (!style.display.includes("flex") || style.flexWrap === "nowrap") continue;
+      const [label, ...rest] = [...group.children].filter(
+        (item) => shown(item) && !hiddenOnPurpose(item),
+      );
+      if (!label?.textContent?.trim() || label.matches(controls) || label.querySelector(controls))
+        continue;
+      const owner = label.getBoundingClientRect();
+      const buttons = rest
+        .filter((item) => item.matches(controls))
+        .map((item) => item.getBoundingClientRect());
+      const beside = buttons.some((box) => box.top < owner.bottom);
+      const below = buttons.some((box) => box.top >= owner.bottom && box.left < owner.right);
+      if (beside && below) found.add(`botões separados do nome deles: ${name(group)}`);
+    }
+
     const items: { element: Element; boxes: DOMRect[] }[] = [];
     for (const element of scope.querySelectorAll("*")) {
       if (!shown(element) || tiny(element.getBoundingClientRect())) continue;

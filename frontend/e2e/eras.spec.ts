@@ -182,8 +182,9 @@ test("na mesa, as escalas, as matérias do Xyz e o Extra à vista aparecem para 
     .click();
   const pile = page.getByRole("dialog", { name: /^Extra à vista de/ });
   await expect(pile.getByText("com a face para cima")).toBeVisible();
-  await expect(pile.getByRole("group", { name: "Suas pilhas" })).toContainText("Extra 2");
   await expectAccessible(page);
+  await pile.getByRole("button", { name: "Você" }).click();
+  await expect(page.getByRole("heading", { name: "Seu Extra (2)" })).toBeAttached();
 });
 
 for (const width of [360, 1280]) {

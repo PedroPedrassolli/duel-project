@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import type { CardSummary } from "../catalog/api.ts";
 import type { Language } from "../catalog/cards.ts";
 import type { Sleeve } from "../sleeve.ts";
-import type { ChainLink, DuelEvent, HandCard, View } from "./api.ts";
+import type { ChainLink, DuelEvent, View } from "./api.ts";
 import type { CombatSummary } from "./combatSummary.ts";
 import type { Portraits } from "./duelists.ts";
 import type { ZonePick } from "./zonePick.ts";
@@ -32,5 +32,3 @@ export type Props = {
   track?: boolean;
   phases?: boolean;
 };
-
-export type Pile = { title: string; cards: { card: HandCard; place: string }[] };

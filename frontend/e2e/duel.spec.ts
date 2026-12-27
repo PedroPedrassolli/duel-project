@@ -1529,6 +1529,9 @@ for (const [label, width] of [
     await mineTabs.getByRole("button", { name: "Extra 1" }).click();
     await expect(dialog.getByRole("heading")).toHaveText("Seu Extra (1)");
 
+    await dialog.getByRole("button", { name: "Syrus" }).click();
+    await expect(dialog.getByRole("heading")).toHaveText("Extra à vista de Syrus (0)");
+    await expect(dialog.getByText("Syrus não tem carta à vista no Extra.")).toBeVisible();
     await dialog
       .getByRole("group", { name: "Pilhas de Syrus" })
       .getByRole("button", { name: "Banidas 2" })

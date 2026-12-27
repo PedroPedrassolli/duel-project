@@ -9,6 +9,7 @@ import {
   fitsEraLimit,
   groupByEra,
   isEra,
+  newestEra,
   type EraId,
 } from "./eras.ts";
 
@@ -59,6 +60,13 @@ test("só reconhece as épocas que existem", () => {
 
 test("o deck ainda sem cartas conta como do GX", () => {
   assert.deepEqual([deckEra({ era: "dm" }), deckEra({}), deckEra(undefined)], ["dm", "gx", "gx"]);
+});
+
+test("a época mais nova é a da carta mais recente, em qualquer posição da lista", () => {
+  const card = (era?: EraId) => ({ id: 1, name: "Carta", era });
+  assert.equal(newestEra([card("gx"), card("zexal"), card("dm")]), "zexal");
+  assert.equal(newestEra([card("dm"), undefined, card()]), "dm");
+  assert.equal(newestEra([]), undefined);
 });
 
 test("separa os pacotes por época, na ordem das épocas, só as que têm algum", () => {

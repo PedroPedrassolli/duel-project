@@ -174,6 +174,11 @@ test("o motivo do tempo real só vai junto quando ele está desligado", () => {
     "failed: [ErrorInfo: Token expirado; code=40142]",
   );
 
+  noteRealtime(false);
+  assert.ok(buildContext(environment).realtime_issue);
+
   noteRealtime(true);
   assert.equal(buildContext(environment).realtime_issue, undefined);
+  noteRealtime(false);
+  assert.equal(buildContext(environment).realtime_issue, undefined, "o motivo velho não volta");
 });

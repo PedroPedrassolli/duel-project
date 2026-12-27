@@ -32,14 +32,15 @@ test("junta os personagens por grupo, na ordem em que vêm", () => {
     character("chumley", "alunos", 1),
     character("syrus", "alunos", 2),
     character("zane", "chefes", 3),
-    character("yugi", "lendas", 4),
+    character("atticus", "chefes", 4),
+    character("yugi", "lendas", 5),
   ]);
 
   assert.deepEqual(
     groups.map((group) => [group.id, group.name, group.characters.map((item) => item.id)]),
     [
       ["alunos", "ALUNOS", ["chumley", "syrus"]],
-      ["chefes", "CHEFES", ["zane"]],
+      ["chefes", "CHEFES", ["zane", "atticus"]],
       ["lendas", "LENDAS", ["yugi"]],
     ],
   );

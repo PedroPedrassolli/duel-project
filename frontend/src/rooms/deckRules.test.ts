@@ -18,6 +18,9 @@ test("o deck da sala segue a banlist e o limite de época dela", () => {
   assert.equal(label(true, null), "Precisa de ajuste");
   assert.equal(label(false, null), "Válido");
   assert.equal(label(false, "5ds"), "Válido");
-  assert.equal(label(false, "gx"), "Passa do limite");
+  assert.deepEqual(roomDeckStatus(DECK, { banlist: false, max_era: "gx" }), {
+    ok: false,
+    label: "Passa do limite",
+  });
   assert.equal(label(false, null, { ...DECK, counts: { main: 12, extra: 0 } }), "Faltam 28 cartas");
 });

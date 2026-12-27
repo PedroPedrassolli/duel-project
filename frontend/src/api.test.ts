@@ -1,6 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { ApiError, forgetCsrfToken, getSession, NetworkError, request } from "./api.ts";
+import { ApiError, forgetCsrfToken, getSession, isConflict, NetworkError, request } from "./api.ts";
+import { buildContext, forgetJournal } from "./report/journal.ts";
 
 type Call = {
   url: string;
@@ -111,6 +112,36 @@ test("erro da API vira ApiError com a mensagem e os campos", async () => {
     assert.deepEqual(error.fields, { email: ["não é válido"] });
     return true;
   });
+});
+
+test("dois 403 seguidos: para na segunda tentativa e mostra o erro", async () => {
+  const denied = () => json(403, { error: { status: 403, message: "Sem permissão." } });
+  replies.push(json(200, session), denied(), json(200, session), denied());
+
+  await assert.rejects(request("POST", "/api/decks", {}), { message: "Sem permissão." });
+  assert.equal(calls.length, 4);
+});
+
+test("só o 409 da API conta como conflito", () => {
+  assert.equal(isConflict(new ApiError(409, "Já mudou.")), true);
+  assert.equal(isConflict(new ApiError(404, "Sumiu.")), false);
+  assert.equal(isConflict(new Error("outro")), false);
+});
+
+test("o pedido que falhou guarda o número dele, para achar no log do servidor", async () => {
+  forgetJournal();
+  replies.push(new Response("{}", { status: 500, headers: { "X-Request-Id": "req-1" } }));
+
+  await assert.rejects(request("GET", "/api/cards"));
+  const { failed_requests } = buildContext({
+    route: "/",
+    screen: "Início",
+    appVersion: "",
+    userAgent: "",
+    viewport: "",
+    installed: false,
+  });
+  assert.equal(failed_requests[0]?.request_id, "req-1");
 });
 
 test("erro sem JSON vira mensagem genérica", async () => {

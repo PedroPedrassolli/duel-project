@@ -34,5 +34,7 @@ test("cada carta do cemitério e das banidas diz como e em que turno foi parar a
 test("cartas sem nome e idas para a mão ou o deck não viram nota", () => {
   const hidden = { ...move(0, 0x20, 0) };
   const toHand = { ...move(16, 0x02, 0) };
-  assert.equal(pileNotes([hidden, toHand], 3).size, 0);
+  const unknown = { ...move(17, 0x10, 0), code: undefined };
+  const summon = { ...move(18, 0x10, 0), type: "summon" };
+  assert.equal(pileNotes([hidden, toHand, unknown, summon], 3).size, 0);
 });

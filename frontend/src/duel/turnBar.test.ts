@@ -33,6 +33,7 @@ test("na sua fase principal, a barra diz a fase, o que fazer e leva à Batalha; 
     PLAIN,
   );
   assert.equal(bar.heading, "Principal 1");
+  assert.equal(bar.alert, false);
   assert.equal(bar.yours, true);
   assert.equal(bar.line, "Toque numa carta que brilha para jogar.");
   assert.deepEqual(bar.main, {
@@ -74,6 +75,7 @@ test("uma pergunta para você vira Responder, com o título dela", () => {
   const prompt = { type: "select_yesno", player: 0 };
   const bar = turnBar(match({ turn_team: 1, prompt }), NAMES, { ...PLAIN, title: "Continuar?" });
   assert.equal(bar.heading, "Continuar?");
+  assert.equal(bar.alert, false);
   assert.equal(bar.yours, false);
   assert.deepEqual(bar.main, { kind: "respond" });
 });
@@ -82,6 +84,7 @@ test("na vez do oponente, a barra espera por ele e o botão é o da corrente, ou
   const theirs = match({ turn_team: 1, waiting_for: 1, phase: "main1" });
   const bar = turnBar(theirs, NAMES, PLAIN);
   assert.equal(bar.heading, "Vez de Syrus");
+  assert.equal(bar.alert, false);
   assert.equal(bar.yours, false);
   assert.equal(bar.line, "Esperando Syrus…");
   assert.deepEqual(bar.main, { kind: "chain" });
@@ -102,12 +105,14 @@ test("no fim, a barra mostra o resultado e o turno, mesmo sem conexão", () => {
     offline: true,
   });
   assert.equal(bar.heading, "Você venceu!");
+  assert.equal(bar.yours, false);
   assert.equal(bar.line, "Fim do duelo no turno 3.");
   assert.equal(bar.alert, false);
   assert.deepEqual(bar.main, { kind: "result" });
 });
 
 test("sem conexão, a barra avisa e mantém o botão principal", () => {
+  assert.equal(turnBar(match({}), NAMES, { ...PLAIN, offline: true }).yours, false);
   const bar = turnBar(match({ turn_team: 1, waiting_for: 1 }), NAMES, { ...PLAIN, offline: true });
   assert.equal(bar.heading, "Sem conexão");
   assert.equal(bar.line, "A mesa volta sozinha quando a conexão voltar.");

@@ -38,6 +38,12 @@ test("ataque direto não tem alvo; destruição por efeito não conta como de ba
   });
 });
 
+test("PV pago ou recuperado não entra como dano do combate", () => {
+  const cost = { id: 4, type: "lp", kind: "cost", team: 0, amount: 800 };
+  const recover = { id: 5, type: "lp", kind: "recover", team: 1, amount: 1000 };
+  assert.deepEqual(lastCombat([ATTACK, cost, recover])?.damage, []);
+});
+
 test("o resumo vale só para o último ataque e some quando a fase ou o turno muda", () => {
   const second = { ...ATTACK, id: 4, target: null };
   assert.deepEqual(lastCombat([ATTACK, DESTROYED, second])?.destroyed, []);

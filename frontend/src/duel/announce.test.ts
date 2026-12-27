@@ -16,6 +16,8 @@ test("as zonas livres saem do flag, dos dois lados, com o nome de cada uma", () 
     { player: 1, location: 4, sequence: 2, label: "Sua zona de monstro, 3ª da esquerda" },
     { player: 0, location: 8, sequence: 5, label: "Zona de campo do oponente" },
   ]);
+  const all = freeZones({ type: "select_place", player: 0, count: 1, flag: 0 });
+  assert.equal(all.length, 22, "5 de monstro, 5 de magia e a de campo em cada lado");
 });
 
 test("o anúncio de tipo e de atributo só mostra o que a engine deixa", () => {
@@ -49,6 +51,7 @@ test("a busca do nome ignora acento e caixa e põe primeiro o nome que começa i
   assert.deepEqual(codes("drag", "pt"), [10, 20]);
   assert.deepEqual(codes("drag", "en"), [20, 10]);
   assert.deepEqual(codes("DRAGOES", "pt"), [20]);
+  assert.deepEqual(codes("dr", "pt"), [10, 20]);
   assert.deepEqual(searchCards(cards, "d", "pt"), []);
 });
 
@@ -73,6 +76,7 @@ test("o trecho digitado é achado no nome sem olhar acento nem caixa", () => {
     "Dragões",
     "",
   ]);
+  assert.deepEqual(matchParts("Mago Negro", "mago"), ["", "Mago", " Negro"]);
   assert.deepEqual(matchParts("Mago Negro", "neg"), ["Mago ", "Neg", "ro"]);
   assert.equal(matchParts("Mago Negro", "zzz"), null);
   assert.equal(matchParts("Mago Negro", "  "), null);
@@ -88,7 +92,7 @@ test("o que o oponente mostrou: campo virado para cima, cemitério, banidas e la
       team: 1,
       monsters: [up(3), { code: 4, face_down: true, defense: true }, null],
       spells: [up(5)],
-      grave: [{ code: 6 }],
+      grave: [{ code: 6 }, { code: 0 }],
       banished: [{ code: 7 }, {}],
     },
   ];

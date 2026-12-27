@@ -19,6 +19,7 @@ test("carta revelada, carta do Deck vista só pelo outro e valor declarado (GXP-
   const reveal = (team: number, codes: number[]) =>
     line({ type: "reveal", team, cards: codes.map((code) => ({ code, ...at(0, 1) })) });
   assert.equal(reveal(0, [46986414]), "Revelada: Mago Negro.");
+  assert.equal(reveal(1, [0, 46986414]), "Reveladas: uma carta e Mago Negro.");
   assert.equal(reveal(1, [0]), "Syrus olhou uma carta do Deck.");
   assert.equal(reveal(1, [0, 0]), "Syrus olhou 2 cartas do Deck.");
   assert.equal(
@@ -66,6 +67,37 @@ test("invocação, carta baixada e carta que muda de lugar", () => {
   assert.equal(move(46986414, at(0, 2, 0, 10), at(0, 4)), null, "a invocação já conta");
 });
 
+test("carta que muda de lado ou de posição", () => {
+  const taken = (code: number) =>
+    line({ type: "move", code, from: at(1, 4), to: at(0, 4), reason: 0 });
+  assert.equal(taken(46986414), "Você assumiu o controle de Mago Negro.");
+  assert.equal(taken(0), "Você assumiu o controle de uma carta.");
+
+  const turned = (from: number, to: number) => line({ type: "position", code: 46986414, from, to });
+  assert.equal(turned(0x8, 0x1), "A carta Mago Negro foi virada para cima.");
+  assert.equal(turned(0x1, 0x8), "A carta Mago Negro foi virada para baixo.");
+  assert.equal(turned(0x1, 0x4), "A carta Mago Negro mudou para Posição de Defesa.");
+  assert.equal(turned(0x4, 0x1), "A carta Mago Negro mudou para Posição de Ataque.");
+
+  const flip = { type: "summon", kind: "flip", ...at(1, 4) };
+  assert.equal(
+    line({ ...flip, code: 89631139 }),
+    "Syrus virou Blue-Eyes White Dragon para cima (Invocação-Virar).",
+  );
+  assert.equal(line({ ...flip, code: 0 }), "Syrus virou uma carta para cima (Invocação-Virar).");
+});
+
+test("pedra, papel e tesoura diz o que cada lado jogou", () => {
+  assert.equal(
+    line({ type: "hands", hands: [2, 1] }),
+    "Pedra, papel e tesoura: você, pedra; Syrus, tesoura.",
+  );
+  assert.equal(
+    describe({ id: 1, type: "hands", hands: [3, 2] }, { ...ctx, you: 1 }),
+    "Pedra, papel e tesoura: JadenYuki, papel; você, pedra.",
+  );
+});
+
 test("corrente, ataque, PV e o fim", () => {
   assert.equal(
     line({ type: "chain", code: 46986414, ...at(0, 4), link: 1 }),
@@ -107,6 +139,11 @@ test("a janela de corrente diz o que a abriu: o elo, o que aconteceu ou o moment
   const link = { code: 46986414, link: 2, ...at(0, 8, 1) };
 
   assert.equal(chainReason(0, [summon], [link], ctx), "Elo 2: você ativou Mago Negro.");
+  assert.equal(
+    chainReason(0, [summon], [{ code: 89631139, link: 1, ...at(1, 4) }, link], ctx),
+    "Elo 2: você ativou Mago Negro.",
+    "com mais de um elo, vale o último",
+  );
   assert.equal(chainReason(0x40, [summon], [], ctx), "Syrus invocou Blue-Eyes White Dragon.");
   assert.equal(
     chainReason(0x8, [summon, { id: 8, type: "phase", phase: 0x08 }], [], ctx),

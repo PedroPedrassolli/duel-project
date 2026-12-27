@@ -27,6 +27,12 @@ test("soma exata: chega ao total com um dos dois valores de cada carta", () => {
   assert.equal(exactSum([], 8), false);
 });
 
+test("soma exata: conta todas as cartas e lembra a escolha de cada uma", () => {
+  assert.equal(exactSum([level(1, 4), level(2), level(2)], 8), true);
+  assert.equal(exactSum([level(1, 2), level(3)], 8), false);
+  assert.equal(exactSum([level(4), level(8)], 8), false);
+});
+
 test("soma de pelo menos: passa do total, mas sem a menor carta já não passaria", () => {
   assert.equal(atLeastSum([level(4), level(4)], 7), true);
   assert.equal(atLeastSum([level(4), level(4), level(1)], 8), false);
@@ -45,6 +51,8 @@ test("só libera o Confirmar quando a engine vai aceitar a escolha", () => {
   const tribute = { ...select, type: "select_tribute" };
   assert.equal(canConfirm(tribute, [2]), true);
   assert.equal(canConfirm(tribute, [0]), false);
+  assert.equal(canConfirm(tribute, [0, 1]), true);
+  assert.equal(canConfirm(tribute, [0, 1, 2]), false);
   assert.equal(progress(tribute, [2]), "Tributos: 2 de 2");
 
   const sum = {
@@ -60,6 +68,8 @@ test("só libera o Confirmar quando a engine vai aceitar a escolha", () => {
   assert.equal(canConfirm(sum, [0]), true);
   assert.equal(canConfirm(sum, [1]), false);
   assert.equal(canConfirm({ ...sum, select_max: false, acc: 7 }, [1]), true);
+  assert.equal(canConfirm({ ...sum, acc: 11 }, [0, 1]), true);
+  assert.equal(canConfirm({ ...sum, acc: 11, max: 1 }, [0, 1]), false);
   assert.equal(progress(sum, [1]), "Total: 7 de 8");
 });
 

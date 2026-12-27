@@ -47,7 +47,8 @@ test("o banimento diz até quando, ou que é sem prazo", () => {
 
 test("o duelo encerrado diz a partida; desbanir e mudar o papel não têm detalhe", () => {
   assert.equal(change(action("end_match", { match_id: 77 })), "Partida 77");
-  assert.equal(change(action("unban")), null);
+  assert.equal(change(action("end_match")), null);
+  assert.equal(change(action("unban", { match_id: 77 })), null);
   assert.equal(change(action("promote")), null);
 });
 

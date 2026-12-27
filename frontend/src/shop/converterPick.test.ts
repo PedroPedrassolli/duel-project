@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { keepWithin, pickSpares, spareAfterKeeping } from "./converterPick.ts";
+import { keepWithin, mostSpareFirst, pickSpares, spareAfterKeeping } from "./converterPick.ts";
 
 test("guardar mais cópias tira das repetidas o que passa do que o deck já usa", () => {
   assert.equal(spareAfterKeeping({ quantity: 4, kept: 1 }, 1), 4);
@@ -18,6 +18,18 @@ test("escolher N pega primeiro as cartas com mais repetidas, sem passar do que c
   assert.deepEqual(pickSpares(rows, 10), { 2: 8, 1: 2 });
   assert.deepEqual(pickSpares(rows, 99), { 2: 8, 1: 3, 3: 3 });
   assert.deepEqual(pickSpares([], 10), {});
+});
+
+test("com a mesma sobra, a lista segue o nome da carta", () => {
+  const rows = [
+    { id: 1, name: "Pote da Ganância", spare: 3 },
+    { id: 2, name: "Mago Negro", spare: 3 },
+    { id: 3, name: "Zoa", spare: 5 },
+  ];
+  assert.deepEqual(
+    rows.sort(mostSpareFirst).map((row) => row.id),
+    [3, 2, 1],
+  );
 });
 
 test("a escolha encolhe quando a carta passa a ter menos repetidas", () => {

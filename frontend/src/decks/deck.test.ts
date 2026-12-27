@@ -38,6 +38,7 @@ const cards = new Map<number, CardSummary>(
     })),
     { id: 50, name: "Pote", banlist: "forbidden" as const },
     { id: 51, name: "Raio", banlist: "limited" as const },
+    { id: 52, name: "Tufão", banlist: "semi_limited" as const },
   ].map((card) => [card.id, card]),
 );
 const owned = new Map([...cards.keys()].map((id) => [id, 3]));
@@ -90,6 +91,17 @@ test("as mesmas regras do backend, com as mesmas mensagens", () => {
   ]);
 });
 
+test("o que está bem no limite passa: 60 cartas, 1 limitada e 2 semi-limitadas", () => {
+  const full = [...mainDeck(3).slice(1), row(51, "main", 1), row(52, "main", 2)];
+  assert.equal(sectionCount(full, "main"), 60);
+  assert.deepEqual(errors(full), []);
+  assert.equal(deckSizeProblem({ main: 60, extra: 0 }), undefined);
+
+  assert.deepEqual(errors([...mainDeck(), row(52, "main", 3)]), [
+    "Tufão é semi-limitada: no máximo 2 cópias (tem 3).",
+  ]);
+});
+
 test("adicionar soma na linha da seção e para em 3 cópias da carta no deck todo", () => {
   let rows: DeckRow[] = [];
   rows = editDeck(rows, { type: "add", cardId: 1, section: "main" });
@@ -130,6 +142,15 @@ test("o baú diz por que não dá para pôr mais uma: 3 cópias no deck ou a se�
   const fullExtra = Array.from({ length: 5 }, (_, i) => row(101 + i, "extra", 3));
   assert.equal(addBlocked(fullExtra, 100, "extra"), "Extra Deck cheio.");
   assert.equal(addBlocked([], 50, "main"), undefined);
+});
+
+test("marcar a Destiny não mexe nas outras cartas nem na cópia do Extra", () => {
+  const rows = [row(1, "main", 2), row(1, "extra", 1), row(2, "main", 2)];
+  assert.deepEqual(editDeck(rows, { type: "destiny", cardId: 1 }), [
+    row(1, "main", 2, true),
+    row(1, "extra", 1),
+    row(2, "main", 2),
+  ]);
 });
 
 test("seção cheia não cresce, nem pelo botão, nem arrastando", () => {
@@ -281,8 +302,17 @@ test("o selo de cada deck da lista diz se vale, quantas cartas faltam ou sobram 
     sizes: "37 no Main",
   });
   assert.equal(deckStatus(deck(39, 0)).label, "Faltam 1 carta");
-  assert.equal(deckStatus(deck(62, 0, false)).label, "2 cartas a mais");
-  assert.equal(deckStatus(deck(45, 1, false)).label, "Precisa de ajuste");
+  assert.deepEqual(deckStatus(deck(62, 0, false)), {
+    ok: false,
+    label: "2 cartas a mais",
+    sizes: "62 no Main",
+  });
+  assert.deepEqual(deckStatus(deck(45, 1, false)), {
+    ok: false,
+    label: "Precisa de ajuste",
+    sizes: "45 no Main · 1 no Extra",
+  });
+  assert.equal(deckStatus(deck(60, 0)).label, "Válido");
   assert.equal(deckStatus(deck(45, 1)).label, "Válido");
 });
 

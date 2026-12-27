@@ -13,6 +13,7 @@ import {
   plain,
   sortCards,
   typeLine,
+  visibleCards,
 } from "./cards.ts";
 import type { CardSummary } from "./api.ts";
 import { ATTRIBUTES, label } from "./labels.ts";
@@ -81,6 +82,7 @@ test("filtra por tipo, atributo, raça, tipo de monstro e nível", () => {
 test("a faixa de ATK deixa de fora quem tem ATK ?", () => {
   assert.deepEqual(filter({ atkMin: "2000" }), ["Dark Magician", "Stardust Dragon"]);
   assert.deepEqual(filter({ defMax: "0" }), ["The Wicked Avatar"]);
+  assert.deepEqual(filter({ defMin: "2000", defMax: "2050" }), ["Stardust Dragon"]);
 });
 
 test("ordena pelo nome exibido e pelos números, com quem não tem valor no fim", () => {
@@ -97,6 +99,36 @@ test("ordena pelo nome exibido e pelos números, com quem não tem valor no fim"
     "Pot of Greed",
     "The Wicked Avatar",
   ]);
+});
+
+test("com o mesmo ATK, a ordem segue o nome nos dois sentidos", () => {
+  const backwards = cards.toReversed();
+  for (const order of ["asc", "desc"] as const) {
+    const byAtk = sortCards(backwards, { ...EMPTY_FILTERS, sort: "atk", order }, "en");
+    assert.deepEqual(names(byAtk).slice(0, 2), ["Dark Magician", "Stardust Dragon"]);
+  }
+});
+
+test("o catálogo junta os filtros, o pacote e o que a tela quer guardar", () => {
+  const shown = (options: Partial<Parameters<typeof visibleCards>[2]>, changes = {}) =>
+    names(
+      visibleCards(
+        cards,
+        { ...EMPTY_FILTERS, ...changes },
+        { pack: "", language: "en", ...options },
+      ),
+    );
+  const rarities = new Map([
+    [1, "rare"],
+    [2, "common"],
+  ]);
+
+  assert.equal(shown({}).length, 4);
+  assert.deepEqual(shown({ pack: "7", rarities }), ["Dark Magician", "Pot of Greed"]);
+  assert.deepEqual(shown({ pack: "7", rarities }, { cardType: "Spell" }), ["Pot of Greed"]);
+  assert.deepEqual(shown({ pack: "7" }), [], "o pacote ainda está carregando");
+  assert.deepEqual(shown({ keep: (card) => card.id === 4 }), ["Stardust Dragon"]);
+  assert.deepEqual(shown({ keep: (card) => card.id === 4 }, { cardType: "Spell" }), []);
 });
 
 test("escolhe a moldura e traduz os valores", () => {

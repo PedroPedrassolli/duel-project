@@ -52,6 +52,13 @@ test("virado para baixo não revela a DEF, e sem atacante ou alvo não há prév
   );
   assert.equal(combatPreview(undefined, card({ atk: 1 })), null);
   assert.equal(combatPreview(card({ atk: 1 }), null), null);
+  assert.equal(
+    combatPreview(
+      card({ atk: 1000 }),
+      card({ atk: 500, def: 200, defense: true, face_down: true }),
+    ),
+    "Está virado para baixo: o resultado depende da DEF dele.",
+  );
 });
 
 test("o atacante escolhido fica guardado por duelo e o que não é zona válida é ignorado", () => {

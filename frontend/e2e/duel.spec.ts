@@ -1205,31 +1205,9 @@ test("contra personagem: sem frases, e o resultado mostra a carta ganha e o pró
   const match = await mockMatch(page);
   const players = [
     { team: 0, nickname: "JadenYuki" },
-    { team: 1, nickname: "Chumley" },
+    { team: 1, nickname: "Chumley", avatar: { key: "character:chumley", image: 27134689 } },
   ];
   match.set({ ...STATE, character: "chumley", players });
-  await page.route("**/api/characters", (route) =>
-    route.fulfill({
-      json: {
-        data: {
-          characters: [
-            {
-              id: "chumley",
-              position: 1,
-              name: "Chumley",
-              description: "Coalas e cangurus.",
-              group: { id: "alunos", name: "Alunos da Academia", short: "Alunos" },
-              deck: "Oz Show",
-              bonus: 40,
-              signature: { id: 9, name: "Master of Oz", image: 27134689 },
-              wins: 0,
-              status: "unlocked",
-            },
-          ],
-        },
-      },
-    }),
-  );
   await page.goto("/duelo/5");
   await expect(page.getByRole("status")).toContainText("Vez de Chumley");
   await expect(page.getByRole("button", { name: "Frases" })).toHaveCount(0);
@@ -1278,6 +1256,39 @@ test("contra personagem: sem frases, e o resultado mostra a carta ganha e o pró
     "/replays",
   );
   await expectAccessible(page);
+});
+
+test("o avatar que cada jogador escolheu aparece na mesa, no pedra, papel e tesoura e no replay", async ({
+  page,
+}) => {
+  const players = [
+    { ...STATE.players[0], avatar: { key: "character:dark_magician_girl", image: 38033121 } },
+    { ...STATE.players[1], avatar: { key: "red" } },
+  ];
+  const expectAvatars = async (mine: Locator, theirs: Locator) => {
+    await expect(mine.locator("img")).toHaveAttribute("src", /\/cards\/p\/38033121\.webp$/);
+    await expect(theirs).toHaveText("S");
+    await expect(theirs).toHaveCSS("background-image", /rgb\(122, 31, 43\)/);
+  };
+  const onBoard = (name: string) =>
+    page.getByRole("region", { name: `Lado de ${name}` }).locator(".side-portrait");
+  const match = await mockMatch(page);
+  match.set({ ...STATE, players });
+  await page.goto("/duelo/5");
+  await expectAvatars(onBoard("JadenYuki"), onBoard("Syrus"));
+
+  const prompt = { type: "rock_paper_scissors", player: 0 };
+  match.set({ ...STATE, players, view: { ...STATE.view, prompt } });
+  await page.reload();
+  const versus = page.locator(".rps-versus .side-portrait");
+  await expectAvatars(versus.first(), versus.last());
+
+  const frames = [{ step: 0, view: STATE.view }];
+  await page.route(/\/api\/matches\/5\/replay/, (route) =>
+    route.fulfill({ json: { data: { id: 5, turn: 1, turns: 1, you: 0, players, frames } } }),
+  );
+  await page.goto("/duelo/5/replay");
+  await expectAvatars(onBoard("JadenYuki"), onBoard("Syrus"));
 });
 
 test("o replay passa lance a lance e turno a turno, e reproduz sozinho na velocidade escolhida", async ({

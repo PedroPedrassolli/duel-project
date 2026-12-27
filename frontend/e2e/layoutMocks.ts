@@ -98,8 +98,12 @@ export const MATCH = {
   seq: 3,
   you: 0,
   players: [
-    { team: 0, nickname: "JadenYukiDoDormitori" },
-    { team: 1, nickname: "WWWWWWWWWWWWWWWWWWWW" },
+    {
+      team: 0,
+      nickname: "JadenYukiDoDormitori",
+      avatar: { key: "character:dark_magician_girl", image: 38033121 },
+    },
+    { team: 1, nickname: "WWWWWWWWWWWWWWWWWWWW", avatar: { key: "red" } },
   ],
   view: {
     you: 0,

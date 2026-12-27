@@ -27,6 +27,11 @@ class Api::MatchesControllerTest < ActionDispatch::IntegrationTest
     session.post responses_api_match_path(match), params: { seq:, response: }, as: :json
   end
 
+  def avatars(session, path)
+    session.get path
+    session.response.parsed_body.dig("data", "players").sort_by { |player| player["team"] }.pluck("avatar")
+  end
+
   before { Realtime::Publisher.current.clear }
 
   it "mostra a mesa só para quem joga, com a pergunta para quem responde" do
@@ -87,26 +92,22 @@ class Api::MatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   it "a mesa e o replay mostram o avatar que cada jogador escolheu" do
-    maga = Characters::Roster.find("dark_magician_girl")
-    Card.find_or_create_by!(name: maga.signature) { |card| card.assign_attributes(card_type: "Monster", image_code: 38_033_121) }
-    first.character_wins.create!(character: maga.id)
-    first.update!(avatar: "character:#{maga.id}")
+    first.character_wins.create!(character: "dark_magician_girl")
+    first.update!(avatar: "character:dark_magician_girl")
     second.update!(avatar: "red")
+    add_cards([ "Dark Magician Girl" ])
+    maga = { "key" => "character:dark_magician_girl", "image" => Card.find_by!(name: "Dark Magician Girl").image_code }
     session = session_for(first)
-    avatars = lambda do |path|
-      session.get path
-      session.response.parsed_body.dig("data", "players").sort_by { |player| player["team"] }.pluck("avatar")
-    end
-    chosen = [ { "key" => "character:#{maga.id}", "image" => Card.find_by!(name: maga.signature).image_code }, { "key" => "red" } ]
 
-    assert_equal chosen, avatars.call(api_match_path(match))
+    assert_equal [ maga, { "key" => "red" } ], avatars(session, api_match_path(match))
     match.update!(status: "finished", finished_at: Time.current)
-    assert_equal chosen, avatars.call(replay_api_match_path(match))
+    assert_equal [ maga, { "key" => "red" } ], avatars(session, replay_api_match_path(match))
     second.update!(avatar: nil)
-    assert_equal [ chosen.first, nil ], avatars.call(api_match_path(match))
+    assert_equal [ maga, nil ], avatars(session, api_match_path(match))
   end
 
   it "contra o computador, a mesa traz os quadros da última jogada dele; na sala, não há quadros" do
+    add_cards([ "Master of Oz" ])
     duel = Match.create!(mode: "1x1", banlist: false, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: Time.current)
     duel.players.create!(team: 0, seat: 0, character: "chumley", deck: { main: [ 44_430_454 ] * 40, extra: [] })
     duel.players.create!(team: 1, seat: 1, user: jaden, deck: { main: [ 44_430_454 ] * 40, extra: [] })
@@ -116,8 +117,7 @@ class Api::MatchesControllerTest < ActionDispatch::IntegrationTest
 
     sleeves = session.response.parsed_body.dig("data", "players").to_h { |player| [ player["team"], player["sleeve"] ] }
     assert_equal({ 0 => "personagem:chumley", 1 => "original" }, sleeves)
-    chumley = session.response.parsed_body.dig("data", "players").find { |player| player["team"] == 0 }
-    assert_equal({ "key" => "character:chumley", "image" => 27_134_689 }, chumley["avatar"])
+    assert_equal [ { "key" => "character:chumley", "image" => 27_134_689 }, nil ], avatars(session, api_match_path(duel))
     frames = session.response.parsed_body.dig("data", "frames")
     assert_equal [ 1 ], frames.map { |frame| frame.dig("view", "you") }.uniq
     session.post responses_api_match_path(duel), params: { seq: duel.reload.responses.count, response: { command: "end" } }, as: :json

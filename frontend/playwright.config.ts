@@ -10,6 +10,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
     locale: "pt-BR",
+    launchOptions: { args: ["--host-resolver-rules=MAP *.pages.dev ~NOTFOUND"] },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

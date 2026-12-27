@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, mockSession, apiError, PASSWORD, PLAYER } from "./support.ts";
+import { expectAccessible, mockSession, apiError, PASSWORD, PLAYER, IMAGE } from "./support.ts";
 
 test.beforeEach(async ({ page }) => mockSession(page));
 
@@ -127,17 +127,10 @@ test("com conta, o início mostra o próximo personagem, o progresso e a loja", 
   ).toHaveAttribute("href", "/jogar");
 });
 
-const PIXEL = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  "base64",
-);
-
 test("com conta, o início tem o herói largo, o progresso ao lado e um atalho com arte para cada seção, 2 por linha no celular", async ({
   page,
 }) => {
-  await page.route("https://gx-project-imagens.pages.dev/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: PIXEL }),
-  );
+  await page.route("https://gx-project-imagens.pages.dev/**", (route) => route.fulfill(IMAGE));
   await mockSession(page, { loggedIn: true });
   await mockHomeApi(page);
   await page.setViewportSize({ width: 1440, height: 900 });

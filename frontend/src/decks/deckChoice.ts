@@ -22,7 +22,8 @@ export function decksByEra(decks: DeckSummary[]) {
 }
 
 export function chooseDeck(decks: DeckSummary[], deckId: string, wanted?: EraId): DeckChoice {
-  const find = (list: DeckSummary[]) => list.find((deck) => String(deck.id) === deckId) ?? list[0];
+  const find = (list: DeckSummary[]) =>
+    list.find((deck) => String(deck.id) === deckId) ?? suggestedDeck(list, null);
   const era = wanted ?? deckEra(find(decks));
   const listed = decks.filter((deck) => deckEra(deck) === era);
   return { era, listed, deck: find(listed) };

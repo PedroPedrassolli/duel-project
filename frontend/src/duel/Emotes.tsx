@@ -2,11 +2,7 @@ import { useState } from "react";
 import { PlainDialog } from "../PlainDialog.tsx";
 import { EmoteList } from "./EmoteList.tsx";
 
-export function EmotePicker(props: {
-  pending: boolean;
-  error?: string;
-  onSend: (emote: string) => void;
-}) {
+export function EmotePicker(props: { pending: boolean; onSend: (emote: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -22,11 +18,6 @@ export function EmotePicker(props: {
           }}
         />
       </PlainDialog>
-      {props.error && (
-        <p role="alert" className="form-error duel-bar-error">
-          {props.error}
-        </p>
-      )}
     </>
   );
 }

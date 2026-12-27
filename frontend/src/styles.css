@@ -1281,7 +1281,6 @@ button[aria-busy="true"] {
   border-radius: 10px;
 }
 
-.type-line,
 .stats,
 .muted,
 .other-name {
@@ -4260,11 +4259,6 @@ button.picker-close {
   margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
-}
-
-.replay-kept {
-  flex-basis: 100%;
-  text-align: center;
 }
 
 .shell {

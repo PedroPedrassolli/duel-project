@@ -2,13 +2,14 @@ import type { CSSProperties } from "react";
 import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName } from "../catalog/cards.ts";
 import type { DuelEvent, HandCard, Side } from "./api.ts";
-import { chainLinksByPlace, targetPlaces } from "./actionable.ts";
+import { chainLinksByPlace, pickVerb, targetPlaces } from "./actionable.ts";
 import type { Props } from "./boardTypes.ts";
 import { BANISHED, EXTRA, GRAVE, pileAt } from "./piles.ts";
 import { CardView } from "./CardView.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
+import { LitMark } from "./LitMark.tsx";
 import { SideNotes } from "./SideNotes.tsx";
 
 export function SideArea(
@@ -20,6 +21,9 @@ export function SideArea(
   const team = side.team;
   const label = (pile: string, own: string) => (props.opponent ? `${pile} de ${name}` : own);
   const lit = (place: string) => props.actionable?.has(`${team}-${place}`) || undefined;
+  const usable = usableHint(props);
+  const hint = (place: string) => lit(place) && <span className="visually-hidden">{usable}</span>;
+  const graveLit = lit("16") ?? lit("32");
   const targets = targetPlaces(props.chain);
   const aimed = (place: string) => targets.has(`${team}-${place}`) || undefined;
   const free = (place: string) => props.zones?.free.has(`${team}-${place}`) || undefined;
@@ -119,6 +123,7 @@ export function SideArea(
         <button
           type="button"
           className="zone pile pile-extra"
+          data-actionable={lit("64")}
           aria-label={`Extra de ${name}, ${count(side.extra)}, ${side.extra_up.length} com a face para cima`}
           onClick={open(EXTRA)}
         >
@@ -181,6 +186,7 @@ export function SideArea(
         onClick={open(BANISHED)}
       >
         Banidas {side.banished.length}
+        {hint("32")}
       </button>
       <span className="side-piles">
         <span className="side-counts">
@@ -195,10 +201,17 @@ export function SideArea(
               onClick={open(EXTRA)}
             >
               Extra {side.extra_cards.length}
+              {hint("64")}
             </button>
           ) : side.extra_up ? (
-            <button type="button" className="side-extra" onClick={open(EXTRA)}>
+            <button
+              type="button"
+              className="side-extra"
+              data-actionable={lit("64")}
+              onClick={open(EXTRA)}
+            >
               Extra {side.extra} ({side.extra_up.length} à vista)
+              {hint("64")}
             </button>
           ) : (
             <span>Extra {side.extra}</span>
@@ -207,11 +220,12 @@ export function SideArea(
         <button
           type="button"
           className="side-pile side-grave"
-          data-actionable={lit("16")}
+          data-actionable={graveLit}
           data-target={aimed("16")}
-          aria-label={`${label("Cemitério", "Seu cemitério")}, ${count(side.grave.length)}`}
+          aria-label={`${label("Cemitério", "Seu cemitério")}, ${count(side.grave.length)}${graveLit ? usable : ""}`}
           onClick={open(GRAVE)}
         >
+          {graveLit && <LitMark />}
           {side.grave.at(-1)?.code ? (
             <TopCard {...props} code={side.grave.at(-1)?.code ?? 0} />
           ) : (
@@ -267,6 +281,8 @@ export function SideArea(
 
 const LOW_DECK = 5;
 
+const usableHint = (props: Props) => `, tem carta para ${pickVerb(props.view.prompt)}`;
+
 const count = (total: number) => (total === 1 ? "1 carta" : `${total} cartas`);
 
 function PileButton(
@@ -289,9 +305,10 @@ function PileButton(
       data-place={props.place}
       data-actionable={props.lit}
       data-target={props.aimed}
-      aria-label={`${props.label}, ${count(props.pile.length)}`}
+      aria-label={`${props.label}, ${count(props.pile.length)}${props.lit ? usableHint(props) : ""}`}
       onClick={props.onOpen}
     >
+      {props.lit && <LitMark />}
       {top ? (
         <TopCard {...props} code={top} />
       ) : (

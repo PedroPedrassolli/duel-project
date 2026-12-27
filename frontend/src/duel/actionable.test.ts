@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { actionablePlaces, chainLinksByPlace, targetPlaces } from "./actionable.ts";
+import { actionablePlaces, chainLinksByPlace, pickVerb, targetPlaces } from "./actionable.ts";
 
 test("actionablePlaces junta a carta e a pilha de cada lista da pergunta", () => {
   const places = actionablePlaces({
@@ -15,6 +15,16 @@ test("actionablePlaces junta a carta e a pilha de cada lista da pergunta", () =>
 
 test("sem pergunta, nada brilha", () => {
   assert.equal(actionablePlaces(undefined).size, 0);
+});
+
+test("a carta é para usar na sua vez e na corrente, e para escolher quando um efeito pede", () => {
+  const verb = (type: string) => pickVerb({ type, player: 0 });
+  assert.deepEqual(["select_idlecmd", "select_battlecmd", "select_chain"].map(verb), [
+    "usar",
+    "usar",
+    "usar",
+  ]);
+  assert.deepEqual(["select_card", "select_tribute"].map(verb), ["escolher", "escolher"]);
 });
 
 test("targetPlaces marca os alvos do último elo da corrente, e a pilha onde estão", () => {

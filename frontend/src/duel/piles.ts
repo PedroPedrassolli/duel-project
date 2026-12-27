@@ -61,3 +61,6 @@ export function pilesOf(view: View, names: string[]): Pile[] {
     ];
   });
 }
+
+export const usableIn = (pile: Pile, actionable = new Set<string>()) =>
+  pile.cards.filter((item) => item.card.code && actionable.has(item.place));

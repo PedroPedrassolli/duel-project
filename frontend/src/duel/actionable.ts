@@ -14,6 +14,11 @@ const LISTS = [
   "chains",
 ];
 
+const USES = ["select_idlecmd", "select_battlecmd", "select_chain"];
+
+export const pickVerb = (prompt?: Prompt) =>
+  USES.includes(prompt?.type ?? "") ? "usar" : "escolher";
+
 export function actionablePlaces(prompt?: Prompt): Set<string> {
   const places = new Set<string>();
   for (const key of LISTS) {

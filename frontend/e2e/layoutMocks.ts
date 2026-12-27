@@ -611,6 +611,25 @@ export const FULL_PILES = matchWithPiles(
   { banished: [{ hidden: true }, { code: 83764718 }] },
 );
 
+const inPile = (location: number, sequence: number) => ({
+  code: sequence % 2 === 0 ? 46986414 : 83764718,
+  controller: 0,
+  location,
+  sequence,
+});
+export const USABLE_PILES = {
+  ...FULL_PILES,
+  view: {
+    ...FULL_PILES.view,
+    prompt: {
+      type: "select_idlecmd",
+      player: 0,
+      activatable: [inPile(16, 0), inPile(16, 5), inPile(32, 1)],
+      spsummonable: [inPile(64, 3)],
+    },
+  },
+};
+
 const drawnCard = (id: number, rarity: string) => ({ id, rarity, new: id === 1, rare_slot: false });
 export const PURCHASE = {
   "/api/shop": { ...SHOP, balance: 1000 },
@@ -768,6 +787,15 @@ export const STATES: OpenState[] = [
       await expect(
         page.getByRole("list", { name: "Seu cemitério" }).getByRole("listitem"),
       ).toHaveCount(30);
+    },
+  },
+  {
+    name: "Duelo com cartas para usar no cemitério e no Extra",
+    path: "/duelo/5",
+    overrides: { "/api/matches/5": USABLE_PILES },
+    open: async (page) => {
+      await openGrave(page);
+      await expect(page.getByText("Dá para usar 2 de 30")).toBeVisible();
     },
   },
   {

@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router";
 import { useSession } from "../account/api.ts";
 import {
@@ -24,11 +24,10 @@ import { CollectionHead } from "./CollectionHead.tsx";
 import { CollectionLoading } from "./CollectionLoading.tsx";
 import { OpenPack } from "./OpenPack.tsx";
 import { count } from "../format.ts";
+import { usePage } from "../usePage.ts";
 import { percentText } from "./progressText.ts";
 import { SHOWN, shownFromQuery, type Shown } from "./shown.ts";
 import "./collection.css";
-
-const PAGE = 60;
 
 export function CollectionPage() {
   const { key } = useLocation();
@@ -43,7 +42,7 @@ function Collection() {
   const [filters, setFilters] = useState<Filters>(() => filtersFromQuery(currentQuery()));
   const [pack, setPack] = useState(() => currentQuery().get("pacote") ?? "");
   const [language, setLanguage] = useCardLanguage();
-  const [limit, setLimit] = useState(PAGE);
+  const page = usePage();
   const [selected, setSelected] = useState(() => Number(currentQuery().get("carta")) || 0);
   const [shown, setShown] = useState<Shown>(() => shownFromQuery(currentQuery()));
   const wide = useMediaQuery(WIDE);
@@ -73,7 +72,7 @@ function Collection() {
   );
   const packNames = catalog.data?.packNames ?? NO_PACKS;
   useEffect(
-    () => replaceQuery({ ...filtersQuery(deferred), pacote: pack, ver: shown }),
+    () => replaceQuery("/colecao", { ...filtersQuery(deferred), pacote: pack, ver: shown }),
     [deferred, pack, shown],
   );
 
@@ -113,7 +112,7 @@ function Collection() {
             aria-pressed={shown === value}
             onClick={() => {
               setShown(value as Shown);
-              setLimit(PAGE);
+              page.reset();
             }}
           >
             {label}
@@ -126,19 +125,19 @@ function Collection() {
         filters={filters}
         onChange={(change) => {
           setFilters((old) => ({ ...old, ...change }));
-          setLimit(PAGE);
+          page.reset();
         }}
         pack={pack}
         onPack={(value) => {
           setPack(value);
-          setLimit(PAGE);
+          page.reset();
         }}
         packs={catalog.data?.packs ?? []}
         results={collection.data && catalog.data ? results.length : undefined}
         onReset={() => {
           setFilters(EMPTY_FILTERS);
           setPack("");
-          setLimit(PAGE);
+          page.reset();
         }}
         canReset={filtersChanged(filters, pack)}
       />
@@ -153,7 +152,7 @@ function Collection() {
             wide={wide}
             onClose={() => {
               setSelected(0);
-              replaceQuery({ carta: "" });
+              replaceQuery("/colecao", { carta: "" });
             }}
           >
             <OwnedCopies copies={collection.data ? (owned.get(selected) ?? 0) : undefined} />
@@ -170,7 +169,7 @@ function Collection() {
             </p>
           )}
           <ul className="card-grid">
-            {results.slice(0, limit).map((card, index) => {
+            {results.slice(0, page.limit).map((card, index) => {
               const copies = owned.get(card.id) ?? 0;
               return (
                 <li key={card.id}>
@@ -182,7 +181,7 @@ function Collection() {
                     missing={copies === 0 && shown !== "faltam"}
                     onSelect={() => {
                       setSelected(card.id);
-                      replaceQuery({ carta: String(card.id) });
+                      replaceQuery("/colecao", { carta: String(card.id) });
                       if (fresh.has(card.id)) markSeen([card.id]);
                     }}
                   >
@@ -197,11 +196,8 @@ function Collection() {
               );
             })}
           </ul>
-          {results.length > limit && (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setLimit((value) => value + PAGE))}
-            >
+          {results.length > page.limit && (
+            <button type="button" onClick={page.more}>
               Mostrar mais
             </button>
           )}

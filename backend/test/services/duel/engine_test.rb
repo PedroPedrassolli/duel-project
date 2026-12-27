@@ -68,10 +68,10 @@ class Duel::EngineTest < ActiveSupport::TestCase
   end
 
   describe "#close" do
-    it "pode ser chamado mais de uma vez" do
+    it "solta a memória do duelo uma vez só, mesmo fechando de novo" do
+      Duel::Native.expects(:destroy_duel).once
       subject.start
-      subject.close
-      assert_nil subject.close
+      2.times { subject.close }
     end
   end
 

@@ -91,6 +91,10 @@ partir do Rails.
     faltam nomes diferentes e desiste depois de 20 mil tentativas (aí o efeito não aparece). O duelo que
     levava 17 s leva 0,06 s. Conferido contra o original em 20.579 procuras e 3.804 listas de opções,
     em duelos com 230 cartas que usam a função: nenhuma diferença. Os scripts das cartas não mudam.
+    Em 26/12 a mesma memória entrou na escolha dos materiais de fusão (GXP-429). Com Dragon's Mirror na mão,
+    Five-Headed Dragon no Extra Deck, a mesa cheia e 17 dragões no Cemitério, cada pergunta levava 9 s, porque
+    os cinco materiais eram testados em todas as ordens; agora leva 0,3 s. Em 2.753 de 2.754 trechos de duelo
+    sorteados com fusões, a engine mandou as mesmas mensagens; o que mudou já variava de uma rodada para outra.
 14. **Um passo demorado não segura o servidor (GXP-341):** a chamada `OCG_DuelProcess` libera a trava do
     Ruby (`blocking: true` no FFI), e os outros pedidos andam enquanto a engine pensa. Cada duelo tem a
     sua engine, que sai do cache enquanto está em uso, e os leitores de carta e de script já têm trava

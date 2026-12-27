@@ -6,6 +6,13 @@ class Duel::GroupSearchTest < ActiveSupport::TestCase
   DESKBOT_009 = 25_494_711
   LEKUNGA = 62_543_393
   COLORED_FISH = 23_771_716
+  DRAGONS_MIRROR = 71_490_127
+  FIVE_HEADED_DRAGON = 99_267_150
+  DRAGONS = [ 62_762_898, 11_091_375, 17_658_803, 93_346_024, 88_819_587, 28_279_543, 76_704_943, 75_356_564, 89_832_901, 67_494_157 ].freeze
+  POLYMERIZATION = 24_094_653
+  GAIA = 6_368_038
+  CURSE_OF_DRAGON = 28_279_543
+  GAIA_CHAMPION = 66_889_139
   FACE_UP = DuelPuzzle::FACE_UP_ATTACK
 
   before { Duel::Engine.any_instance.expects(:record_error).never }
@@ -57,6 +64,61 @@ class Duel::GroupSearchTest < ActiveSupport::TestCase
         end
       end
     LUA
+  end
+
+  it "na fusão, só oferece quem ainda completa os materiais" do
+    hand = [ POLYMERIZATION, GAIA, GAIA, CURSE_OF_DRAGON ].map { |code| [ 0, code, Duel::Query::HAND, 0, FACE_UP ] }
+    duel = DuelPuzzle.new(hand, decks: [ { main: [ DuelPuzzle::FILLER ] * 40, extra: [ GAIA_CHAMPION ] }, { main: [ DuelPuzzle::FILLER ] * 40 } ]).start
+    duel.choose(duel.next_prompt, command: "activate", index: 0)
+    duel.choose(duel.next_prompt, indexes: [ 0 ])
+    prompt = duel.next_prompt
+    offered = prompt[:selectable].pluck(:code)
+    assert_equal [ GAIA, GAIA, CURSE_OF_DRAGON ], offered.sort
+
+    duel.choose(prompt, index: offered.index(GAIA))
+    assert_equal [ CURSE_OF_DRAGON ], duel.next_prompt[:selectable].pluck(:code)
+  end
+
+  describe "fusão de cinco dragões com a Dragon's Mirror" do
+    let(:monsters) { [] }
+    let(:duel) do
+      cards = [ [ 0, DRAGONS_MIRROR, Duel::Query::HAND, 0, FACE_UP ], *monsters, *in_grave(DRAGONS) ]
+      deck = { main: [ DuelPuzzle::FILLER ] * 40 }
+      DuelPuzzle.new(cards, decks: [ { **deck, extra: [ FIVE_HEADED_DRAGON ] }, deck ]).start
+    end
+
+    describe "sem lugar na mesa" do
+      let(:monsters) { Array.new(5) { |zone| [ 0, DuelPuzzle::FILLER, Duel::Query::MONSTERS, zone, FACE_UP ] } }
+
+      it "testa cada grupo de cinco uma vez só, e não em todas as ordens" do
+        duel.send(:as_current) { duel.send(:load_script, <<~LUA, "test.lua") }
+          local goal, tested = Fusion.CheckMixGoal, {}
+          function Fusion.CheckMixGoal(player, chosen, ...)
+            local sum = chosen:GetSum(function(card) return 1 << card:GetSequence() end)
+            assert(#chosen == 5 and not tested[sum], "grupo repetido")
+            tested[sum] = true
+            return goal(player, chosen, ...)
+          end
+        LUA
+
+        refute_includes duel.next_prompt[:activatable].pluck(:code), DRAGONS_MIRROR
+      end
+    end
+
+    it "o jogador escolhe, desiste de um dragão e invoca com outros cinco" do
+      duel.choose(duel.next_prompt, command: "activate", index: 0)
+      duel.choose(duel.next_prompt, indexes: [ 0 ])
+      [ 0, 9, *[ 1 ] * 5 ].each do |index|
+        prompt = duel.next_prompt
+        assert_equal [ :select_unselect_card, 10 ], [ prompt[:type], prompt[:selectable].size + prompt[:unselectable].size ]
+        duel.choose(prompt, index:)
+      end
+      duel.choose(duel.next_prompt, position: FACE_UP)
+      duel.next_prompt
+
+      assert_equal [ FIVE_HEADED_DRAGON ], duel.query_location(0, Duel::Query::MONSTERS).compact.pluck(:code)
+      assert_equal [ 5, 5 ], [ Duel::Query::BANISHED, Duel::Query::GRAVE ].map { |place| duel.query_location(0, place).compact.pluck(:code).intersection(DRAGONS).size }
+    end
   end
 
   it "desiste de procurar depois de 20 mil tentativas" do

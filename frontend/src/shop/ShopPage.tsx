@@ -52,7 +52,7 @@ export function ShopPage() {
   const positions = new Map(packs.data?.map((pack) => [pack.id, pack.position]));
   const [filters, setFilters] = useState(() => packFilters(currentQuery()));
   const deferred = useDeferredValue(filters);
-  useEffect(() => replaceQuery(packQuery(deferred)), [deferred]);
+  useEffect(() => replaceQuery("/loja", packQuery(deferred)), [deferred]);
   const searching = deferred.q.trim().length >= MIN_CARD_SEARCH;
   const catalog = useQuery({ ...catalogQuery, enabled: searching });
   const [language] = useCardLanguage();

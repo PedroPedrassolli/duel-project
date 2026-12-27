@@ -2261,6 +2261,11 @@ test("nas escolhas de várias cartas, cada toque na mesa soma à escolha", async
   await page.locator('[data-place="0-4-0"]').getByRole("button").click();
   await expect(dialog.getByRole("checkbox").nth(0)).toBeChecked();
   await dialog.getByRole("button", { name: "Ver a mesa" }).click();
+  await expect(page.getByRole("button", { name: /, escolhida$/ })).toHaveCount(1);
+  await expect(page.locator('[data-place="0-4-0"] .card')).toHaveCSS(
+    "outline-color",
+    "rgb(228, 230, 245)",
+  );
   await page.locator('[data-place="1-4-1"]').getByRole("button").click();
   await expect(dialog.getByRole("checkbox").nth(0)).toBeChecked();
   await expect(dialog.getByRole("checkbox").nth(1)).toBeChecked();
@@ -2843,13 +2848,13 @@ test("no celular, as posições vêm em dois cartões grandes lado a lado, dentr
   const dialog = page.getByRole("dialog", { name: "Em que posição?" });
   const choices = dialog.locator(".position-choice");
   await expect(choices).toHaveCount(2);
-  const [left, right] = await Promise.all([
-    choices.nth(0).boundingBox(),
-    choices.nth(1).boundingBox(),
-  ]);
-  expect(left && right && Math.abs(left.y - right.y) < 2).toBe(true);
-  expect(left && left.height >= 44 && left.x >= 0).toBe(true);
-  expect(right && right.x + right.width <= 360).toBe(true);
+  const [left, right] = await choices.evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect().toJSON() as DOMRect),
+  );
+  expect(left?.top).toBe(right?.top);
+  expect(left?.height).toBeGreaterThanOrEqual(44);
+  expect(left?.left).toBeGreaterThanOrEqual(0);
+  expect(right?.right).toBeLessThanOrEqual(360);
   await expect(choices.nth(1).locator(".position-card.defense img")).toBeVisible();
 });
 

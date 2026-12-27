@@ -5,7 +5,12 @@ import { SurrenderButton } from "./SurrenderButton.tsx";
 import { useDeadline } from "./useDeadline.ts";
 
 export function DuelBar(
-  props: StatusProps & { children?: ReactNode; chain?: ReactNode; offline?: boolean },
+  props: StatusProps & {
+    children?: ReactNode;
+    chain?: ReactNode;
+    offline?: boolean;
+    error?: string;
+  },
 ) {
   const { state } = props;
   const finished = state.status === "finished";
@@ -24,6 +29,11 @@ export function DuelBar(
         {props.children}
         {!finished && <SurrenderButton {...props} />}
       </span>
+      {props.error && (
+        <p role="alert" className="form-error duel-bar-error">
+          {props.error}
+        </p>
+      )}
       {props.offline && (
         <p role="alert" className="form-error duel-bar-error">
           Sem conexão com a mesa. Ela se atualiza sozinha quando a conexão voltar.

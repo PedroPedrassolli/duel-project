@@ -32,10 +32,6 @@
     white-space: normal;
   }
 
-  .duel-page > .duel-bar .duel-bar-chain {
-    justify-self: start;
-  }
-
   .duel-page > .board {
     grid-area: board;
   }
@@ -455,6 +451,11 @@ button.pile {
 .pile-banished[data-target] {
   outline: 2px dashed var(--dorm-red);
   outline-offset: 2px;
+}
+
+[data-actionable] > .card.chosen {
+  outline: 3px solid var(--color-text);
+  outline-offset: 1px;
 }
 
 .card.defense {
@@ -1329,25 +1330,29 @@ button.pile {
   white-space: nowrap;
 }
 
-.duel-bar-actions {
-  display: flex;
-  grid-area: actions;
-  gap: 0.35rem;
+.duel-side,
+.duel-detail {
+  overflow-wrap: anywhere;
 }
 
-.duel-bar-actions button {
-  padding: 0.3rem 0.65rem;
-  font-size: 0.875rem;
+.duel-bar-actions,
+.duel-bar-chain {
+  display: flex;
+  gap: 0.4rem;
+
+  button {
+    flex: 1;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.875rem;
+  }
+}
+
+.duel-bar-actions {
+  grid-area: actions;
 }
 
 .duel-bar-chain {
   grid-area: chain;
-  justify-self: end;
-}
-
-.duel-bar-chain .chain-mode {
-  padding: 0.2rem 0.6rem;
-  font-size: 0.8125rem;
 }
 
 .chain-mode {
@@ -1446,16 +1451,20 @@ button.pile {
 }
 
 .duel-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  justify-content: center;
+  text-align: center;
+}
+
+.duel-actions > :first-child:nth-last-child(even),
+.duel-actions > .replay-kept {
+  grid-column: 1 / -1;
 }
 
 @media (width < 30rem) {
-  .duel-actions:has(> :nth-child(3)) {
-    display: grid;
-    text-align: center;
+  .duel-actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1468,19 +1477,20 @@ button.pile {
   grid-template-columns: repeat(3, minmax(0, 8rem));
   gap: 0.5rem;
   justify-content: center;
+
+  button {
+    padding-inline: 0.25rem;
+    font-size: 0.9375rem;
+  }
 }
 
 .replay-jump {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto;
   gap: 0.5rem;
   align-items: center;
   justify-content: center;
   color: var(--color-muted);
-}
-
-.replay-jump select {
-  width: auto;
 }
 
 .duel-dialog.duel-result {
@@ -1531,10 +1541,6 @@ button.pile {
   margin: 0;
 }
 
-.last-play::before {
-  content: none;
-}
-
 .last-play-card {
   display: block;
   width: min(100%, 12rem);
@@ -1556,7 +1562,7 @@ button.pile {
   color: var(--color-text);
 }
 
-.duel-detail-empty::before {
+.duel-detail-empty:not(.last-play)::before {
   display: block;
   float: left;
   width: 3.25rem;
@@ -1872,6 +1878,14 @@ button.pile {
   border-radius: 12px;
   background: var(--color-surface);
   pointer-events: none;
+  animation: fade-away 300ms 8s forwards;
+}
+
+@keyframes fade-away {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
 }
 
 .duel-more-actions {
@@ -1977,6 +1991,18 @@ button.pile {
   grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 40%), 1fr));
   gap: 0.5rem;
 
+  @media (22rem <= width < 30rem) {
+    &:has(> :last-child:nth-child(3n + 4)) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+      label {
+        padding-inline: 0.15rem;
+        font-size: 0.75rem;
+        hyphens: auto;
+      }
+    }
+  }
+
   label {
     position: relative;
     display: grid;
@@ -1999,7 +2025,7 @@ button.pile {
   }
 
   .pick-thumb {
-    width: 4.25rem;
+    width: min(4.25rem, 100%);
   }
 
   .pick-detail {

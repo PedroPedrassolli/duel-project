@@ -241,6 +241,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.25rem;
   }
+
+  > li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 20rem;
+  }
 }
 
 .pack-tile {

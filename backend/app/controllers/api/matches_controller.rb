@@ -147,15 +147,27 @@ class Api::MatchesController < Api::BaseController
 
   def players
     @match.players.map do |player|
-      nickname = player.character ? Characters::Roster.find(player.character)&.name : nicknames[player.user_id]
-      sleeve = player.character ? Decks::Sleeve.for_character(player.character) : player.deck["sleeve"]
-      { team: player.team, nickname: nickname || "Duelista" }.merge(Decks::Sleeve.json(sleeve), emote_json(player))
+      duelist = player.character ? character_json(player.character) : user_json(player)
+      { team: player.team }.merge(duelist, emote_json(player))
     end
   end
 
-  def nicknames
-    @nicknames ||= User.where(id: @match.players.map(&:user_id)).pluck(:id, :nickname).to_h
+  def character_json(id)
+    sleeve = Decks::Sleeve.json(Decks::Sleeve.for_character(id))
+    avatar = { key: "#{Accounts::Avatars::CHARACTER}#{id}", image: sleeve[:sleeve_image] }.compact
+    { nickname: Characters::Roster.find(id)&.name || "Duelista", avatar: }.merge(sleeve)
   end
+
+  def user_json(player)
+    { nickname: users[player.user_id]&.nickname || "Duelista", avatar: avatars[player.user_id] }
+      .compact.merge(Decks::Sleeve.json(player.deck["sleeve"]))
+  end
+
+  def users
+    @users ||= User.where(id: @match.players.map(&:user_id)).select(:id, :nickname, :avatar).index_by(&:id)
+  end
+
+  def avatars = @avatars ||= Accounts::Avatars.for_users(users.values)
 
   def publish_to_others(event, &data)
     others = @match.players.reject { |player| player == @player || player.user_id.nil? }

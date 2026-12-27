@@ -1,6 +1,7 @@
 import type { CardSummary } from "../catalog/api.ts";
 import { type Language, displayName } from "../catalog/cards.ts";
 import type { Prompt } from "./api.ts";
+import type { Portraits } from "./duelists.ts";
 import { placeLabel, onField } from "./zones.ts";
 
 export type Answer = (response: Record<string, unknown>) => void;
@@ -31,7 +32,7 @@ export type PromptProps = {
   onChoose?: (chosen: number[]) => void;
   extra?: number[];
   names?: string[];
-  portraits?: Map<number, number>;
+  portraits?: Portraits;
   shown?: ReadonlySet<number>;
 };
 

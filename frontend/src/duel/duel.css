@@ -743,7 +743,7 @@ button.pile {
   margin-block: -0.25rem;
   overflow: hidden;
   border-radius: 50%;
-  background: #122339;
+  background: var(--avatar-fill, #122339);
   box-shadow:
     0 0 0 2px var(--color-accent),
     0 0 0.75rem rgb(143 227 255 / 0.4);

@@ -27,7 +27,8 @@ import { PageNotice } from "./PageNotice.tsx";
 export function Layout() {
   const session = useSession();
   const user = session.data?.user;
-  const visitor = session.isSuccess && !user;
+  const [playedHere] = useState(() => readHomeSnapshot() !== null);
+  const visitor = session.data ? !user : session.isPending && !playedHere;
   const duel = user ? session.data?.duel : null;
   const room = user && !duel ? session.data?.room : null;
   const { pathname } = useLocation();
@@ -41,7 +42,7 @@ export function Layout() {
     const timer = setTimeout(() => setWaitedForSession(true), SESSION_WAIT_MS);
     return () => clearTimeout(timer);
   }, []);
-  const [quickHome] = useState(() => pathname === "/" && readHomeSnapshot() !== null);
+  const [quickHome] = useState(pathname === "/" && playedHere);
   const contentReady = !session.isPending || waitedForSession || quickHome;
   const accountMissing =
     session.isError && !session.data && !quickHome && !WITHOUT_ACCOUNT.test(pathname);

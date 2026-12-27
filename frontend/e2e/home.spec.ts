@@ -272,6 +272,26 @@ test("com o resumo guardado, o início aparece sem esperar a API e depois se atu
   await expectAccessible(page);
 });
 
+test("o menu já nasce o de visitante para quem nunca jogou ali, e o de jogador para quem já jogou", async ({
+  page,
+}) => {
+  const menu = page.getByRole("navigation", { name: "Principal" }).getByRole("link");
+  await page.route("**/api/session", () => {});
+  await page.goto("/cadastro");
+  await expect(menu).toHaveText(["Início", "Cartas", "Entrar", "Criar conta"]);
+
+  await page.evaluate(
+    (key) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({ user: 1, nickname: "JadenYuki", savedAt: Date.now(), characters: [] }),
+      ),
+    SNAPSHOT,
+  );
+  await page.reload();
+  await expect(menu).toHaveText(["Início", "Jogar", "Decks", "Coleção", "Loja"]);
+});
+
 test("com a sessão vencida, o resumo some e o início volta a ser o de visitante", async ({
   page,
 }) => {

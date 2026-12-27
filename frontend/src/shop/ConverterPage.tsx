@@ -9,6 +9,7 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { EraTabs } from "../eras/EraTabs.tsx";
 import { ERAS, type EraId } from "../eras/eras.ts";
 import { LoadError } from "../LoadError.tsx";
+import { usePage } from "../usePage.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { convertCards, useConverter, useConverterGroup, useRetryKey } from "./api.ts";
 import { FeaturedCard } from "./Featured.tsx";
@@ -40,6 +41,7 @@ export function ConverterPage() {
   const [byName, setByName] = useState(false);
   const [amount, setAmount] = useState("");
   const [pickNote, setPickNote] = useState("");
+  const page = usePage();
   const [era, setEra] = useState<EraId>("gx");
   const conversionKey = useRetryKey();
   const convert = useMutation({
@@ -82,6 +84,7 @@ export function ConverterPage() {
         plain(`${row.card.name} ${row.card.name_pt ?? ""}`).includes(query),
     )
     .sort(byName ? (a, b) => a.name.localeCompare(b.name) : mostSpareFirst);
+  const visible = rows.filter((row, index) => index < page.limit || selection[row.id]);
   const choose = (id: number, quantity: number) => setChosen({ ...selection, [id]: quantity });
   const pick = () => {
     const wanted = Math.min(Math.max(Number(amount) || min, min), max);
@@ -250,7 +253,7 @@ export function ConverterPage() {
           )}
           {rows.length === 0 && <p className="notice">Nenhuma repetida com esses filtros.</p>}
           <ul className="card-grid converter-cards">
-            {rows.map(({ card, name, spare }) => {
+            {visible.map(({ card, name, spare }) => {
               const count = selection[card.id] ?? 0;
               const full = count >= spare || room <= 0;
               return (
@@ -300,6 +303,11 @@ export function ConverterPage() {
               );
             })}
           </ul>
+          {rows.length > page.limit && (
+            <button type="button" onClick={page.more}>
+              Mostrar mais
+            </button>
+          )}
         </>
       )}
     </main>

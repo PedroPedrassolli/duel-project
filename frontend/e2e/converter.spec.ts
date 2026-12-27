@@ -206,3 +206,33 @@ test.describe("no celular", () => {
     await expectAccessible(page);
   });
 });
+
+test("com centenas de repetidas, desenha 60 por vez e mantém as escolhidas à vista", async ({
+  page,
+}) => {
+  const many = Array.from({ length: 150 }, (_, index) => ({
+    id: index + 1,
+    name: `Carta ${String(index + 1).padStart(3, "0")}`,
+    card_type: "Monster",
+  }));
+  await mockConverter(
+    page,
+    many.map((card) => ({ card_id: card.id, quantity: card.id === 150 ? 40 : 2, kept: 1 })),
+  );
+  await page.route("**/api/cards", (route) => route.fulfill({ json: { data: many } }));
+  await page.goto("/loja/conversor");
+  const items = page.locator("ul.converter-cards").getByRole("listitem");
+  await expect(items).toHaveCount(60);
+  await expect(items.first()).toContainText("Carta 150");
+
+  await page.getByRole("button", { name: "Todas as 40 repetidas de Carta 150" }).click();
+  await page.getByLabel("Ordem").selectOption("name");
+  await expect(items).toHaveCount(61);
+  await expect(items.last()).toHaveClass("chosen");
+
+  await page.getByRole("button", { name: "Mostrar mais" }).click();
+  await expect(items).toHaveCount(121);
+  await page.getByRole("button", { name: "Mostrar mais" }).click();
+  await expect(items).toHaveCount(150);
+  await expect(page.getByRole("button", { name: "Mostrar mais" })).toHaveCount(0);
+});

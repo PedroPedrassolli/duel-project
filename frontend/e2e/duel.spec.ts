@@ -2848,13 +2848,13 @@ test("no celular, as posições vêm em dois cartões grandes lado a lado, dentr
   const dialog = page.getByRole("dialog", { name: "Em que posição?" });
   const choices = dialog.locator(".position-choice");
   await expect(choices).toHaveCount(2);
-  const [left, right] = await Promise.all([
-    choices.nth(0).boundingBox(),
-    choices.nth(1).boundingBox(),
-  ]);
-  expect(left && right && Math.abs(left.y - right.y) < 2).toBe(true);
-  expect(left && left.height >= 44 && left.x >= 0).toBe(true);
-  expect(right && right.x + right.width <= 360).toBe(true);
+  const [left, right] = await choices.evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect().toJSON() as DOMRect),
+  );
+  expect(left?.top).toBe(right?.top);
+  expect(left?.height).toBeGreaterThanOrEqual(44);
+  expect(left?.left).toBeGreaterThanOrEqual(0);
+  expect(right?.right).toBeLessThanOrEqual(360);
   await expect(choices.nth(1).locator(".position-card.defense img")).toBeVisible();
 });
 

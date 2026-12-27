@@ -2,9 +2,8 @@ import { useState } from "react";
 import type { CardSummary } from "../catalog/api.ts";
 import { displayName, hasName, type Language } from "../catalog/cards.ts";
 import { count } from "../format.ts";
+import { usePage } from "../usePage.ts";
 import { CardTile } from "../catalog/CardTile.tsx";
-
-const PAGE = 24;
 
 type Props = {
   cards: Map<number, CardSummary>;
@@ -15,7 +14,7 @@ type Props = {
 
 export function CardPicker({ cards, owned, language, onPick }: Props) {
   const [typed, setTyped] = useState("");
-  const [shown, setShown] = useState(PAGE);
+  const page = usePage(24);
   const found = [...owned.keys()]
     .flatMap((id) => cards.get(id) ?? [])
     .filter((card) => card.banlist !== "forbidden" && hasName(card, typed))
@@ -35,20 +34,20 @@ export function CardPicker({ cards, owned, language, onPick }: Props) {
           autoComplete="off"
           onChange={(event) => {
             setTyped(event.target.value);
-            setShown(PAGE);
+            page.reset();
           }}
         />
       </div>
       <p role="status">{count(found.length, "carta", "cartas")}</p>
       <ul className="deck-grid" aria-label="Suas cartas">
-        {found.slice(0, shown).map((card) => (
+        {found.slice(0, page.limit).map((card) => (
           <li key={card.id}>
             <CardTile card={card} language={language} onSelect={() => onPick(card)} />
           </li>
         ))}
       </ul>
-      {found.length > shown && (
-        <button type="button" onClick={() => setShown((value) => value + PAGE)}>
+      {found.length > page.limit && (
+        <button type="button" onClick={page.more}>
           Mostrar mais
         </button>
       )}

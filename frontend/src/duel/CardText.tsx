@@ -14,7 +14,12 @@ export function CardText(props: {
   const card = engineDetail(summary) ?? detail.data;
   const shown = card && cardText(card, props.language);
   return (
-    <section className="card-text" aria-labelledby="card-text-title" aria-live="polite">
+    <section
+      className="card-text"
+      aria-labelledby="card-text-title"
+      aria-live="polite"
+      tabIndex={0}
+    >
       <h3 id="card-text-title">{displayName(summary, props.language)}</h3>
       <Stats card={summary} />
       <p>

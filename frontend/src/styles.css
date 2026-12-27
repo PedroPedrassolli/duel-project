@@ -543,7 +543,7 @@ h2 {
 }
 
 .showcase img {
-  width: clamp(5rem, 20vw, 9rem);
+  width: clamp(min(5rem, 25vw), 20vw, 9rem);
   height: auto;
   margin-inline: -0.9rem;
   border-radius: 6px;
@@ -1281,7 +1281,6 @@ button[aria-busy="true"] {
   border-radius: 10px;
 }
 
-.type-line,
 .stats,
 .muted,
 .other-name {
@@ -1970,6 +1969,10 @@ input[type="file"]::file-selector-button {
 
 .account-data dt {
   color: var(--color-muted);
+}
+
+.legal {
+  overflow-wrap: anywhere;
 }
 
 .legal li + li {
@@ -4260,11 +4263,6 @@ button.picker-close {
   margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
-}
-
-.replay-kept {
-  flex-basis: 100%;
-  text-align: center;
 }
 
 .shell {

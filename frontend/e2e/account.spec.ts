@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { layoutProblems, WIDTHS } from "./layoutCheck.ts";
+import { expectFits } from "./layoutCheck.ts";
 import { expectAccessible, mockSession, PASSWORD, PLAYER } from "./support.ts";
 
 const topbar = (page: import("@playwright/test").Page) =>
@@ -220,10 +220,7 @@ test.describe("cadastro", () => {
       "href",
       "/jogar",
     );
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 800 });
-      expect(await layoutProblems(page), `${width}px`).toEqual([]);
-    }
+    await expectFits(page, "Conta criada");
   });
 
   test("pede o aceite dos termos, com os links para ler antes", async ({ page }) => {

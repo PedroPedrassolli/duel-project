@@ -471,7 +471,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
 
 const rewardLine = (key: string, label: string, dp: number) => ({ key, label, dp });
 
-const FINISHED_MATCH = {
+export const FINISHED_MATCH = {
   ...MATCH,
   status: "finished",
   winner_team: 0,

@@ -237,6 +237,11 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   admin, motivo e situação do report, modo e situação da sala, situação e tempos da partida,
   modo da corrente): além da constante do modelo, uma migração troca o CHECK do banco
   (`tabela_coluna_check`). O `FixedValuesTest` compara os dois e falha até a migração existir.
+- **Missão, desafio ou regra de pacote que muda** passa por dois testes que acusam o impossível
+  (GXP-449). O `reachable_goals_test.rb` parte de uma conta nova e anda pela loja com as cartas,
+  os pacotes e as regras de verdade. O `challenge_recipes_test.rb` cumpre na engine cada desafio
+  que pede carta: desafio novo desse tipo entra com a receita em `test/support/challenge_recipes.rb`,
+  e um que sai com qualquer deck, no `ANY_DECK` do `new_account_walk.rb`.
 - **Tabela nova ligada à conta** entra na exportação dos dados (`Accounts::DataExport`) e na
   exclusão da conta (LGPD): o teste das duas falha até ela entrar.
 - Não apague dados permanentemente (branches, issues, cards, imagens, deploys) sem o Pedro pedir.

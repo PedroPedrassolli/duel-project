@@ -18,12 +18,14 @@ class Economy::AntiFarmTest < ActiveSupport::TestCase
   end
 
   it "duelo com 3 turnos e 1 minuto já não é curto; com menos de um dos dois, é" do
-    short = lambda do |turn, seconds, bot: nil, finish_reason: "duel"|
-      Economy::AntiFarm.short?(Struct.new(:turn, :started_at, :finished_at, :bot, :finish_reason).new(turn, Time.zone.at(0), Time.zone.at(seconds), bot, finish_reason))
+    short = lambda do |turn, seconds, bot: nil, winner_team: 1, finish_reason: "duel"|
+      Economy::AntiFarm.short?(Match.new(turn:, started_at: Time.zone.at(0), finished_at: Time.zone.at(seconds), winner_team:, finish_reason:,
+                                         players: bot ? [ MatchPlayer.new(team: bot, character: "chumley") ] : []))
     end
 
     assert_equal [ false, true, true ], [ short.call(3, 60), short.call(2, 60), short.call(3, 59) ]
-    assert_equal [ true, true, false ], %w[surrender timeout duel].map { |finish_reason| short.call(20, 900, bot: true, finish_reason:) }
+    assert_equal [ true, true, false ], %w[surrender timeout duel].map { |finish_reason| short.call(20, 900, bot: 1, finish_reason:) }
+    assert_not short.call(20, 900, bot: 0, finish_reason: "surrender")
     assert_not short.call(20, 900, finish_reason: "surrender")
   end
 

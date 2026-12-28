@@ -17,11 +17,13 @@ module Economy
     end
 
     def short?(match)
-      return true if match.bot && %w[surrender timeout].include?(match.finish_reason)
+      return true if quit?(match)
 
       rules = GameSettings.anti_farm
       match.turn < rules["short_turns"] || (match.finished_at - match.started_at) < rules["short_minutes"].minutes
     end
+
+    def quit?(match) = match.bot.present? && match.winner_team == match.bot.team && %w[surrender timeout].include?(match.finish_reason)
 
     def daily_hint
       rule = short_rule(GameSettings.anti_farm, " e ")

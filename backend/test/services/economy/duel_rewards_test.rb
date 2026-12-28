@@ -93,6 +93,19 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     assert_equal [ 10, [ "short" ] ], rewards(jaden, duel.call(1)).then { |data| [ data["total"], data["cuts"].pluck("key") ] }
   end
 
+  it "quando é o computador que desiste, a vitória paga inteira e conta para as missões" do
+    load_character_cards("chumley")
+    played = Match.create!(mode: "1x1", banlist: false, destiny_draw: true, seed: [ 1, 2, 3, 4 ], started_at: 10.minutes.ago, turn: 6)
+    played.players.create!(team: 0, seat: 0, user: jaden, deck: { main: [], extra: [] })
+    played.players.create!(team: 1, seat: 1, character: "chumley", deck: { main: [], extra: [] })
+    Matches::Game.new(played).surrender!(1)
+
+    data = rewards(jaden, played)
+    assert_equal [ [], data["lines"].sum { |line| line["dp"] } ], data.values_at("cuts", "total")
+    assert_operator data["total"], :>, 500
+    assert played.players.find_by!(user: jaden).mission_win
+  end
+
   it "o duelo curto segue os turnos e os minutos que o admin escolheu" do
     admin = User.create!(email: "crowler@example.com", password: "duelista123", nickname: "Crowler", age_group: "18+", role: "admin")
     GameSettings.update!("anti_farm", { "short_turns" => 7, "short_minutes" => 2, "short_dp" => 10, "daily_cap" => 15_000 },

@@ -125,13 +125,13 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   test/services/matches/bot_duel_test.rb -i /sorteadas/`, ou o botão, com a semente.
 - **Medição da engine** (`engine-benchmark.yml`): manual. Chama o `/up/engine` várias vezes e
   resume a 1ª chamada, o p50, o p95 e o máximo (meta do GXP-3: p95 abaixo de 300 ms).
-- **Dependabot** (`dependabot.yml`): PRs toda segunda às 6h (gems, pacotes do front e
-  Actions), esperando alguns dias pela versão recém-lançada. Nas gems, sobe também as indiretas,
-  como o nokogiri, que vem por dentro do Rails. Os tipos do Node acompanham o
-  Node do projeto (24), o TypeScript 7 espera o typescript-eslint aceitar, e o Babel 8
-  espera o React Compiler aceitar (com ele, o compilador falhava em 9 componentes; GXP-194).
-  Os submódulos da engine não entram sozinhos: atualizar é sempre um PR à parte, com os
-  testes de contrato.
+- **Dependabot** (`dependabot.yml`): PRs toda segunda às 6h (gems, pacotes do front e Actions),
+  esperando alguns dias pela versão recém-lançada. Das gems que vêm por dentro de outras (como o
+  nokogiri, do Rails), sobem só as que já tiveram alerta de segurança, no grupo "seguranca": para
+  elas o Dependabot não espera esses dias. Os tipos do Node acompanham o Node do projeto (24), o
+  TypeScript 7 espera o typescript-eslint aceitar, e o Babel 8 espera o React Compiler aceitar
+  (com ele, o compilador falhava em 9 componentes; GXP-194). Os submódulos da engine não entram
+  sozinhos: atualizar é sempre um PR à parte, com os testes de contrato.
 - **Oracle** (`oracle.yml`, `deploy/oracle/` e `docs/ORACLE.md`): manual, na `main`. Grava o
   `.env` na máquina da Oracle a partir dos secrets, baixa o commit, monta as imagens lá e
   espera o `/up`. Em PR que muda o deploy ou o Dockerfile, monta as imagens num runner ARM.

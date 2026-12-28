@@ -11,8 +11,34 @@ updates:
     open-pull-requests-limit: 5
     allow:
       - dependency-type: direct
-      - dependency-type: indirect
-        update-types: ["version-update:semver-patch", "version-update:semver-minor"]
+      - dependency-name: concurrent-ruby
+        dependency-type: indirect
+      - dependency-name: crass
+        dependency-type: indirect
+      - dependency-name: erb
+        dependency-type: indirect
+      - dependency-name: json
+        dependency-type: indirect
+      - dependency-name: loofah
+        dependency-type: indirect
+      - dependency-name: mail
+        dependency-type: indirect
+      - dependency-name: msgpack
+        dependency-type: indirect
+      - dependency-name: net-imap
+        dependency-type: indirect
+      - dependency-name: nokogiri
+        dependency-type: indirect
+      - dependency-name: rack
+        dependency-type: indirect
+      - dependency-name: rack-session
+        dependency-type: indirect
+      - dependency-name: rails-html-sanitizer
+        dependency-type: indirect
+      - dependency-name: rdoc
+        dependency-type: indirect
+      - dependency-name: uri
+        dependency-type: indirect
     cooldown:
       semver-major-days: 14
       semver-minor-days: 5
@@ -20,6 +46,22 @@ updates:
     groups:
       rails:
         patterns: ["railties", "action*", "active*"]
+      seguranca:
+        patterns:
+          - concurrent-ruby
+          - crass
+          - erb
+          - json
+          - loofah
+          - mail
+          - msgpack
+          - net-imap
+          - nokogiri
+          - rack
+          - rack-session
+          - rails-html-sanitizer
+          - rdoc
+          - uri
       patch:
         update-types: [patch]
       minor:

@@ -163,6 +163,40 @@ class Api::SessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  describe "último acesso" do
+    let(:last_visit) { Time.zone.local(2026, 11, 10, 20) }
+
+    def visit(time)
+      travel_to(time) { get api_session_path }
+      user.reload.last_seen_at
+    end
+
+    before do
+      travel_to(last_visit) { log_in }
+      user.update_columns(last_seen_at: last_visit)
+    end
+
+    it "quem volta já conectado renova a data, no máximo uma vez a cada 10 minutos" do
+      assert_equal last_visit, visit(last_visit + 9.minutes)
+      assert_equal last_visit + 11.minutes, visit(last_visit + 11.minutes)
+      assert_equal last_visit + 3.days, visit(last_visit + 3.days)
+    end
+
+    it "digitar a senha de novo renova a data" do
+      travel_to(last_visit + 100.days) { log_in }
+
+      assert_equal last_visit + 100.days, user.reload.last_seen_at
+    end
+
+    it "sessão vencida e conta banida não contam como acesso" do
+      assert_equal last_visit, visit(last_visit + 91.days)
+      user.update_columns(banned_at: last_visit, ban_reason: "Spam")
+      assert_equal last_visit, visit(last_visit + 1.day)
+      travel_to(last_visit + 2.days) { log_in }
+      assert_equal last_visit, user.reload.last_seen_at
+    end
+  end
+
   describe "CSRF" do
     before { Api::BaseController.allow_forgery_protection = true }
     after { Api::BaseController.allow_forgery_protection = false }

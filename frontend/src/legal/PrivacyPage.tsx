@@ -12,7 +12,7 @@ const STORED_DATA = [
     "Cumprir a idade mínima. A data de nascimento serve só para calcular a faixa e não é guardada",
   ],
   [
-    "Datas de criação da conta, do aceite dos termos e desta política, de confirmação do e-mail e de cada login",
+    "Datas de criação da conta, do aceite dos termos e desta política, de confirmação do e-mail, de cada login e do último acesso",
     "Funcionar e manter a conta segura. Não guardamos IP nem navegador do login",
   ],
   ["Coleção e decks", "O jogo em si"],

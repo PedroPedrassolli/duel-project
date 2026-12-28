@@ -14,13 +14,17 @@ module Authentication
 
   def find_session_by_cookie
     session = Session.active.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
-    session unless session&.user&.banned?
+    return if session.nil? || session.user.banned?
+
+    session.user.seen!
+    session
   end
 
   def start_new_session_for(user)
     reset_session
     user.sessions.expired.delete_all
     Current.session = user.sessions.create!
+    user.seen!
     cookies.signed[:session_id] = {
       value: Current.session.id, expires: Session::DURATION.from_now,
       httponly: true, same_site: :lax, secure: Rails.env.production?

@@ -13,7 +13,7 @@ export type AdminUser = {
   level: number;
   dp: number;
   created_at: string;
-  last_login_at: string | null;
+  last_seen_at: string;
   email_verified: boolean;
   banned: Ban | null;
 };

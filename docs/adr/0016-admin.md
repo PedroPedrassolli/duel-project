@@ -34,7 +34,8 @@ admin é importante. Até aqui o papel existia na conta (`users.role`), sem rota
    a sala volta a esperar.
 7. **Busca** por apelido ou e-mail, por parte e sem maiúsculas; o acento sai da busca (apelido
    e e-mail não têm acento). O detalhe traz decks, coleção, partidas recentes, extrato de DP,
-   vitórias contra personagem e as ações do admin na conta.
+   vitórias contra personagem e as ações do admin na conta. Os dois mostram a data do último
+   acesso do jogador (ADR 0008, item 2).
 8. **LGPD:** a exportação da conta traz o banimento e as ações da moderação na conta, sem dizer
    qual admin agiu; a política de privacidade diz que o registro fica, sem ligação com a conta,
    se ela for excluída.

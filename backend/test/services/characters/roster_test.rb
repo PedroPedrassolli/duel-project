@@ -16,7 +16,7 @@ describe Characters::Roster do
 
     legends = Characters::Roster.trail("dm").last(4)
     _(legends.map(&:id)).must_equal %w[dark_magician_girl joey kaiba yugi]
-    _(legends.map { |character| [ character.group.short, character.skill, character.victory_bonus ] }).must_equal [ 1782, 1876, 1972, 2070 ].map { |prize| [ "Lendas", 3, prize ] }
+    _(legends.map { |character| [ character.group.short, character.skill, character.victory_bonus ] }).must_equal [ 2000, 2090, 2180, 2270 ].map { |prize| [ "Lendas", 3, prize ] }
   end
 
   it "todos ensaiam o turno, menos os rivais do DM antes dos finalistas" do
@@ -40,14 +40,22 @@ describe Characters::Roster do
     _([ Characters::Roster.before(trudge), Characters::Roster.after(yusei), Characters::Roster.after(trudge).id ]).must_equal [ nil, nil, "luna" ]
   end
 
-  it "o prêmio das eras novas sobe a cada personagem, dentro da faixa da era" do
-    ranges = { "5ds" => [ 700, 1700 ], "zexal" => [ 850, 2000 ], "arcv" => [ 1000, 2400 ] }
-    ranges.each do |era, range|
-      prizes = Characters::Roster.trail(era).map(&:victory_bonus)
+  it "o prêmio sobe a cada personagem, e a época mais antiga começa e termina pagando um pouco menos" do
+    prizes = Card::ERAS.index_with { |era| Characters::Roster.trail(era).map(&:victory_bonus) }
 
-      _(prizes.minmax).must_equal range
-      _(prizes).must_equal prizes.uniq.sort
-    end
+    _(prizes.transform_values(&:minmax)).must_equal({ "dm" => [ 200, 2270 ], "gx" => [ 450, 2325 ], "5ds" => [ 750, 2370 ], "zexal" => [ 850, 2380 ], "arcv" => [ 1025, 2400 ] })
+    _(prizes.values).must_equal prizes.values.map { |trail| trail.uniq.sort }
+  end
+
+  it "nenhum personagem paga menos do que pagava antes da análise de 28/12/2026" do
+    before = { "dm" => [ *(1..20).map { |position| position * (39 + position) }, 1782, 1876, 1972, 2070 ],
+               "gx" => (1..26).map { |position| position * (39 + position) },
+               "5ds" => [ 700, 800, 900, 1050, 1150, 1250, 1350, 1500, 1600, 1700 ],
+               "zexal" => [ 850, 1000, 1100, 1250, 1350, 1500, 1600, 1750, 1850, 2000 ],
+               "arcv" => [ 1000, 1150, 1250, 1400, 1500, 1650, 1750, 1900, 2000, 2150, 2250, 2400 ] }
+    drops = before.flat_map { |era, prizes| Characters::Roster.trail(era).zip(prizes).select { |character, prize| character.victory_bonus < prize } }
+
+    _(drops).must_be_empty
   end
 
   it "acha pelo id e diz quem vem depois" do
@@ -60,13 +68,10 @@ describe Characters::Roster do
     _(Characters::Roster.find("ninguem")).must_be_nil
   end
 
-  it "paga posição vezes um multiplicador que começa em 40 e sobe 1 a cada personagem" do
-    _(Characters::Roster.find("chumley").victory_bonus).must_equal 40
-    _(Characters::Roster.find("syrus").victory_bonus).must_equal 82
-    _(Characters::Roster.find("kagemaru").victory_bonus).must_equal 742
-    _(Characters::Roster.find("zane").victory_bonus).must_equal 1342
-    _(Characters::Roster.find("yugi").victory_bonus).must_equal 2070
-    _(roster.map(&:victory_bonus).each_cons(2).map { |before, after| after - before }).must_equal (0...25).map { |index| 42 + (2 * index) }
+  it "cada degrau da mesma trilha vale o mesmo DP" do
+    steps = everyone.group_by(&:era).transform_values { |trail| trail.map(&:victory_bonus).each_cons(2).map { |before, after| after - before }.uniq }
+
+    _(steps).must_equal({ "dm" => [ 90 ], "gx" => [ 75 ], "5ds" => [ 180 ], "zexal" => [ 170 ], "arcv" => [ 125 ] })
   end
 
   describe "os decks" do

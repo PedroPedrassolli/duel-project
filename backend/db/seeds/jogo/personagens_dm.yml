@@ -3,7 +3,6 @@
 # deck: o que o personagem usa num jogo da série; fonte é a revisão da página dele na Yugipedia.
 # trocas: carta que a nossa banlist não deixa, que não servia para a Fusão do deck ou que travava o
 #   duelo, e a que entrou.
-# Sem premio escrito, vale a conta da posição na trilha.
 grupos:
   - { id: amigos, nome: "Amigos do Yugi", curto: "Amigos", computador: 1, era: dm }
   - { id: reino, nome: "Reino dos Duelistas", curto: "Reino", computador: 1, era: dm }

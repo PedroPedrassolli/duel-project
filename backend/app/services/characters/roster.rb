@@ -1,15 +1,15 @@
 module Characters
   module Roster
     FILES = %w[personagens_dm personagens novos_personagens].map { |name| Rails.root.join("db/seeds/jogo/#{name}.yml") }.freeze
-    FIRST_MULTIPLIER = 40
+    PRIZES = { "dm" => [ 200, 90 ], "gx" => [ 450, 75 ], "5ds" => [ 750, 180 ], "zexal" => [ 850, 170 ], "arcv" => [ 1_025, 125 ] }.freeze
 
     Group = Data.define(:id, :name, :short, :skill, :era, :rehearses)
     Deck = Data.define(:name, :level, :source, :swaps, :main, :extra) do
       def card_names = (main.keys + extra.keys).uniq
     end
-    Character = Data.define(:id, :position, :previous, :following, :name, :group, :description, :signature, :prize, :deck, :skill, :rehearses) do
+    Character = Data.define(:id, :position, :previous, :following, :name, :group, :description, :signature, :deck, :skill, :rehearses) do
       def era = group.era
-      def victory_bonus = prize || (position * (FIRST_MULTIPLIER + position - 1))
+      def victory_bonus = PRIZES.fetch(era).then { |first, step| first + (step * (position - 1)) }
     end
 
     module_function
@@ -46,7 +46,7 @@ module Characters
 
     def character(data, group, **place)
       Character.new(id: data["id"], **place, name: data["nome"], group:, description: data["descricao"], signature: data["carta_simbolo"],
-                    prize: data["premio"], deck: deck(data["deck"]), skill: data.fetch("computador", group.skill),
+                    deck: deck(data["deck"]), skill: data.fetch("computador", group.skill),
                     rehearses: data.fetch("ensaia", group.rehearses))
     end
 

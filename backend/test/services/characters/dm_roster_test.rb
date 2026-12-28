@@ -30,9 +30,8 @@ describe "rivais da era DM" do
     _(rivals.select(&:rehearses)).must_equal rivals.last(4)
   end
 
-  it "pagam pela posição, com a mesma conta do GX" do
-    _(rivals.map(&:victory_bonus)).must_equal (1..20).map { |position| position * (39 + position) }
-    _(rivals.map(&:victory_bonus).minmax).must_equal [ 40, 1180 ]
+  it "pagam pela posição, de 200 a 1.910 DP" do
+    _(rivals.map(&:victory_bonus)).must_equal (1..20).map { |position| 200 + (90 * (position - 1)) }
   end
 
   it "têm o deck do jogo da série, com o nome, o nível e a página de onde saiu" do

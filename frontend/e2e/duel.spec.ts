@@ -1149,6 +1149,7 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     ],
     cuts: [line("daily_cap", "Teto de 15.000 DP por dia em duelos", -32)],
     daily: [line("daily_mission", "Missão de hoje: Vencer 1 duelo", 100)],
+    challenge_prizes: [line("challenge_prize", "Desafio: Empatar um duelo", 1500)],
     level_ups: [line("level_up", "Subiu para o nível 2", 400)],
     challenges: [{ number: 26, label: "Empatar um duelo" }],
     missions: [
@@ -1159,9 +1160,9 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
       },
       { name: "Carta da semana", card: "Toon Kingdom", packs: [] },
     ],
-    total: 532,
+    total: 2032,
     level: 2,
-    balance: 1666,
+    balance: 3166,
   };
   match.set({ ...STATE, status: "finished", winner_team: 0, finish_reason: "surrender", rewards });
   await page.goto("/duelo/5");
@@ -1173,10 +1174,11 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     "Vitória em rede+50 DP",
     "Teto de 15.000 DP por dia em duelos−32 DP",
     "Missão de hoje: Vencer 1 duelo+100 DP",
+    "Desafio: Empatar um duelo+1.500 DP",
     "Subiu para o nível 2+400 DP",
-    "Total+532 DP",
+    "Total+2.032 DP",
   ]);
-  await expect(page.getByText("Saldo: 1.666 DP. Nível 2.")).toBeVisible();
+  await expect(page.getByText("Saldo: 3.166 DP. Nível 2.")).toBeVisible();
   const result = page.getByRole("dialog", { name: "Você venceu!" });
   await expect(result.getByRole("table", { name: "DP do duelo" })).toBeInViewport();
   await expect(
@@ -1190,7 +1192,7 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     "href",
     "/desafios",
   );
-  await expect(page.getByText("Empatar um duelo")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Empatar um duelo" })).toBeVisible();
   await expectAccessible(page);
 
   await result.getByRole("button", { name: "Ver a mesa" }).click();

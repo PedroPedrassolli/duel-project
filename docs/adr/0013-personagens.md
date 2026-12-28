@@ -43,17 +43,16 @@ aqui deve ser possível vencer."
 5. **Sem banlist nos dois lados.** Os decks dos personagens no jogo de referência também não
    seguem a banlist dele (o Chumley tem Monster Reborn e Heavy Storm). O deck do jogador só
    precisa valer sem banlist.
-6. **Prêmio:** o DP do duelo como contra um amigo, sem o bônus "vitória em rede", mais um
-   bônus na vitória que cresce com a ordem, e cresce cada vez mais: a posição vezes um
-   multiplicador que começa em 40 e sobe 1 a cada personagem (`posição × (39 + posição)`).
-   Com 30 personagens: Chumley 40, Syrus 82, Kagemaru 742, Zane 1.342 e Yugi 2.070; cada
-   degrau paga 2 DP a mais que o anterior. Até 13/12/2026 eram 60 vezes a posição (840 no
-   Yugi, então o 14º). Na
-   primeira vitória contra cada personagem, a carta-símbolo dele vai para a coleção, uma vez
-   só. **Desistir ou deixar o tempo passar contra o computador paga como duelo curto**: sem
-   isso, bastaria começar um duelo e desistir depois de 3 turnos para levar o prêmio de 300.
-   Quando é o computador que desiste, porque não achou jogada válida, a vitória paga inteira
-   (GXP-450).
+6. **Prêmio:** o DP do duelo como contra um amigo, sem o bônus "vitória em rede", mais um bônus na
+   vitória que sobe um degrau igual a cada personagem da trilha (`Roster::PRIZES`): no DM, de 200 a
+   2.270 DP; no GX, de 450 a 2.325; no 5D's, de 750 a 2.370; no ZEXAL, de 850 a 2.380; no Arc-V, de
+   1.025 a 2.400. O porquê está no ADR 0005. Até 13/12/2026 eram 60 vezes a posição; depois, até
+   28/12/2026, a posição vezes um multiplicador que começava em 40 (Chumley 40, Kagemaru 742), com o
+   prêmio das lendas e das épocas novas escrito no arquivo delas. Na primeira vitória contra cada
+   personagem, a carta-símbolo dele vai para a coleção, uma vez só. **Desistir ou deixar o tempo
+   passar contra o computador paga como duelo curto**: sem isso, bastaria começar um duelo e
+   desistir depois de 3 turnos para levar o prêmio de 300. Quando é o computador que desiste, porque
+   não achou jogada válida, a vitória paga inteira (GXP-450).
 7. **O computador não trapaceia.** Ele responde às mesmas perguntas da engine, pela mesma
    validação do jogador, olhando só a mesa que um jogador veria do lado dele (`Duel::View`).
    Joga por regras simples (invocar o mais forte, atacar o que vence, ativar a armadilha no

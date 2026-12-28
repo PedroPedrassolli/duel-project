@@ -31,14 +31,16 @@ module Economy
       lines = BonusCalculator.lines(stats.merge(challenges: progress[:total]))
       farm = AntiFarm.apply(lines.sum { |line| line[:dp] }, short: short? && challenges.empty?, earned_today: earned_today(user))
       missions = missions(player, user, stats[:result])
-      player.update!(rewards: { lines:, cuts: farm[:cuts], challenges:, missions:, **credit(user, farm[:total]) })
+      player.update!(rewards: { lines:, cuts: farm[:cuts], challenges:, missions:, **credit(user, farm[:total], progress[:new]) })
     end
 
-    def credit(user, total)
+    def credit(user, total, new_challenges)
       Ledger.post!(user, total, reason: "duel", key: "partida:#{@match.id}", ref: @match)
       daily = DailyMissions.new(user, @match.finished_at.to_date).award(@match)
+      challenge_prizes = ChallengePrizes.pay(user, new_challenges, @match)
       level_ups = level_up(user)
-      { daily:, level_ups:, total: total + (daily + level_ups).sum { |line| line[:dp] }, level: user.level, balance: Ledger.balance(user) }
+      extra = (daily + challenge_prizes + level_ups).sum { |line| line[:dp] }
+      { daily:, challenge_prizes:, level_ups:, total: total + extra, level: user.level, balance: Ledger.balance(user) }
     end
 
     def stats(player, user, opponent)

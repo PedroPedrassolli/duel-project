@@ -77,7 +77,8 @@ farm de DP entre contas combinadas.
    números ficam no admin.
 10. **Nenhum valor inventado.** Preços, bônus e grupos do conversor vêm dos dados do GXP-6,
     com fonte. O que é decisão do projeto (chances, regra de nível, missões) está marcado
-    como tal e fica no admin.
+    como tal e fica no admin. Os preços que a medição de 28/12/2026 mudou estão no
+    `pacotes_por_epoca.yml`; o `pacotes.yml` guarda os do jogo.
 
 ## Como ficou na F4 (GXP-85, 15/11/2026)
 
@@ -129,7 +130,8 @@ farm de DP entre contas combinadas.
 - **Desafios** (GXP-88, `Economy::Challenges`): os 104 do jogo, com o texto em português e a
   condição de cada um, conferidos no fim do duelo com as estatísticas e com o deck usado
   (`user_challenges` guarda os concluídos; cada um conta uma vez). Cada desafio concluído paga
-  2 DP em todo duelo (bônus 03). Decisões: "vencer" é vencer na engine (desistência e tempo não
+  2 DP em todo duelo (bônus 03) e, na hora, o prêmio da dificuldade dele (a seção da economia
+  medida, no fim). Decisões: "vencer" é vencer na engine (desistência e tempo não
   concluem desafio, senão dois amigos trocariam desistências); os de contagem (1 a 24 e a
   moeda) valem ganhando ou não; "deck" é o Deck Principal, a não ser quando o desafio fala do
   Extra; "só com monstros de..." pede pelo menos um monstro; o deck de 80 cartas do original
@@ -252,6 +254,72 @@ farm de DP entre contas combinadas.
 - **Resultado:** o resumo (linhas, cortes, subida de nível, total, nível e saldo) fica em
   `match_players.rewards`, com os textos prontos, e a mesa devolve o de quem consulta. O saldo
   e o nível também vão no usuário da sessão (topo da página no computador e a página da conta).
+
+## A economia medida de ponta a ponta (28/12/2026)
+
+O Pedro pediu para conferir se o DP por duelo e o preço dos pacotes fazem sentido hoje, contando
+tudo que mexe com DP. O método é o dos jogos profissionais: listar entradas e gastos, passar tudo
+para duelos, simular jogadores e procurar o atalho.
+
+- **Entradas e gastos:** entram o duelo, as missões de hoje (até 1.700 por dia), a subida de nível
+  (100), os códigos dos discos e o ajuste do admin. Sai só o pacote, e nada devolve DP. Nas 4
+  contas da época (349 duelos, 4.429 pacotes), nenhum saldo estava errado.
+- **A medição:** 2.557 duelos entre robôs, com o deck inicial e com decks de coleções de 3.000 a
+  50.000 DP e completas, de cada época, contra os rivais de cada época. Deles sai a chance de
+  vitória de um simulador de carreira, com um desconto para o erro de gente.
+
+**O que estava fora da curva.** Quase todo o DP bom estava num rival só. Com o bônus de 50% por
+época, um deck do GX leva uns 6.700 DP por vitória contra o Leo Akaba; os primeiros vinte rivais do
+DM e do GX pagavam de 40 a 1.180. Na conta com mais duelos, 117 das 178 vitórias eram contra dois
+rivais. Os pacotes de vencer personagem custavam uns 100 DP a mais que os de tema, que entregam o
+mesmo. E todo desafio pagava igual: 2 DP por duelo, do mais fácil ao mais difícil.
+
+**A regra do Pedro para mexer:** não limitar quem repete um rival, porque "players vão spamar o que
+mais dá DP quando precisarem, o negócio é melhorar DP dos outros"; época mais antiga com pacote mais
+barato e duelo que paga um pouco menos; e desafio que pague algo que faça sentido. Por isso só há
+aumento de prêmio e baixa de preço. A metade do prêmio na repetição e um bônus por época menor, que
+chegaram a ser testados, ficaram de fora.
+
+**O que mudou:**
+
+- **O prêmio de cada rival** sobe um degrau igual por posição, com a época mais antiga um pouco
+  abaixo: DM de 200 a 2.270, GX de 450 a 2.325, 5D's de 750 a 2.370, ZEXAL de 850 a 2.380 e Arc-V
+  de 1.025 a 2.400. Nenhum rival paga menos que antes, e um teste guarda isso.
+- **24 pacotes ficaram mais baratos** e nenhum mais caro: os de vencer personagem (175 no 5D's, 200
+  no ZEXAL, 225 no Arc-V), Dano Direto, Fonte de Vida, Duplo Triplo Saque do Destino e o da Sadie
+  (150), Teste de Sorte (125), Os Seis Samurais (100), Terra dos Fósseis e Lagoa dos Sapos (75). As
+  quatro Bandeiras também saem caras no começo, mas ficam: são o gasto de quem já tem quase tudo, e
+  com mais DP entrando sobra mais para elas.
+- **Desafio paga um prêmio na hora** (`Economy::ChallengePrizes`), além dos 2 DP por duelo: 200 no
+  fácil (7), 500 no médio (59) e 1.500 no difícil (48). Fácil sai sozinho em até 16 duelos do robô;
+  difícil pede um deck só para ele e mais de uma tentativa, passa de 200 duelos do robô sem sair ou
+  vence o último rival; o resto é médio. O DP entra no extrato como `challenge` e fica fora do nível, como o dos códigos.
+  Uma migração paga de uma vez os desafios que cada conta já tinha.
+
+Os níveis de aumento comparados, no fim de 300 duelos simulados, só com os prêmios dos rivais:
+
+| DP por duelo | Antes | Leve (escolhido) | Médio | Forte |
+| --- | --- | --- | --- | --- |
+| Variando os rivais | 1.810 | 2.180 | 2.360 | 2.800 |
+| Repetindo o melhor do DM | 2.960 | 3.160 | 3.680 | 5.550 |
+| Repetindo o melhor do GX | 3.170 | 3.990 | 4.650 | 5.630 |
+| Repetindo o melhor do 5D's | 3.260 | 4.210 | 4.650 | 5.110 |
+| Repetindo o melhor do ZEXAL | 4.160 | 4.650 | 5.230 | 5.500 |
+| Repetindo o melhor do Arc-V | 5.120 | 5.250 | 6.090 | 5.440 |
+| Duelos até 90% das cartas, variando | 280 | 240 | 220 | 190 |
+| Duelos até 90%, repetindo o melhor de todos | 150 | 140 | 130 | 120 |
+
+O leve é o único em que o melhor de todos não sobe e um duelo compra quase o mesmo tanto de pacotes
+da própria época: uns 28 no DM, 38 no GX, 30 no 5D's, 28 no ZEXAL e 27 no Arc-V. No forte, o DM
+compraria uns 50. Com os preços e os desafios juntos, quem varia chega a 90% em uns 210 duelos, e
+quem repete o melhor, em uns 130.
+
+**O que fica:** 300 por duelo e 200 pela vitória, o que a derrota paga, as missões de hoje, o nível,
+o teto de 50.000, o bônus de 50% por época e o preço dos outros 130 pacotes.
+
+**Limites:** os dois lados são robôs, que usam mal Xyz e Pêndulo, então os decks das épocas novas
+devem render mais com gente. O começo no Arc-V é o mais difícil (1 vitória em 3), e DP não resolve
+isso. Depois de completar tudo, o DP se acumula, porque só há pacote para comprar.
 
 ## Consequências
 

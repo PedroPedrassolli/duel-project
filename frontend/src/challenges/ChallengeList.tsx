@@ -1,3 +1,4 @@
+import { formatNumber } from "../format.ts";
 import type { Challenge } from "./api.ts";
 
 export function ChallengeList({ challenges }: { challenges: Challenge[] }) {
@@ -12,10 +13,12 @@ export function ChallengeList({ challenges }: { challenges: Challenge[] }) {
           <div className="challenge-row">
             <span>{challenge.label}</span>
             <span className="challenge-state">
-              {challenge.done && (
+              {challenge.done ? (
                 <>
                   <span aria-hidden="true">✓ </span>Concluído
                 </>
+              ) : (
+                `+${formatNumber(challenge.dp)} DP`
               )}
             </span>
           </div>

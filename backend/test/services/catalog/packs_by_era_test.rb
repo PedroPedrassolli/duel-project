@@ -35,4 +35,15 @@ class Catalog::PacksByEraTest < ActiveSupport::TestCase
     assert_equal [], shelf.flat_map { |row| row["recebe"].to_a } - old
     assert_equal shelf.pluck("nome").uniq, shelf.pluck("nome")
   end
+
+  it "vencer o dono abre um pacote só um degrau mais caro que o de tema, e o de missão do DM e do GX não passa de 150" do
+    Catalog::Importer.new.run
+    prices = ->(era, rule) { Pack.on_sale.where(era:).select { |pack| pack.availability["regra"] == rule }.map(&:price).uniq.sort }
+
+    assert_equal({ "5ds" => [ 175 ], "zexal" => [ 200 ], "arcv" => [ 225 ] }, %w[5ds zexal arcv].index_with { |era| prices.call(era, "vitoria") })
+    assert_equal({ "5ds" => [ 150 ], "zexal" => [ 175 ], "arcv" => [ 200 ] }, %w[5ds zexal arcv].index_with { |era| prices.call(era, "porcentagem_de_pacote") })
+    assert_operator ERAS.flat_map { |era| prices.call(era, "missao") + prices.call(era, "desafios") }.max, :<=, 150
+    assert_equal({ "Checkered Flag 1" => 250, "Bandeira da Academia 1" => 250, "Checkered Flag 2" => 300, "Bandeira da Academia 2" => 300 },
+                 Pack.where("name LIKE 'Checkered%' OR name LIKE 'Bandeira%'").order(:price, :era).pluck(:name, :price).to_h)
+  end
 end

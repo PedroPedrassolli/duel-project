@@ -73,7 +73,7 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
       rewards(jaden, played)["lines"].find { |line| line["key"] == "era" }&.values_at("label", "dp")
     end
 
-    assert_equal [ "Deck do DM contra o GX: 1 época de diferença", 20 ], label.call([ 111 ])
+    assert_equal [ "Deck do DM contra o GX: 1 época de diferença", 225 ], label.call([ 111 ])
     assert_nil label.call([ 111, 222 ])
   end
 
@@ -88,7 +88,7 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     end
 
     won = rewards(jaden, duel.call(0))
-    assert_equal [ "character", "Vitória contra Chumley", 40 ], won["lines"].find { |line| line["key"] == "character" }.values_at("key", "label", "dp")
+    assert_equal [ "character", "Vitória contra Chumley", 450 ], won["lines"].find { |line| line["key"] == "character" }.values_at("key", "label", "dp")
     assert_not won["lines"].any? { |line| line["key"] == "network_win" }
     assert_equal [ 10, [ "short" ] ], rewards(jaden, duel.call(1)).then { |data| [ data["total"], data["cuts"].pluck("key") ] }
   end
@@ -177,7 +177,7 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
                  rewards(jaden, played)["lines"].pluck("label") & [ "Corrente de 3 elos", "Invocou Gate Guardian", "Usou Illusion Gate" ]
   end
 
-  it "os desafios concluídos ficam com o jogador, aparecem no resultado e pagam 2 DP cada, em todo duelo" do
+  it "os desafios concluídos ficam com o jogador, aparecem no resultado e pagam o prêmio na hora e 2 DP cada, em todo duelo" do
     played = match
     played.update!(stats: { "teams" => [ { "battle_damage" => 10_000, "max_chain" => 4 }, {} ], "state" => { "turn_lp" => [ 8000, 8000 ] } })
     surrender(played)
@@ -187,9 +187,13 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     assert_equal [ [ 1, played.id ], [ 21, played.id ] ], jaden.user_challenges.order(:number).pluck(:number, :match_id)
     assert_includes rewards(jaden, played)["lines"], { "key" => "challenges", "label" => "Desafios concluídos (2)", "dp" => 4 }
     assert_empty rewards(syrus, played)["challenges"]
+    prizes = [ [ "Desafio: Causar 10.000 ou mais de dano de batalha num duelo", 200 ], [ "Desafio: Formar uma corrente de 4 elos", 500 ] ]
+    assert_equal prizes, rewards(jaden, played)["challenge_prizes"].map { |line| line.values_at("label", "dp") }
+    assert_equal rewards(jaden, played).values_at("lines", "daily", "challenge_prizes", "level_ups").flatten.sum { |line| line["dp"] }, rewards(jaden, played)["total"]
 
     surrender(match)
-    assert_empty rewards(jaden, Match.last)["challenges"]
+    assert_equal [ 700 ], jaden.dp_transactions.where(reason: "challenge").pluck(:amount)
+    assert_empty rewards(jaden, Match.last).values_at("challenges", "challenge_prizes").flatten
     assert_equal 4, rewards(jaden, Match.last)["lines"].find { |line| line["key"] == "challenges" }["dp"]
   end
 

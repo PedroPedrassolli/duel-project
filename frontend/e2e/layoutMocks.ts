@@ -241,14 +241,18 @@ const CHALLENGES = [
     number: 1,
     label: "Causar 10.000 ou mais de dano de batalha num duelo",
     done: true,
+    dp: 200,
   },
   {
     number: 39,
     label: "Deixar o oponente 3 turnos sem comprar com Yata-Garasu e vencer",
     done: false,
+    dp: 1500,
   },
 ];
-const ERA_CHALLENGES = [{ number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false }];
+const ERA_CHALLENGES = [
+  { number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false, dp: 1500 },
+];
 const NO_PROGRESS = ["dm", "gx", "5ds", "zexal", "arcv"].map((id) => ({
   id,
   owned: 0,
@@ -509,13 +513,16 @@ export const FINISHED_MATCH = {
     ],
     cuts: [rewardLine("cap", "Limite diário de DP alcançado", -150)],
     daily: [rewardLine("daily", "Primeira vitória do dia", 100)],
+    challenge_prizes: [
+      rewardLine("challenge_prize", "Desafio: Vença sem usar Invocação-Especial no duelo", 1500),
+    ],
     level_ups: [rewardLine("level_up", "Subiu para o nível 100", 500)],
     challenges: [{ number: 12, label: "Vença sem usar Invocação-Especial nenhuma vez no duelo" }],
     card: { id: 1, name: "Dark Magician", name_pt: "Mago Negro", image: 46986414 },
     unlocked: { id: "personagem-2", name: "Dr. Vellian Crowler" },
-    total: 13299,
+    total: 14799,
     level: 100,
-    balance: 112320,
+    balance: 113820,
   },
 };
 

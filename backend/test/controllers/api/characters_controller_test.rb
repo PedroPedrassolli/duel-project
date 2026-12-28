@@ -26,7 +26,7 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
 
     data = response.parsed_body["data"]
     chumley, syrus, hassleberry = data["characters"].select { |character| character["era"] == "gx" }.first(3)
-    assert_equal [ "beaten", 2, 40, "Master of Oz", { "id" => "alunos", "name" => "Alunos da Academia", "short" => "Alunos" }, "Show de Oz" ],
+    assert_equal [ "beaten", 2, 450, "Master of Oz", { "id" => "alunos", "name" => "Alunos da Academia", "short" => "Alunos" }, "Show de Oz" ],
                  [ chumley["status"], chumley["wins"], chumley["bonus"], chumley.dig("signature", "name"), chumley["group"], chumley["deck"] ]
     assert_equal [ "unlocked", nil, nil ], [ syrus["status"], syrus["unlock_hint"], syrus["signature"] ]
     assert_equal [ 2, 3 ], [ chumley["level"], syrus["level"] ]

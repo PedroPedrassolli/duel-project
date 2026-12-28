@@ -27,9 +27,10 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
    sem os materiais (*St. Joan* e *Labyrinth Tank*) e ganharam os que faltavam. A Rebecca trocou três
    cartas que impedem os ataques por cartas de cura (GXP-387): com elas, 61% dos duelos passavam de 50
    turnos, e agora são 19%.
-5. **As quatro lendas fecham a trilha do DM** (GXP-384), nas posições 21 a 24. O prêmio delas, escrito em
-   `premio`, é o mesmo de quando estavam no fim da trilha do GX. A abertura guardou a liberação da Maga Negra
-   de quem já tinha vencido o Jaden, para ninguém perder um personagem que já podia enfrentar.
+5. **As quatro lendas fecham a trilha do DM** (GXP-384), nas posições 21 a 24. Na abertura o prêmio delas ficou
+   o mesmo de quando estavam no fim da trilha do GX; hoje segue o degrau da trilha (ADR 0013). A abertura
+   guardou a liberação da Maga Negra de quem já tinha vencido o Jaden, para ninguém perder um personagem que já
+   podia enfrentar.
 
 6. **Cada pacote só tem cartas da época da aba dele** (GXP-391, GXP-392). Os 50 pacotes do jogo de referência
     misturavam as duas em 42 deles. O `pacotes_por_epoca.yml` diz a aba, a capa e de onde vêm as cartas de

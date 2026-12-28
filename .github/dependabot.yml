@@ -9,6 +9,10 @@ updates:
       time: "06:00"
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
+    allow:
+      - dependency-type: direct
+      - dependency-type: indirect
+        update-types: ["version-update:semver-patch", "version-update:semver-minor"]
     cooldown:
       semver-major-days: 14
       semver-minor-days: 5

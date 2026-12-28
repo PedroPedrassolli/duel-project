@@ -36,7 +36,7 @@ describe GameData::NewPacks do
 
     _(shop.map { |pack| [ pack[:name], pack[:price], pack[:rule].values.first(2).last ] }).must_equal [
       [ "Básico 1", 100, "sempre" ], [ "Básico 2", 100, "sempre" ], [ "A", 150, "Básico 1" ], [ "B", 150, "Básico 2" ], [ "C", 150, "A" ], [ "Da missão", 200, "varrida" ],
-      [ "Topo", 300, "yuya" ]
+      [ "Topo", 225, "yuya" ]
     ]
     _(shop.third[:rule]).must_equal({ "regra" => "porcentagem_de_pacote", "pacote" => "Básico 1", "porcentagem" => 50 })
   end

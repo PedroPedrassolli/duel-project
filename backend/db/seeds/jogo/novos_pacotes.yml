@@ -1446,7 +1446,7 @@
 - nome: "Sucata e Estrelas"
   ordem: 121
   era: "5ds"
-  preco: 250
+  preco: 175
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "yusei" }
   cartas:
@@ -1527,7 +1527,7 @@
 - nome: "Trono Escarlate"
   ordem: 122
   era: "5ds"
-  preco: 250
+  preco: 175
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "jack" }
   cartas:
@@ -1585,7 +1585,7 @@
 - nome: "Penas Negras"
   ordem: 123
   era: "5ds"
-  preco: 250
+  preco: 175
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "crow" }
   cartas:
@@ -1645,7 +1645,7 @@
 - nome: "Jardim de Espinhos"
   ordem: 124
   era: "5ds"
-  preco: 250
+  preco: 175
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "akiza" }
   cartas:
@@ -1696,7 +1696,7 @@
 - nome: "Imortais da Terra"
   ordem: 125
   era: "5ds"
-  preco: 250
+  preco: 175
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "kalin" }
   cartas:
@@ -3178,7 +3178,7 @@
 - nome: "Números da Esperança"
   ordem: 145
   era: "zexal"
-  preco: 275
+  preco: 200
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "yuma" }
   cartas:
@@ -3255,7 +3255,7 @@
 - nome: "Olhos da Galáxia"
   ordem: 146
   era: "zexal"
-  preco: 275
+  preco: 200
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "kite" }
   cartas:
@@ -3317,7 +3317,7 @@
 - nome: "Mar Fundo"
   ordem: 147
   era: "zexal"
-  preco: 275
+  preco: 200
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "shark" }
   cartas:
@@ -3394,7 +3394,7 @@
 - nome: "Fios de Marionete"
   ordem: 148
   era: "zexal"
-  preco: 275
+  preco: 200
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "quattro" }
   cartas:
@@ -4968,7 +4968,7 @@
 - nome: "Que Comece o Show 1"
   ordem: 171
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "yuya" }
   cartas:
@@ -5040,7 +5040,7 @@
 - nome: "Que Comece o Show 2"
   ordem: 172
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "yuya" }
   cartas:
@@ -5111,7 +5111,7 @@
 - nome: "Contratos Sombrios"
   ordem: 173
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "declan" }
   cartas:
@@ -5179,7 +5179,7 @@
 - nome: "Falcões em Formação"
   ordem: 174
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "shay" }
   cartas:
@@ -5235,7 +5235,7 @@
 - nome: "Vento Veloz"
   ordem: 175
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "yugo" }
   cartas:
@@ -5304,7 +5304,7 @@
 - nome: "Fusão Voraz"
   ordem: 176
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "yuri" }
   cartas:
@@ -5390,7 +5390,7 @@
 - nome: "Quatro Dimensões"
   ordem: 177
   era: "arcv"
-  preco: 300
+  preco: 225
   cartas_por_pacote: 5
   regra: { regra: "vitoria", personagem: "leo_akaba" }
   cartas:

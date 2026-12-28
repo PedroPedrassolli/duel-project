@@ -6,14 +6,17 @@ const challenges = [
     number: 1,
     label: "Causar 10.000 ou mais de dano de batalha num duelo",
     done: true,
+    dp: 200,
   },
-  { number: 26, label: "Empatar um duelo", done: false },
+  { number: 26, label: "Empatar um duelo", done: false, dp: 1500 },
 ];
 
 const eras = {
   done: 0,
   total: 1,
-  challenges: [{ number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false }],
+  challenges: [
+    { number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false, dp: 1500 },
+  ],
 };
 
 const HINT = "Conta a vitória de todo duelo com pelo menos 3 turnos e 1 minuto.";
@@ -105,9 +108,9 @@ test("a lista mostra o progresso, os concluídos e os que faltam", async ({ page
   await expect(page.getByText(HINT)).toBeVisible();
   const items = page.locator("ol.challenges").getByRole("listitem");
   await expect(items).toHaveText([
-    "Fazer 3 Invocações-Sincro num duelo",
+    "Fazer 3 Invocações-Sincro num duelo+1.500 DP",
     "Causar 10.000 ou mais de dano de batalha num duelo✓ Concluído",
-    "Empatar um duelo",
+    "Empatar um duelo+1.500 DP",
   ]);
   await expectAccessible(page);
 

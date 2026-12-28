@@ -4,7 +4,6 @@
 #   ensaia diz se o computador ensaia o turno antes de jogar, mais vezes no 3 que no 2 (ADR 0027);
 #   curto é o nome na aba da tela dos personagens;
 #   era é a trilha do grupo; as lendas fecham a do DM (ADR 0030).
-# premio: DP de cada vitória; sem ele, vale a conta da posição na trilha (ADR 0013).
 # deck: o deck do personagem no jogo de referência, com o nome e o nível (1 a 10) que ele tem lá.
 #   Yugi, Kaiba e Joey não estão no jogo de referência: o deck é o deles em outro jogo da série.
 #   fonte: revisão da página do personagem (yugipedia.com/index.php?oldid=N).
@@ -973,7 +972,6 @@ personagens:
     grupo: lendas
     descricao: "A aprendiz do Mago Negro. Magos e magia."
     carta_simbolo: "Dark Magician Girl"
-    premio: 1782
     deck:
       nome: "Maga Excelente"
       nivel: 6
@@ -1013,7 +1011,6 @@ personagens:
     grupo: lendas
     descricao: "Dragão Negro de Olhos Vermelhos e muita sorte."
     carta_simbolo: "Red-Eyes Black Dragon"
-    premio: 1876
     deck:
       nome: "Prova da Nossa Amizade"
       nivel: 6
@@ -1054,7 +1051,6 @@ personagens:
     grupo: lendas
     descricao: "Dragão Branco de Olhos Azuis, três vezes."
     carta_simbolo: "Blue-Eyes White Dragon"
-    premio: 1972
     deck:
       nome: "Seja Esmagado pelos Olhos Azuis!"
       nivel: 6
@@ -1094,7 +1090,6 @@ personagens:
     grupo: lendas
     descricao: "O Rei dos Duelos. Mago Negro e seus magos."
     carta_simbolo: "Dark Magician"
-    premio: 2070
     deck:
       nome: "Memórias do Rei dos Duelos - Companheirismo"
       nivel: 9

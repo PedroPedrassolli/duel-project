@@ -104,8 +104,9 @@ export function ChallengesPage() {
             </p>
           </div>
           <p className="hint">
-            Cada desafio concluído paga 2 DP no fim de todo duelo. Os de vencer só contam quando o
-            duelo vai até o fim: desistência e tempo esgotado não valem.
+            Cada desafio paga o prêmio dele uma vez, na hora, e mais 2 DP no fim de todo duelo dali
+            em diante. Os de vencer só contam quando o duelo vai até o fim: desistência e tempo
+            esgotado não valem.
           </p>
           <h3>
             Das épocas novas{" "}

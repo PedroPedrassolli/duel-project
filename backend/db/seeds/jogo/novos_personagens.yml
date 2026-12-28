@@ -2,7 +2,6 @@
 # trilha, na ordem em que os personagens são liberados, e o primeiro de cada uma já vem aberto.
 # Decks montados à mão com as cartas que cada um usa no anime; o formato é o do personagens.yml.
 # grupos: era é a trilha; ensaia diz se o computador ensaia o turno antes de jogar (ADR 0027).
-# premio: DP de cada vitória contra o personagem.
 # computador e ensaia, num personagem, valem no lugar dos do grupo dele.
 grupos:
   - { id: satelite, nome: "Satélite e Neo Domino", curto: "Satélite", computador: 2, era: "5ds", ensaia: true }
@@ -17,7 +16,6 @@ personagens:
     grupo: satelite
     descricao: "Segurança do Setor. Guardiões que prendem os seus monstros."
     carta_simbolo: "Goyo Guardian"
-    premio: 700
     computador: 1
     deck:
       nome: "Setor de Segurança"
@@ -56,7 +54,6 @@ personagens:
     grupo: satelite
     descricao: "Fadas que gastam os seus ataques sem perder a calma."
     carta_simbolo: "Ancient Fairy Dragon"
-    premio: 800
     computador: 1
     deck:
       nome: "Mundo dos Espíritos"
@@ -94,7 +91,6 @@ personagens:
     grupo: satelite
     descricao: "Aparelhos que fazem outra coisa a cada posição de batalha."
     carta_simbolo: "Power Tool Dragon"
-    premio: 900
     deck:
       nome: "Morfotrônico"
       nivel: 5
@@ -130,7 +126,6 @@ personagens:
     grupo: satelite
     descricao: "Répteis que deixam os seus monstros com 0 de ATK."
     carta_simbolo: "Reptilianne Vaskii"
-    premio: 1050
     deck:
       nome: "Reptiliana"
       nivel: 5
@@ -164,7 +159,6 @@ personagens:
     grupo: satelite
     descricao: "Quanto menos cartas na mão, mais fortes os demônios."
     carta_simbolo: "Infernity Doom Dragon"
-    premio: 1150
     deck:
       nome: "Inférnico"
       nivel: 6
@@ -202,7 +196,6 @@ personagens:
     grupo: satelite
     descricao: "Uma cavaleira que corta a sua magia na hora certa."
     carta_simbolo: "Chevalier de Fleur"
-    premio: 1250
     deck:
       nome: "Z-ONE em segredo"
       nivel: 6
@@ -239,7 +232,6 @@ personagens:
     grupo: marcados
     descricao: "Plantas e uma rosa que limpa a mesa inteira."
     carta_simbolo: "Black Rose Dragon"
-    premio: 1350
     deck:
       nome: "Rosa Negra"
       nivel: 7
@@ -279,7 +271,6 @@ personagens:
     grupo: marcados
     descricao: "Um bando de Asanegra que enche o campo num turno só."
     carta_simbolo: "Black-Winged Dragon"
-    premio: 1500
     deck:
       nome: "Asanegra"
       nivel: 7
@@ -317,7 +308,6 @@ personagens:
     grupo: marcados
     descricao: "Ressonadores que chamam o dragão mais orgulhoso da pista."
     carta_simbolo: "Red Dragon Archfiend"
-    premio: 1600
     deck:
       nome: "Rei da Pista"
       nivel: 8
@@ -356,7 +346,6 @@ personagens:
     grupo: marcados
     descricao: "Sucata e poeira estelar: cada carta pequena abre a próxima."
     carta_simbolo: "Stardust Dragon"
-    premio: 1700
     deck:
       nome: "Sucata Estelar"
       nivel: 9
@@ -405,7 +394,6 @@ personagens:
     grupo: heartland
     descricao: "Engrenagens de Classe 4 que chegam batendo."
     carta_simbolo: "Gear Gigant X"
-    premio: 850
     deck:
       nome: "Motor de Heartland"
       nivel: 4
@@ -442,7 +430,6 @@ personagens:
     grupo: heartland
     descricao: "Trens e um canhão que tira 2.000 PV de uma vez."
     carta_simbolo: "Superdreadnought Rail Cannon Gustav Max"
-    premio: 1000
     deck:
       nome: "Trem-bala"
       nivel: 5
@@ -479,7 +466,6 @@ personagens:
     grupo: heartland
     descricao: "Relíquias antigas que aumentam o próprio ATK."
     carta_simbolo: "Number 33: Chronomaly Machu Mech"
-    premio: 1100
     deck:
       nome: "Cronomalia"
       nivel: 6
@@ -517,7 +503,6 @@ personagens:
     grupo: heartland
     descricao: "Planetas e uma máquina que não cai em batalha."
     carta_simbolo: "Number 9: Dyson Sphere"
-    premio: 1250
     deck:
       nome: "Esfera de Dyson"
       nivel: 6
@@ -557,7 +542,6 @@ personagens:
     grupo: heartland
     descricao: "Tubarões que abrem caminho por baixo."
     carta_simbolo: "Black Ray Lancer"
-    premio: 1350
     deck:
       nome: "Fundo do Mar"
       nivel: 7
@@ -599,7 +583,6 @@ personagens:
     grupo: cacadores
     descricao: "Marionetes que transformam os seus monstros em dano."
     carta_simbolo: "Number 15: Gimmick Puppet Giant Grinder"
-    premio: 1500
     deck:
       nome: "Engenhoca Marionete"
       nivel: 7
@@ -638,7 +621,6 @@ personagens:
     grupo: cacadores
     descricao: "Brasões que copiam o que você tem de melhor."
     carta_simbolo: "Number 69: Heraldry Crest"
-    premio: 1600
     deck:
       nome: "Besta Heráldica"
       nivel: 8
@@ -677,7 +659,6 @@ personagens:
     grupo: cacadores
     descricao: "Fótons e um dragão que apaga as matérias do rival."
     carta_simbolo: "Galaxy-Eyes Photon Dragon"
-    premio: 1750
     deck:
       nome: "Olhos da Galáxia"
       nivel: 9
@@ -718,7 +699,6 @@ personagens:
     grupo: cacadores
     descricao: "Classe 4 de todo jeito, sempre com a Utopia no fim."
     carta_simbolo: "Number 39: Utopia"
-    premio: 1850
     deck:
       nome: "Kattobing"
       nivel: 9
@@ -762,7 +742,6 @@ personagens:
     grupo: cacadores
     descricao: "Os Números de verdade, um por turno."
     carta_simbolo: "Number 99: Utopic Dragon"
-    premio: 2000
     deck:
       nome: "Os Números"
       nivel: 10
@@ -807,7 +786,6 @@ personagens:
     grupo: maiami
     descricao: "Samurais pesados e nenhuma magia no deck."
     carta_simbolo: "Superheavy Samurai Warlord Susanowo"
-    premio: 1000
     computador: 1
     deck:
       nome: "Samurai Superpesado"
@@ -842,7 +820,6 @@ personagens:
     grupo: maiami
     descricao: "Melodias que se fundem no meio do refrão."
     carta_simbolo: "Bloom Diva the Melodious Choir"
-    premio: 1150
     deck:
       nome: "Diva Melodiosa"
       nivel: 6
@@ -878,7 +855,6 @@ personagens:
     grupo: maiami
     descricao: "Um papel novo por turno, sempre no centro do palco."
     carta_simbolo: "Abyss Actor - Superstar"
-    premio: 1250
     deck:
       nome: "Palco do Abismo"
       nivel: 6
@@ -914,7 +890,6 @@ personagens:
     grupo: maiami
     descricao: "Trapezistas que atacam duas vezes e saem rindo."
     carta_simbolo: "Performage Trapeze Magician"
-    premio: 1400
     deck:
       nome: "Trapézio"
       nivel: 6
@@ -951,7 +926,6 @@ personagens:
     grupo: maiami
     descricao: "Fusões da lua que batem na sua mesa inteira."
     carta_simbolo: "Lunalight Cat Dancer"
-    premio: 1500
     deck:
       nome: "Luzlunar"
       nivel: 7
@@ -986,7 +960,6 @@ personagens:
     grupo: maiami
     descricao: "Falcões de aço que sobem de Classe em pleno voo."
     carta_simbolo: "Raidraptor - Revolution Falcon"
-    premio: 1650
     deck:
       nome: "Ataqueraptor"
       nivel: 8
@@ -1027,7 +1000,6 @@ personagens:
     grupo: dimensoes
     descricao: "Velocidaroides e um dragão que devolve o efeito ao dono."
     carta_simbolo: "Clear Wing Synchro Dragon"
-    premio: 1750
     deck:
       nome: "Velocidaroide"
       nivel: 8
@@ -1069,7 +1041,6 @@ personagens:
     grupo: dimensoes
     descricao: "Cavaleiros fantasmas que nunca ficam no cemitério."
     carta_simbolo: "Dark Rebellion Xyz Dragon"
-    premio: 1900
     deck:
       nome: "Os Cavaleiros Fantasmas"
       nivel: 8
@@ -1108,7 +1079,6 @@ personagens:
     grupo: dimensoes
     descricao: "Plantas famintas que comem o que você invocar."
     carta_simbolo: "Starving Venom Fusion Dragon"
-    premio: 2000
     deck:
       nome: "Predaplanta"
       nivel: 9
@@ -1147,7 +1117,6 @@ personagens:
     grupo: dimensoes
     descricao: "Contratos com demônios e três jeitos de invocar."
     carta_simbolo: "D/D/D Dragonbane King Beowulf"
-    premio: 2150
     deck:
       nome: "D/D/D"
       nivel: 9
@@ -1192,7 +1161,6 @@ personagens:
     grupo: dimensoes
     descricao: "Escalas de Pêndulo que trazem a mão inteira de uma vez."
     carta_simbolo: "Odd-Eyes Pendulum Dragon"
-    premio: 2250
     deck:
       nome: "Camarartista de Olhos Anômalos"
       nivel: 10
@@ -1236,7 +1204,6 @@ personagens:
     grupo: dimensoes
     descricao: "O último duelo: quatro dimensões contra o seu deck."
     carta_simbolo: "Spirit of the Fall Wind"
-    premio: 2400
     deck:
       nome: "Projeto Arc"
       nivel: 10

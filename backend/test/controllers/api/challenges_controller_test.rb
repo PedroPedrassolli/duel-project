@@ -12,7 +12,7 @@ class Api::ChallengesControllerTest < ActionDispatch::IntegrationTest
     challenges = data["challenges"].index_by { |challenge| challenge["number"] }
     assert_equal [ 1, 102, 102 ], [ data["done"], data["total"], data["challenges"].size ]
     assert_empty [ 25, 38 ] & challenges.keys
-    assert_equal({ "number" => 26, "label" => "Empatar um duelo", "done" => true }, challenges[26])
+    assert_equal({ "number" => 26, "label" => "Empatar um duelo", "done" => true, "dp" => 1_500 }, challenges[26])
     refute challenges[39]["done"]
   end
 
@@ -22,7 +22,7 @@ class Api::ChallengesControllerTest < ActionDispatch::IntegrationTest
     get api_challenges_path
 
     challenges = response.parsed_body.dig("data", "challenges").index_by { |challenge| challenge["number"] }
-    assert_equal({ "number" => 4, "label" => "Causar 15.000 ou mais de dano num duelo", "done" => true }, challenges[4])
+    assert_equal({ "number" => 4, "label" => "Causar 15.000 ou mais de dano num duelo", "done" => true, "dp" => 1_500 }, challenges[4])
     assert_equal [ "Acertar a moeda 5 vezes seguidas", false ], challenges[104].values_at("label", "done")
   end
 
@@ -34,7 +34,7 @@ class Api::ChallengesControllerTest < ActionDispatch::IntegrationTest
     data = response.parsed_body["data"]
     assert_equal [ 1, 102 ], data.values_at("done", "total")
     assert_equal [ 1, 12 ], data["eras"].values_at("done", "total")
-    assert_equal({ "number" => 212, "label" => "Vencer Leo Akaba", "done" => true }, data["eras"]["challenges"].last)
+    assert_equal({ "number" => 212, "label" => "Vencer Leo Akaba", "done" => true, "dp" => 1_500 }, data["eras"]["challenges"].last)
   end
 
   it "sem login, nada" do

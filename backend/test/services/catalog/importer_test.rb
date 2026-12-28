@@ -140,7 +140,7 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
       FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), directory)
       File.write(File.join(directory, "cartas_do_dm.yml"), [ "Night Assailant", "Trap Hole" ].to_yaml)
       File.write(File.join(directory, "pacotes_por_epoca.yml"), [
-        { "nome" => "Pack A", "era" => "dm", "capa" => "Night Assailant", "recebe" => [ "Pack B", "Pack A" ] },
+        { "nome" => "Pack A", "era" => "dm", "capa" => "Night Assailant", "preco" => 40, "recebe" => [ "Pack B", "Pack A" ] },
         { "nome" => "Pack B", "era" => "dm", "sai" => true },
         { "nome" => "Muralha", "era" => "gx", "capa" => "Clear Wall", "ordem" => 1, "preco" => 50, "regra" => { "regra" => "sempre" }, "recebe" => [ "Pack A", "Everything" ] }
       ].to_yaml)
@@ -155,6 +155,7 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     _([ "Pack A", "Muralha", "Flag" ].map { |name| pack(name).then { |item| [ item.era, item.cover_code, item.sources ] } }).must_equal [
       [ "dm", 110, [ "Pack B", "Pack A" ] ], [ "gx", Card.find_by!(name: "Clear Wall").engine_code, [ "Pack A", "Everything" ] ], [ "gx", nil, [] ]
     ]
+    _([ "Pack A", "Pack B" ].map { |name| pack(name).price }).must_equal [ 40, 100 ]
     _(pack("Muralha").slice(:position, :price, :cards_per_pack, :availability))
       .must_equal({ "position" => 1, "price" => 50, "cards_per_pack" => 5, "availability" => { "regra" => "sempre" } })
   end

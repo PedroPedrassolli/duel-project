@@ -115,7 +115,7 @@ module Catalog
 
     def pack_row(pack, availability)
       place = shelf.fetch(pack["nome"], {})
-      { name: pack["nome"], position: pack["ordem"], price: pack["preco"], cards_per_pack: pack["cartas_por_pacote"], availability:,
+      { name: pack["nome"], position: pack["ordem"], price: place["preco"] || pack["preco"], cards_per_pack: pack["cartas_por_pacote"], availability:,
         source_revision: pack["fonte"], era: place["era"] || pack["era"] || "gx",
         cover_code: codes_by_name[place["capa"]], sources: place["recebe"].to_a }
     end

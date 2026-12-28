@@ -4,9 +4,9 @@ module GameData
     CARDS_PER_PACK = 5
     PRICES = {
       "gx" => { "basico" => 100 },
-      "5ds" => { "basico" => 100, "tema" => 150, "topo" => 250 },
-      "zexal" => { "basico" => 125, "tema" => 175, "topo" => 275 },
-      "arcv" => { "basico" => 150, "tema" => 200, "missao" => 200, "topo" => 300 }
+      "5ds" => { "basico" => 100, "tema" => 150, "topo" => 175 },
+      "zexal" => { "basico" => 125, "tema" => 175, "topo" => 200 },
+      "arcv" => { "basico" => 150, "tema" => 200, "missao" => 200, "topo" => 225 }
     }.freeze
     TIERS = %w[basico tema missao topo].freeze
     SHARES = { "ultra_rara" => 0.10, "super_rara" => 0.13, "rara" => 0.18 }.freeze

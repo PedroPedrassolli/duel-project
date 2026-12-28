@@ -70,11 +70,12 @@ class Economy::DailyMissionsTest < ActiveSupport::TestCase
   end
 
   it "duelo curto contra personagem por desistência não conta, e as missões de outro dia começam do zero" do
-    Economy::DailyMissions.stubs(:of_day).returns([ mission("vencer_1") ])
-    surrendered = played(character: true)
+    Economy::DailyMissions.stubs(:of_day).returns([ mission("jogar_2") ])
+    surrendered = played(:loss, character: true)
     surrendered.update!(finish_reason: "surrender")
 
     assert_empty award(surrendered)
+    assert_empty award
     assert_equal 1, award.size
     assert_equal [ [ 0, false ] ], Economy::DailyMissions.new(user, DAY + 1).progress.map { |item| item.values_at(:progress, :done) }
   end

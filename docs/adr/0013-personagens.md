@@ -52,6 +52,8 @@ aqui deve ser possível vencer."
    primeira vitória contra cada personagem, a carta-símbolo dele vai para a coleção, uma vez
    só. **Desistir ou deixar o tempo passar contra o computador paga como duelo curto**: sem
    isso, bastaria começar um duelo e desistir depois de 3 turnos para levar o prêmio de 300.
+   Quando é o computador que desiste, porque não achou jogada válida, a vitória paga inteira
+   (GXP-450).
 7. **O computador não trapaceia.** Ele responde às mesmas perguntas da engine, pela mesma
    validação do jogador, olhando só a mesa que um jogador veria do lado dele (`Duel::View`).
    Joga por regras simples (invocar o mais forte, atacar o que vence, ativar a armadilha no

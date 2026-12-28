@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { request } from "../api.ts";
 import { queryKeys } from "../queryKeys.ts";
 
-export type Challenge = { number: number; label: string; done: boolean; possible: boolean };
+export type Challenge = { number: number; label: string; done: boolean };
 export type Challenges = { done: number; total: number; challenges: Challenge[] };
 
 export type Mission = {

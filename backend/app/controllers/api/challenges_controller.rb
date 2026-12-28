@@ -8,9 +8,7 @@ class Api::ChallengesController < Api::BaseController
   private
 
   def list(shown)
-    challenges = shown.map do |challenge|
-      challenge.slice(:number, :label).merge(done: done.include?(challenge[:number]), possible: challenge[:check].present?)
-    end
+    challenges = shown.map { |challenge| challenge.slice(:number, :label).merge(done: done.include?(challenge[:number])) }
     { done: challenges.count { |challenge| challenge[:done] }, total: challenges.size, challenges: }
   end
 

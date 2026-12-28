@@ -241,13 +241,14 @@ const CHALLENGES = [
     number: 1,
     label: "Causar 10.000 ou mais de dano de batalha num duelo",
     done: true,
-    possible: true,
   },
-  { number: 25, label: "Vencer uma partida melhor de três", done: false, possible: false },
+  {
+    number: 39,
+    label: "Deixar o oponente 3 turnos sem comprar com Yata-Garasu e vencer",
+    done: false,
+  },
 ];
-const ERA_CHALLENGES = [
-  { number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false, possible: true },
-];
+const ERA_CHALLENGES = [{ number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false }];
 const NO_PROGRESS = ["dm", "gx", "5ds", "zexal", "arcv"].map((id) => ({
   id,
   owned: 0,

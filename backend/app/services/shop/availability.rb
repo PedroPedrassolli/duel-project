@@ -9,7 +9,7 @@ module Shop
       names = Pack.pluck(:id, :name).to_h
       new(level: user.level, day: DAYS[Time.current.wday], total: progress.first_eras,
           packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] }, rules: Pack.pluck(:name, :availability).to_h,
-          characters: user.character_wins.pluck(:character), challenges: user.user_challenges.where(number: Economy::Challenges::POSSIBLE).count,
+          characters: user.character_wins.pluck(:character), challenges: user.user_challenges.where(number: Economy::Challenges::SHOWN.pluck(:number)).count,
           missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code))
     end
 
@@ -64,7 +64,7 @@ module Shop
     def by_level(level) = { available: @level >= level, hint: "chegue ao nível #{level}", progress: share(@level, level) }
 
     def all_challenges
-      all = Economy::Challenges::POSSIBLE.size
+      all = Economy::Challenges::SHOWN.size
       { available: @challenges >= all, hint: "conclua todos os desafios (você tem #{@challenges} de #{all})", progress: share(@challenges, all) }
     end
 

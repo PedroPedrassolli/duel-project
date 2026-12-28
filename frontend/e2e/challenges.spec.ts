@@ -6,18 +6,14 @@ const challenges = [
     number: 1,
     label: "Causar 10.000 ou mais de dano de batalha num duelo",
     done: true,
-    possible: true,
   },
-  { number: 25, label: "Vencer uma partida melhor de três", done: false, possible: false },
-  { number: 26, label: "Empatar um duelo", done: false, possible: true },
+  { number: 26, label: "Empatar um duelo", done: false },
 ];
 
 const eras = {
   done: 0,
   total: 1,
-  challenges: [
-    { number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false, possible: true },
-  ],
+  challenges: [{ number: 201, label: "Fazer 3 Invocações-Sincro num duelo", done: false }],
 };
 
 const HINT = "Conta a vitória de todo duelo com pelo menos 3 turnos e 1 minuto.";
@@ -79,9 +75,7 @@ const daily = [
   },
 ];
 
-test("a lista mostra o progresso, os concluídos e os que ainda não dá para concluir", async ({
-  page,
-}) => {
+test("a lista mostra o progresso, os concluídos e os que faltam", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await page.route("**/api/missions", (route) =>
     route.fulfill({ json: { data: missions, meta: { hint: HINT } } }),
@@ -113,13 +107,12 @@ test("a lista mostra o progresso, os concluídos e os que ainda não dá para co
   await expect(items).toHaveText([
     "Fazer 3 Invocações-Sincro num duelo",
     "Causar 10.000 ou mais de dano de batalha num duelo✓ Concluído",
-    "Vencer uma partida melhor de trêsEm breve",
     "Empatar um duelo",
   ]);
   await expectAccessible(page);
 
   await page.getByLabel("Só os que faltam").check();
-  await expect(items).toHaveCount(3);
+  await expect(items).toHaveCount(2);
 });
 
 test("missão concluída mostra a barra cheia, mesmo com a contagem de agora menor", async ({

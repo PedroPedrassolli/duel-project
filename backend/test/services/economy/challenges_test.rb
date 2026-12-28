@@ -21,11 +21,10 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
 
   def done(**changes) = Economy::Challenges.completed(facts(**changes))
 
-  it "são 104, numerados na ordem do jogo; 3 não dá para concluir e os 2 de Match nem aparecem" do
+  it "são 104, numerados na ordem do jogo; os 2 de Match não aparecem, e todo desafio que aparece dá para concluir" do
     list = Economy::Challenges::LIST
 
     assert_equal (1..104).to_a, list.pluck(:number)
-    assert_equal [ 25, 38, 39 ], list.reject { |challenge| challenge[:check] }.pluck(:number)
     assert_equal (1..104).to_a - [ 25, 38 ], Economy::Challenges::SHOWN.pluck(:number)
     assert_equal "Acertar a moeda 5 vezes seguidas", Economy::Challenges.label(104)
     assert_equal [ "Empatar um duelo", "Vencer com Exodia", "Vencer com um deck só com monstros do tipo Réptil" ],
@@ -72,7 +71,9 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
     assert_equal [ [ 31 ], [ 31, 32 ], [ 31, 32, 33 ] ], [ 7, 5, 3 ].map { |turns| done(turns:) }
     assert_equal [ 34 ], done(opponent_turn: true)
     assert_equal [ [ 35 ], [ 36 ], [ 37 ] ], [ 0x10, 0x11, 0x15 ].map { |win_reason| done(win_reason:) }
-    assert_empty done(won: false, turns: 3, opponent_turn: true, win_reason: 0x10, counts: { "damage_taken" => 0 })
+    assert_equal [ 39 ], done(counts: { "yata_turns" => 3 })
+    assert_empty done(counts: { "yata_turns" => 2 })
+    assert_empty done(won: false, turns: 3, opponent_turn: true, win_reason: 0x10, counts: { "damage_taken" => 0, "yata_turns" => 3 })
   end
 
   it "40 a 54: cartas invocadas ou usadas, e o golpe final" do

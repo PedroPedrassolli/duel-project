@@ -118,6 +118,7 @@ partir do Rails.
     Em 26/12 cada uma das 8.408 cartas foi posta em jogo três vezes, com cartas da família dela e respostas que
     atrapalham: sobraram três com erro (Double Spell, Attribute Bomb e Doble Passe), consertadas do mesmo jeito
     (GXP-416). A Zone Eater só errava no ensaio dos robôs, quando a carta virada do oponente vira uma desconhecida.
+    A Swordsman from a Distant Land e a Steel Scorpion têm o mesmo script e o mesmo conserto (GXP-446, 28/12).
 17. **Efeito que acaba e leva outro junto (GXP-372, 25/12/2026):** no fim do turno a engine percorre a lista dos
     efeitos que acabam ali. Quando a saída de um tirava outro da mesma lista, e o outro era o próximo, ela lia
     memória já solta e o processo inteiro caía, com todos os duelos. Acontecia com a Invocação-Pêndulo a mais da

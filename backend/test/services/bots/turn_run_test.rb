@@ -6,7 +6,7 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
   POLYMERIZATION = 24_094_653
   DIVINE_WRATH = 49_010_598
   MIRROR_FORCE = 44_095_762
-  ZONE_EATER = 86_100_785
+  COUNTS_TURNS = { "Zone Eater" => 86_100_785, "Swordsman from a Distant Land" => 85_255_550, "Steel Scorpion" => 13_599_884 }.freeze
   SPELLS = Duel::Query::SPELLS
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
@@ -116,9 +116,11 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
     run_turn([]) { |result, _engine| assert_equal %w[end], commands(result) }
   end
 
-  it "a Zone Eater virada do oponente, que no ensaio é uma carta desconhecida, não dá erro no fim do turno" do
-    Duel::Engine.any_instance.expects(:record_error).never
+  COUNTS_TURNS.each do |name, code|
+    it "a #{name} virada do oponente, que no ensaio é uma carta desconhecida, não dá erro no fim do turno" do
+      Duel::Engine.any_instance.expects(:record_error).never
 
-    run_turn([ [ 0, ZONE_EATER, MZONE, 0, DOWN ] ]) { |result, _engine| assert_equal %w[end], commands(result) }
+      run_turn([ [ 0, code, MZONE, 0, DOWN ] ]) { |result, _engine| assert_equal %w[end], commands(result) }
+    end
   end
 end

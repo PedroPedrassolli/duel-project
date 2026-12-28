@@ -38,7 +38,8 @@ pela API do MediaWiki.
    texto corrido e muda pouco. Online não há parceiro, história, minigame nem torneio:
    - regra com alternativa por nível, % ou desafios fica com a alternativa (o pacote do
      parceiro fica pelo nível que o próprio jogo dá como alternativa; os dois pacotes de UMD,
-     por "todos os desafios" ou pelo código secreto do disco, desde o GXP-233);
+     por desafios ou pelo código secreto do disco, desde o GXP-233). Onde o jogo pedia todos os
+     desafios, aqui vale uma quantidade deles (`desafios`, GXP-448, ADR 0005);
    - entram dois tipos que o escopo não listava, porque o jogo usa: % de todas as cartas e
      "qualquer uma de várias regras";
    - o que não tem alternativa fica `pendente`, com a regra original resumida, para o Pedro

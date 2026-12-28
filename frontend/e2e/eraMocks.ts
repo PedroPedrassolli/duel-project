@@ -218,7 +218,7 @@ const MISSIONS = [
   mission(
     "varrida",
     "Varrida",
-    "Vencer o Yugi em até 5 turnos com um deck do Arc-V",
+    "Vencer um duelista do DM em até 7 turnos com um deck do Arc-V",
     "Libera Lendas de Volta na loja",
     { eras: true, target: 1, done: true },
   ),

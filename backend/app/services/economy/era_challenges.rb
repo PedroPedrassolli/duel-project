@@ -12,7 +12,7 @@ module Economy
       [ "Vencer um duelista do 5D's com #{OLD_DECK}", :win, ->(duel) { duel.era_win.fits?("contra_era" => "5ds", "deck_ate" => "gx") } ],
       [ "Vencer um duelista do ZEXAL com #{OLD_DECK}", :win, ->(duel) { duel.era_win.fits?("contra_era" => "zexal", "deck_ate" => "gx") } ],
       [ "Vencer um duelista do Arc-V com #{OLD_DECK}", :win, ->(duel) { duel.era_win.fits?("contra_era" => "arcv", "deck_ate" => "gx") } ],
-      [ "Vencer o Yugi em até 3 turnos com um deck do Arc-V", :win, ->(duel) { duel.era_win.fits?("contra" => "yugi", "deck_da_era" => "arcv", "turnos" => 3) } ],
+      [ "Vencer o Yugi em até 10 turnos com um deck do Arc-V", :win, ->(duel) { duel.era_win.fits?("contra" => "yugi", "deck_da_era" => "arcv", "turnos" => 10) } ],
       [ "Vencer com 10 cartas de cada época no deck", :win, ->(duel) { duel.era_win.fits?("cartas_de_cada_era" => 10) } ],
       [ "Vencer um duelista do Arc-V sem cartas no Extra Deck", :win, ->(duel) { duel.extra.empty? && duel.era_win.fits?("contra_era" => "arcv") } ],
       [ "Vencer com um deck só com monstros Pêndulo", :win,

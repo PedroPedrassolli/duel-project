@@ -122,10 +122,10 @@ test("missão concluída mostra a barra cheia, mesmo com a contagem de agora men
   const obelisk = {
     id: "torneio_obelisk_blue",
     name: "Torneio Obelisco Azul",
-    goal: "Vencer 60 duelos",
+    goal: "Vencer 30 duelos",
     reward: "Libera Banner of Courage e Sadie's Special Pack na loja",
-    progress: 35,
-    target: 60,
+    progress: 12,
+    target: 30,
     done: true,
     repeats: false,
   };
@@ -144,7 +144,7 @@ test("missão concluída mostra a barra cheia, mesmo com a contagem de agora men
 
   const mission = page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem");
   await expect(mission).toContainText("Concluída");
-  await expect(mission.locator("progress")).toHaveJSProperty("value", 60);
+  await expect(mission.locator("progress")).toHaveJSProperty("value", 30);
   const today = page.getByRole("region", { name: "Missões de hoje" }).getByRole("listitem");
   await expect(today).toContainText("Concluída");
   await expect(today.locator("progress")).toHaveJSProperty("value", 20000);

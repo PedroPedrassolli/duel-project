@@ -95,7 +95,7 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
 
   it "o duelo curto segue os turnos e os minutos que o admin escolheu" do
     admin = User.create!(email: "crowler@example.com", password: "duelista123", nickname: "Crowler", age_group: "18+", role: "admin")
-    GameSettings.update!("anti_farm", { "short_turns" => 8, "short_minutes" => 2, "short_dp" => 10, "daily_cap" => 15_000 },
+    GameSettings.update!("anti_farm", { "short_turns" => 7, "short_minutes" => 2, "short_dp" => 10, "daily_cap" => 15_000 },
                          admin:, reason: "Teste", version: 0)
     surrender(match(turns: 6, minutes: 10))
 

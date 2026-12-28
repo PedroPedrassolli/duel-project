@@ -13,7 +13,7 @@
 #   porcentagem_de_pacote   ter a porcentagem das cartas de outro pacote
 #   porcentagem_do_total    ter a porcentagem de todas as cartas do jogo
 #   codigo                  digitar na loja o código indicado (o id em codigos.yml)
-#   todos_os_desafios       concluir todos os desafios
+#   desafios                concluir a quantidade de desafios indicada, os que o jogador quiser (o jogo pedia todos)
 #   qualquer                vale qualquer uma das regras da lista
 #   missao                  concluir a missão indicada
 #   vitoria                 vencer o personagem indicado (só nos pacotes do novos_pacotes.yml)
@@ -62,22 +62,22 @@
   regra: qualquer
   regras:
     - { regra: porcentagem_do_total, porcentagem: 90 }
-    - { regra: todos_os_desafios }
+    - { regra: desafios, quantos: 40 }
     - { regra: nivel, nivel: 50 }
 
 "Crush On You":
   regra: qualquer
   regras:
     - { regra: codigo, codigo: disco_do_primeiro_jogo }
-    - { regra: todos_os_desafios }
+    - { regra: desafios, quantos: 30 }
   original: "reconhecimento de UMD do primeiro jogo da série, ou todos os desafios"
 "Champion's Pack":
   regra: qualquer
   regras:
     - { regra: codigo, codigo: disco_do_segundo_jogo }
-    - { regra: todos_os_desafios }
+    - { regra: desafios, quantos: 20 }
   original: "reconhecimento de UMD do segundo jogo da série, ou todos os desafios"
-"Ms. Dorothy's Special Pack": { regra: todos_os_desafios, original: "todos os desafios, ou terminar o jogo com a Dorothy; só com ela no balcão" }
+"Ms. Dorothy's Special Pack": { regra: desafios, quantos: 10, original: "todos os desafios, ou terminar o jogo com a Dorothy; só com ela no balcão" }
 "Midday Constellation": { regra: codigo, codigo: konami, original: "código Konami digitado na loja" }
 
 "Test of Luck": { regra: missao, missao: torneio_slifer_red, original: "50.000 pontos no minigame Destiny Number 21, ou vencer o torneio Slifer Red" }

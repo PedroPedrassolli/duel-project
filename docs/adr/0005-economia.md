@@ -132,14 +132,13 @@ farm de DP entre contas combinadas.
   2 DP em todo duelo (bônus 03). Decisões: "vencer" é vencer na engine (desistência e tempo não
   concluem desafio, senão dois amigos trocariam desistências); os de contagem (1 a 24 e a
   moeda) valem ganhando ou não; "deck" é o Deck Principal, a não ser quando o desafio fala do
-  Extra; "só com monstros de..." pede pelo menos um monstro; a série XYZ são as sete cartas (X,
-  Y, Z e as quatro fusões); o deck de 80 cartas do original virou o de 60, o máximo aqui. Dois
-  ficam sem condição e fora da página: os de Match (25 e 38), que saíram com a melhor de 3
-  (22/11/2026, GXP-125; os outros mantêm o número). O da trava de Yata-Garasu (39) ficou como
-  "Em breve" até 28/12/2026, porque a fonte não diz como o jogo reconhece; hoje vale vencer
-  depois de deixar o oponente 3 turnos sem comprar com o efeito dele (`yata_turns` em
-  `Duel::Stats`). Todo desafio que aparece dá para concluir. Os pacotes que pedem "todos os
-  desafios" pedem os 102 da página. A página `/desafios` mostra o progresso.
+  Extra; "só com monstros de..." pede pelo menos um monstro; o deck de 80 cartas do original
+  virou o de 60, o máximo aqui. Dois ficam sem condição e fora da página: os de Match (25 e
+  38), que saíram com a melhor de 3 (22/11/2026, GXP-125; os outros mantêm o número). O da
+  trava de Yata-Garasu (39) ficou como "Em breve" até 28/12/2026, porque a fonte não diz como o
+  jogo reconhece; hoje vale vencer depois de deixar o oponente 3 turnos sem comprar com o
+  efeito dele (`yata_turns` em `Duel::Stats`). Todo desafio que aparece dá para concluir. A
+  página `/desafios` mostra o progresso.
   Desde o GXP-210 (13/12/2026), as contagens cabem num duelo com deck de 40 cartas e 8.000 PV
   (o oponente costuma ter uns 20 monstros e a mão tem 5 cartas): dano de batalha devolvido
   2.000, ataques diretos 10.000, dano 20.000, destruídos em batalha e por efeito 10, removidos
@@ -149,6 +148,45 @@ farm de DP entre contas combinadas.
   seguidas; os números de cada desafio e quem já concluiu não mudaram. O texto de cada desafio
   sai do número da constante (`COUNTS`, `BIG_DAMAGE`, `FAST_WINS`, `COIN_STREAK` e os
   ajudantes de nível e de ATK): nenhum número fica escrito em dois lugares.
+- **Missões e desafios difíceis demais** (GXP-448, 28/12/2026, a pedido do Pedro: "as muito
+  difíceis deveriam ser repensadas também, pois temos pacotes que só liberam baseando-se em
+  missões concluídas, e nem são pacotes super bons"). A medição: cada desafio de carta ou de
+  contagem ganhou um deck feito só para ele (o 4, cinco decks de ataque), jogado por um roteiro
+  simples com sorte normal, em 24 a 200 duelos. Difícil demais é o que pede mais de 20 duelos,
+  em média:
+
+  | Desafio | Antes | Agora | Concluíram antes | Concluem agora |
+  | --- | --- | --- | --- | --- |
+  | 4 | 20.000 de dano | 15.000 | 4 de 200 | 19 de 200 |
+  | 33 | vencer em 3 turnos | em 4 | 2 de 80 | 4 de 80 |
+  | 40 | as 7 cartas da série XYZ | o XYZ - Dragão Canhão | 0 de 24 | 12 de 24 |
+  | 45 | as três Bestas Sagradas | duas diferentes | 1 de 24 | 7 de 24 |
+  | 52 | usar a Combinação, com os cinco Escorpiões em campo | invocar os cinco no mesmo duelo | 1 de 24 | 18 de 48 |
+  | 53 | usar a Retirada, com os cinco em campo | usar a Junção | 0 de 24 | 10 de 24 |
+  | 208 | vencer o Yugi em 3 turnos | em 10 | 0 de 83 | 10 de 83 |
+
+  A Retirada do Escorpião das Trevas ainda só saía em pacotes que pediam todos os desafios.
+  Quem já tinha concluído continua com o desafio.
+- **O que os pacotes de missão pedem** (GXP-448): a força média das cartas dos pacotes que saem
+  por missão ou por desafios fica abaixo da dos que saem por nível, dia, porcentagem ou
+  vitória. O esforço passou a caber no valor. Um pacote de nível 27 custa uns 31 duelos e o de
+  nível 50, uns 58.
+
+  | Pacotes | Antes | Agora |
+  | --- | --- | --- |
+  | Fonte de Vida (e o da Dona Dorothy, de onde ele saiu) | todos os desafios | 10 desafios |
+  | Pacote do Campeão | código ou todos | código ou 20 |
+  | Uma Queda por Você | código ou todos | código ou 30 |
+  | Bandeira da Academia 2 | nível 50, 90% das cartas ou todos | nível 50, 90% ou 40 |
+  | os do Torneio Rá Amarelo | 30 vitórias | 20 |
+  | os do Torneio Obelisco Azul | 60 vitórias | 30 |
+  | Lendas de Volta (Varrida) | vencer o Yugi em 5 turnos com um deck do Arc-V | vencer alguém do DM em 7 |
+
+  A Varrida antiga não saiu nenhuma vez em 43 duelos do deck inicial do Arc-V contra o Yugi, o
+  último da trilha; a nova sai em 1 de cada 7 contra os primeiros. O Torneio Slifer (10
+  vitórias), o campeonato de domingo e as outras missões ficam como estavam: a conta nova
+  cumpre cada uma em 5 a 14 duelos. Uma migração deu os torneios a quem já tinha passado da
+  conta nova. O "duelo curto" do admin vai até 7 turnos, senão a Varrida nunca contaria.
 - **Loja** (GXP-86): `GET /api/shop` traz o saldo, o nível e cada pacote com a dica de como
   liberar (`Shop::Availability`, pelo `disponibilidade.yml`; a dica nunca mostra o código, e
   o catálogo público não traz as regras) e, desde o GXP-133, o `progress`: quanto do caminho

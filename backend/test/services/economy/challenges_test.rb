@@ -48,7 +48,7 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
   it "as contagens cabem num duelo com deck de 40 cartas e 8.000 PV, e o texto sai do número" do
     minimums = Economy::Challenges::COUNTS.map { |_name, minimum, _label| minimum }
 
-    assert_equal [ 10_000, 2_000, 10_000, 20_000, 10, 10, 5, 7, 5, 3, 2, 10, 8, 3, 8_000, 12, 3, 6, 3, 3, 4, 6, 6, 8_000 ], minimums
+    assert_equal [ 10_000, 2_000, 10_000, 15_000, 10, 10, 5, 7, 5, 3, 2, 10, 8, 3, 8_000, 12, 3, 6, 3, 3, 4, 6, 6, 8_000 ], minimums
     assert_equal 5, Economy::Challenges::COIN_STREAK
     assert_equal [ "Devolver 2.000 ou mais de dano de batalha ao oponente que atacou", "Formar uma corrente de 4 elos", "Recuperar 8.000 PV ou mais num duelo" ],
                  [ 2, 21, 24 ].map { |number| Economy::Challenges.label(number) }
@@ -68,7 +68,7 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
     assert_equal [ 27 ], done(counts: { "damage_taken" => 0 })
     assert_equal [ 28, 29 ], done(counts: { "max_turn_damage" => 8_000, "max_hit" => 8_000 })
     assert_equal [ 30 ], done(win_reason: 2)
-    assert_equal [ [ 31 ], [ 31, 32 ], [ 31, 32, 33 ] ], [ 7, 5, 3 ].map { |turns| done(turns:) }
+    assert_equal [ [ 31 ], [ 31, 32 ], [ 31, 32, 33 ] ], [ 7, 5, 4 ].map { |turns| done(turns:) }
     assert_equal [ 34 ], done(opponent_turn: true)
     assert_equal [ [ 35 ], [ 36 ], [ 37 ] ], [ 0x10, 0x11, 0x15 ].map { |win_reason| done(win_reason:) }
     assert_equal [ 39 ], done(counts: { "yata_turns" => 3 })
@@ -77,15 +77,15 @@ class Economy::ChallengesTest < ActiveSupport::TestCase
   end
 
   it "40 a 54: cartas invocadas ou usadas, e o golpe final" do
-    xyz = Economy::Challenges::XYZ_SERIES
     beasts = Economy::Challenges::SACRED_BEASTS
+    scorpions = Economy::Challenges::DARK_SCORPIONS
 
-    assert_equal [ 40 ], done(summoned: xyz)
-    assert_empty done(summoned: xyz.first(6))
+    assert_equal [ 40 ], done(summoned: [ "XYZ-Dragon Cannon" ])
     assert_equal [ 41 ], done(summoned: [ "VWXYZ-Dragon Catapult Cannon" ])
     assert_equal [ 42, 43, 44, 45 ], done(summoned: beasts)
-    assert_equal [ 43 ], done(summoned: [ beasts[1] ])
-    assert_equal [ 46, 47, 52, 53 ], done(used: [ "Ojama Delta Hurricane!!", "Huge Revolution", "Dark Scorpion Combination", "Dark Scorpion Retreat" ])
+    assert_equal [ [ 43 ], [ 43, 44, 45 ] ], [ [ beasts[1] ], beasts.last(2) ].map { |summoned| done(summoned:) }
+    assert_equal [ 46, 47, 53 ], done(used: [ "Ojama Delta Hurricane!!", "Huge Revolution", "Mustering of the Dark Scorpions" ])
+    assert_equal [ [ 52 ], [] ], [ scorpions, scorpions.drop(1) ].map { |summoned| done(summoned:) }
     assert_equal [ 48, 49, 50, 51 ], done(summoned: [ "Perfectly Ultimate Great Moth", "Gate Guardian", "Valkyrion the Magna Warrior", "Dark Sage" ])
     assert_equal [ 54 ], done(finisher: "Skull Servant")
   end

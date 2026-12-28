@@ -7,7 +7,7 @@ describe "dados do jogo de referência" do
   let(:availability) { load("disponibilidade.yml") }
   let(:missions) { YAML.safe_load_file(Rails.root.join("db/seeds/missoes.yml")) }
   let(:codes) { YAML.safe_load_file(Rails.root.join("db/seeds/codigos.yml")) }
-  let(:rules) { %w[sempre dia nivel porcentagem_de_pacote porcentagem_do_total codigo todos_os_desafios qualquer missao] }
+  let(:rules) { %w[sempre dia nivel porcentagem_de_pacote porcentagem_do_total codigo desafios qualquer missao] }
 
   let(:rules_by_pack) { availability.merge(load("novos_pacotes.yml").to_h { |pack| pack.values_at("nome", "regra") }) }
 

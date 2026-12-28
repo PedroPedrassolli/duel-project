@@ -5,7 +5,7 @@ class Economy::EraChallengesTest < ActiveSupport::TestCase
 
   def card(era, type: "Monster", kinds: [ "Effect" ]) = Card.new(card_type: type, era:, monster_types: kinds)
 
-  def done(counts: {}, main: [ card("gx") ] * 40, extra: [ card("gx") ], character: "yugi", turns: 8, won: true)
+  def done(counts: {}, main: [ card("gx") ] * 40, extra: [ card("gx") ], character: "yugi", turns: 11, won: true)
     era_win = Economy::EraWin.new(eras: (main + extra).map(&:era).tally, rival: character, turns:)
     duel = Economy::Challenges::Facts.new(won:, counts:, main:, extra:, era_win:, turns:)
     Economy::Challenges.completed(duel, LIST)
@@ -33,9 +33,9 @@ class Economy::EraChallengesTest < ActiveSupport::TestCase
     assert_equal [ [ 205 ], [ 206 ], [ 207 ] ], %w[trudge bronk yuya].map { |character| done(character:) }
     assert_empty done(character: "yuya", main: [ card("5ds") ])
     assert_equal [ 207, 210 ], done(character: "yuya", extra: [])
-    assert_equal [ 208, 211 ], done(main: [ pendulum ], turns: 3)
-    assert_equal [ 211 ], done(main: [ pendulum, card("arcv", type: "Spell", kinds: []) ], turns: 4)
-    assert_empty done(main: [ pendulum, card("arcv") ], turns: 4)
+    assert_equal [ 208, 211 ], done(main: [ pendulum ], turns: 10)
+    assert_equal [ 211 ], done(main: [ pendulum, card("arcv", type: "Spell", kinds: []) ], turns: 11)
+    assert_empty done(main: [ pendulum, card("arcv") ], turns: 11)
     assert_equal [ 212 ], done(character: "leo_akaba", main: [ card("arcv") ])
     assert_empty done(main: [ card("gx", type: "Spell") ])
     assert_equal [ 209 ], done(main: Card::ERAS.flat_map { |era| [ card(era) ] * 10 })

@@ -41,3 +41,11 @@ c86100785.lua:
   carta: "Zone Eater"
   antes_de: "e3:SetCountLimit(1)"
   inclui: "e3:SetCondition(function() return #g>0 end)"
+c85255550.lua:
+  carta: "Swordsman from a Distant Land"
+  antes_de: "e3:SetCountLimit(1)"
+  inclui: "e3:SetCondition(function() return #g>0 end)"
+c13599884.lua:
+  carta: "Steel Scorpion"
+  antes_de: "e3:SetCountLimit(1)"
+  inclui: "e3:SetCondition(function() return #g>0 end)"

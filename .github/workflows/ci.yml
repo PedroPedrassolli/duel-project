@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "23 10 * * 5"
   workflow_dispatch:
 
 permissions:
@@ -42,10 +44,11 @@ jobs:
           VERSION: 1.32.0
         run: pipx run "zizmor==$VERSION" --offline --min-severity medium --format github .github/workflows
 
-      - name: Testes da fila do merge e dos avisos
+      - name: Testes da fila do merge, dos avisos e das vulnerabilidades
         run: |
           .github/scripts/merge-queue.test.sh
           .github/scripts/aviso.test.sh
+          .github/scripts/vulnerabilidades.test.sh
 
       - name: Testes da nitidez das imagens e da ficha montada
         run: |
@@ -97,8 +100,10 @@ jobs:
       - name: Brakeman
         run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
 
-      - name: bundler-audit
-        run: bin/bundler-audit
+      - name: Vulnerabilidades nas gems (bundler-audit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ../.github/scripts/vulnerabilidades.sh gems
 
       - name: Testes (cobertura mínima de 100%)
         run: |
@@ -319,8 +324,10 @@ jobs:
       - name: Testes unitários
         run: npm test
 
-      - name: npm audit
-        run: npm audit --omit=dev --audit-level=high
+      - name: Vulnerabilidades nos pacotes (npm audit)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ../.github/scripts/vulnerabilidades.sh pacotes
 
       - name: Build e orçamento de tamanho
         run: |

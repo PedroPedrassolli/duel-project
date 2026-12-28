@@ -65,13 +65,16 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   pela versão (`.github/actions/engine` e `.github/actions/playwright`): só compila ou baixa
   quando a versão muda. Todo job tem timeout e só lê o código; um push novo cancela a execução
   anterior da mesma branch. Se falhar, o `auto-merge.yml` não mescla.
+  Vulnerabilidade só barra o PR que a traz (`vulnerabilidades.sh` compara com a `main`); a que já
+  está na `main` vira aviso, e a CI de sexta na `main` barra se ela ainda estiver lá.
 - **Auto-merge** (`auto-merge.yml`): depois da CI. Mescla o PR que não é rascunho, não tem o
   rótulo `segurar`, vem deste repositório, passou na CI no commit atual e está em dia com a
   `main`. Vale também para todo PR do Dependabot, de qualquer grupo ou versão: a CI é quem segura
   uma atualização que quebra.
   Os PRs entram em fila (`merge-queue.sh`): no fim de cada execução, o auto-merge atualiza o
   mais antigo que está verde e atrás da `main` e roda a CI nele. Vai um por vez, para não repetir
-  a CI de todos a cada merge. Antes de um push novo num PR que já ficou verde, dê `git pull`: a
+  a CI de todos a cada merge. O PR vermelho do Dependabot que ficou atrás da `main` ganha mais uma
+  chance, depois dos verdes. Antes de um push novo num PR que já ficou verde, dê `git pull`: a
   fila pode ter posto a `main` na branch. O commit de atualização leva `[dependabot skip]`, para o
   Dependabot continuar refazendo a branch quando há conflito.
   Nunca roda o código do PR: só a API do GitHub e o script do Jira da `main`. O
@@ -123,7 +126,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
 - **Medição da engine** (`engine-benchmark.yml`): manual. Chama o `/up/engine` várias vezes e
   resume a 1ª chamada, o p50, o p95 e o máximo (meta do GXP-3: p95 abaixo de 300 ms).
 - **Dependabot** (`dependabot.yml`): PRs toda segunda às 6h (gems, pacotes do front e
-  Actions), esperando alguns dias pela versão recém-lançada. Os tipos do Node acompanham o
+  Actions), esperando alguns dias pela versão recém-lançada. Nas gems, sobe também as indiretas,
+  como o nokogiri, que vem por dentro do Rails. Os tipos do Node acompanham o
   Node do projeto (24), o TypeScript 7 espera o typescript-eslint aceitar, e o Babel 8
   espera o React Compiler aceitar (com ele, o compilador falhava em 9 componentes; GXP-194).
   Os submódulos da engine não entram sozinhos: atualizar é sempre um PR à parte, com os

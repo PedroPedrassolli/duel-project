@@ -30,6 +30,7 @@ class Duel::StatsEngineTest < ActiveSupport::TestCase
   Y_DRAGON = 511_002_852
   X_HEAD = 62_651_957
   TIME_WIZARD = 71_625_222
+  YATA_GARASU = Duel::Stats::YATA_GARASU
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
   SZONE = Duel::Query::SPELLS
@@ -97,6 +98,22 @@ class Duel::StatsEngineTest < ActiveSupport::TestCase
     mine, theirs = play([ [ 0, DARK_MAGICIAN, MZONE, 0, UP ], [ 1, AVIAN, MZONE, 0, UP ] ], *attack, first_card)
     assert_equal [ 1500, 1500, 1500, 1, 2500, nil ], mine.values_at("battle_damage", "reflected_damage", "max_reflected", "battle_destroyed", "max_atk", "max_attack_damage")
     assert_equal [ 1500, nil ], theirs.values_at("damage_taken", "battle_damage")
+  end
+
+  it "a trava do Yata-Garasu: conta cada turno do oponente que começa depois do dano dele" do
+    puzzle = Counted.new([ [ 1, YATA_GARASU, HAND, 0, DOWN ] ]).start
+    prompt = puzzle.next_prompt
+    lock = [ { command: "end" }, summon(YATA_GARASU), { command: "battle" }, { command: "attack", index: 0 }, { command: "end" }, { index: 0 }, first_card ]
+    counted = [ [], lock, lock ].map do |choices|
+      choices.each do |choice|
+        puzzle.choose(prompt, choice.respond_to?(:call) ? choice.call(prompt) : choice)
+        prompt = puzzle.next_prompt
+      end
+      [ puzzle.query_location(0, HAND).size, puzzle.stats.team(1)["yata_turns"] ]
+    end
+
+    assert_equal [ [ 6, nil ], [ 6, 1 ], [ 6, 2 ] ], counted
+    assert_nil puzzle.stats.team(0)["yata_turns"]
   end
 
   it "descartar a mão do oponente e tomar o controle de um monstro" do

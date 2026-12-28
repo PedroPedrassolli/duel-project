@@ -12,14 +12,10 @@ export function ChallengeList({ challenges }: { challenges: Challenge[] }) {
           <div className="challenge-row">
             <span>{challenge.label}</span>
             <span className="challenge-state">
-              {challenge.done ? (
+              {challenge.done && (
                 <>
                   <span aria-hidden="true">✓ </span>Concluído
                 </>
-              ) : challenge.possible ? (
-                ""
-              ) : (
-                "Em breve"
               )}
             </span>
           </div>

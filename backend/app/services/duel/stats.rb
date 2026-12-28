@@ -34,6 +34,7 @@ module Duel
     MONSTER_ZONE = Events::FIELD.first
     SPELL_ZONE = Events::FIELD.last
     MONSTER_ZONES = 5
+    YATA_GARASU = 3_078_576
 
     def initialize(data = nil, starting_lp: 8000, types: ->(code) { Engine.cards.find(code)&.type.to_i })
       @data = data.presence || { "teams" => [ {}, {} ], "state" => blank_state(starting_lp) }
@@ -63,7 +64,8 @@ module Duel
     end
 
     def on_turn(event)
-      @state.merge!("turn_team" => event[:team], "turn_lp" => @state["lp"].dup, "turn_damage" => [ 0, 0 ], "hitting" => false)
+      add(@state["yata"], "yata_turns") if @state["yata"]
+      @state.merge!("turn_team" => event[:team], "turn_lp" => @state["lp"].dup, "turn_damage" => [ 0, 0 ], "hitting" => false, "yata" => nil)
     end
 
     def on_phase(_event) = @state["hitting"] = false
@@ -308,6 +310,7 @@ module Duel
       end
 
       max(dealer, "max_attack_damage", amount)
+      @state["yata"] = dealer if battle["code"] == YATA_GARASU
       return unless battle["direct"]
 
       add(dealer, "direct_damage", amount)

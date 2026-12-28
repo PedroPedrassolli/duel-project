@@ -46,6 +46,7 @@ module Economy
     BIG_DAMAGE = 8_000
     FAST_WINS = [ 7, 5, 3 ].freeze
     COIN_STREAK = 5
+    YATA_TURNS = 3
     RESULTS = [
       [ "Vencer uma partida melhor de três", nil ],
       [ "Empatar um duelo", ->(duel) { duel.draw } ]
@@ -61,7 +62,7 @@ module Economy
       [ "Vencer com a Contagem Final", ->(duel) { duel.win_reason == 0x11 } ],
       [ "Vencer com a Tábua do Destino", ->(duel) { duel.win_reason == 0x15 } ],
       [ "Vencer a partida inteira com o efeito de uma carta", nil ],
-      [ "Vencer com a trava de Yata-Garasu", nil ],
+      [ "Deixar o oponente #{YATA_TURNS} turnos sem comprar com Yata-Garasu e vencer", ->(duel) { duel.count("yata_turns") >= YATA_TURNS } ],
       [ "Invocar todas as cartas da série XYZ e vencer", ->(duel) { (XYZ_SERIES - duel.summoned).empty? } ],
       [ "Invocar VWXYZ-Dragão Catapulta Canhão e vencer", ->(duel) { duel.summoned.include?("VWXYZ-Dragon Catapult Cannon") } ],
       [ "Invocar Uria, o Senhor das Chamas Cortantes, e vencer", ->(duel) { duel.summoned.include?(SACRED_BEASTS[0]) } ],
@@ -129,9 +130,7 @@ module Economy
       *DECKS.map { |label, check| [ label, :win, check ] },
       [ LUCK[0], :always, LUCK[1] ]
     ].each_with_index.map { |(label, scope, check), index| { number: index + 1, label:, scope:, check: } }.freeze
-    POSSIBLE = LIST.select { |challenge| challenge[:check] }.pluck(:number).freeze
-    MATCH_ONLY = [ 25, 38 ].freeze
-    SHOWN = LIST.reject { |challenge| MATCH_ONLY.include?(challenge[:number]) }.freeze
+    SHOWN = LIST.select { |challenge| challenge[:check] }.freeze
     CARD_NAMES = [ *XYZ_SERIES, *SACRED_BEASTS, "VWXYZ-Dragon Catapult Cannon", "Huge Revolution" ].freeze
 
     module_function

@@ -228,7 +228,6 @@ const challenge = (number: number, label: string, done = false) => ({
   number,
   label,
   done,
-  possible: true,
 });
 
 const CHALLENGES = {

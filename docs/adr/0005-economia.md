@@ -133,11 +133,13 @@ farm de DP entre contas combinadas.
   concluem desafio, senão dois amigos trocariam desistências); os de contagem (1 a 24 e a
   moeda) valem ganhando ou não; "deck" é o Deck Principal, a não ser quando o desafio fala do
   Extra; "só com monstros de..." pede pelo menos um monstro; a série XYZ são as sete cartas (X,
-  Y, Z e as quatro fusões); o deck de 80 cartas do original virou o de 60, o máximo aqui. Três
-  ficam sem condição: os dois de Match (25 e 38), que saíram da página com a melhor de 3
-  (22/11/2026, GXP-125; os outros mantêm o número), e o da trava de Yata-Garasu, que aparece
-  como "Em breve" (a fonte não diz como o jogo reconhece). Os pacotes que pedem "todos os
-  desafios" pedem os 101 que dá para concluir. A página `/desafios` mostra o progresso.
+  Y, Z e as quatro fusões); o deck de 80 cartas do original virou o de 60, o máximo aqui. Dois
+  ficam sem condição e fora da página: os de Match (25 e 38), que saíram com a melhor de 3
+  (22/11/2026, GXP-125; os outros mantêm o número). O da trava de Yata-Garasu (39) ficou como
+  "Em breve" até 28/12/2026, porque a fonte não diz como o jogo reconhece; hoje vale vencer
+  depois de deixar o oponente 3 turnos sem comprar com o efeito dele (`yata_turns` em
+  `Duel::Stats`). Todo desafio que aparece dá para concluir. Os pacotes que pedem "todos os
+  desafios" pedem os 102 da página. A página `/desafios` mostra o progresso.
   Desde o GXP-210 (13/12/2026), as contagens cabem num duelo com deck de 40 cartas e 8.000 PV
   (o oponente costuma ter uns 20 monstros e a mão tem 5 cartas): dano de batalha devolvido
   2.000, ataques diretos 10.000, dano 20.000, destruídos em batalha e por efeito 10, removidos

@@ -193,7 +193,7 @@ const ADMIN_USER = {
   level: 3,
   dp: 1234,
   created_at: "2026-11-01T15:00:00Z",
-  last_login_at: "2026-11-28T15:00:00Z",
+  last_seen_at: "2026-11-28T15:00:00Z",
   email_verified: true,
   banned: { at: "2026-11-28T15:00:00Z", until: null, reason: "Usou bot nos duelos. ".repeat(6) },
 };

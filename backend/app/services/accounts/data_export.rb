@@ -1,6 +1,6 @@
 module Accounts
   class DataExport
-    ACCOUNT = %i[email email_verified_at nickname age_group role terms_accepted_at created_at
+    ACCOUNT = %i[email email_verified_at nickname age_group role terms_accepted_at created_at last_seen_at
                  level dp_earned level_started_dp banned_at banned_until ban_reason avatar].freeze
 
     def initialize(user)

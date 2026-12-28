@@ -22,7 +22,11 @@ limite de tentativas com Rack::Attack (6). O front e a API estão no mesmo domí
    `SameSite=Lax`, `Secure` em produção. Cada login vale 90 dias (o cookie vence junto) e,
    ao entrar, os logins vencidos da conta são apagados; antes da revisão de 08/11/2026 a
    sessão não vencia nunca. Sair apaga a linha. A tabela não guarda IP nem navegador: não
-   precisamos desses dados (LGPD, minimização).
+   precisamos desses dados (LGPD, minimização). A linha diz quando a senha foi digitada, não
+   quando a pessoa voltou já conectada, e some ao sair, ao trocar a senha e no banimento. Por
+   isso, desde o GXP-442, a conta guarda também a data do último acesso (`users.last_seen_at`),
+   renovada em qualquer pedido com login, no máximo uma vez a cada 10 minutos por jogador, para
+   não gravar no banco a cada pedido.
 3. **CSRF:** `protect_from_forgery with: :exception`, com o token na sessão do Rails (o
    cookie criptografado `_gx_session`, `httponly`, `SameSite=Lax`), que o modo API não traz
    e voltou só para isso. O front pega o token em `GET /api/session` e manda no cabeçalho

@@ -9,7 +9,7 @@ const JADEN = {
   level: 3,
   dp: 1234,
   created_at: "2026-11-01T15:00:00Z",
-  last_login_at: "2026-11-28T15:00:00Z",
+  last_seen_at: "2026-11-28T15:00:00Z",
   email_verified: true,
   banned: null as null | { at: string; until: string | null; reason: string },
 };
@@ -136,6 +136,7 @@ test("busca o jogador pelo apelido e abre o detalhe", async ({ page }) => {
     .first();
   await expect(item).toContainText("1.234 DP");
   await expect(item).toContainText("E-mail confirmado");
+  await expect(item).toContainText("Último acesso em 28/11/2026");
   await expectAccessible(page);
 
   await page.getByRole("link", { name: "Jaden", exact: true }).click();

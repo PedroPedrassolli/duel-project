@@ -8,8 +8,7 @@ class Api::Admin::UsersController < Api::Admin::BaseController
   def index
     users = search.order(:nickname).limit(LIMIT).to_a
     balances = latest_balances(users.map(&:id))
-    logins = Session.where(user_id: users.map(&:id)).group(:user_id).maximum(:created_at)
-    render json: { data: users.map { |user| summary(user, balances.fetch(user.id, 0), logins[user.id]) } }
+    render json: { data: users.map { |user| summary(user, balances.fetch(user.id, 0)) } }
   end
 
   def show = render(json: { data: detail })
@@ -57,16 +56,16 @@ class Api::Admin::UsersController < Api::Admin::BaseController
                  .to_h { |row| [ row.user_id, row.balance_after ] }
   end
 
-  def summary(user, dp, last_login_at)
-    user.slice(:id, :nickname, :email, :role, :level, :created_at)
-        .merge(dp:, last_login_at:, email_verified: user.email_verified_at.present?, banned: ban_json(user))
+  def summary(user, dp)
+    user.slice(:id, :nickname, :email, :role, :level, :created_at, :last_seen_at)
+        .merge(dp:, email_verified: user.email_verified_at.present?, banned: ban_json(user))
   end
 
   def ban_json(user) = ({ at: user.banned_at, until: user.banned_until, reason: user.ban_reason } if user.banned?)
 
   def detail
     user = @user.reload
-    { user: summary(user, Economy::Ledger.balance(user), user.sessions.maximum(:created_at)),
+    { user: summary(user, Economy::Ledger.balance(user)),
       decks: user.decks.order(:name).map { |deck| deck.slice(:id, :name, :updated_at) },
       collection: { cards: user.collection_cards.count, copies: user.collection_cards.sum(:quantity) },
       matches: recent_matches(user),

@@ -12,20 +12,34 @@ class Api::Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   let(:admin) { player("Crowler", role: "admin") }
   let(:jaden) { player("Jaden") }
 
-  it "busca pelo apelido ou pelo e-mail, por parte, sem maiúsculas nem acento, com nível, DP, cadastro, último login, e-mail e banimento" do
+  it "busca pelo apelido ou pelo e-mail, por parte, sem maiúsculas nem acento, com nível, DP, cadastro, último acesso, e-mail e banimento" do
     jaden
     %w[Jasmine Syrus].each { |name| player(name) }
     Economy::Ledger.post!(jaden, 120, reason: "duel", key: "partida:1")
-    jaden.sessions.create!
+    jaden.update_columns(last_seen_at: Time.zone.local(2026, 12, 15, 16))
     session = session_for(admin)
     session.get api_admin_users_path(q: "JÁ"), as: :json
 
     data = session.response.parsed_body["data"]
     assert_equal %w[Jaden Jasmine], data.pluck("nickname")
     assert_equal [ 120, 1, false, nil, "player" ], data.first.values_at("dp", "level", "email_verified", "banned", "role")
-    assert_equal [ true, true ], data.first.values_at("created_at", "last_login_at").map(&:present?)
+    assert_equal [ jaden.created_at.as_json, "2026-12-15T16:00:00.000-03:00" ], data.first.values_at("created_at", "last_seen_at")
     session.get api_admin_users_path(q: "syrus@exa"), as: :json
     assert_equal %w[Syrus], session.response.parsed_body["data"].pluck("nickname")
+  end
+
+  it "o último acesso, na lista e no detalhe, é de quando o jogador voltou já conectado, e sair da conta não muda a data" do
+    player_session = session_for(jaden)
+    admin_session = session_for(admin)
+    came_back = 5.days.from_now.change(usec: 0)
+    travel_to(came_back) { player_session.get api_session_path }
+    player_session.delete api_session_path
+
+    admin_session.get api_admin_users_path(q: "jaden"), as: :json
+    listed = admin_session.response.parsed_body.dig("data", 0, "last_seen_at")
+    admin_session.get api_admin_user_path(jaden), as: :json
+    assert_equal [ came_back.as_json ] * 2, [ listed, admin_session.response.parsed_body.dig("data", "user", "last_seen_at") ]
+    assert_empty jaden.sessions
   end
 
   it "a busca traz no máximo 50 jogadores" do

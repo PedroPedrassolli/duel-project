@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   AGE_GROUPS = %w[13-17 18+].freeze
   ROLES = %w[player admin].freeze
+  SEEN_INTERVAL = 10.minutes
 
   has_secure_password reset_token: { expires_in: 1.hour }
   generates_token_for :email_verification, expires_in: 2.days do
@@ -45,6 +46,10 @@ class User < ApplicationRecord
   def admin? = role == "admin"
 
   def banned?(now = Time.current) = banned_at.present? && (banned_until.nil? || banned_until > now)
+
+  def seen!
+    update_columns(last_seen_at: Time.current) if last_seen_at < SEEN_INTERVAL.ago
+  end
 
   private
 

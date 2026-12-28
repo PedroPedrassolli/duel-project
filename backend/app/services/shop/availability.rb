@@ -9,7 +9,7 @@ module Shop
       names = Pack.pluck(:id, :name).to_h
       new(level: user.level, day: DAYS[Time.current.wday], total: progress.first_eras,
           packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] }, rules: Pack.pluck(:name, :availability).to_h,
-          characters: user.character_wins.pluck(:character), challenges: user.user_challenges.where(number: Economy::Challenges::SHOWN.pluck(:number)).count,
+          characters: user.character_wins.pluck(:character), challenges: user.user_challenges.count,
           missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code))
     end
 
@@ -50,7 +50,7 @@ module Shop
       when "nivel" then by_level(rule["nivel"])
       when "porcentagem_de_pacote" then percent(@packs.fetch(rule["pacote"]), rule["porcentagem"], "das cartas de #{Pack.title(rule['pacote'])}")
       when "porcentagem_do_total" then percent(@total, rule["porcentagem"], "de todas as cartas de DM e GX")
-      when "todos_os_desafios" then all_challenges
+      when "desafios" then by_challenges(rule["quantos"])
       when "vitoria" then { available: @characters.include?(rule["personagem"]), hint: "vença #{Characters::Roster.name_of(rule['personagem'])}" }
       when "missao" then { available: @missions.include?(rule["missao"]), hint: "conclua a missão #{Economy::Missions.name_of(rule['missao'])}" }
       else { available: @codes.include?(Code.unlock_key(rule["codigo"])), hint: "digite o código secreto na loja" }
@@ -63,9 +63,8 @@ module Shop
 
     def by_level(level) = { available: @level >= level, hint: "chegue ao nível #{level}", progress: share(@level, level) }
 
-    def all_challenges
-      all = Economy::Challenges::SHOWN.size
-      { available: @challenges >= all, hint: "conclua todos os desafios (você tem #{@challenges} de #{all})", progress: share(@challenges, all) }
+    def by_challenges(needed)
+      { available: @challenges >= needed, hint: "conclua #{needed} desafios (você tem #{@challenges})", progress: share(@challenges, needed) }
     end
 
     def percent(progress, needed, what)

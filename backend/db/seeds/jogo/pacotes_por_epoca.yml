@@ -56,7 +56,7 @@
 - { nome: "Reino das Sombras", era: dm, capa: "Dark Necrofear", ordem: 32, preco: 125, regra: { regra: nivel, nivel: 43 }, recebe: ["Twilight Ruler"] }
 - { nome: "Contra-Ataque", era: dm, capa: "Solemn Judgment", ordem: 37, preco: 150, regra: { regra: missao, missao: torneio_ra_yellow }, recebe: ["Dramatic a la carte"] }
 - { nome: "Dano Direto", era: dm, capa: "Magic Cylinder", ordem: 42, preco: 200, regra: { regra: missao, missao: torneio_obelisk_blue }, recebe: ["Sadie's Special Pack"] }
-- { nome: "Fonte de Vida", era: dm, capa: "Dian Keto the Cure Master", ordem: 43, preco: 200, regra: { regra: todos_os_desafios }, recebe: ["Ms. Dorothy's Special Pack"] }
+- { nome: "Fonte de Vida", era: dm, capa: "Dian Keto the Cure Master", ordem: 43, preco: 200, regra: { regra: desafios, quantos: 10 }, recebe: ["Ms. Dorothy's Special Pack"] }
 
 # GX: os pacotes do jogo, quase todos de um personagem da Academia
 - { nome: "A Fresh, New Taste", era: gx, capa: "Elemental HERO Neos" }
@@ -98,5 +98,5 @@
 - { nome: "Bandeira da Academia 1", era: gx, capa: "Elemental HERO Shining Phoenix Enforcer", ordem: 35, preco: 250, regra: { regra: porcentagem_do_total, porcentagem: 60 }, recebe: ["Checkered Flag 1"] }
 - { nome: "Os Seis Samurais", era: gx, capa: "Great Shogun Shien", ordem: 38, preco: 150, regra: { regra: missao, missao: torneio_obelisk_blue }, recebe: ["Banner of Courage"] }
 - { nome: "Frota Estelar", era: gx, capa: "B.E.S. Tetran", ordem: 47, preco: 573, regra: { regra: codigo, codigo: konami }, recebe: ["Midday Constellation"] }
-- { nome: "Bandeira da Academia 2", era: gx, capa: "Winged Kuriboh", ordem: 48, preco: 300, regra: { regra: qualquer, regras: [{ regra: porcentagem_do_total, porcentagem: 90 }, { regra: todos_os_desafios }, { regra: nivel, nivel: 50 }] }, recebe: ["Checkered Flag 2"] }
+- { nome: "Bandeira da Academia 2", era: gx, capa: "Winged Kuriboh", ordem: 48, preco: 300, regra: { regra: qualquer, regras: [{ regra: porcentagem_do_total, porcentagem: 90 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, recebe: ["Checkered Flag 2"] }
 - { nome: "Cartas Perdidas 3", era: gx, capa: "Armed Dragon, the Armored Dragon", ordem: 103, preco: 100, regra: { regra: sempre }, recebe: ["Cartas Perdidas 1"] }

@@ -25,11 +25,15 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
     assert_equal [ "Tenha 60% de todas as cartas de DM e GX (você tem 30%).", 50 ], check(total).values_at(:hint, :progress)
   end
 
-  it "todos os desafios: os que dá para concluir, com quantos o jogador já tem" do
-    rule = { "regra" => "todos_os_desafios" }
+  it "desafios: a quantidade que o pacote pede, com quantos o jogador já tem" do
+    rule = { "regra" => "desafios", "quantos" => 10 }
 
-    assert_equal({ available: false, hint: "Conclua todos os desafios (você tem 7 de 102).", progress: 6 }, check(rule))
-    assert check(rule, challenges: 102)[:available]
+    assert_equal({ available: false, hint: "Conclua 10 desafios (você tem 7).", progress: 70 }, check(rule))
+    assert check(rule, challenges: 10)[:available]
+
+    user = User.create!(email: "jaden@example.com", password: "duelista123", nickname: "JadenYuki", age_group: "18+")
+    [ 1, 201 ].each { |number| user.user_challenges.create!(number:) }
+    assert_equal "Conclua 10 desafios (você tem 2).", Shop::Availability.for(user).call(rule)[:hint]
   end
 
   it "vitória: libera para quem venceu o dono do pacote" do
@@ -51,9 +55,9 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
   end
 
   it "qualquer uma das regras libera, e a dica junta as que faltam" do
-    any = { "regra" => "qualquer", "regras" => [ { "regra" => "porcentagem_do_total", "porcentagem" => 90 }, { "regra" => "todos_os_desafios" },
+    any = { "regra" => "qualquer", "regras" => [ { "regra" => "porcentagem_do_total", "porcentagem" => 90 }, { "regra" => "desafios", "quantos" => 40 },
                                                 { "regra" => "nivel", "nivel" => 50 } ] }
-    assert_equal "Tenha 90% de todas as cartas de DM e GX (você tem 30%), ou conclua todos os desafios (você tem 7 de 102), ou chegue ao nível 50.",
+    assert_equal "Tenha 90% de todas as cartas de DM e GX (você tem 30%), ou conclua 40 desafios (você tem 7), ou chegue ao nível 50.",
                  check(any)[:hint]
     assert_equal 33, check(any)[:progress]
     assert check(any, level: 50)[:available]

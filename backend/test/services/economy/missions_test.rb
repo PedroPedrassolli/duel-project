@@ -41,7 +41,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       assert_includes award(at: 2.days.ago), { name: "Torneio Slifer Vermelho", card: nil, packs: [ "Teste de Sorte", "Poder dos Heróis" ] }
       assert_empty award(at: 2.days.ago)
       assert_equal [ 10, true, false ], state("torneio_slifer_red").values_at(:progress, :done, :repeats)
-      assert_equal [ 11, 30 ], state("torneio_ra_yellow").values_at(:progress, :target)
+      assert_equal [ 11, 20 ], state("torneio_ra_yellow").values_at(:progress, :target)
     end
   end
 
@@ -108,7 +108,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     PlayerRecord.find_by!(user:).update!(mission_wins: 3)
     MissionCompletion.create!(user:, mission: "torneio_obelisk_blue", period: Economy::Missions::ONCE)
 
-    assert_equal [ 60, 60, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
+    assert_equal [ 30, 30, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
   end
 
   describe "Fora de época" do
@@ -149,8 +149,8 @@ class Economy::MissionsTest < ActiveSupport::TestCase
 
       assert_equal [ 1, 2 ], user.collection_cards.where(card: [ new_card, other_card ]).pluck(:quantity).sort
       assert_equal "Dá uma Super rara das épocas novas", state("de_ponta_a_ponta")[:reward]
-      assert_empty beat("yugi", codes: [ 92 ], turn: 6).pluck(:name) & [ "Varrida" ]
-      assert_includes beat("yugi", codes: [ 92 ], turn: 5), { name: "Varrida", card: nil, packs: [ "Lendas de Volta" ] }
+      assert_empty beat("tea", codes: [ 92 ], turn: 8).pluck(:name) & [ "Varrida" ]
+      assert_includes beat("tea", codes: [ 92 ], turn: 7), { name: "Varrida", card: nil, packs: [ "Lendas de Volta" ] }
     end
 
     it "a de qualquer época sorteia entre as Super raras de todas as épocas novas" do

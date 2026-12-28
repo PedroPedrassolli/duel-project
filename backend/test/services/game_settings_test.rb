@@ -33,6 +33,12 @@ class GameSettingsTest < ActiveSupport::TestCase
     assert_equal 0, GameSetting.count
   end
 
+  it "o duelo curto do admin nunca passa do turno em que uma missão ainda vale" do
+    fastest = Economy::Missions.all.filter_map { |mission| mission.dig("regra", "turnos") }.min
+
+    assert_operator GameSettings::LIMITS["short_turns"].max, :<=, fastest
+  end
+
   it "o anti-farm aceita números dentro dos limites, e o interruptor desligado leva a mensagem" do
     change("anti_farm", { "short_turns" => "4", "short_minutes" => 3, "short_dp" => 20, "daily_cap" => 20_000 })
     error = assert_raises(GameSettings::Invalid) { change("anti_farm", { "short_turns" => 4, "short_minutes" => 3, "short_dp" => 20, "daily_cap" => 50 }, version: 1) }

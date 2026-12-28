@@ -7,9 +7,9 @@ module Economy
       def deck = main + extra
     end
 
-    XYZ_SERIES = [ "X-Head Cannon", "Y-Dragon Head", "Z-Metal Tank", "XY-Dragon Cannon", "XZ-Tank Cannon", "YZ-Tank Dragon",
-                   "XYZ-Dragon Cannon" ].freeze
     SACRED_BEASTS = [ "Uria, Lord of Searing Flames", "Hamon, Lord of Striking Thunder", "Raviel, Lord of Phantasms" ].freeze
+    DARK_SCORPIONS = [ "Don Zaloog", "Dark Scorpion - Chick the Yellow", "Dark Scorpion - Cliff the Trap Remover",
+                       "Dark Scorpion - Gorg the Strong", "Dark Scorpion - Meanae the Thorn" ].freeze
 
     def self.delimited(number) = number.to_fs(:delimited, delimiter: ".")
     def self.level_at_most(level) = [ "sem monstros de nível #{level} ou menos", ->(card) { card.level.to_i <= level } ]
@@ -21,7 +21,7 @@ module Economy
       [ "battle_damage", 10_000, "Causar %s ou mais de dano de batalha num duelo" ],
       [ "reflected_damage", 2_000, "Devolver %s ou mais de dano de batalha ao oponente que atacou" ],
       [ "direct_damage", 10_000, "Causar %s ou mais de dano com ataques diretos num duelo" ],
-      [ "damage", 20_000, "Causar %s ou mais de dano num duelo" ],
+      [ "damage", 15_000, "Causar %s ou mais de dano num duelo" ],
       [ "battle_destroyed", 10, "Destruir %s monstros do oponente em batalha num duelo" ],
       [ "effect_destroyed_monsters", 10, "Destruir %s monstros do oponente com efeitos num duelo" ],
       [ "banished_monsters", 5, "Remover do jogo %s monstros do oponente com efeitos num duelo" ],
@@ -44,7 +44,7 @@ module Economy
       [ "recovered", 8_000, "Recuperar %s PV ou mais num duelo" ]
     ].freeze
     BIG_DAMAGE = 8_000
-    FAST_WINS = [ 7, 5, 3 ].freeze
+    FAST_WINS = [ 7, 5, 4 ].freeze
     COIN_STREAK = 5
     YATA_TURNS = 3
     RESULTS = [
@@ -63,20 +63,20 @@ module Economy
       [ "Vencer com a Tábua do Destino", ->(duel) { duel.win_reason == 0x15 } ],
       [ "Vencer a partida inteira com o efeito de uma carta", nil ],
       [ "Deixar o oponente #{YATA_TURNS} turnos sem comprar com Yata-Garasu e vencer", ->(duel) { duel.count("yata_turns") >= YATA_TURNS } ],
-      [ "Invocar todas as cartas da série XYZ e vencer", ->(duel) { (XYZ_SERIES - duel.summoned).empty? } ],
+      [ "Invocar XYZ - Dragão Canhão e vencer", ->(duel) { duel.summoned.include?("XYZ-Dragon Cannon") } ],
       [ "Invocar VWXYZ-Dragão Catapulta Canhão e vencer", ->(duel) { duel.summoned.include?("VWXYZ-Dragon Catapult Cannon") } ],
       [ "Invocar Uria, o Senhor das Chamas Cortantes, e vencer", ->(duel) { duel.summoned.include?(SACRED_BEASTS[0]) } ],
       [ "Invocar Hamon, o Senhor do Trovão Impactante, e vencer", ->(duel) { duel.summoned.include?(SACRED_BEASTS[1]) } ],
       [ "Invocar Raviel, o Senhor dos Fantasmas, e vencer", ->(duel) { duel.summoned.include?(SACRED_BEASTS[2]) } ],
-      [ "Invocar as três Bestas Sagradas e vencer", ->(duel) { (SACRED_BEASTS - duel.summoned).empty? } ],
+      [ "Invocar duas Bestas Sagradas diferentes no mesmo duelo e vencer", ->(duel) { (SACRED_BEASTS & duel.summoned).size >= 2 } ],
       [ "Usar Furacão Delta Ojama!! e vencer", ->(duel) { duel.used.include?("Ojama Delta Hurricane!!") } ],
       [ "Usar Enorme Revolução e vencer", ->(duel) { duel.used.include?("Huge Revolution") } ],
       [ "Invocar Grande Moth Final Perfeito e vencer", ->(duel) { duel.summoned.include?("Perfectly Ultimate Great Moth") } ],
       [ "Invocar Guardião do Portão e vencer", ->(duel) { duel.summoned.include?("Gate Guardian") } ],
       [ "Invocar Valkyrion, o Guerreiro Imã, e vencer", ->(duel) { duel.summoned.include?("Valkyrion the Magna Warrior") } ],
       [ "Invocar Sábio Negro e vencer", ->(duel) { duel.summoned.include?("Dark Sage") } ],
-      [ "Usar Combinação do Escorpião das Trevas e vencer", ->(duel) { duel.used.include?("Dark Scorpion Combination") } ],
-      [ "Usar Retirada do Escorpião das Trevas e vencer", ->(duel) { duel.used.include?("Dark Scorpion Retreat") } ],
+      [ "Invocar Dom Zaloog e os quatro Escorpiões das Trevas no mesmo duelo e vencer", ->(duel) { (DARK_SCORPIONS - duel.summoned).empty? } ],
+      [ "Usar Junção dos Escorpião das Trevas e vencer", ->(duel) { duel.used.include?("Mustering of the Dark Scorpions") } ],
       [ "Vencer com o golpe final de Servo Caveira", ->(duel) { duel.finisher == BonusCalculator::SKULL_SERVANT } ]
     ].freeze
     WITHOUT = [
@@ -131,7 +131,8 @@ module Economy
       [ LUCK[0], :always, LUCK[1] ]
     ].each_with_index.map { |(label, scope, check), index| { number: index + 1, label:, scope:, check: } }.freeze
     SHOWN = LIST.select { |challenge| challenge[:check] }.freeze
-    CARD_NAMES = [ *XYZ_SERIES, *SACRED_BEASTS, "VWXYZ-Dragon Catapult Cannon", "Huge Revolution" ].freeze
+    CARD_NAMES = [ *SACRED_BEASTS, *DARK_SCORPIONS, "XYZ-Dragon Cannon", "VWXYZ-Dragon Catapult Cannon", "Huge Revolution",
+                   "Mustering of the Dark Scorpions" ].freeze
 
     module_function
 

@@ -16,12 +16,12 @@
 
 - id: torneio_ra_yellow
   nome: "Torneio Rá Amarelo"
-  objetivo: { vitorias: 30 }
+  objetivo: { vitorias: 20 }
   libera_pacotes: ["Dramatic a la carte", "Reserve Magic"]
 
 - id: torneio_obelisk_blue
   nome: "Torneio Obelisco Azul"
-  objetivo: { vitorias: 60 }
+  objetivo: { vitorias: 30 }
   libera_pacotes: ["Banner of Courage", "Sadie's Special Pack"]
 
 - id: campeonato_de_domingo
@@ -83,10 +83,10 @@
 
 - id: varrida
   nome: "Varrida"
-  descricao: "Vencer o Yugi em até 5 turnos com um deck do Arc-V"
+  descricao: "Vencer um duelista do DM em até 7 turnos com um deck do Arc-V"
   epoca: true
   objetivo: { vitorias_na_regra: 1 }
-  regra: { contra: "yugi", deck_da_era: "arcv", turnos: 5 }
+  regra: { contra_era: "dm", deck_da_era: "arcv", turnos: 7 }
   libera_pacotes: ["Lendas de Volta"]
 
 - id: de_ponta_a_ponta

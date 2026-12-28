@@ -10,7 +10,7 @@ module GameSettings
     **SWITCHES.index_with(SWITCH_ON),
     "era_bonus" => { "percent" => 50 }.freeze
   }.freeze
-  LIMITS = { "short_turns" => 0..20, "short_minutes" => 0..30, "short_dp" => 0..1000, "daily_cap" => 100..1_000_000 }.freeze
+  LIMITS = { "short_turns" => 0..7, "short_minutes" => 0..30, "short_dp" => 0..1000, "daily_cap" => 100..1_000_000 }.freeze
   ERA_BONUS = 0..200
   LABELS = { "common" => "Comum", "rare" => "Rara", "super_rare" => "Super rara", "ultra_rare" => "Ultra rara",
              "short_turns" => "Turnos do duelo curto", "short_minutes" => "Minutos do duelo curto",

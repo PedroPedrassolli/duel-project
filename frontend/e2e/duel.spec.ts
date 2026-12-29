@@ -314,6 +314,34 @@ for (const [width, height] of [
   });
 }
 
+test("a carta ligada duas vezes ao mesmo monstro tem uma linha só, que acompanha a tela ao girar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const equipped = structuredClone(STATE);
+  const monster = { team: 0, zone: "monsters", sequence: 0 };
+  equipped.view.sides[0]!.spells[1] = {
+    code: 83764718,
+    face_down: false,
+    defense: false,
+    links: [monster, monster],
+  } as never;
+  match.set(equipped);
+  await page.goto("/duelo/5");
+
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator(".link-lines line")).toHaveCount(1);
+    await expect.poll(() => lineIsOnCards(page, "0-8-1", "0-4-0")).toBe(true);
+  }
+});
+
 test("no computador, o título da vez cabe inteiro na coluna e o painel vazio da carta é pequeno", async ({
   page,
 }) => {

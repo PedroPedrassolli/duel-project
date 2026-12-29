@@ -3,15 +3,29 @@ require "test_helper"
 class Duel::TurnLimitsTest < ActiveSupport::TestCase
   SWORDS = 72_302_403
   DARK_MAGICIAN = 46_986_414
+  WITHOUT_TOTAL = {
+    never_ends: [ "Wave-Motion Cannon", "Cocoon of Evolution" ],
+    counts_attacks: [ "Phantasm Spiral Assault" ],
+    counts_on_another_card: [ "Paradox Fusion", "U.A. Penalty Box", "Time Magic Hammer" ],
+    counts_off_the_field: [ "Crush Card Virus", "Last Machine Acid Virus", "Planet Pollutant Virus", "Full Force Virus", "Doom Virus Dragon",
+                            "Spell Gear", "Number 62: Galaxy-Eyes Prime Photon Dragon" ]
+  }.freeze
 
   it "cada carta da tabela conta turnos no script e chega no total da tabela" do
     library = Duel::ScriptLibrary.default
     Duel::TurnLimits::BY_CODE.each do |code, limit|
       script = library.read("c#{code}.lua").to_s
       assert_includes script, "SetTurnCounter", "c#{code} devia contar turnos"
-      ends = /(ct|GetTurnCounter\(\))\s*[=>]=\s*(#{limit}|#{limit - 1})\b/
+      ends = /(ct|GetTurnCounter\(\))(\+1)?\s*[=>]=\s*(#{limit}|#{limit - 1})\b/
       assert script.match?(ends), "c#{code} devia acabar em #{limit} turnos"
     end
+  end
+
+  it "carta do catálogo que conta turnos está na tabela, ou tem um motivo para não estar" do
+    library = Duel::ScriptLibrary.default
+    counting = PoolCards.pool.keys.select { |name| library.read("c#{GoalPuzzle.code(name)}.lua").to_s.include?("SetTurnCounter") }
+
+    assert_empty counting.reject { |name| Duel::TurnLimits.for(GoalPuzzle.code(name)) } - WITHOUT_TOTAL.values.flatten
   end
 
   it "carta fora da tabela não tem total" do

@@ -5,7 +5,6 @@ module Collections
     end
 
     def total = progress(Card.all)
-    def first_eras = progress(Card.where(era: Card::ERA_GROUPS.fetch("gx")))
 
     def eras
       cards = Card.group(:era).count

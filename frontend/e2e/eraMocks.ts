@@ -221,12 +221,31 @@ const mission = (id: string, name: string, goal: string, reward: string, more: o
 });
 
 const MISSIONS = [
+  mission("copa_da_fortuna", "Copa da Fortuna", "Vencer 5 duelos do 5D's", "Abre A na loja", {
+    era: "5ds",
+    target: 5,
+    done: true,
+  }),
   mission(
-    "torneio_slifer_red",
-    "Torneio Slifer Vermelho",
-    "Vencer 10 duelos",
-    "Libera Teste de Sorte e Poder dos Heróis na loja",
+    "eliminatorias_do_grande_premio",
+    "Eliminatórias do Grande Prêmio",
+    "Vencer 10 duelos do 5D's",
+    "Abre Núcleo de Pedra na loja",
+    { era: "5ds" },
   ),
+  mission(
+    "final_do_grande_premio",
+    "Final do Grande Prêmio",
+    "Vencer 20 duelos do 5D's",
+    "Abre Barreira de Gelo e Rapsódia das Garotas Cibernéticas na loja",
+    { era: "5ds", target: 20 },
+  ),
+  mission("torneio_slifer_red", "Torneio Slifer Vermelho", "Vencer 5 duelos do GX", "Abre B", {
+    era: "gx",
+    progress: 0,
+    target: 5,
+  }),
+  mission("carta_da_semana", "Carta da semana", "Vencer 5 duelos na semana", "Dá uma carta"),
   mission(
     "antes_da_estrada",
     "Antes da estrada",
@@ -238,7 +257,7 @@ const MISSIONS = [
     "varrida",
     "Varrida",
     "Vencer um duelista do DM em até 7 turnos com um deck do Arc-V",
-    "Libera Lendas de Volta na loja",
+    "Abre Lendas de Volta na loja",
     { eras: true, target: 1, done: true },
   ),
 ];

@@ -15,7 +15,7 @@ module Shop
 
       CodeUnlock.transaction do
         first = user.code_unlocks.find_or_create_by!(code: normalize(code["codigo"])).previously_new_record?
-        { packs: Pack.opened_with(code["libera_pacotes"].to_a), again: !first, **(first ? prize(user, code) : PAID_BEFORE) }
+        { packs: Pack.opened_by("codigo" => code["id"]), again: !first, **(first ? prize(user, code) : PAID_BEFORE) }
       end
     end
 

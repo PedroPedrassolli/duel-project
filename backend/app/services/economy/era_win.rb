@@ -17,6 +17,7 @@ module Economy
       rule.all? do |name, value|
         case name
         when "contra_era" then @character&.era == value
+        when "da_epoca" then (@character&.era || @deck_era) == value
         when "contra" then @character&.id == value
         when "deck_ate" then Decks::Era.behind(value, @deck_era).zero?
         when "deck_da_era" then @deck_era == value

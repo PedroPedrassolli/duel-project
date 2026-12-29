@@ -13,7 +13,10 @@ fail() {
 short='Invocada por Invocação-Especial pelo efeito de "Guivre".'
 long='Invocada por Invocação-Especial pelo efeito de "Número C43: Alto Manipulador do Caos".'
 long="$long Quando é invocada, o ATK e a DEF dela passam a ser iguais à metade dos PV atuais do oponente."
-for text in "$short" "$long"; do
+longest='Invocada por Invocação-Especial pelo efeito de "Espelho do Demônio Infinito". Não pode ser destruída em batalha'
+longest="$longest nem atacar diretamente. Para cada monstro que ela destruir em batalha, o seu oponente recebe 700 de dano."
+longest="$longest Se \"Senhor das Trevas\" for destruído, esta Ficha é destruída."
+for text in "$short" "$long" "$longest"; do
   convert -size 512x512 xc:red "PNG:$work/arte"
   "$folder/ficha.sh" "$work/arte" "Ficha de Reencarnação do Armamento" "$text"
   size=$(identify -format '%wx%h' "$work/arte")

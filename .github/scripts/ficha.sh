@@ -11,7 +11,8 @@ trap 'rm -rf "$work"' EXIT
 convert -size 813x1185 -seed 4 plasma:gray60-gray75 -colorspace Gray -blur 0x6 -brightness-contrast 0x-55 "$work/stone.png"
 convert "$file" -resize '624x624^' -gravity center -extent 624x624 "$work/art.png"
 convert -background none -fill black -font "$fonts/LinLibertine_RB.otf" -size 700x68 -gravity West "label:$name" "$work/name.png"
-convert -background none -fill black -font "$fonts/LinLibertine_R.otf" -pointsize 33 -size 678x190 "caption:$text" "$work/text.png"
+letter=$((${#text} > 200 ? 28 : 33))
+convert -background none -fill black -font "$fonts/LinLibertine_R.otf" -pointsize "$letter" -size 678x190 "caption:$text" "$work/text.png"
 
 convert -size 813x1185 xc:'#3b4663' \
   \( "$work/stone.png" -crop 757x1129+28+28 +repage -bordercolor '#8a8a8a' -raise 3 \) -geometry +28+28 -composite \

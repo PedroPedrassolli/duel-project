@@ -155,9 +155,13 @@ jobs:
           novas=$(find originais -type f | wc -l)
           total=$(wc -l < cartas.txt)
           echo "::notice title=Imagens::$(find site/cards/g -name '*.webp' | wc -l) de $total cartas; $novas novas; $(du -sh --apparent-size site | cut -f1)"
-          if [ -s falhas.txt ]; then
-            echo "::warning title=Sem imagem::$(wc -l < falhas.txt) cartas: $(head -n 20 falhas.txt | tr '\n' ' ')"
-          fi
 
       - name: Publicar
         run: npx --yes wrangler@4 pages deploy site --project-name "$PROJECT" --branch main --commit-dirty=true
+
+      - name: Conferir se faltou imagem
+        run: |
+          if [ -s falhas.txt ]; then
+            echo "::error title=Sem imagem::$(wc -l < falhas.txt) cartas: $(head -n 20 falhas.txt | tr '\n' ' '). As outras foram publicadas."
+            exit 1
+          fi

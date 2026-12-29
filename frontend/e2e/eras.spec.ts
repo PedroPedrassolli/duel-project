@@ -458,9 +458,12 @@ test("as missões Fora de época ficam num grupo só delas, e os desafios novos 
   const outOfTime = page.getByRole("region", { name: "Fora de época" });
   await expect(outOfTime.getByRole("listitem")).toHaveCount(2);
   await expect(outOfTime).toContainText("Dá uma Ultra rara do 5D's.");
-  await expect(page.getByRole("region", { name: "Missões", exact: true })).toContainText(
-    "Torneio Slifer Vermelho",
+  await expect(page.getByRole("region", { name: "Campeonatos" })).toContainText(
+    "Eliminatórias do Grande Prêmio",
   );
+  await expect(
+    page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem"),
+  ).toHaveCount(1);
   const challenges = page.getByRole("region", { name: "Desafios" });
   await expect(
     challenges.getByRole("heading", { name: /^Das épocas novas 1 de 2$/ }),

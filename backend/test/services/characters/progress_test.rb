@@ -31,4 +31,23 @@ class Characters::ProgressTest < ActiveSupport::TestCase
     assert unlocked?(veterano, "blair")
     assert_not unlocked?(veterano, "hassleberry")
   end
+
+  it "o próximo rival sugerido é o da época da última vitória; sem vitória, o primeiro do DM" do
+    novato = player("Novato")
+    kite = player("Kite", beaten: %w[tea bronk])
+    suggested = ->(user) { Characters::Progress.new(user).suggested }
+
+    assert_equal "tea", suggested.call(novato).id
+    assert_equal "zexal", suggested.call(kite).era
+    kite.character_wins.find_by!(character: "tea").increment!(:wins, touch: true)
+    assert_equal "mokuba", suggested.call(kite).id
+  end
+
+  it "com a trilha da última vitória completa, sugere a primeira que ainda tem rival; com todas, ninguém" do
+    zexal = Characters::Roster.trail("zexal").map(&:id)
+    everyone = Characters::Roster.all.map(&:id)
+
+    assert_equal "tea", Characters::Progress.new(player("Yuma", beaten: zexal)).suggested.id
+    assert_nil Characters::Progress.new(player("Campeao", beaten: everyone)).suggested
+  end
 end

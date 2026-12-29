@@ -36,7 +36,7 @@ export const countByEra = <T extends { era?: EraId }>(items: T[], done: (item: T
 
 const eraIndex = (id: EraId) => ERAS.findIndex((era) => era.id === id);
 
-export const deckEra = (deck: { era?: EraId } | undefined): EraId => deck?.era ?? "gx";
+export const deckEra = (deck: { era?: EraId } | undefined): EraId => deck?.era ?? FIRST_ERA;
 
 export const erasBehind = (deck: EraId, rival: EraId) =>
   Math.max(eraIndex(rival) - eraIndex(deck), 0);

@@ -13,7 +13,7 @@ module Characters
       return unless character
 
       win = CharacterWin.find_or_create_by!(user_id: player.user_id, character: character.id)
-      win.increment!(:wins)
+      win.increment!(:wins, touch: true)
       player.update!(rewards: player.rewards.to_h.merge(first_win(player, character))) if win.wins == 1
     end
 

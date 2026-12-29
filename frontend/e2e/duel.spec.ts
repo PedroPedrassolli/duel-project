@@ -429,9 +429,11 @@ test("no celular, a ficha aparece com a imagem inteira, de pé e deitada em defe
   const lying = page.getByRole("button", { name: /^Ficha de Ovelha, em defesa/ });
   const standing = page.getByRole("button", { name: /^Ficha de Ovelha, ATK.*Nível 3 agora/ });
   for (const card of [lying, standing]) {
-    const image = card.locator("img");
-    await expect(image).toHaveAttribute("src", /\/cards\/p\/73915052\.webp$/);
-    expect(await image.boundingBox()).toEqual(await card.boundingBox());
+    await expect(card.locator("img")).toHaveAttribute("src", /\/cards\/p\/73915052\.webp$/);
+    const [button, image] = await card.evaluate((element) =>
+      [element, element.querySelector("img")].map((part) => part?.getBoundingClientRect().toJSON()),
+    );
+    expect(image).toEqual(button);
   }
   const [flat, upright] = [await lying.boundingBox(), await standing.boundingBox()];
   expect(flat && flat.width > flat.height).toBe(true);

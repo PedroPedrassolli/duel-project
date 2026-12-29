@@ -29,7 +29,9 @@ export function LinkLines({ sides }: { sides: Side[] }) {
     };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(board);
+    for (const part of [board, ...board.querySelectorAll(":scope > *, .side > *")]) {
+      observer.observe(part);
+    }
     return () => observer.disconnect();
   }, [key]);
 

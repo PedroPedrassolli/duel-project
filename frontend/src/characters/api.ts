@@ -20,6 +20,7 @@ export type Character = {
   wins: number;
   status: CharacterStatus;
   unlock_hint?: string;
+  suggested?: boolean;
 };
 export type Starter = {
   era: EraId;
@@ -33,7 +34,10 @@ export type Starter = {
 export type Characters = { characters: Character[]; starters: Starter[] };
 
 export function nextCharacter(characters: Character[]) {
-  return characters.find((character) => character.status === "unlocked");
+  return (
+    characters.find((character) => character.suggested) ??
+    characters.find((character) => character.status === "unlocked")
+  );
 }
 
 export function rematchCharacter(characters: Character[]) {

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api.ts";
+import type { EraId } from "../eras/eras.ts";
 import { queryKeys } from "../queryKeys.ts";
 
 export type Challenge = { number: number; label: string; done: boolean; dp: number };
@@ -15,6 +16,7 @@ export type Mission = {
   done: boolean;
   repeats: boolean;
   eras?: boolean;
+  era?: EraId;
 };
 
 type DailyMission = {

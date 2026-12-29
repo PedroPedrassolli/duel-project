@@ -1,8 +1,8 @@
 require "test_helper"
 
 class Shop::AvailabilityTest < ActiveSupport::TestCase
-  def check(rule, level: 1, day: "terca", total: { owned: 30, cards: 100 }, packs: { "Pack A" => { owned: 1, cards: 4 } }, challenges: 7, **more)
-    Shop::Availability.new(level:, day:, total:, packs:, challenges:, **more).call(rule)
+  def check(rule, level: 1, day: "terca", eras: { "dm" => { owned: 30, cards: 100 } }, packs: { "Pack A" => { owned: 1, cards: 4 } }, challenges: 7, **more)
+    Shop::Availability.new(level:, day:, eras:, packs:, challenges:, **more).call(rule)
   end
 
   it "sempre, nível e dia da semana (ou o nível que libera todo dia), com o quanto falta" do
@@ -16,13 +16,13 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
     assert check(monday, level: 21)[:available]
   end
 
-  it "porcentagem de um pacote e de todas as cartas, com quanto o jogador já tem" do
+  it "porcentagem de um pacote e das cartas de uma época, com quanto o jogador já tem" do
     pack = { "regra" => "porcentagem_de_pacote", "pacote" => "Pack A", "porcentagem" => 50 }
     assert_equal({ available: false, hint: "Tenha 50% das cartas de Pack A (você tem 25%).", progress: 50 }, check(pack))
     assert check(pack, packs: { "Pack A" => { owned: 2, cards: 4 } })[:available]
 
-    total = { "regra" => "porcentagem_do_total", "porcentagem" => 60 }
-    assert_equal [ "Tenha 60% de todas as cartas de DM e GX (você tem 30%).", 50 ], check(total).values_at(:hint, :progress)
+    era = { "regra" => "porcentagem_da_epoca", "epoca" => "dm", "porcentagem" => 60 }
+    assert_equal [ "Tenha 60% das cartas do DM (você tem 30%).", 50 ], check(era).values_at(:hint, :progress)
   end
 
   it "desafios: a quantidade que o pacote pede, com quantos o jogador já tem" do
@@ -55,9 +55,9 @@ class Shop::AvailabilityTest < ActiveSupport::TestCase
   end
 
   it "qualquer uma das regras libera, e a dica junta as que faltam" do
-    any = { "regra" => "qualquer", "regras" => [ { "regra" => "porcentagem_do_total", "porcentagem" => 90 }, { "regra" => "desafios", "quantos" => 40 },
+    any = { "regra" => "qualquer", "regras" => [ { "regra" => "porcentagem_da_epoca", "epoca" => "dm", "porcentagem" => 90 }, { "regra" => "desafios", "quantos" => 40 },
                                                 { "regra" => "nivel", "nivel" => 50 } ] }
-    assert_equal "Tenha 90% de todas as cartas de DM e GX (você tem 30%), ou conclua 40 desafios (você tem 7), ou chegue ao nível 50.",
+    assert_equal "Tenha 90% das cartas do DM (você tem 30%), ou conclua 40 desafios (você tem 7), ou chegue ao nível 50.",
                  check(any)[:hint]
     assert_equal 33, check(any)[:progress]
     assert check(any, level: 50)[:available]

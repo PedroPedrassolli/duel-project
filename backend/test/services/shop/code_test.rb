@@ -5,13 +5,16 @@ class Shop::CodeTest < ActiveSupport::TestCase
 
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "JadenYuki", age_group: "18+") }
   let(:disc) do
-    { "id" => "disco", "codigo" => "← → ○", "libera_pacotes" => [ "Pack B" ],
+    { "id" => "disco", "codigo" => "← → ○",
       "premio" => { "dp" => 10_000, "cartas" => [ "Trap Hole", "Clear Wall" ] } }
   end
 
   before do
     load_catalog
-    Shop::Code.stubs(:all).returns([ disc, { "id" => "so_pacote", "codigo" => "↑ ↓", "libera_pacotes" => [ "Flag" ] } ])
+    Shop::Code.stubs(:all).returns([ disc, { "id" => "so_pacote", "codigo" => "↑ ↓" } ])
+    { "Pack B" => "disco", "Flag" => "so_pacote" }.each do |pack, code|
+      Pack.find_by!(name: pack).update!(availability: { "regra" => "qualquer", "regras" => [ { "regra" => "codigo", "codigo" => code }, { "regra" => "nivel", "nivel" => 90 } ] })
+    end
   end
 
   def owned = user.collection_cards.joins(:card).pluck("cards.name", :quantity).sort

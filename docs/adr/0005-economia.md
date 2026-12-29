@@ -71,7 +71,7 @@ farm de DP entre contas combinadas.
    gravada). Nunca consome a cópia que um deck usa sem cópia sobrando (escopo, 3.4).
 9. **Missões** (`backend/db/seeds/missoes.yml`, Anexo C): liberam os 8 pacotes que no
    jogo dependiam de minigame, torneio ou história e as 18 cartas que só saíam por
-   download ou minigame. Cada missão é avaliada no fim do duelo, como os desafios, e os
+   download ou minigame. Desde o GXP-461 cada época tem os campeonatos dela. Cada missão é avaliada no fim do duelo, como os desafios, e os
    números ficam no admin.
 10. **Nenhum valor inventado.** Preços, bônus e grupos do conversor vêm dos dados do GXP-6,
     com fonte. O que é decisão do projeto (chances, regra de nível, missões) está marcado
@@ -130,7 +130,8 @@ farm de DP entre contas combinadas.
   só o que ainda estava nos antigos.
 - **Nível:** 1.000 + 100 × N DP ganhos em duelos a partir do nível atual; cada nível novo paga 10%
   do que pediu, que não conta para o próximo (senão um nível puxaria o outro). O resultado do duelo
-  diz os pacotes que ele abriu (`Shop::Availability.opened_by_level`).
+  diz todo pacote que abriu nele, por nível, vitória, missão ou desafio (`Shop::NewPacks` compara a loja
+  de antes com a de depois).
 - **Desafios** (GXP-88, `Economy::Challenges`): os 104 do jogo, com o texto em português e a
   condição de cada um, conferidos no fim do duelo com as estatísticas e com o deck usado
   (`user_challenges` guarda os concluídos; cada um conta uma vez). Cada desafio concluído paga
@@ -216,7 +217,8 @@ farm de DP entre contas combinadas.
   concluído; o código dela já saiu, GXP-410) e concluiu o torneio de quem já tinha passado do alvo.
   Só "na semana" e "no mesmo domingo" ainda contam pelos duelos guardados, que cobrem esse
   prazo. Missão concluída mostra sempre a barra cheia. Até 20/11/2026 contava só até a 3ª
-  vitória do dia contra o mesmo oponente; saiu junto com o corte do DP. As de torneio liberam pacotes; a "carta da semana" dá a carta da vez, na ordem da
+  vitória do dia contra o mesmo oponente; saiu junto com o corte do DP. Os campeonatos abrem pacotes, e quais
+  são sai da regra de cada pacote (`Pack.opened_by`); a "carta da semana" dá a carta da vez, na ordem da
   lista, uma por semana ISO; a de 10 vitórias seguidas sorteia uma carta da lista e repete
   sempre (vitória que não conta não quebra nem soma a sequência). `mission_completions`
   guarda cada uma com o período (`once`, a semana ou a partida), com índice único: a mesma
@@ -242,8 +244,7 @@ farm de DP entre contas combinadas.
   `POST /api/shop/codes` grava o código digitado em `code_unlocks` para quem acertou. Errar
   devolve 422 sem dizer nada do código; o Rack::Attack deixa 10 tentativas por minuto por IP.
   Os códigos ficam em `db/seeds/codigos.yml` (GXP-233), como as missões: cada um tem um id, a
-  sequência, os pacotes que libera e um prêmio opcional, e a regra do pacote cita o id
-  (`{ regra: codigo, codigo: <id> }`). O prêmio sai só na primeira vez, na mesma transação
+  sequência e um prêmio opcional, e a regra do pacote cita o id (`{ regra: codigo, codigo: <id> }`). O prêmio sai só na primeira vez, na mesma transação
   que grava o código: DP com o motivo `secret_code` e a chave `codigo:<id>`, e uma cópia de
   cada carta. Esse DP fica fora do nível (`Ledger::UNEARNED`), porque o nível segue o DP
   ganho jogando: os 10.000 de um disco dariam 8 níveis de uma vez. A resposta diz os
@@ -344,6 +345,46 @@ nível 50 sai em uns 100 duelos. O prêmio de cada nível cresce junto (110 no p
 Ninguém perdeu nada (`KeepOpenPacksAndLevelBar`): cada conta ficou no mesmo nível, com a barra na mesma
 altura, e todo pacote que já estava aberto fica guardado em `users.kept_pack_ids`, mesmo que a regra
 dele mude.
+
+## Os pacotes nas cinco épocas (29/12/2026)
+
+Nível, torneios, desafios e a parte da coleção só abriam pacote de DM e GX. No 5D's, no ZEXAL e no Arc-V
+quase tudo abria com 50% do pacote anterior, e subir de nível não abria nada. Agora cada época abre pacotes
+dos mesmos jeitos, sempre com os rivais, as vitórias e a coleção dela (GXP-461):
+
+| Jeito | O que abre em cada época |
+| --- | --- |
+| Desde o começo e 50% do anterior | os básicos e os de tema |
+| Vencer o dono do pacote, ou chegar ao nível dele | o pacote de cada personagem; nível 17 a 35 no DM e no GX, 20 a 45 nas outras |
+| Três campeonatos: 5, 10 e 20 vitórias da época | os de campeonato; o maior também abre no nível 35 |
+| Campeonato de domingo, ou 15 desafios | um pacote por época |
+| 60% das cartas da época, 40 desafios ou nível 50 | a Bandeira, com todas as cartas dela |
+
+- **Vitória da época** é a contra um personagem dela ou, entre jogadores, a de um deck dela. Os três
+  torneios antigos somavam as vitórias de qualquer duelo.
+- O maior campeonato pede 15 vitórias no 5D's, no ZEXAL e no Arc-V, que têm de 10 a 12 rivais. Com 20, o
+  pacote dele seguia trancado depois de 200 duelos de quem termina uma trilha e vai para outra.
+- Os níveis do DM e do GX desceram 10 (os de dia da semana, de 21 a 26 para 6 a 16), porque cada nível ficou
+  mais caro: em duelos, abrem no mesmo ponto de antes.
+- **Um caminho só:** `sources` não abre mais pacote. Ele diz de onde vieram as cartas, para a Ultra rara
+  garantida e para quem já tinha o pacote de origem aberto.
+- "Fora de época" ganhou as missões contra o GX (com um deck só do DM) e contra o ZEXAL. A carta da semana
+  passou de 13 para 25 cartas, com 12 do 5D's, do ZEXAL e do Arc-V a partir da oitava.
+
+Pacotes abertos da própria época, na simulação de quem começa nela e segue a trilha:
+
+| Duelos | DM | GX | 5D's | ZEXAL | Arc-V |
+| --- | --- | --- | --- | --- | --- |
+| 10, antes | 10 de 41 | 7 de 38 | 14 de 23 | 14 de 23 | 11 de 29 |
+| 10, agora | 20 de 41 | 18 de 38 | 14 de 24 | 12 de 25 | 11 de 30 |
+| 20, antes | 20 | 14 | 21 | 18 | 16 |
+| 20, agora | 30 | 23 | 21 | 20 | 16 |
+| 50, antes | 40 | 35 | 21 | 22 | 26 |
+| 50, agora | 39 | 35 | 22 | 23 | 28 |
+
+Ninguém perdeu nada (`StartEraTournaments`): o que estava aberto continua aberto, também para o pacote que
+recebeu cartas dele, e os campeonatos já nasceram com as vitórias de antes, todas para DM e GX e as da trilha
+para as outras. Numa cópia das 5 contas, nenhum pacote fechou e cada uma abriu de 1 a 37.
 
 ## Consequências
 

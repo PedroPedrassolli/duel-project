@@ -138,12 +138,12 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     played = match
     surrender(played)
 
-    assert_equal [ { "key" => "level_up", "label" => "Subiu para o nível 3", "dp" => 230, "packs" => [] } ], rewards(jaden, played)["level_ups"]
+    assert_equal [ { "key" => "level_up", "label" => "Subiu para o nível 3", "dp" => 230 } ], rewards(jaden, played)["level_ups"]
     assert_equal [ 924, 3, 924, 2_994 ], [ rewards(jaden, played)["total"], jaden.reload.level, Economy::Ledger.balance(jaden), jaden.dp_earned ]
     assert_equal 2_300, jaden.level_started_dp
   end
 
-  it "o resultado diz os pacotes que o nível abriu, sem os que já estavam abertos" do
+  it "o resultado diz os pacotes que o duelo abriu, sem os que já estavam abertos; sem nenhum, não diz nada" do
     already = Pack.create!(name: "Guardado", position: 1, price: 100, cards_per_pack: 5, availability: { regra: "nivel", nivel: 21 })
     opened = Pack.create!(name: "Making the Team 1", position: 2, price: 100, cards_per_pack: 5, availability: { regra: "nivel", nivel: 21 })
     later = Pack.create!(name: "Depois", position: 3, price: 100, cards_per_pack: 5, availability: { regra: "nivel", nivel: 22 })
@@ -152,7 +152,7 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     played = match
     surrender(played)
 
-    assert_equal [ [ "Subiu para o nível 21", [ "Formando a Equipe 1" ] ] ], rewards(jaden, played)["level_ups"].map { |line| line.values_at("label", "packs") }
+    assert_equal [ [ "Formando a Equipe 1" ], false ], [ rewards(jaden, played)["packs"], rewards(syrus, played).key?("packs") ]
   end
 
   it "a missão do dia concluída no duelo paga o DP, entra no resultado e conta para o nível" do
@@ -233,13 +233,13 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
   end
 
   it "a vitória conta para missão sempre que o duelo não é curto, mesmo contra a mesma pessoa" do
-    Economy::Missions.any_instance.expects(:award).times(4).returns([ { name: "Torneio Slifer Vermelho", card: nil, packs: [ "Test of Luck" ] } ])
+    Economy::Missions.any_instance.expects(:award).times(4).returns([ { name: "Torneio Slifer Vermelho", card: nil } ])
     surrender(match(turns: 2))
     assert_equal [ false, [] ], [ Match.last.players.find_by!(user: jaden).mission_win, rewards(jaden, Match.last)["missions"] ]
 
     4.times { surrender(match) }
     assert_equal [ true, false ], Match.last.players.order(:team).pluck(:mission_win)
-    assert_equal [ { "name" => "Torneio Slifer Vermelho", "card" => nil, "packs" => [ "Test of Luck" ] } ], rewards(jaden, Match.last)["missions"]
+    assert_equal [ { "name" => "Torneio Slifer Vermelho", "card" => nil } ], rewards(jaden, Match.last)["missions"]
     assert_equal [ 4, 4 ], jaden.player_record.reload.values_at(:mission_wins, :mission_streak)
     assert_equal [ 0, 0 ], syrus.player_record.reload.values_at(:mission_wins, :mission_streak)
   end

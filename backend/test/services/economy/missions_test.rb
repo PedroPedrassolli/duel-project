@@ -11,6 +11,12 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     Card.insert_all!(PRIZES.each_with_index.map { |name, code| { engine_code: code + 1, name:, card_type: "Spell", monster_types: [], source_revision: 1 } })
   end
 
+  def pack(name, mission)
+    Pack.create!(name:, position: 1, price: 100, cards_per_pack: 5, availability: { regra: "missao", missao: mission }).tap do |pack|
+      pack.pack_cards.create!(card: Card.first, rarity: "common")
+    end
+  end
+
   def played(result = :win, at: Time.current)
     match = Match.create!(mode: "1x1", banlist: true, destiny_draw: false, seed: [ 1, 2, 3, 4 ], started_at: at - 10.minutes, finished_at: at,
                           status: "finished", winner_team: result == :loss ? 1 : 0)
@@ -22,26 +28,28 @@ class Economy::MissionsTest < ActiveSupport::TestCase
   def award(count = 1, **options) = Array.new(count) { Economy::Missions.new(user).award(played(**options)) }.last
   def state(id) = Economy::Missions.new(user).progress.find { |mission| mission[:id] == id }
 
-  it "o arquivo de missões só fala de cartas e pacotes que existem no jogo" do
-    cards = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/cartas.yml")).pluck("nome")
-    packs = %w[pacotes.yml novos_pacotes.yml].flat_map { |file| YAML.safe_load_file(Rails.root.join("db/seeds/jogo", file)).pluck("nome") }
-    all = Economy::Missions.all
+  it "toda época tem três campeonatos, e o maior pede menos onde há menos rivais" do
+    tournaments = Economy::Missions.all.select { |mission| mission.dig("regra", "da_epoca") }.group_by { |mission| mission["regra"]["da_epoca"] }
 
-    assert_empty all.flat_map { |mission| [ *mission.dig("premio", "carta_da_vez"), *mission.dig("premio", "carta_sorteada_entre") ] } - cards
-    assert_empty all.flat_map { |mission| mission["libera_pacotes"].to_a } - packs
+    assert_equal Card::ERAS, tournaments.keys
+    assert_equal [ [ 5, 10, 20 ], [ 5, 10, 20 ], [ 5, 10, 15 ], [ 5, 10, 15 ], [ 5, 10, 15 ] ],
+                 tournaments.values.map { |list| list.map { |mission| mission["objetivo"]["vitorias_na_regra"] } }
     assert_equal "Torneio Slifer Vermelho", Economy::Missions.name_of("torneio_slifer_red")
   end
 
-  it "torneio: com 10 vitórias libera os pacotes, uma vez só" do
+  it "campeonato: a vitória que faltava conclui, uma vez só, e a missão diz os pacotes que ela abre" do
+    pack("Power of the Heroes", "torneio_slifer_red")
+    pack("Sorte", "torneio_slifer_red")
     travel_to(Time.zone.local(2026, 11, 18, 12)) do
-      assert_empty award(9, at: 2.days.ago)
-      assert_equal({ progress: 9, target: 10, done: false, goal: "Vencer 10 duelos", reward: "Libera Teste de Sorte e Poder dos Heróis na loja" },
-                   state("torneio_slifer_red").slice(:progress, :target, :done, :goal, :reward))
+      assert_empty award(4, at: 2.days.ago)
+      assert_equal({ progress: 4, target: 5, done: false, goal: "Vencer 5 duelos do GX", reward: "Abre Poder dos Heróis e Sorte na loja", era: "gx" },
+                   state("torneio_slifer_red").slice(:progress, :target, :done, :goal, :reward, :era))
 
-      assert_includes award(at: 2.days.ago), { name: "Torneio Slifer Vermelho", card: nil, packs: [ "Teste de Sorte", "Poder dos Heróis" ] }
+      assert_includes award(at: 2.days.ago), { name: "Torneio Slifer Vermelho", card: nil }
       assert_empty award(at: 2.days.ago)
-      assert_equal [ 10, true, false ], state("torneio_slifer_red").values_at(:progress, :done, :repeats)
-      assert_equal [ 11, 20 ], state("torneio_ra_yellow").values_at(:progress, :target)
+      assert_equal [ 5, true, false ], state("torneio_slifer_red").values_at(:progress, :done, :repeats)
+      assert_equal [ 6, 10 ], state("torneio_ra_yellow").values_at(:progress, :target)
+      assert_equal 0, state("reino_dos_duelistas")[:progress]
     end
   end
 
@@ -60,7 +68,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
   it "carta da semana: 5 vitórias na semana dão a carta da vez, uma por semana, na ordem" do
     travel_to(SUNDAY - 3.days) do
       award(4)
-      assert_equal({ name: "Carta da semana", card: "Toon Kingdom", packs: [] }, award.find { |mission| mission[:name] == "Carta da semana" })
+      assert_equal({ name: "Carta da semana", card: "Toon Kingdom" }, award.find { |mission| mission[:name] == "Carta da semana" })
       assert_empty award
       assert_equal [ 5, true, true ], state("carta_da_semana").values_at(:progress, :done, :repeats)
     end
@@ -90,12 +98,12 @@ class Economy::MissionsTest < ActiveSupport::TestCase
   end
 
   it "torneio continua contando as vitórias depois que os duelos saem do banco" do
-    travel_to(Time.zone.local(2026, 11, 2, 12)) { award(9) }
+    travel_to(Time.zone.local(2026, 11, 2, 12)) { award(4) }
     travel_to(Time.zone.local(2026, 11, 12, 12)) do
       Matches::Cleanup.call
 
       assert_equal 0, Match.count
-      assert_equal [ 9, false ], state("torneio_slifer_red").values_at(:progress, :done)
+      assert_equal [ 4, false ], state("torneio_slifer_red").values_at(:progress, :done)
       assert_includes award.pluck(:name), "Torneio Slifer Vermelho"
     end
   end
@@ -105,10 +113,17 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     travel_to(SUNDAY + 1.day) do
       assert_equal [ 5, 5, true ], state("campeonato_de_domingo").values_at(:progress, :target, :done)
     end
-    PlayerRecord.find_by!(user:).update!(mission_wins: 3)
     MissionCompletion.create!(user:, mission: "torneio_obelisk_blue", period: Economy::Missions::ONCE)
 
-    assert_equal [ 30, 30, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
+    assert_equal [ 20, 20, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
+  end
+
+  it "a carta da semana chega às cartas do 5D's, do ZEXAL e do Arc-V sem tirar nenhuma do jogo de referência" do
+    eras = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/novas_eras.yml")).to_h { |card| card.values_at("nome", "era") }
+    turns = Economy::Missions.all.find { |mission| mission["id"] == "carta_da_semana" }.dig("premio", "carta_da_vez")
+
+    assert_equal({ nil => 13, "5ds" => 4, "zexal" => 4, "arcv" => 4 }, turns.map { |name| eras[name] }.tally)
+    assert_equal [ nil ], turns.first(7).map { |name| eras[name] }.uniq
   end
 
   describe "Fora de época" do
@@ -137,9 +152,20 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       assert_equal({ progress: 2, target: 3, done: false, goal: "Vencer 3 duelistas do 5D's com um deck só com cartas de DM e GX",
                      reward: "Dá uma Ultra rara do 5D's", eras: true },
                    state("antes_da_estrada").slice(:progress, :target, :done, :goal, :reward, :eras))
-      assert_includes beat("leo"), { name: "Antes da estrada", card: "Junk Warrior", packs: [] }
+      assert_includes beat("leo"), { name: "Antes da estrada", card: "Junk Warrior" }
       assert_empty beat("leo").pluck(:name) & [ "Antes da estrada" ]
       assert_equal [ 3, true ], state("antes_da_estrada").values_at(:progress, :done)
+    end
+
+    it "deck só do DM contra o GX e deck velho contra o ZEXAL também pagam uma Ultra rara da época vencida" do
+      codes = %w[dm gx zexal].each_with_index.to_h { |era, index| [ era, Card.create!(engine_code: 80 + index, name: "Carta #{era}", source_revision: 1, era:) ] }
+      codes.values_at("gx", "zexal").each { |card| new_card.pack_cards.sole.pack.pack_cards.create!(card:, rarity: "ultra_rare") }
+      beat("chumley", codes: [ codes["gx"].engine_code ])
+      assert_equal 0, state("antes_da_academia")[:progress]
+
+      won = Array.new(3) { beat("chumley", codes: [ codes["dm"].engine_code ]) }.last + Array.new(3) { beat("bronk", codes: [ codes["gx"].engine_code ]) }.last
+      assert_equal [ { name: "Antes da Academia", card: "Carta gx" }, { name: "Antes dos Números", card: "Carta zexal" } ],
+                   won.select { |mission| mission[:name].start_with?("Antes") }
     end
 
     it "quem já tem todas ganha uma repetida; a de qualquer época diz isso; e a Varrida libera o pacote" do
@@ -150,7 +176,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       assert_equal [ 1, 2 ], user.collection_cards.where(card: [ new_card, other_card ]).pluck(:quantity).sort
       assert_equal "Dá uma Super rara das épocas novas", state("de_ponta_a_ponta")[:reward]
       assert_empty beat("tea", codes: [ 92 ], turn: 8).pluck(:name) & [ "Varrida" ]
-      assert_includes beat("tea", codes: [ 92 ], turn: 7), { name: "Varrida", card: nil, packs: [ "Lendas de Volta" ] }
+      assert_includes beat("tea", codes: [ 92 ], turn: 7), { name: "Varrida", card: nil }
     end
 
     it "a de qualquer época sorteia entre as Super raras de todas as épocas novas" do
@@ -159,7 +185,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       new_card.pack_cards.sole.pack.pack_cards.create!(card: prize, rarity: "super_rare")
 
       assert_empty beat("yugi", codes: codes * 4).pluck(:name) & [ "De ponta a ponta" ]
-      assert_includes beat("yugi", codes: codes * 5), { name: "De ponta a ponta", card: "Utopia", packs: [] }
+      assert_includes beat("yugi", codes: codes * 5), { name: "De ponta a ponta", card: "Utopia" }
     end
   end
 end

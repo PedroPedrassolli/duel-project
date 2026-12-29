@@ -7,9 +7,13 @@ describe "dados do jogo de referência" do
   let(:availability) { load("disponibilidade.yml") }
   let(:missions) { YAML.safe_load_file(Rails.root.join("db/seeds/missoes.yml")) }
   let(:codes) { YAML.safe_load_file(Rails.root.join("db/seeds/codigos.yml")) }
-  let(:rules) { %w[sempre dia nivel porcentagem_de_pacote porcentagem_do_total codigo desafios qualquer missao] }
+  let(:rules) { %w[sempre dia nivel porcentagem_de_pacote porcentagem_da_epoca codigo desafios qualquer missao vitoria] }
 
-  let(:rules_by_pack) { availability.merge(load("novos_pacotes.yml").to_h { |pack| pack.values_at("nome", "regra") }) }
+  let(:shelf) { load("pacotes_por_epoca.yml") }
+  let(:rules_by_pack) do
+    chosen = shelf.select { |pack| pack["regra"] }.to_h { |pack| pack.values_at("nome", "regra") }
+    availability.merge(load("novos_pacotes.yml").to_h { |pack| pack.values_at("nome", "regra") }, chosen)
+  end
 
   it "tem a regra de disponibilidade de cada pacote, e só deles" do
     _(availability.keys.sort).must_equal packs.pluck("nome").sort
@@ -28,10 +32,12 @@ describe "dados do jogo de referência" do
   end
 
   it "usa só os tipos de regra conhecidos, e pacote citado existe" do
-    all = availability.values.flat_map { |rule| [ rule, *rule["regras"] ] }
+    all = rules_by_pack.values.flat_map { |rule| [ rule, *rule["regras"] ] }
 
     _(all.pluck("regra").uniq - rules).must_be_empty
-    _(all.filter_map { |rule| rule["pacote"] } - packs.pluck("nome")).must_be_empty
+    _(all.filter_map { |rule| rule["pacote"] } - rules_by_pack.keys).must_be_empty
+    _(all.filter_map { |rule| rule["personagem"] } - Characters::Roster.all.map(&:id)).must_be_empty
+    _(all.filter_map { |rule| rule["epoca"] }.uniq - Card::ERAS).must_be_empty
   end
 
   it "põe cada carta nova em um pacote só, com quatro raridades, preço da era e um jeito de abrir que existe" do
@@ -51,27 +57,22 @@ describe "dados do jogo de referência" do
     _(rules["vitoria"].reject { |pack| owners[pack.dig("regra", "personagem")] == pack["era"] }).must_be_empty
   end
 
-  it "libera pela missão certa, e a missão cita pacotes e cartas que existem" do
-    by_mission = rules_by_pack.select { |_pack, rule| rule["regra"] == "missao" }.group_by { |_pack, rule| rule["missao"] }
-    names = load("cartas.yml").pluck("nome")
+  it "toda missão sem prêmio abre pacote, e as outras dão cartas que existem" do
+    opened = rules_by_pack.values.flat_map { |rule| Pack.rules(rule) }.filter_map { |rule| rule["missao"] }.uniq
+    names = (load("cartas.yml") + load("novas_eras.yml")).pluck("nome")
     prizes = missions.flat_map { |mission| mission.dig("premio", "carta_da_vez").to_a + mission.dig("premio", "carta_sorteada_entre").to_a }
 
-    _(by_mission.keys - missions.pluck("id")).must_be_empty
-    missions.select { |mission| mission["libera_pacotes"] }.each do |mission|
-      _(mission["libera_pacotes"].sort).must_equal by_mission.fetch(mission["id"]).map(&:first).sort
-    end
-    _(prizes.size).must_equal 18
+    _(opened.sort).must_equal missions.reject { |mission| mission["premio"] }.pluck("id").sort
+    _(prizes.size).must_equal 30
     _(prizes - names).must_be_empty
   end
 
   it "libera pelo código certo, que dá para digitar na loja, e o disco dá as cartas da leitura de UMD" do
-    rules = availability.flat_map { |pack, rule| [ rule, *rule["regras"] ].map { |each| [ pack, each ] } }
-    by_code = rules.select { |_pack, rule| rule["regra"] == "codigo" }.group_by { |_pack, rule| rule["codigo"] }
+    opened = availability.values.flat_map { |rule| Pack.rules(rule) }.filter_map { |rule| rule["codigo"] }
     typed = codes.map { |code| code["codigo"].split }
     umd = load("extras.yml")["umd"]
 
-    _(by_code.keys.sort).must_equal codes.pluck("id").sort
-    codes.each { |code| _(code["libera_pacotes"].sort).must_equal by_code.fetch(code["id"]).map(&:first).sort }
+    _(opened.sort).must_equal codes.pluck("id").sort
     _(typed.flatten.uniq - %w[↑ ↓ ← → × ○]).must_be_empty
     _(typed.map(&:size).max).must_be :<=, 16
     _(typed.uniq.size).must_equal codes.size

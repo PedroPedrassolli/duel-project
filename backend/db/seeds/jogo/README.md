@@ -2,8 +2,8 @@
 
 Cartas, pacotes, deck inicial, conversor e desafios do jogo de referência, tirados da
 Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`. O `disponibilidade.yml`, o
-`personagens.yml`, o `novos_personagens.yml`, o `banlist.yml`, o `temas_dos_pacotes.yml`, o `traducoes.yml` e os quatro
-arquivos de nomes, frases e fichas em português são escritos à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
+`personagens.yml`, o `novos_personagens.yml`, o `banlist.yml`, o `temas_dos_pacotes.yml`, o
+`capas_dos_pacotes.yml`, o `traducoes.yml` e os quatro arquivos de nomes, frases e fichas em português são escritos à mão. As decisões estão no [ADR 0006](../../../../docs/adr/0006-dados-do-jogo.md).
 
 | Arquivo | O que tem | Anexo B |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ arquivos de nomes, frases e fichas em português são escritos à mão. As decis
 | `cartas_do_dm.yml` | as 2.072 cartas da era DM, pelo nome: as que a Konami numerou até o fim de 2004. As outras antigas são do GX (ADR 0030; gerado por `bin/rails dados:cartas_do_dm`) | — |
 | `pacotes_por_epoca.yml` | os pacotes de DM e de GX na loja: a época e a capa de cada pacote do DM e do GX, o preço dos que a medição de 28/12/2026 baixou (ADR 0005) e os 30 pacotes novos com as cartas que mudaram de lugar (escrito à mão; ADR 0030) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
+| `capas_dos_pacotes.yml` | a capa de cada pacote do 5D's, do ZEXAL e do Arc-V (escrito à mão) | — |
 | `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
 | `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles o que joga junto com uma carta sem família (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
 | `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganhou à mão; entram na conta de `forca_das_cartas.yml` (ADR 0028) | — |

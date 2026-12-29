@@ -7,8 +7,16 @@ class Catalog::PacksByEraTest < ActiveSupport::TestCase
   let(:eras) { Card.pluck(:id, :era).to_h }
   let(:names) { Card.pluck(:id, :name).to_h }
 
+  def chosen_covers
+    Pack.on_sale.where.not(era: ERAS).includes(:cards).to_h do |pack|
+      [ pack.name, pack.cards.find { |card| card.engine_code == pack.cover_code && card.era == pack.era }&.name ]
+    end
+  end
+
   it "cada pacote só tem carta da época dele, com capa própria, e toda carta dos pacotes do jogo sai de algum" do
     Catalog::Importer.new.run
+    assert_equal YAML.safe_load_file(Rails.root.join("db/seeds/jogo/capas_dos_pacotes.yml")), chosen_covers
+    assert_equal Pack.on_sale.count, Pack.on_sale.distinct.count(:cover_code)
     open = Pack.on_sale.where(era: ERAS).order(:position, :id).to_h { |pack| [ pack, pack.pack_cards.pluck(:card_id) ] }
 
     assert_equal({ "dm" => 41, "gx" => 38 }, open.keys.map(&:era).tally)

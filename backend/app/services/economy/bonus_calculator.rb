@@ -5,16 +5,32 @@ module Economy
     LP_ZERO = 1
     DECK_OUT = 2
     SPECIAL_WINS = { 0x10 => [ "exodia", "Vitória com Exodia", 50 ], 0x11 => [ "final_countdown", "Vitória com Contagem Final", 50 ],
-                     0x15 => [ "destiny_board", "Vitória com a Tábua do Destino", 100 ], 0x16 => [ "last_turn", "Vitória com Último Turno", 50 ] }.freeze
+                     0x12 => [ "vennominaga", "Vitória com Vennominaga", 100 ], 0x14 => [ "exodius", "Vitória com Exodius", 100 ],
+                     0x15 => [ "destiny_board", "Vitória com a Tábua do Destino", 100 ], 0x16 => [ "last_turn", "Vitória com Último Turno", 50 ],
+                     0x17 => [ "number_88", "Vitória com o Número 88", 100 ], 0x18 => [ "number_c88", "Vitória com o Número C88", 50 ],
+                     0x19 => [ "jackpot_7", "Vitória com Sorte Grande 7", 100 ], 0x1a => [ "relay_soul", "Vitória com Permutar Alma", 50 ],
+                     0x1b => [ "ghostrick", "Vitória com o Anjo Travesso Fantardil", 100 ],
+                     0x1c => [ "phantasm_spiral", "Vitória com Ataque Fantasma Espiral", 100 ],
+                     0x1e => [ "flying_elephant", "Vitória com o Elefante Voador", 50 ] }.freeze
     SUMMONED = { "Perfectly Ultimate Great Moth" => 30, "Wall Shadow" => 10, "Gate Guardian" => 30, "Blue-Eyes Ultimate Dragon" => 20,
                  "Metalzoa" => 10, "Red-Eyes Black Metal Dragon" => 10, "Valkyrion the Magna Warrior" => 30, "Dark Sage" => 30,
                  "XYZ-Dragon Cannon" => 20, "Exodia Necross" => 30, "Ojama King" => 20, "Mokey Mokey King" => 10,
-                 "The Wicked Dreadroot" => 20, "Chimeratech Overdragon" => 30 }.freeze
+                 "The Wicked Dreadroot" => 20, "Chimeratech Overdragon" => 30,
+                 "Meklord Emperor Wisel" => 10, "Shooting Star Dragon" => 20, "Red Nova Dragon" => 20, "Stardust Dragon/Assault Mode" => 20,
+                 "Majestic Star Dragon" => 30, "Number C39: Utopia Ray" => 10, "Neo Galaxy-Eyes Photon Dragon" => 20,
+                 "Number 9: Dyson Sphere" => 20, "Number 92: Heart-eartH Dragon" => 20, "Shooting Quasar Dragon" => 30,
+                 "Crystal Wing Synchro Dragon" => 10, "Performapal Gatlinghoul" => 10, "Odd-Eyes Raging Dragon" => 20,
+                 "Number 100: Numeron Dragon" => 30, "Supreme King Z-ARC" => 30 }.freeze
     USED = { "Mega Ton Magical Cannon" => 10, "Yu-Jo Friendship" => 5, "Dark Scorpion Combination" => 10, "Ojama Delta Hurricane!!" => 10,
              "Blasting the Ruins" => 5, "The Law of the Normal" => 10, "Inferno Tempest" => 5, "Fuh-Rin-Ka-Zan" => 5,
-             "Elemental Burst" => 20, "Dark Scorpion Retreat" => 30, "Illusion Gate" => 10 }.freeze
+             "Elemental Burst" => 20, "Dark Scorpion Retreat" => 30, "Illusion Gate" => 10, "Assault Mode Activate" => 10,
+             "Starlight Road" => 10, "Rank-Up-Magic Barian's Force" => 10, "Rank-Up-Magic Argent Chaos Force" => 10, "Smile World" => 10,
+             "Hippo Carnival" => 5 }.freeze
     SKULL_SERVANT = "Skull Servant"
     CARD_NAMES = [ *SUMMONED.keys, *USED.keys, SKULL_SERVANT ].freeze
+    SUMMONS = { "fusion_summons" => [ "fusion", "Fusão" ], "ritual_summons" => [ "ritual", "Ritual" ], "tribute_summons" => [ "tribute", "Tributo" ],
+                "synchro_summons" => [ "synchro", "Sincro" ], "xyz_summons" => [ "xyz", "Xyz" ],
+                "pendulum_summons" => [ "pendulum", "Pêndulo" ] }.freeze
     TEN_OR_MORE = { "battle_destroyed" => "cartas destruídas em batalha", "effect_destroyed" => "cartas destruídas por efeito",
                     "banished" => "cartas do oponente removidas do jogo", "hand_discards" => "cartas descartadas da mão do oponente",
                     "deck_discards" => "cartas descartadas do deck do oponente", "returned" => "cartas devolvidas para a mão" }.freeze
@@ -112,9 +128,7 @@ module Economy
         add(name, "#{count(name)} #{plural} ativadas", 2 * count(name)) if count(name) >= 10
         add("no_#{name}", "Vitória sem ativar #{singular}", 15) if count(name).zero?
       end
-      add("fusion", "Invocações-Fusão (#{count('fusion_summons')})", 4 * count("fusion_summons"))
-      add("ritual", "Invocações-Ritual (#{count('ritual_summons')})", 4 * count("ritual_summons"))
-      add("tribute", "Invocações-Tributo (#{count('tribute_summons')})", 4 * count("tribute_summons"))
+      SUMMONS.each { |name, (key, kind)| add(key, "Invocações-#{kind} (#{count(name)})", 4 * count(name)) }
       add("no_special", "Vitória sem Invocação-Especial", 10) if count("special_summons").zero?
     end
 

@@ -82,8 +82,8 @@ const SCREENS: [string, string, object, ((page: Page) => Promise<unknown>) | nul
   ["mesa-link", "/duelo/5", duel(named(LINK_MATCH)), null, [[320, 568], [390, 844], [768, 1024], [1280, 800], [844, 390]]],
   ["mesa-zona", "/duelo/5", duel(named(place)), (page) => page.getByRole("button", { name: "Ver a mesa" }).click(), [[390, 844], [1280, 800]]],
   ["mesa-carta", "/duelo/5", duel(named(LINK_MATCH)), link, [[390, 844], [1280, 800]]],
-  ["loja", "/loja?epoca=vrains", site, null, [[390, 844], [1280, 800]]],
-  ["personagens", "/personagens?epoca=vrains", site, null, [[390, 844], [1280, 800]]],
+  ["loja", "/loja?epoca=vrains", site, null, [[390, 1500], [1280, 1300]]],
+  ["personagens", "/personagens?epoca=vrains", site, null, [[390, 1500], [1280, 1150]]],
   ["cartas", "/cartas?carta=12", site, null, [[1280, 800]]],
   ["cartas", "/cartas", site, null, [[390, 844]]],
   ["filtros", "/cartas", site, async (page) => {
@@ -111,5 +111,5 @@ for (const [name, path, overrides, open, sizes] of SCREENS)
       if (open) await open(page);
       await page.waitForTimeout(900);
       console.log(`${name} ${width} ${JSON.stringify(await layoutProblems(page))}`);
-      await page.screenshot({ path: `${OUT}/${name}-${width}.jpg`, quality: 82, type: "jpeg", ...(["loja", "personagens"].includes(name) && { fullPage: true, clip: { x: 0, y: 0, width, height: width < 600 ? 1900 : 1500 } }) });
+      await page.screenshot({ path: `${OUT}/${name}-${width}.jpg`, quality: 82, type: "jpeg" });
     });

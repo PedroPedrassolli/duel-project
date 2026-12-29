@@ -51,6 +51,7 @@ class EraPacksTest < ActionDispatch::IntegrationTest
   end
 
   it "a compra só dá carta que está no pacote daquela época" do
+    new_pack.update!(availability: { regra: "sempre" })
     log_in(player)
     Economy::Ledger.post!(player, 5_000, reason: "duel", key: "partida:1")
     10.times { |index| buy(old_pack, "compra-antigo-#{index}") }
@@ -61,12 +62,11 @@ class EraPacksTest < ActionDispatch::IntegrationTest
     assert_not_includes drawn.fetch(old_pack.id), wall.id
   end
 
-  it "quem já tinha liberado o pacote de onde as cartas saíram abre o novo; quem não tinha vê a regra dele" do
-    old_pack.update!(availability: { regra: "vitoria", personagem: "yusei" })
+  it "quem guardou aberto o pacote de onde as cartas saíram abre o novo; quem não tinha vê a regra dele" do
     log_in(player)
     assert_equal [ false, "Chegue ao nível 40." ], shop["Muralha"].values_at("available", "hint")
 
-    player.character_wins.create!(character: "yusei", wins: 1)
+    player.update!(kept_pack_ids: [ old_pack.id ])
     assert_equal [ true, nil ], shop["Muralha"].values_at("available", "hint")
   end
 
@@ -102,8 +102,11 @@ class EraPacksTest < ActionDispatch::IntegrationTest
     assert_equal 20, shop.dig("Muralha", "ultra_left")
   end
 
-  it "missão e código que liberam o pacote antigo dizem também o nome do novo" do
-    assert_equal [ "Pack A", "Muralha" ], Pack.opened_with([ "Pack A" ])
-    assert_equal [ "Pack B" ], Pack.opened_with([ "Pack B" ])
+  it "os pacotes que uma missão ou um código abre saem da regra de cada um, sozinha ou entre outras" do
+    old_pack.update!(availability: { regra: "missao", missao: "varrida" })
+    new_pack.update!(availability: { regra: "qualquer", regras: [ { regra: "nivel", nivel: 40 }, { regra: "missao", missao: "varrida" } ] })
+
+    assert_equal [ "Pack A", "Muralha" ], Pack.opened_by("missao" => "varrida")
+    assert_empty Pack.opened_by("codigo" => "konami")
   end
 end

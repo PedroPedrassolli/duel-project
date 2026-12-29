@@ -4,7 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { displayName } from "../catalog/cards.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { Thumb } from "../catalog/Thumb.tsx";
-import { formatNumber } from "../format.ts";
+import { formatNumber, listNames } from "../format.ts";
 import { type CodeResult, redeemCode } from "./api.ts";
 import { BusyButton } from "../BusyButton.tsx";
 
@@ -106,7 +106,7 @@ function Unlocked({ result }: { result: CodeResult }) {
       )}
       {packs.length > 0 && (
         <p>
-          {packs.length === 1 ? "Pacote liberado" : "Pacotes liberados"}: {packs.join(" e ")}.
+          {packs.length === 1 ? "Pacote liberado" : "Pacotes liberados"}: {listNames(packs)}.
         </p>
       )}
     </div>

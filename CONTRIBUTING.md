@@ -114,7 +114,8 @@ O que cada um faz, quando roda e do que precisa (antes nos comentários deles; A
   nome e o texto do `fichas.yml`. Trocou imagens? Publique antes do merge, pela branch, com as
   antigas ainda na lista: o merge já grava os números novos. Imagem ampliada na origem para o workflow antes de
   publicar (`nitidez.sh`): escolha outra. Precisa de `CLOUDFLARE_API_TOKEN` (só Pages: Edit) e
-  `CLOUDFLARE_ACCOUNT_ID`.
+  `CLOUDFLARE_ACCOUNT_ID`. A imagem que não baixou não segura as outras, mas deixa a execução vermelha.
+  O `image_codes_test.rb` acusa a ficha que uma carta cria e que ficou fora da lista.
 - **Teste do Ably** (`ably-check.yml`): manual, depois de colar a `ABLY_API_KEY`. Confere que o
   token só assina o canal do jogador e que o evento chega só nele, também pela biblioteca que o
   navegador usa (4 mensagens do plano). Rode depois de atualizar o `@ably/pubsub-device`.

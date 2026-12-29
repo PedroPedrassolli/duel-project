@@ -37,12 +37,18 @@ personagens dela e um deck inicial por época. São vários PRs, e o jogo contin
     cada um: são 41 do DM e 38 do GX, 30 deles novos. As escolhas:
     - o pacote com tema de personagem da Academia fica no GX com o nome dele (o do Chazz, da Alexis, da
       Sadie), e as cartas do DM que estavam ali ganham um pacote com tema do DM;
-    - quem já abre o pacote de onde as cartas saíram abre também o novo (`packs.sources`), e a contagem da Ultra
-      rara garantida segue no novo até sair a primeira;
+    - quem já abria o pacote de onde as cartas saíram continua abrindo o novo (`packs.sources`), e a contagem da
+      Ultra rara garantida segue no novo até sair a primeira. Desde 29/12/2026 o novo só abre pela regra dele
+      para quem não tinha o antigo (ADR 0005);
     - nenhuma carta ficou mais difícil de tirar pelo mesmo DP: na troca, cada uma foi comparada com os pacotes de
       antes. O `packs_by_era_test.rb` confere a época de cada carta e de cada capa;
     - o pacote da Dona Dorothy saiu da loja: sobravam seis cartas do GX nele, que foram para o da Sadie. Ele
       continua no banco, sem cartas, pelo histórico de quem já abriu.
+
+7. **As outras três épocas seguem o mesmo arquivo desde 29/12/2026** (GXP-461). Três pacotes ainda misturavam
+   épocas: Reunião da Academia 2, Heróis sem Fim e Lendas de Volta. Cada um ficou com as cartas da época dele, e
+   as 56 do ZEXAL viraram o pacote Velhos Conhecidos. Bandeira da Cidade, de Heartland e de Maiami juntam todas
+   as cartas da época de cada uma (`junta`).
 
 ## A dificuldade dos rivais
 

@@ -18,8 +18,7 @@ fim, e o jogo continua no ar enquanto isso.
 2. **Hoje o código não sabe o que é uma era nova.** São cinco épocas iguais (`Card::ERAS`): o catálogo é
    um só, público, e o mesmo para todo jogador e toda sala.
 3. **As cartas novas ficam num arquivo só delas** (`novas_eras.yml`), gerado do yaml-yugi, com a era
-   de cada uma. O pacote que abre com uma parte de todas as cartas continua contando só as do jogo
-   de referência.
+   de cada uma. O pacote que abre com uma parte da coleção conta só as cartas da época dele (ADR 0005).
 
 4. **Uma regra só para a mesa toda**, a de 2008, com as escalas do Pêndulo nos dois cantos das
    magias. O canto só vira zona de Pêndulo quando algum deck do duelo tem carta Pêndulo, e isso fica

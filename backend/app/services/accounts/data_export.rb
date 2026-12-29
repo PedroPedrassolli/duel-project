@@ -9,7 +9,7 @@ module Accounts
 
     def as_json(*)
       { exported_at: Time.current, account: @user.slice(*ACCOUNT), duel_record:, sessions:, collection:, decks:, dp:,
-        pack_openings:, matches:, challenges:, missions:, secret_codes:, conversions:, characters:, kept_unlocks:, starter_decks:,
+        pack_openings:, kept_packs:, matches:, challenges:, missions:, secret_codes:, conversions:, characters:, kept_unlocks:, starter_decks:,
         admin_actions:, moderation:, room:, bug_reports: }.as_json
     end
 
@@ -43,6 +43,8 @@ module Accounts
         { pack: opening.pack.title, opened_at: opening.created_at, cards: opening.cards.map { |card| names[card["id"]] } }
       end
     end
+
+    def kept_packs = Pack.where(id: @user.kept_pack_ids).order(:position, :id).map(&:title)
 
     def matches
       MatchPlayer.where(user_id: @user.id).includes(:match).order(:id).map do |player|

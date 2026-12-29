@@ -61,6 +61,7 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
       user.character_wins.create!(character: "chumley", wins: 3)
       user.character_wins.create!(character: "gx-antigo", wins: 1)
       user.starter_deck_receipts.create!(era: "5ds")
+      user.update!(kept_pack_ids: [ pack.id ])
       log_in
 
       get export_api_me_path
@@ -76,6 +77,7 @@ class Api::MeControllerTest < ActionDispatch::IntegrationTest
       _(file["conversions"].map { |row| row.slice("spent", "card") }).must_equal [ { "spent" => { "Dark Hole" => 10 }, "card" => "Dark Hole" } ]
       _(file["characters"].map { |row| row.slice("character", "wins") }).must_equal [ { "character" => "Chumley", "wins" => 3 }, { "character" => "gx-antigo", "wins" => 1 } ]
       _(file["starter_decks"].pluck("era")).must_equal [ "DM", "5D's" ]
+      _(file["kept_packs"]).must_equal [ "Pacote de teste" ]
     end
 
     it "traz o banimento e as ações do admin na conta, sem dizer quem foi o admin" do

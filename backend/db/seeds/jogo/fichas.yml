@@ -6,6 +6,8 @@
 #   para as cópias da ficha com outro desenho, que apontam para ela na engine.
 # `arte`: só o desenho, do Master Duel; o imagens.yml monta a carta com o nome e o texto daqui
 #   (`.github/scripts/ficha.sh`). A Ficha de Wyvern não tem desenho em cores e usa o da Guivre.
+#   Duas fichas com o mesmo desenho e textos diferentes: uma leva o nome do arquivo e a outra, o
+#   endereço inteiro, porque é daí que sai o número da imagem (as duas de Senhor das Trevas).
 34479659:
   nome: "Ficha de Jacaré"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Jacaré Negro\"."
@@ -177,6 +179,7 @@
 100000082:
   nome: "Ficha de Senhor das Trevas"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Espelho do Demônio Infinito\". Não pode ser destruída em batalha nem atacar diretamente. Para cada monstro que ela destruir em batalha, o seu oponente recebe 700 de dano. Se \"Senhor das Trevas\" for destruído, esta Ficha é destruída."
+  arte: "https://img.yugipedia.com/c/c0/LordofDarknessToken-MADU-EN-VG-artwork.png"
 42427231:
   nome: "Ficha de Máquina"
   texto: "Invocada por Invocação-Especial pelo efeito de \"Division\"."

@@ -7,6 +7,8 @@ import { useChallenges, useDailyMissions, useMissions, type Challenges } from ".
 import { ChallengeList } from "./ChallengeList.tsx";
 import { MissionRow } from "./MissionRow.tsx";
 import { MissionSection } from "./MissionSection.tsx";
+import { isTournament } from "./tournaments.ts";
+import { TournamentSection } from "./TournamentSection.tsx";
 
 export function ChallengesPage() {
   const session = useSession();
@@ -26,7 +28,9 @@ export function ChallengesPage() {
     );
   }
   const data = challenges.data;
-  const eraMissions = missions.data?.list.filter((mission) => mission.eras) ?? [];
+  const list = missions.data?.list ?? [];
+  const tournaments = list.filter(isTournament);
+  const eraMissions = list.filter((mission) => mission.eras);
   const shown = (list: Challenges) =>
     list.challenges.filter((challenge) => !onlyMissing || !challenge.done);
 
@@ -73,6 +77,7 @@ export function ChallengesPage() {
           <p className="hint">{daily.data.hint}</p>
         </section>
       )}
+      {!loading && tournaments.length > 0 && <TournamentSection tournaments={tournaments} />}
       {!loading && eraMissions.length > 0 && (
         <MissionSection
           id="era-missions-title"
@@ -85,7 +90,7 @@ export function ChallengesPage() {
         <MissionSection
           id="missions-title"
           title="Missões"
-          missions={missions.data.list.filter((mission) => !mission.eras)}
+          missions={list.filter((mission) => !mission.eras && !isTournament(mission))}
           hint={missions.data.hint}
         />
       )}

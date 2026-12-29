@@ -106,7 +106,8 @@ export type Rewards = {
   challenge_prizes?: RewardLine[];
   level_ups: RewardLine[];
   challenges?: { number: number; label: string }[];
-  missions?: { name: string; card: string | null; packs: string[] }[];
+  missions?: { name: string; card: string | null }[];
+  packs?: string[];
   card?: { id: number; name: string; name_pt?: string; image?: number };
   unlocked?: { id: string; name: string };
   total: number;

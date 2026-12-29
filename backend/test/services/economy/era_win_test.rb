@@ -17,6 +17,13 @@ class Economy::EraWinTest < ActiveSupport::TestCase
     assert_not win.fits?("cartas_de_cada_era" => 1)
   end
 
+  it "a vitória é da época do personagem vencido; entre jogadores, da época do deck de quem venceu" do
+    assert win(character: "yugi").fits?("da_epoca" => "dm")
+    assert_not win(character: "yugi").fits?("da_epoca" => "gx")
+    assert win({ "gx" => 39, "zexal" => 1 }, character: nil).fits?("da_epoca" => "zexal")
+    assert_not win({ "gx" => 39, "zexal" => 1 }, character: nil).fits?("da_epoca" => "gx")
+  end
+
   it "o rival mais novo é o personagem de uma época depois da do deck; jogador não conta" do
     assert_predicate win, :newer_rival?
     assert_not win(character: "yugi").newer_rival?

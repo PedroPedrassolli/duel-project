@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -449,6 +449,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.string "avatar"
     t.integer "level_started_dp", default: 0, null: false
     t.datetime "last_seen_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.bigint "kept_pack_ids", default: [], null: false, array: true
     t.index "lower((nickname)::text)", name: "index_users_on_lower_nickname", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.check_constraint "age_group::text = ANY (ARRAY['13-17'::character varying::text, '18+'::character varying::text])", name: "users_age_group_check"

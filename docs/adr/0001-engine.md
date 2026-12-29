@@ -119,6 +119,9 @@ partir do Rails.
     atrapalham: sobraram três com erro (Double Spell, Attribute Bomb e Doble Passe), consertadas do mesmo jeito
     (GXP-416). A Zone Eater só errava no ensaio dos robôs, quando a carta virada do oponente vira uma desconhecida.
     A Swordsman from a Distant Land e a Steel Scorpion têm o mesmo script e o mesmo conserto (GXP-446, 28/12).
+    Três cartas do anime procuravam a versão do anime de outra carta, que o jogo tem com o número oficial, e não
+    faziam nada: Infinite Fiend Mirror, Defense Maiden e Crowning of the Emperor (GXP-456, 28/12). Nelas o
+    conserto é uma troca de número (`troca` e `por`), e um teste acusa outra carta que caia no mesmo caso.
 17. **Efeito que acaba e leva outro junto (GXP-372, 25/12/2026):** no fim do turno a engine percorre a lista dos
     efeitos que acabam ali. Quando a saída de um tirava outro da mesma lista, e o outro era o próximo, ela lia
     memória já solta e o processo inteiro caía, com todos os duelos. Acontecia com a Invocação-Pêndulo a mais da

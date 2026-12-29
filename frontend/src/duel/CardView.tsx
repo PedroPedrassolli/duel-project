@@ -6,7 +6,6 @@ import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
 import { levelLabel, materialCount, materialLabel } from "./overlay.ts";
-import { tokenName } from "./tokenName.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -48,7 +47,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const owner = field.owner === undefined ? undefined : props.names[field.owner];
   const label = [
     name,
-    token && tokenName(name) === name && "ficha",
+    token && !name.startsWith("Ficha") && "ficha",
     faceDown && "virada para baixo",
     defense && "em defesa",
     revealed && "revelada",
@@ -76,7 +75,6 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           faceDown && "face-down",
           revealed && "revealed",
           owner && "borrowed",
-          token && "token",
           chosen && "chosen",
         ]
           .filter(Boolean)
@@ -89,17 +87,13 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           else props.onCard(code);
         }}
       >
-        {token ? (
-          <TokenFace name={name} />
-        ) : (
-          <CardImage
-            card={data}
-            size="p"
-            width={56}
-            height={82}
-            nameIfMissing={data ? name : undefined}
-          />
-        )}
+        <CardImage
+          card={data}
+          size="p"
+          width={56}
+          height={82}
+          nameIfMissing={data ? name : undefined}
+        />
       </button>
       {hint && (
         <span className="card-hint" aria-hidden="true">
@@ -142,14 +136,5 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
         </span>
       )}
     </>
-  );
-}
-
-function TokenFace({ name }: { name: string }) {
-  return (
-    <span className="token-face" aria-hidden="true">
-      <span className="token-kind">Ficha</span>
-      <span className="token-name">{tokenName(name)}</span>
-    </span>
   );
 }

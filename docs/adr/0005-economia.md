@@ -48,17 +48,15 @@ farm de DP entre contas combinadas.
    (100%, 50%, 25% e depois 0) e a metade do teto (então 3.000) nas contas com menos de 7
    dias; saíram porque o projeto é para jogar com a família e os amigos, sempre os mesmos.
 6. **Nível:** a fonte não traz a regra do jogo, e o Pedro pediu uma inspirada nele (Anexo
-   C, 07/11/2026). `Economy::Level` sobe 1 nível a cada 1.200 DP ganhos em duelos, do 1 ao 99
-   (era 1.000 até 20/11/2026, quando o Pedro pediu tudo bem mais fácil, e 300 até 06/12/2026,
-   quando ele chegou ao 99 rápido demais: o nível 50 chega em uns 100 duelos). Os 1.200 DP
-   contam a partir do nível atual: `users.level_started_dp` guarda o `dp_earned` de quando o
-   nível começou, e `Economy::Level.gained` sobe 1 nível a cada 1.200 DP acima dele (GXP-218,
-   12/12/2026), com a linha do jogador travada (`with_lock`, GXP-221). Antes, o nível saía do DP total contado do zero, e quem tinha subido na regra de
-   300 ficava parado (no nível 26, faltavam uns 20.000 DP para o 27). Uma migração de 13/12/2026
-   refez a conta de todos (o código dela já saiu, GXP-410): nível da regra de
-   300 com o DP ganho até o merge do #283 (06/12, 16h42 UTC), mais 1 nível a cada 1.200 DP ganhos
-   depois, pagando os 100 DP de cada nível; ninguém desceu. `dp_earned` soma os créditos, menos
-   o do próprio nível, na mesma transação do lançamento; cada subida paga 100 DP (eram 400).
+   C, 07/11/2026). O nível acompanha o DP ganho em duelos, do 1 ao 99, e desde o GXP-454
+   (28/12/2026) cada um pede 100 DP a mais que o anterior: sair do nível N custa
+   1.000 + 100 × N DP (`Economy::Level.cost`) e paga 10% disso (`prize`), que não contam para o
+   próximo. Os DP contam a partir do nível atual: `users.level_started_dp` guarda o `dp_earned` de
+   quando ele começou, com a linha do jogador travada (`with_lock`, GXP-221). `dp_earned` soma os
+   créditos, menos o do próprio nível, o do desafio, o do código e o do admin.
+   O ritmo é o que o Pedro escolheu em 06/12/2026, quando chegou ao 99 rápido demais: o nível 50
+   em uns 100 duelos. O custo já foi de 1.000, de 300 e de 1.200 DP, sempre igual em todos os
+   níveis; a história está na seção "O ritmo do nível", no fim.
 7. **Sorteio só no servidor, com semente gravada.** `Shop::Purchase` gera a semente com
    `SecureRandom`, o `Shop::Draw` sorteia com `Random.new(semente)`, e a semente e as cartas
    ficam em `pack_openings`. A mesma semente dá as mesmas cartas, o que permite testar e auditar. A
@@ -124,9 +122,9 @@ farm de DP entre contas combinadas.
   de 2 para 1 minuto (a jogada do computador ficou mais lenta: 1 s por passo) e o duelo curto
   que conclui um desafio novo deixou de ser cortado. Uma migração levou para os padrões novos
   só o que ainda estava nos antigos.
-- **Nível:** a cada 1.200 DP ganhos em duelos a partir do nível atual (300 até 06/12/2026; desde
-  12/12/2026 contados de `level_started_dp`, não do zero); cada nível novo paga 100 DP, que não
-  contam para o próximo nível (senão um nível puxaria o outro).
+- **Nível:** 1.000 + 100 × N DP ganhos em duelos a partir do nível atual; cada nível novo paga 10%
+  do que pediu, que não conta para o próximo (senão um nível puxaria o outro). O resultado do duelo
+  diz os pacotes que ele abriu (`Shop::Availability.opened_by_level`).
 - **Desafios** (GXP-88, `Economy::Challenges`): os 104 do jogo, com o texto em português e a
   condição de cada um, conferidos no fim do duelo com as estatísticas e com o deck usado
   (`user_challenges` guarda os concluídos; cada um conta uma vez). Cada desafio concluído paga
@@ -314,12 +312,32 @@ da própria época: uns 28 no DM, 38 no GX, 30 no 5D's, 28 no ZEXAL e 27 no Arc-
 compraria uns 50. Com os preços e os desafios juntos, quem varia chega a 90% em uns 210 duelos, e
 quem repete o melhor, em uns 130.
 
-**O que fica:** 300 por duelo e 200 pela vitória, o que a derrota paga, as missões de hoje, o nível,
-o teto de 50.000, o bônus de 50% por época e o preço dos outros 130 pacotes.
+**O que fica:** 300 por duelo e 200 pela vitória, o que a derrota paga, as missões de hoje, o teto de 50.000, o bônus de 50% por época e o preço dos outros 130 pacotes.
 
 **Limites:** os dois lados são robôs, que usam mal Xyz e Pêndulo, então os decks das épocas novas
 devem render mais com gente. O começo no Arc-V é o mais difícil (1 vitória em 3), e DP não resolve
 isso. Depois de completar tudo, o DP se acumula, porque só há pacote para comprar.
+
+## O ritmo do nível (28/12/2026)
+
+Com os prêmios maiores, o custo de 1.200 DP por nível, igual em todos, levaria ao nível 50 em 31 a 51
+duelos e ao 99 em 51 a 85, e a loja de DM e GX abriria inteira em uns 30. O Pedro perguntou o que
+ganhar mais DP mudava no nível. O simulador da economia comparou custos, com quem começa em cada época:
+
+| Duelos até o nível | 21 | 50 | 99 |
+| --- | --- | --- | --- |
+| Antes dos prêmios novos (1.200) | 19 a 24 | 38 a 49 | 65 a 87 |
+| Com os prêmios novos (1.200) | 17 a 24 | 31 a 51 | 51 a 85 |
+| 3.300 em todo nível | 33 a 56 | 62 a 108 | 111 a 171 |
+| 1.000 + 80 × N | 20 a 34 | 56 a 100 | 137 a 249 |
+| **1.000 + 100 × N** | **20 a 35** | **63 a 109** | **154 a 295** |
+
+O custo que cresce deixa o começo como era e estica o fim. No DP por duelo das contas de verdade, o
+nível 50 sai em uns 100 duelos. O prêmio de cada nível cresce junto (110 no primeiro, 1.080 no último).
+
+Ninguém perdeu nada (`KeepOpenPacksAndLevelBar`): cada conta ficou no mesmo nível, com a barra na mesma
+altura, e todo pacote que já estava aberto fica guardado em `users.kept_pack_ids`, mesmo que a regra
+dele mude.
 
 ## Consequências
 

@@ -4,16 +4,25 @@ module Shop
     ON_DAY = { "domingo" => "num domingo", "segunda" => "numa segunda", "terca" => "numa terça", "quarta" => "numa quarta",
                "quinta" => "numa quinta", "sexta" => "numa sexta", "sabado" => "num sábado" }.freeze
 
+    OPEN = { available: true, hint: nil, progress: nil }.freeze
+
     def self.for(user)
       progress = Collections::Progress.new(user)
       names = Pack.pluck(:id, :name).to_h
       new(level: user.level, day: DAYS[Time.current.wday], total: progress.first_eras,
           packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] }, rules: Pack.pluck(:name, :availability).to_h,
           characters: user.character_wins.pluck(:character), challenges: user.user_challenges.count,
-          missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code))
+          missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code),
+          kept: user.kept_pack_ids)
     end
 
-    def initialize(level:, day:, total:, packs:, rules: {}, challenges: 0, characters: [], missions: [], codes: [])
+    def self.opened_by_level(user, before)
+      now = self.for(user)
+      earlier = now.at(level: before)
+      Pack.on_sale.order(:position, :id).select { |pack| now.of(pack)[:available] && !earlier.of(pack)[:available] }.map(&:title)
+    end
+
+    def initialize(level:, day:, total:, packs:, rules: {}, challenges: 0, characters: [], missions: [], codes: [], kept: [])
       @level = level
       @day = day
       @total = total
@@ -23,9 +32,14 @@ module Shop
       @challenges = challenges
       @missions = missions
       @codes = codes
+      @kept = kept
     end
 
+    def at(level: @level, day: @day) = dup.tap { |shop| shop.level, shop.day = level, day }
+
     def of(pack)
+      return OPEN if @kept.include?(pack.id)
+
       state = call(pack.availability)
       return state if state[:available]
 
@@ -34,10 +48,14 @@ module Shop
 
     def call(rule)
       parts = rules(rule).map { |each| check(each) }
-      return { available: true, hint: nil, progress: nil } if parts.any? { |part| part[:available] }
+      return OPEN if parts.any? { |part| part[:available] }
 
       { available: false, hint: hint(parts), progress: parts.filter_map { |part| part[:progress] }.max }
     end
+
+    protected
+
+    attr_writer :level, :day
 
     private
 

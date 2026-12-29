@@ -133,14 +133,26 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
     assert_equal [ [], data["lines"].sum { |line| line["dp"] } ], [ data["cuts"], data["total"] - data["level_ups"].sum { |line| line["dp"] } ]
   end
 
-  it "o DP de duelo sobe o nível a cada 1.200, cada nível novo paga 100, e esse DP não conta para o nível" do
+  it "o DP de duelo sobe o nível, cada nível paga 10% do que pediu, e esse DP não conta para o nível" do
     jaden.update!(dp_earned: 2_300)
     played = match
     surrender(played)
 
-    assert_equal [ { "key" => "level_up", "label" => "Subiu para o nível 3", "dp" => 200 } ], rewards(jaden, played)["level_ups"]
-    assert_equal [ 894, 3, 894, 2_994 ], [ rewards(jaden, played)["total"], jaden.reload.level, Economy::Ledger.balance(jaden), jaden.dp_earned ]
-    assert_equal 2_400, jaden.level_started_dp
+    assert_equal [ { "key" => "level_up", "label" => "Subiu para o nível 3", "dp" => 230, "packs" => [] } ], rewards(jaden, played)["level_ups"]
+    assert_equal [ 924, 3, 924, 2_994 ], [ rewards(jaden, played)["total"], jaden.reload.level, Economy::Ledger.balance(jaden), jaden.dp_earned ]
+    assert_equal 2_300, jaden.level_started_dp
+  end
+
+  it "o resultado diz os pacotes que o nível abriu, sem os que já estavam abertos" do
+    already = Pack.create!(name: "Guardado", position: 1, price: 100, cards_per_pack: 5, availability: { regra: "nivel", nivel: 21 })
+    opened = Pack.create!(name: "Making the Team 1", position: 2, price: 100, cards_per_pack: 5, availability: { regra: "nivel", nivel: 21 })
+    later = Pack.create!(name: "Depois", position: 3, price: 100, cards_per_pack: 5, availability: { regra: "nivel", nivel: 22 })
+    [ already, opened, later ].each { |pack| pack.pack_cards.create!(card: Card.first, rarity: "common") }
+    jaden.update!(level: 20, dp_earned: 2_500, kept_pack_ids: [ already.id ])
+    played = match
+    surrender(played)
+
+    assert_equal [ [ "Subiu para o nível 21", [ "Formando a Equipe 1" ] ] ], rewards(jaden, played)["level_ups"].map { |line| line.values_at("label", "packs") }
   end
 
   it "a missão do dia concluída no duelo paga o DP, entra no resultado e conta para o nível" do
@@ -152,12 +164,12 @@ class Economy::DuelRewardsTest < ActiveSupport::TestCase
 
     assert_equal [ { "key" => "daily_mission", "label" => "Missão de hoje: Vencer 1 duelo", "dp" => 100 } ], rewards(jaden, played)["daily"]
     assert_equal [ [], 694 ], rewards(syrus, played).values_at("daily", "total").then { |daily, total| [ daily, total - 318 + 694 ] }
-    assert_equal [ 694 + 100 + 100, 2, 1_794 ], [ rewards(jaden, played)["total"], jaden.reload.level, jaden.dp_earned ]
+    assert_equal [ 694 + 100 + 110, 2, 1_794 ], [ rewards(jaden, played)["total"], jaden.reload.level, jaden.dp_earned ]
   end
 
-  it "cada nível custa 1.200 DP a partir do nível atual, em qualquer nível" do
+  it "o custo do nível conta a partir do nível atual, em qualquer nível" do
     syrus.update!(level: 20, dp_earned: 6_000, level_started_dp: 6_000)
-    jaden.update!(level: 20, dp_earned: 6_000, level_started_dp: 5_000)
+    jaden.update!(level: 20, dp_earned: 6_000, level_started_dp: 3_200)
     surrender(match)
 
     assert_equal [ [ 20, 6_000 ], [ 21, 6_200 ] ], [ syrus, jaden ].map { |user| user.reload.slice(:level, :level_started_dp).values }

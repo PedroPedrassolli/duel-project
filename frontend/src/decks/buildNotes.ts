@@ -1,11 +1,10 @@
 import type { CardSummary } from "../catalog/api.ts";
 import { displayName, type Language } from "../catalog/cards.ts";
+import { listNames } from "../format.ts";
 import type { BuiltDeck } from "./api.ts";
 import { SECTIONS, sectionCount } from "./deck.ts";
 
 const FEW = 10;
-
-const list = new Intl.ListFormat("pt-BR", { type: "conjunction" });
 
 export function buildNotes(
   built: BuiltDeck,
@@ -14,9 +13,7 @@ export function buildNotes(
   chosen: string,
 ) {
   const names = (ids: number[]) =>
-    list.format(
-      ids.flatMap((id) => cards.get(id) ?? []).map((card) => displayName(card, language)),
-    );
+    listNames(ids.flatMap((id) => cards.get(id) ?? []).map((card) => displayName(card, language)));
   const main = sectionCount(built.cards, "main");
   const notes: string[] = [];
   if (built.missing.length > 0) {

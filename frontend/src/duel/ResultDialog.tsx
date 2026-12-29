@@ -7,7 +7,7 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { Thumb } from "../catalog/Thumb.tsx";
 import { roomAction } from "../rooms/api.ts";
 import type { MatchState, Rewards, RewardLine } from "./api.ts";
-import { formatNumber } from "../format.ts";
+import { formatNumber, listNames } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { type StatusProps, resultTitle } from "./status.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -85,6 +85,7 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
       </tr>
     ));
   const challenges = rewards.challenges ?? [];
+  const levelPacks = rewards.level_ups.flatMap((line) => line.packs ?? []);
   return (
     <>
       {rewards.card && <NewCard card={rewards.card} />}
@@ -99,10 +100,15 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
           <p>
             {mission.card
               ? `Você ganhou a carta ${mission.card}.`
-              : `Pacotes liberados na loja: ${mission.packs.join(" e ")}.`}
+              : `Pacotes liberados na loja: ${listNames(mission.packs)}.`}
           </p>
         </div>
       ))}
+      {levelPacks.length > 0 && (
+        <p className="new-challenges">
+          O nível {rewards.level} abriu na <Link to="/loja">loja</Link>: {listNames(levelPacks)}.
+        </p>
+      )}
       {challenges.length > 0 && (
         <div className="new-challenges">
           <p>

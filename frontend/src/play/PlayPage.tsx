@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useSession } from "../account/api.ts";
 import { useCharacters } from "../characters/api.ts";
+import { ERA_ICONS } from "../eras/icons.ts";
 import { useOpenRooms } from "../rooms/api.ts";
 import { RoomCard } from "../rooms/RoomCard.tsx";
 import { ChallengerHero } from "./ChallengerHero.tsx";
@@ -36,7 +37,7 @@ export function PlayPage() {
               text="O computador joga com os decks do anime. Vencer libera o próximo, e a primeira vitória contra cada um dá a carta dele."
               to="/personagens"
               action="Ver os personagens"
-              art={46986414}
+              art={ERA_ICONS.dm.image}
             />
           )}
         </li>
@@ -47,7 +48,7 @@ export function PlayPage() {
             text="Crie uma sala e mande o código, ou entre numa sala aberta. Para uma melhor de 3, é só jogar a revanche."
             to="/salas"
             action="Criar ou entrar"
-            art={57116033}
+            art={ERA_ICONS["5ds"].image}
           />
         </li>
         <li>
@@ -57,7 +58,7 @@ export function PlayPage() {
             text="Reveja seus duelos lance por lance, contra jogadores e personagens."
             to="/replays"
             action="Ver replays"
-            art={24094653}
+            art={ERA_ICONS.arcv.image}
           />
         </li>
       </ul>

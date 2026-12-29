@@ -11,6 +11,7 @@ module Duel
     IN_BATTLE = 0x20
     EFFECT = 0x40
     COST = 0x80
+    SUMMON_RULE = 0x800
     DISCARD = 0x4000
     FUSION_MATERIAL = 0x40000
     RITUAL_MATERIAL = 0x100000
@@ -24,6 +25,7 @@ module Duel
     TOKEN = 0x4000
     QUICK_PLAY = 0x10000
     TOON = 0x400000
+    PENDULUM = 0x1000000
     OPTION_SELECTED = 4
     CALLED_HEADS = 60
     CALLED_TAILS = 61
@@ -34,11 +36,12 @@ module Duel
     MONSTER_ZONE = Events::FIELD.first
     SPELL_ZONE = Events::FIELD.last
     MONSTER_ZONES = 5
+    PENDULUM_CORNERS = [ 0, 4 ].freeze
     YATA_GARASU = 3_078_576
 
     def initialize(data = nil, starting_lp: 8000, types: ->(code) { Engine.cards.find(code)&.type.to_i })
-      @data = data.presence || { "teams" => [ {}, {} ], "state" => blank_state(starting_lp) }
-      @state = @data["state"]
+      @data = data.presence || { "teams" => [ {}, {} ], "state" => {} }
+      @state = @data["state"] = blank_state(starting_lp).merge(@data["state"])
       @types = types
     end
 
@@ -65,7 +68,8 @@ module Duel
 
     def on_turn(event)
       add(@state["yata"], "yata_turns") if @state["yata"]
-      @state.merge!("turn_team" => event[:team], "turn_lp" => @state["lp"].dup, "turn_damage" => [ 0, 0 ], "hitting" => false, "yata" => nil)
+      @state.merge!("turn_team" => event[:team], "turn_lp" => @state["lp"].dup, "turn_damage" => [ 0, 0 ], "hitting" => false, "yata" => nil,
+                    "scales" => [])
     end
 
     def on_phase(_event) = @state["hitting"] = false
@@ -78,8 +82,13 @@ module Duel
       count_material(by, owner, reason)
       count_destroyed(by, owner, from, reason)
       count_extra_summon(to[:controller], event[:code]) if from[:location] == Events::EXTRA && to[:location] == MONSTER_ZONE
+      count_pendulum_summon(to[:controller]) if to[:location] == MONSTER_ZONE && reason.anybits?(SUMMON_RULE) && reason.nobits?(EFFECT)
       count_banished(by, owner, from) if to[:location] == Events::BANISHED && reason.anybits?(EFFECT) && reason.nobits?(COST)
       count_resolving(owner, from, to, reason) if @state["resolving"]
+    end
+
+    def on_selected(event)
+      event[:cards].each { |card| @state["scales"] |= [ card[:sequence] ] if scale?(card) }
     end
 
     def on_position(event)
@@ -126,7 +135,7 @@ module Duel
       add(1 - link["team"], "negations")
     end
 
-    def on_chain_end(_event) = @state.merge!("links" => {}, "resolving" => nil)
+    def on_chain_end(_event) = @state.merge!("links" => {}, "resolving" => nil, "scales" => [])
 
     def on_attack_disabled(_event) = add(1 - @state["turn_team"], "negations")
 
@@ -178,7 +187,7 @@ module Duel
       { "lp" => [ lp, lp ], "turn_lp" => [ lp, lp ], "turn_team" => 0, "turn_damage" => [ 0, 0 ], "links" => {}, "resolving" => nil,
         "battle" => nil, "hitting" => false, "field" => {}, "revealed" => nil, "tributed" => [ false, false ],
         "fused" => [ false, false ], "ritual" => [ false, false ], "coins" => [ 0, 0 ], "coin_call" => [ nil, nil ],
-        "last_hit" => nil }
+        "last_hit" => nil, "scales" => [] }
     end
 
     def extra_event(message)
@@ -217,6 +226,7 @@ module Duel
     end
 
     def key(place) = place.values_at(:controller, :location, :sequence).join(":")
+    def scale?(place) = place[:location] == SPELL_ZONE && PENDULUM_CORNERS.include?(place[:sequence]) && @types.call(@state["field"][key(place)].to_i).anybits?(PENDULUM)
     def on_field?(place) = Events::FIELD.include?(place[:location])
 
     def follow_field(code, from, to)
@@ -277,6 +287,11 @@ module Duel
       add(team, "extra_summons")
       add(team, "synchro_summons") if type.anybits?(SYNCHRO)
       add(team, "xyz_summons") if type.anybits?(XYZ)
+    end
+
+    def count_pendulum_summon(team)
+      add(team, "pendulum_summons") if @state["scales"].sort == PENDULUM_CORNERS
+      @state["scales"] = []
     end
 
     def count_activation(team, code)

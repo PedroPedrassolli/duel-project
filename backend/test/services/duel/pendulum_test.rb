@@ -25,11 +25,14 @@ class Duel::PendulumTest < ActiveSupport::TestCase
 
   it "com as escalas 1 e 8 nos cantos, invoca os monstros de nível 2 a 7 da mão de uma vez" do
     duel = puzzle(pendulum: true)
+    stats = Duel::Stats.new
     [ STARGAZER, TIMEGAZER ].each do |code|
       idle, index = idle_with(code, :activatable, duel)
+      stats.update(duel.messages)
       duel.choose(idle, command: "activate", index:)
     end
     idle = duel.next_prompt
+    stats.update(duel.messages)
     assert_equal [ STARGAZER, TIMEGAZER ].sort, duel.query_location(0, SZONE).values_at(0, 4).pluck(:code).sort
     scales = Duel::View.new(duel, 1).sides.first[:spells].values_at(0, 4).to_h { |card| card.values_at(:code, :scale) }
     assert_equal({ STARGAZER => 1, TIMEGAZER => 8 }, scales)
@@ -39,9 +42,11 @@ class Duel::PendulumTest < ActiveSupport::TestCase
     prompt = duel.next_prompt
     while prompt[:type] != :select_idlecmd
       choice = prompt[:type] == :select_position ? { position: 1 } : { index: prompt[:selectable].index { |card| card[:code] == GEMINI_ELF } || -1 }
+      stats.update(duel.messages)
       duel.choose(prompt, choice)
       prompt = duel.next_prompt
     end
+    assert_equal [ 1, 2 ], stats.update(duel.messages).team(0).values_at("pendulum_summons", "special_summons")
     assert_equal 2, duel.query_location(0, MZONE).compact.count { |card| card[:code] == GEMINI_ELF }
   end
 

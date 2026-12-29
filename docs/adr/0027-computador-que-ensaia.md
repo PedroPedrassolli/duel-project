@@ -3,6 +3,7 @@
 - **Data:** 22/12/2026
 - **Situação:** aceita (GXP-331). Os itens 1 a 3 mudaram em 24/12/2026 (GXP-364), no fim deste ADR.
   As regras simples mudaram em 26/12/2026 (GXP-378 e GXP-386), e todos passaram a ensaiar (GXP-388).
+  Os chefes do GX foram para o nível 3 em 28/12/2026 (GXP-463).
 
 ## Contexto
 
@@ -210,3 +211,23 @@ foi de 57% para 26%, e a Luna, de 43% para 29%. Nas outras eras, nenhum grupo pa
 
 Voltar atrás num grupo é tirar o `ensaia: true` dele no `personagens.yml`. Num personagem só, é pôr
 `ensaia: false` nele.
+
+## Mudança de 28/12/2026: os chefes do GX no nível 3 (GXP-463)
+
+O fim das trilhas do DM, do 5D's, do ZEXAL e do Arc-V já jogava no nível 3, com 40 ensaios por plano. Os
+cinco chefes do GX tinham ficado no 2, com 12. O Pedro escolheu igualar. Os decks não mudaram.
+
+Vitórias do deck inicial do GX, jogado por um computador simples que erra de propósito, 140 duelos por
+chefe em cada nível, com as mesmas mãos:
+
+| Chefe | Nível 2 | Nível 3 |
+| --- | --- | --- |
+| Zane | 48% | 38% |
+| Crowler | 41% | 31% |
+| Jesse | 26% | 21% |
+| Aster | 36% | 28% |
+| Jaden | 40% | 24% |
+| Todos | 38% | 28% |
+
+**No servidor**, a vez deles gasta uns 0,2 s de processador, e a mais longa que medimos em 60 duelos, menos
+de 1 s. O limite por turno é de 3 s.

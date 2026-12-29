@@ -24,6 +24,7 @@ test("o resumo do combate junta quem atacou, quem foi destruído e o dano", () =
     target: 46986414,
     destroyed: [46986414],
     damage: [{ team: 1, amount: 500 }],
+    survived: undefined,
   });
 });
 
@@ -35,7 +36,14 @@ test("ataque direto não tem alvo; destruição por efeito não conta como de ba
     target: null,
     destroyed: [],
     damage: [{ team: 1, amount: 3000 }],
+    survived: undefined,
   });
+});
+
+test("o combate que não destrói ninguém guarda o aviso só até o ataque seguinte", () => {
+  const held = { id: 4, type: "battle", codes: [46986414] };
+  assert.deepEqual(lastCombat([ATTACK, held, DAMAGE])?.survived, held);
+  assert.equal(lastCombat([ATTACK, held, { ...ATTACK, id: 5 }])?.survived, undefined);
 });
 
 test("PV pago ou recuperado não entra como dano do combate", () => {

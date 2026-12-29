@@ -2,6 +2,7 @@ module Matches
   class TableMarks
     SPOT = %i[controller location sequence].freeze
     KEPT_NOTES = %w[control note].freeze
+    ROUND = 2
 
     attr_reader :chain, :hints
 
@@ -45,8 +46,15 @@ module Matches
       when "hint" then without(event, keep: KEPT_NOTES) + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
       when "note" then follow_note(event)
       when "move" then moved_notes(event) + without(event[:from])
+      when "position" then event[:to].anybits?(Duel::Events::FACE_UP) ? @hints : without(event, keep: KEPT_NOTES)
+      when "turn" then @hints.filter_map { |hint| hint[:kind] == "turn" ? still_counting(hint) : hint }
       else @hints
       end
+    end
+
+    def still_counting(hint)
+      idle_turns = hint[:idle_turns].to_i + 1
+      hint.merge(idle_turns:) unless idle_turns > ROUND
     end
 
     def follow_note(event)
@@ -77,7 +85,8 @@ module Matches
     def lasting?(hint)
       return false unless Duel::Events::FIELD.include?(hint[:location])
 
-      hint[:value].positive? || (hint[:kind] == "turn" && Duel::TurnLimits.for(hint[:code]).present?)
+      limit = Duel::TurnLimits.for(hint[:code]) if hint[:kind] == "turn"
+      limit ? hint[:value] < limit : hint[:value].positive?
     end
   end
 end

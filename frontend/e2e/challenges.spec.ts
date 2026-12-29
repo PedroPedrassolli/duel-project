@@ -120,6 +120,8 @@ test("a lista mostra o progresso, os concluídos e os que faltam", async ({ page
   await expect(cards.nth(0)).toContainText("Vencer 5 duelos no mesmo domingo. Abre Tempere");
   await expect(cards.nth(0)).toContainText("4 de 5");
   await expect(cards.nth(1)).toContainText("Concluída nesta semana; volta na segunda-feira");
+  await expect(page.getByRole("heading", { name: "Das épocas novas 0 de 1" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Do começo 1 de 103" })).toBeVisible();
   await expect(page.getByText(HINT)).toBeVisible();
   const items = page.locator("ol.challenges").getByRole("listitem");
   await expect(items).toHaveText([

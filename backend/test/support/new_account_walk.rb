@@ -3,8 +3,8 @@ class NewAccountWalk
   TOP_LEVEL = 99
   FASTEST_WIN = 4
   DECK_SIZE = 40
-  LISTS = [ *Economy::Challenges::SHOWN, *Economy::EraChallenges::LIST ].freeze
-  ANY_DECK = [ *1..24, *26..34, *101..104, *201..204 ].freeze
+  LISTS = Economy::Challenges.all.freeze
+  ANY_DECK = [ *1..24, *26..34, *101..104, *201..204, 223 ].freeze
   RIVALS = Characters::Roster.all.map(&:id).freeze
 
   attr_reader :owned, :challenges

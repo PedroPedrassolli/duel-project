@@ -27,7 +27,6 @@ module Economy
              "Starlight Road" => 10, "Rank-Up-Magic Barian's Force" => 10, "Rank-Up-Magic Argent Chaos Force" => 10, "Smile World" => 10,
              "Hippo Carnival" => 5 }.freeze
     SKULL_SERVANT = "Skull Servant"
-    CARD_NAMES = [ *SUMMONED.keys, *USED.keys, SKULL_SERVANT ].freeze
     SUMMONS = { "fusion_summons" => [ "fusion", "Fusão" ], "ritual_summons" => [ "ritual", "Ritual" ], "tribute_summons" => [ "tribute", "Tributo" ],
                 "synchro_summons" => [ "synchro", "Sincro" ], "xyz_summons" => [ "xyz", "Xyz" ],
                 "pendulum_summons" => [ "pendulum", "Pêndulo" ] }.freeze

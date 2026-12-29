@@ -131,10 +131,10 @@ module Economy
       [ LUCK[0], :always, LUCK[1] ]
     ].each_with_index.map { |(label, scope, check), index| { number: index + 1, label:, scope:, check: } }.freeze
     SHOWN = LIST.select { |challenge| challenge[:check] }.freeze
-    CARD_NAMES = [ *SACRED_BEASTS, *DARK_SCORPIONS, "XYZ-Dragon Cannon", "VWXYZ-Dragon Catapult Cannon", "Huge Revolution",
-                   "Mustering of the Dark Scorpions" ].freeze
 
     module_function
+
+    def all = SHOWN + EraChallenges::LIST
 
     def completed(duel, list = LIST)
       list.filter_map do |challenge|
@@ -144,6 +144,6 @@ module Economy
       end
     end
 
-    def label(number) = (LIST + EraChallenges::LIST).find { |challenge| challenge[:number] == number }[:label]
+    def label(number) = all.find { |challenge| challenge[:number] == number }[:label]
   end
 end

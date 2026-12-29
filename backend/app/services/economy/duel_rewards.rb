@@ -62,8 +62,7 @@ module Economy
 
     def card_names(duel)
       codes = [ *duel["summoned"], *duel["used"], duel["finisher"] ].compact
-      watched = BonusCalculator::CARD_NAMES + Challenges::CARD_NAMES
-      cards = Card.where(engine_code: codes, name: watched)
+      cards = Card.where(engine_code: codes)
       names = cards.to_h { |card| [ card.engine_code, card.name ] }
       { summoned: names.values_at(*duel["summoned"]).compact, used: names.values_at(*duel["used"]).compact, finisher: names[duel["finisher"]],
         titles: cards.to_h { |card| [ card.name, card.title ] } }

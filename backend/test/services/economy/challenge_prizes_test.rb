@@ -9,7 +9,7 @@ class Economy::ChallengePrizesTest < ActiveSupport::TestCase
 
     assert_equal listed.uniq, listed
     assert_empty listed - shown
-    assert_equal({ "facil" => 7, "media" => 59, "dificil" => 48 }, shown.map { |number| Economy::ChallengePrizes.difficulty(number) }.tally.slice("facil", "media", "dificil"))
+    assert_equal({ "facil" => 7, "media" => 69, "dificil" => 52 }, shown.map { |number| Economy::ChallengePrizes.difficulty(number) }.tally.slice("facil", "media", "dificil"))
     assert_equal [ 200, 500, 1_500 ], [ 27, 71, 35 ].map { |number| Economy::ChallengePrizes.of(number) }
   end
 

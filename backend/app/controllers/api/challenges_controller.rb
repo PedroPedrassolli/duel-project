@@ -2,7 +2,8 @@ class Api::ChallengesController < Api::BaseController
   before_action :require_authentication
 
   def index
-    render json: { data: { **list(Economy::Challenges::SHOWN), eras: list(Economy::EraChallenges::LIST) } }
+    first, eras = list(Economy::Challenges::SHOWN), list(Economy::EraChallenges::LIST)
+    render json: { data: { done: first[:done] + eras[:done], total: first[:total] + eras[:total], challenges: first[:challenges], eras: } }
   end
 
   private

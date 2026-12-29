@@ -370,6 +370,13 @@ dos mesmos jeitos, sempre com os rivais, as vitórias e a coleção dela (GXP-46
   garantida e para quem já tinha o pacote de origem aberto.
 - "Fora de época" ganhou as missões contra o GX (com um deck só do DM) e contra o ZEXAL. A carta da semana
   passou de 13 para 25 cartas, com 12 do 5D's, do ZEXAL e do Arc-V a partir da oitava.
+- **Desafios das épocas** (GXP-462): a lista de 102 vinha do jogo de referência e só pedia carta e tipo de DM e
+  GX. Entraram 14, do 213 ao 226: Poeira Estelar, Explosão Estelar, Imortal Terrestre e deck só de Psíquico, do
+  5D's; Utopia, Raio Utopia, três Números e Olhos das Galáxias, do ZEXAL; Olhos Anômalos, Invocação-Pêndulo, os
+  dragões das dimensões e deck só de Wyrm, do Arc-V; e vencer o GX com um deck só do DM. Quatro são difíceis
+  (1.500 DP) e dez, médios (500). Os de carta têm uma receita que a engine cumpre em todo PR
+  (`challenge_recipes_test.rb`). O fim do duelo passou a ler o nome de toda carta invocada ou usada, em vez de uma
+  lista: desafio novo não fica mais sem contar por esquecer a carta nela.
 
 Pacotes abertos da própria época, na simulação de quem começa nela e segue a trilha:
 

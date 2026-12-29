@@ -108,6 +108,12 @@ farm de DP entre contas combinadas.
     baixada) e entrou na corrente; o efeito de uma carta que já estava aberta não conta.
   - **Moeda:** acerto é cair o lado que o jogador disse; na carta que não pergunta, cara. O
     dado não entra (a fonte não diz o que é ganhar no dado).
+  - **Épocas novas** (GXP-453, 28/12/2026): Sincro, Xyz e Pêndulo pagam 4 DP cada, como a Fusão.
+    A Invocação-Pêndulo conta uma vez, por mais monstros que traga: a engine mostra as duas
+    escalas logo antes dela, e é isso que `Duel::Stats` procura. Toda carta do catálogo que vence
+    o duelo sozinha tem bônus: 50, ou 100 quando pede vários turnos, como a Tábua do Destino. As
+    listas de "invocou" e "usou" ganharam cartas do 5D's, do ZEXAL e do Arc-V na mesma faixa das
+    antigas. Nenhum valor que já existia mudou.
   - **Fora, por falta de regra na fonte:** "nenhuma zona de monstro livre para o oponente"
     (51), "carta-chave do oponente" (52) e o "New Bonus" (83). Os de Tag e Match (07, 09 e 16)
     saíram com o duelo em dupla (20/11/2026) e a melhor de 3 (22/11/2026).

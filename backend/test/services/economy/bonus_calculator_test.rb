@@ -90,10 +90,30 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
 
   it "o uso de cartas, só para quem venceu" do
     used = { "spells" => 12, "traps" => 10, "fusion_summons" => 2, "ritual_summons" => 1, "tribute_summons" => 3 }
+    newer = { "synchro_summons" => 2, "xyz_summons" => 3, "pendulum_summons" => 1 }
+    assert_equal({ "synchro" => 8, "xyz" => 12, "pendulum" => 4 }, dp(duel: newer).slice("synchro", "xyz", "pendulum"))
+    assert_includes labels(duel: newer), "Invocações-Pêndulo (1)"
     assert_equal({ "spells" => 24, "traps" => 20, "fusion" => 8, "ritual" => 4, "tribute" => 12 }, dp(duel: used).slice("spells", "traps", "fusion", "ritual", "tribute"))
     assert_equal [ 15, 15, 10 ], dp(duel: { "spells" => 0, "traps" => 0, "special_summons" => 0 }).values_at("no_spells", "no_traps", "no_special")
     assert_equal [ nil, nil ], dp(duel: { "spells" => 9 }).values_at("spells", "no_spells")
     assert_empty dp(result: :loss, duel: used.merge("special_summons" => 0)).keys & %w[spells traps fusion no_special]
+  end
+
+  it "toda carta do catálogo que vence o duelo sozinha tem bônus" do
+    reasons = Rails.root.join("vendor/engine/CardScripts/constant.lua").read.scan(/^(WIN_REASON_\w+)\s*=\s*(0x\h+)/).to_h
+    winners = PoolCards.pool.keys.to_h { |name| [ name, Duel::Engine.scripts.read("c#{GoalPuzzle.code(name)}.lua").to_s[/WIN_REASON_\w+/] ] }.compact
+    missing = winners.reject { |_name, reason| dp(win_reason: reasons.fetch(reason).hex).values.sum > dp.values.sum }
+
+    assert_operator winners.size, :>=, 13
+    assert_empty missing
+  end
+
+  it "as cartas que pagam por invocar ou usar estão no catálogo, com alguma de cada época nova" do
+    [ Economy::BonusCalculator::SUMMONED, Economy::BonusCalculator::USED ].each do |list|
+      eras = list.keys.map { |name| PoolCards.row(PoolCards.pool.fetch(name))[:era] }
+
+      assert_empty %w[5ds zexal arcv] - eras
+    end
   end
 
   it "os feitos do duelo valem ganhando ou não" do

@@ -212,6 +212,20 @@ test("com o Deck virado (Convulsion of Nature), o monte mostra a carta do topo p
   ).toBeVisible();
 });
 
+const lineIsOnCards = (page: Page, from: string, to: string) =>
+  page.locator(".link-lines line").evaluate(
+    (line, places) => {
+      const box = line.closest("svg")!.getBoundingClientRect();
+      return places.every((place, index) => {
+        const zone = document.querySelector(`[data-place="${place}"]`)!.getBoundingClientRect();
+        const x = box.x + Number(line.getAttribute(`x${index + 1}`));
+        const y = box.y + Number(line.getAttribute(`y${index + 1}`));
+        return Math.hypot(x - zone.x - zone.width / 2, y - zone.y - zone.height / 2) < 1;
+      });
+    },
+    [from, to],
+  );
+
 test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", async ({ page }) => {
   const match = await mockMatch(page);
   const changed = structuredClone(STATE);
@@ -240,19 +254,8 @@ test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", asyn
   match.set(changed);
   await page.goto("/duelo/5");
 
-  const line = page.locator(".link-lines line");
-  await expect(line).toHaveCount(1);
-  const ends = await line.evaluate((element) => {
-    const board = element.closest("svg")!.getBoundingClientRect();
-    const inside = (place: string, x: string, y: string) => {
-      const zone = document.querySelector(`[data-place="${place}"]`)!.getBoundingClientRect();
-      const px = board.x + Number(element.getAttribute(x));
-      const py = board.y + Number(element.getAttribute(y));
-      return px > zone.left && px < zone.right && py > zone.top && py < zone.bottom;
-    };
-    return [inside("0-8-1", "x1", "y1"), inside("1-4-2", "x2", "y2")];
-  });
-  expect(ends).toEqual([true, true]);
+  await expect(page.locator(".link-lines line")).toHaveCount(1);
+  await expect.poll(() => lineIsOnCards(page, "0-8-1", "1-4-2")).toBe(true);
 
   const mine = page.getByRole("region", { name: "Lado de JadenYuki" });
   const dragon = mine.getByRole("button", {
@@ -273,6 +276,43 @@ test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", asyn
   await expect(page.locator(".card-negated, .card-counters, .card-stats.up")).toHaveCount(3);
   await expectAccessible(page);
 });
+
+for (const [width, height] of [
+  [360, 739],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1280, 800],
+  [1920, 1080],
+] as const) {
+  test(`em ${width}x${height}, a linha entre as cartas acompanha o campo quando as mãos esvaziam e voltam`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const linked = structuredClone(STATE);
+    linked.view.sides[1]!.monsters[2] = {
+      code: 46986414,
+      face_down: false,
+      defense: false,
+      links: [{ team: 0, zone: "monsters", sequence: 0 }],
+    } as never;
+    match.set(linked);
+    await page.goto("/duelo/5");
+    await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+
+    const myHand = page.getByRole("list", { name: "Sua mão" }).getByRole("listitem");
+    const empty = structuredClone(linked);
+    for (const side of empty.view.sides) side.hand = [];
+    match.set(empty);
+    await expect(myHand).toHaveCount(0);
+    await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+
+    match.set(linked);
+    await expect(myHand).toHaveCount(1);
+    await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+  });
+}
 
 test("no computador, o título da vez cabe inteiro na coluna e o painel vazio da carta é pequeno", async ({
   page,

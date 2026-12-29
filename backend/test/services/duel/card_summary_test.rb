@@ -26,6 +26,13 @@ describe Duel::CardSummary do
     _(Duel::CardSummary.call(1)).must_be_nil
   end
 
+  it "dá à ficha do anime a imagem montada só para ela, com o próprio texto" do
+    images = [ 100000082, 52768391 ].map { |code| Duel::CardSummary.call(code)[:image] }
+
+    _(images).must_equal [ "https://img.yugipedia.com/c/c0/LordofDarknessToken-MADU-EN-VG-artwork.png", "LordofDarknessToken-MADU-EN-VG-artwork.png" ].map { |source| GameData::Pictures.code(source) }
+    _(images.uniq.size).must_equal 2
+  end
+
   it "dá à cópia da ficha com outro desenho o nome em português da ficha, e a própria imagem" do
     _(Duel::CardSummary.call(73915053).values_at(:name_pt, :image)).must_equal [ "Ficha de Ovelha", 73915053 ]
   end

@@ -39,7 +39,8 @@ module Duel
     def original(card) = (card.alias_code if card.type.anybits?(TOKEN))
 
     def image(code, original)
-      GameData::Pictures.code(GameData::Tokens.image_source(Portuguese.tokens, code, original)) if code <= LAST_OFFICIAL
+      source = GameData::Tokens.image_source(Portuguese.tokens, code, original)
+      GameData::Pictures.code(source) if source.is_a?(String) || source <= LAST_OFFICIAL
     end
 
     def portuguese(code, original)

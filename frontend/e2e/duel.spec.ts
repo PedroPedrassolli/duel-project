@@ -342,7 +342,7 @@ test("clicar numa carta mostra o detalhe dela", async ({ page }) => {
   await expect(page.getByText("O mago supremo.")).toBeVisible();
 });
 
-test("a ficha que o catálogo não tem aparece com o nome e abre o detalhe", async ({ page }) => {
+test("a ficha que o catálogo não tem aparece com a imagem e abre o detalhe", async ({ page }) => {
   const match = await mockMatch(page);
   const token = {
     code: 46173680,
@@ -376,17 +376,20 @@ test("a ficha que o catálogo não tem aparece com o nome e abre o detalhe", asy
   });
   await page.goto("/duelo/5");
   const tokenCard = page.getByRole("button", { name: /^Ficha de Juízo Final, ATK/ });
-  await expect(tokenCard).toHaveClass(/token/);
-  await expect(tokenCard.locator(".token-face")).toHaveText("FichaJuízo Final");
-  await expect(tokenCard.locator("img")).toHaveCount(0);
+  await expect(tokenCard.locator("img")).toHaveAttribute("src", /\/cards\/p\/46173680\.webp$/);
+  await expect(tokenCard).toHaveText("");
   await tokenCard.click();
 
   await expect(page.getByRole("heading", { name: "Ficha de Juízo Final" })).toBeVisible();
+  await expect(page.getByAltText("Imagem da carta Ficha de Juízo Final")).toHaveAttribute(
+    "src",
+    /\/cards\/m\/46173680\.webp$/,
+  );
   await expect(page.getByText("Demônio / Ficha")).toBeVisible();
   await expect(page.getByText(/^Invocada por Invocação-Especial pelo efeito/)).toBeVisible();
 });
 
-test("no celular, a ficha em defesa fica deitada, e o nível mudado não cobre a palavra Ficha", async ({
+test("no celular, a ficha aparece com a imagem inteira, de pé e deitada em defesa, e com o nome se a imagem falhar (report 19)", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -424,15 +427,21 @@ test("no celular, a ficha em defesa fica deitada, e o nível mudado não cobre a
   await page.goto("/duelo/5");
 
   const lying = page.getByRole("button", { name: /^Ficha de Ovelha, em defesa/ });
-  await expect(lying).toHaveClass(/defense/);
-  await expect(lying.locator(".token-face")).toBeVisible();
-  const card = await lying.boundingBox();
-  expect(card && card.width > card.height).toBe(true);
-
   const standing = page.getByRole("button", { name: /^Ficha de Ovelha, ATK.*Nível 3 agora/ });
-  const badge = await page.locator(".card-level").boundingBox();
-  const word = await standing.locator(".token-kind").boundingBox();
-  expect(badge && word && badge.y + badge.height <= word.y).toBe(true);
+  for (const card of [lying, standing]) {
+    await expect(card.locator("img")).toHaveAttribute("src", /\/cards\/p\/73915052\.webp$/);
+    const [button, image] = await card.evaluate((element) =>
+      [element, element.querySelector("img")].map((part) => part?.getBoundingClientRect().toJSON()),
+    );
+    expect(image).toEqual(button);
+  }
+  const [flat, upright] = [await lying.boundingBox(), await standing.boundingBox()];
+  expect(flat && flat.width > flat.height).toBe(true);
+  expect(upright && upright.height > upright.width).toBe(true);
+
+  await page.context().route(/\.pages\.dev\//, (route) => route.abort());
+  await page.reload();
+  await expect(standing.locator(".card-placeholder-name")).toHaveText("Ficha de Ovelha");
 });
 
 test("o texto de todas as cartas vem num pedido só, sem esperar o toque", async ({ page }) => {
@@ -2599,7 +2608,7 @@ for (const [title, prompt] of EVERY_PROMPT) {
   });
 }
 
-test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta, sem carregar para sempre (report 8)", async ({
+test("a ficha que o catálogo não tem mostra a imagem e o texto nas ações e na pergunta, sem carregar para sempre (report 8)", async ({
   page,
 }) => {
   const token = {
@@ -2616,7 +2625,9 @@ test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta,
     name_pt: "Ficha de Fogo Selvagem",
     text_pt: 'Invocada por Invocação-Especial pelo efeito de "Fogo Selvagem".',
     text_pt_unofficial: true,
+    image: 68815402,
   };
+  const picture = /\/cards\/[pm]\/68815402\.webp$/;
   const mine = STATE.view.sides[0];
   const view = {
     sides: [
@@ -2645,6 +2656,7 @@ test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta,
   const actions = page.getByRole("dialog", { name: "Ficha de Fogo Selvagem" });
   await expect(actions.getByText(/pelo efeito de "Fogo Selvagem"/)).toBeVisible();
   await expect(actions.getByText("Carregando o texto…")).toBeHidden();
+  await expect(actions.locator("img")).toHaveAttribute("src", picture);
 
   await mockPrompt(
     page,
@@ -2657,6 +2669,9 @@ test("a ficha que o catálogo não tem mostra o texto nas ações e na pergunta,
   await page.goto("/duelo/5");
   await expect(page.getByRole("dialog").getByText(/pelo efeito de "Fogo Selvagem"/)).toBeVisible();
   await expect(page.getByText("Carregando o texto…")).toBeHidden();
+  const positions = page.getByRole("dialog").locator(".position-card img");
+  await expect(positions).toHaveCount(2);
+  for (const image of await positions.all()) await expect(image).toHaveAttribute("src", picture);
 });
 
 test("a pergunta sobre uma carta já mostra o texto dela, e ordenar mostra a carta tocada", async ({

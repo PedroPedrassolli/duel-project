@@ -28,8 +28,9 @@ module Economy
              "Hippo Carnival" => 5 }.freeze
     SKULL_SERVANT = "Skull Servant"
     CARD_NAMES = [ *SUMMONED.keys, *USED.keys, SKULL_SERVANT ].freeze
-    SUMMON_BONUS = { "fusion" => "Fusão", "ritual" => "Ritual", "tribute" => "Tributo", "synchro" => "Sincro", "xyz" => "Xyz",
-                     "pendulum" => "Pêndulo" }.freeze
+    SUMMONS = { "fusion_summons" => [ "fusion", "Fusão" ], "ritual_summons" => [ "ritual", "Ritual" ], "tribute_summons" => [ "tribute", "Tributo" ],
+                "synchro_summons" => [ "synchro", "Sincro" ], "xyz_summons" => [ "xyz", "Xyz" ],
+                "pendulum_summons" => [ "pendulum", "Pêndulo" ] }.freeze
     TEN_OR_MORE = { "battle_destroyed" => "cartas destruídas em batalha", "effect_destroyed" => "cartas destruídas por efeito",
                     "banished" => "cartas do oponente removidas do jogo", "hand_discards" => "cartas descartadas da mão do oponente",
                     "deck_discards" => "cartas descartadas do deck do oponente", "returned" => "cartas devolvidas para a mão" }.freeze
@@ -127,7 +128,7 @@ module Economy
         add(name, "#{count(name)} #{plural} ativadas", 2 * count(name)) if count(name) >= 10
         add("no_#{name}", "Vitória sem ativar #{singular}", 15) if count(name).zero?
       end
-      SUMMON_BONUS.each { |kind, name| add(kind, "Invocações-#{name} (#{count("#{kind}_summons")})", 4 * count("#{kind}_summons")) }
+      SUMMONS.each { |name, (key, kind)| add(key, "Invocações-#{kind} (#{count(name)})", 4 * count(name)) }
       add("no_special", "Vitória sem Invocação-Especial", 10) if count("special_summons").zero?
     end
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "../api.ts";
 import { queryKeys } from "../queryKeys.ts";
-import { ERAS, type EraId } from "../eras/eras.ts";
+import { countByEra, type EraId } from "../eras/eras.ts";
 
 type CharacterStatus = "beaten" | "unlocked" | "locked";
 type SignatureCard = { id: number; name: string; name_pt?: string; image?: number };
@@ -20,6 +20,7 @@ export type Character = {
   wins: number;
   status: CharacterStatus;
   unlock_hint?: string;
+  suggested?: boolean;
 };
 export type Starter = {
   era: EraId;
@@ -33,7 +34,10 @@ export type Starter = {
 export type Characters = { characters: Character[]; starters: Starter[] };
 
 export function nextCharacter(characters: Character[]) {
-  return characters.find((character) => character.status === "unlocked");
+  return (
+    characters.find((character) => character.suggested) ??
+    characters.find((character) => character.status === "unlocked")
+  );
 }
 
 export function rematchCharacter(characters: Character[]) {
@@ -120,15 +124,8 @@ export function trailOf(characters: Character[], wanted: string | null | undefin
   return (start ?? nextCharacter(characters) ?? characters[0])?.era;
 }
 
-export function beatenByEra(characters: Character[]) {
-  return Object.fromEntries(
-    ERAS.map(({ id }) => {
-      const trail = characters.filter((character) => character.era === id);
-      const beaten = trail.filter((character) => character.status === "beaten");
-      return [id, `${beaten.length} de ${trail.length}`];
-    }),
-  );
-}
+export const beatenByEra = (characters: Character[]) =>
+  countByEra(characters, (character) => character.status === "beaten");
 
 export function pickGroup(groups: CharacterGroup[], wanted: (string | null | undefined)[]) {
   for (const id of wanted) {

@@ -3,6 +3,7 @@ import { getSession, request, type Avatar, type User } from "../api.ts";
 import { forgetPersonalData } from "../browserData.ts";
 import { forgetHomeSnapshot } from "../homeSnapshot.ts";
 import { isPersonalQuery, queryKeys } from "../queryKeys.ts";
+import type { EraId } from "../eras/eras.ts";
 
 export function useSession() {
   return useQuery({ queryKey: queryKeys.session, queryFn: getSession, staleTime: 5 * 60 * 1000 });
@@ -57,11 +58,12 @@ export function useLogOut() {
 
 type Results = { wins: number; losses: number; draws: number };
 
-type AvatarChoice = {
+export type AvatarChoice = {
   key: string;
   label: string;
   unlocked: boolean;
   image?: number | null;
+  era?: EraId;
 };
 
 export type Profile = {

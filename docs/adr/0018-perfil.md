@@ -21,7 +21,7 @@ contada nelas na hora de mostrar.
 3. **Preenchimento:** em 29/11/2026, uma migração refez os contadores com as partidas acabadas que
    ainda estavam no banco, na ordem em que acabaram. O que já tinha saído do banco não voltou. O
    código dela saiu em 26/12/2026 (GXP-410), porque já tinha rodado.
-4. **Avatar** (`users.avatar`): as três cores dos dormitórios (`red`, `yellow` e `blue`, sempre
+4. **Avatar** (`users.avatar`): três cores (`red`, `yellow` e `blue`, sempre
    liberadas) ou a carta-símbolo de um personagem já vencido (`character:<id>`, imagem do nosso
    servidor de imagens). Sem escolha, ou com um personagem que saiu da lista ou que a conta não
    venceu, vale o padrão (a inicial). A sessão traz o avatar resolvido, para o topo.
@@ -39,5 +39,6 @@ contada nelas na hora de mostrar.
 - **Telas (GXP-178):** a página é `/perfil`, aberta pelo círculo do topo; `/conta` leva para
   ela, e a conta (dados, sair, baixar os dados e excluir) virou a última seção. O avatar é
   trocado num modal: os bloqueados ficam desativados com "Vença X para liberar", e o topo muda
-  na hora. Os resultados contra jogadores e contra personagens saem em frases, porque a tabela
+  na hora. Desde o GXP-457, as cores se chamam só pela cor (eram os dormitórios da Academia) e os
+  82 personagens ficam em abas de época, no avatar e no verso do deck. Os resultados contra jogadores e contra personagens saem em frases, porque a tabela
   não cabia em 320 px. No celular, o nível continua aparecendo no perfil (só o topo o esconde).

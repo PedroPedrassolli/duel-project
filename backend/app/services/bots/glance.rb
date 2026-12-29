@@ -25,7 +25,7 @@ module Bots
 
     def side(engine, side, viewer)
       spells = cards(engine, side, Duel::Query::SPELLS, viewer)
-      { monsters: cards(engine, side, Duel::Query::MONSTERS, viewer).first(5), spells: spells.first(5), field_spell: spells[5] }
+      { monsters: cards(engine, side, Duel::Query::MONSTERS, viewer), spells: spells.first(5), field_spell: spells[5] }
     end
 
     def cards(engine, side, location, viewer)

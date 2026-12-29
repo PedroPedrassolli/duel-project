@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { test, type Page } from "@playwright/test";
-import { mockSession } from "../e2e/support.ts";
+import { PLAYER, mockSession } from "../e2e/support.ts";
 import { MATCH, SHOP, mockApi } from "../e2e/layoutMocks.ts";
 import { layoutProblems } from "../e2e/layoutCheck.ts";
 import { ERA_DATA } from "../e2e/eraMocks.ts";
@@ -11,6 +11,7 @@ const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf
 const data = JSON.parse(read("./vrains.json"));
 const OUT = process.env.OUT ?? "/tmp/fotos";
 const ORIGINALS = process.env.CARTAS ?? "/tmp/cartas";
+Object.assign(PLAYER, { email_verified: true, nickname: "Pedrassolli", dp: 4210, level: 12 });
 mkdirSync(OUT, { recursive: true });
 
 const packs = (data.packs as Pack[]).map((pack, index) => ({
@@ -110,5 +111,5 @@ for (const [name, path, overrides, open, sizes] of SCREENS)
       if (open) await open(page);
       await page.waitForTimeout(900);
       console.log(`${name} ${width} ${JSON.stringify(await layoutProblems(page))}`);
-      await page.screenshot({ path: `${OUT}/${name}-${width}.jpg`, quality: 82, type: "jpeg" });
+      await page.screenshot({ path: `${OUT}/${name}-${width}.jpg`, quality: 82, type: "jpeg", ...(["loja", "personagens"].includes(name) && { fullPage: true, clip: { x: 0, y: 0, width, height: width < 600 ? 1900 : 1500 } }) });
     });

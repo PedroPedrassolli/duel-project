@@ -2,7 +2,7 @@ require "json"
 
 module GameData
   class NewEras
-    LAST_NUMBERS = { "gx" => 7_935, "5ds" => 9_574, "zexal" => 11_209, "arcv" => 13_033 }.freeze
+    LAST_NUMBERS = { "gx" => 7_935, "5ds" => 9_574, "zexal" => 11_209, "arcv" => 13_033, "vrains" => 15_144 }.freeze
     PENDULUM = "Pendulum".freeze
     NEXT_ERA = "Cyberse".freeze
     HEADER = [ "Cartas que entram depois do jogo de referência, até o fim da era Arc-V (ADR 0026).",
@@ -33,6 +33,7 @@ module GameData
     def era(data)
       number = data["konami_id"]
       return unless number
+      return "vrains" if types(data).intersect?(%w[Cyberse Link]) && number <= LAST_NUMBERS["vrains"]
       return "arcv" if types(data).include?(PENDULUM) && number <= LAST_NUMBERS["arcv"]
 
       LAST_NUMBERS.find { |_era, last| number <= last }&.first
@@ -49,7 +50,7 @@ module GameData
 
     private
 
-    def wanted?(data) = era(data) && types(data).exclude?(NEXT_ERA) && @engine_types.key?(data["password"]) && !in_pool?(data)
+    def wanted?(data) = era(data) && @engine_types.key?(data["password"]) && !in_pool?(data)
 
     def in_pool?(data) = @passcodes.include?(data["password"]) || @names.include?(data.dig("name", "en").downcase)
 

@@ -3,6 +3,8 @@ module Duel
     class Error < StandardError; end
     MODE_MR1 = 853_760
     PENDULUM_CORNERS = 0x800
+    LINK_RULES = { "nenhuma" => 0, "2017" => 0x2000, "2020" => 0x6000 }.freeze
+    LINKS = LINK_RULES.fetch(ENV.fetch("REGRA_LINK", "2020"))
     STATUS_END = 0
     STATUS_CONTINUE = 2
     LOCATION_DECK = 0x01
@@ -27,6 +29,8 @@ module Duel
       end
 
       def pendulum?(codes) = codes.uniq.any? { |code| cards.find(code)&.type.to_i.anybits?(CardDatabase::TYPE_PENDULUM) }
+
+      def links?(codes) = codes.uniq.any? { |code| cards.find(code)&.type.to_i.anybits?(CardDatabase::TYPE_LINK) }
 
       def load_errors(codes)
         half = codes.size / 2
@@ -62,12 +66,13 @@ module Duel
 
     attr_reader :status, :errors, :deck_reversed
 
-    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false)
+    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false, links: false)
       raise ArgumentError, "são 2 decks (1x1) ou 4 (Tag), não #{decks.size}" unless [ 2, 4 ].include?(decks.size)
 
       @seed = seed
       @decks = decks
       @flags = pendulum ? MODE_MR1 | PENDULUM_CORNERS : MODE_MR1
+      @flags |= LINKS if links
       @starting_lp = starting_lp
       @destiny_draw = destiny_draw
       @errors = []

@@ -49,7 +49,8 @@ jobs:
               echo "$code" >> fotos/out/falhas.txt
             sleep 0.2
           done < /tmp/baixar.txt
-          identify -format '%f %w %h %b\n' /tmp/cartas/*.jpg > fotos/out/tamanhos.txt || true
+          file /tmp/cartas/*.jpg | sed -E "s|.*/([0-9]+)\\.jpg.* ([0-9]+x[0-9]+), comp.*|\1 \2|" > fotos/out/tamanhos.txt
+          du -b /tmp/cartas/*.jpg | awk "{t+=\$1} END {print NR, t/NR}" >> fotos/out/tamanhos.txt
 
       - name: Fotos e problemas de layout
         env:

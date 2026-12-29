@@ -54,7 +54,7 @@ module Duel
       {
         team:, lp: counts[:lp], deck: counts[:deck], deck_top: deck_top(team), extra: counts[:extra],
         hand: @engine.query_location(team, Query::HAND).map { |card| hand_card(card, mine) },
-        monsters: field_row(@engine.query_location(team, Query::MONSTERS).first(5), mine, [ team, Query::MONSTERS ]),
+        monsters: field_row(@engine.query_location(team, Query::MONSTERS), mine, [ team, Query::MONSTERS ]),
         spells: field_row(spells.first(5), mine, [ team, Query::SPELLS ], monster: false),
         field_spell: field_card(spells[5], mine, [ team, Query::SPELLS, 5 ], monster: false),
         grave: @engine.query_location(team, Query::GRAVE).map { |card| { code: card[:code] } },

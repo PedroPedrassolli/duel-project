@@ -25,7 +25,7 @@ module GameData
 
     def codes(seeds) = each_code(seeds) { |card, exceptions| engine_code(card, exceptions) } + new_cards(seeds).map { |card| card["passcode"] }
 
-    def new_cards(seeds) = rows(seeds, "novas_eras.yml")
+    def new_cards(seeds) = rows(seeds, "novas_eras.yml") + rows(seeds, "vrains.yml")
     def new_packs(seeds) = rows(seeds, "novos_pacotes.yml")
     def covers(seeds) = rows(seeds, "capas_dos_pacotes.yml").to_h
     def dm_cards(seeds) = rows(seeds, "cartas_do_dm.yml").to_set

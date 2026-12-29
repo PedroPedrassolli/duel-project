@@ -60,7 +60,7 @@ export function filtersChanged(filters: Filters, pack: string) {
 
 const IMAGES_SITE = "https://gx-project-imagens.pages.dev";
 const NEW_IMAGES_SITE = "https://duel-project-imagens.pages.dev";
-const VRAINS_IMAGES_SITE = "https://vrains-project-imagens.pages.dev";
+const VRAINS_IMAGES_SITE = "https://duel-project-imagens-2.pages.dev";
 const FIRST_NEW_IMAGE = 1_000_000_000;
 const FIRST_VRAINS_IMAGE = 2_000_000_000;
 export const IMAGE_WIDTHS = { p: 112, m: 268, g: 813 };

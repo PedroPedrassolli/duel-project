@@ -14,8 +14,9 @@ class Duel::StatsTest < ActiveSupport::TestCase
   QUICK_SPELL = 40
   MONSTER = 50
   SYNCHRO = 60
+  SCALE = 70
   TYPES = { TOON => 0x1 | Duel::Stats::TOON, TOKEN => 0x1 | Duel::Stats::TOKEN, SYNCHRO => 0x1 | Duel::Stats::SYNCHRO, UNION => 0x1 | Duel::Stats::UNION,
-            QUICK_SPELL => Duel::Stats::SPELL | Duel::Stats::QUICK_PLAY }.freeze
+            QUICK_SPELL => Duel::Stats::SPELL | Duel::Stats::QUICK_PLAY, SCALE => 0x1 | Duel::Stats::PENDULUM }.freeze
 
   let(:stats) { Duel::Stats.new(types: ->(code) { TYPES.fetch(code, 0x1) }) }
 
@@ -93,6 +94,26 @@ class Duel::StatsTest < ActiveSupport::TestCase
                   move(MONSTER, at(0, Duel::Events::EXTRA), at(0, MZONE, 1)), move(MONSTER, at(0, Duel::Events::EXTRA), at(0, GRAVE)) ])
 
     assert_equal [ 2, 1, nil ], stats.team(0).values_at("extra_summons", "synchro_summons", "xyz_summons")
+  end
+
+  it "a Invocação-Pêndulo conta uma vez, e só com as duas escalas mostradas antes" do
+    scales = [ 0, 4 ].map { |corner| move(SCALE, at(0, HAND), at(0, SZONE, corner)) }
+    show = [ 0, 4 ].map { |corner| { type: "selected", cards: [ at(0, SZONE, corner) ] } }
+    summon = ->(zone, reason = Duel::Stats::SUMMON_RULE) { move(MONSTER, at(0, HAND), at(0, MZONE, zone), reason) }
+
+    stats.apply([ *scales, *show, summon.call(0), summon.call(1) ])
+    assert_equal 1, stats.team(0)["pendulum_summons"]
+
+    stats.apply([ turn(1), turn(0), summon.call(2), show.first, summon.call(3), *show, { type: "chain_end" }, summon.call(4) ])
+    assert_equal 1, stats.team(0)["pendulum_summons"]
+  end
+
+  it "o duelo que começou antes de uma conta nova existir continua de onde estava" do
+    old = stats.apply([ damage(0, 500) ]).to_h.deep_dup
+    old["state"].delete("scales")
+    again = Duel::Stats.new(old, types: ->(_code) { 0x1 }).apply([ damage(0, 500), { type: "selected", cards: [ at(0, SZONE) ] }, move(MONSTER, at(0, HAND), at(0, MZONE), Duel::Stats::SUMMON_RULE) ])
+
+    assert_equal 1000, again.team(0)["damage_taken"]
   end
 
   it "ataque negado e elo negado contam para quem negou, uma vez por elo" do

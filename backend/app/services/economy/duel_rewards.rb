@@ -1,6 +1,5 @@
 module Economy
   class DuelRewards
-    LEVEL_UP_DP = 100
     ZONE = "America/Sao_Paulo"
 
     def initialize(match, field)
@@ -89,14 +88,15 @@ module Economy
 
     def level_up(user)
       user.with_lock do
-        gained = Level.gained(user)
-        next [] unless gained.positive?
+        climbed = Level.climbed(user)
+        next [] if climbed.empty?
 
-        level = user.level + gained
-        dp = LEVEL_UP_DP * gained
-        user.update!(level:, level_started_dp: user.level_started_dp + (gained * Level::DP_PER_LEVEL))
+        before = user.level
+        level = before + climbed.size
+        dp = climbed.sum { |each| Level.prize(each) }
+        user.update!(level:, level_started_dp: user.level_started_dp + climbed.sum { |each| Level.cost(each) })
         Ledger.post!(user, dp, reason: "level_up", key: "nivel:#{level}", ref: @match)
-        [ { key: "level_up", label: "Subiu para o nível #{level}", dp: } ]
+        [ { key: "level_up", label: "Subiu para o nível #{level}", dp:, packs: Shop::Availability.opened_by_level(user, before) } ]
       end
     end
   end

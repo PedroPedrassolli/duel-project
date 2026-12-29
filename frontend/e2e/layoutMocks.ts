@@ -517,7 +517,12 @@ export const FINISHED_MATCH = {
     challenge_prizes: [
       rewardLine("challenge_prize", "Desafio: Vença sem usar Invocação-Especial no duelo", 1500),
     ],
-    level_ups: [rewardLine("level_up", "Subiu para o nível 100", 500)],
+    level_ups: [
+      {
+        ...rewardLine("level_up", "Subiu para o nível 100", 500),
+        packs: ["Rapsódia das Garotas Cibernéticas", "Engrenagens e Gladiadores"],
+      },
+    ],
     challenges: [{ number: 12, label: "Vença sem usar Invocação-Especial nenhuma vez no duelo" }],
     card: { id: 1, name: "Dark Magician", name_pt: "Mago Negro", image: 46986414 },
     unlocked: { id: "personagem-2", name: "Dr. Vellian Crowler" },

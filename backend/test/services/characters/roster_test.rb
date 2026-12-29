@@ -12,11 +12,15 @@ describe Characters::Roster do
     _(roster.map(&:position)).must_equal (1..26).to_a
     _(roster.chunk_while { |one, other| one.group == other.group }.map { |group| group.first.group.id }).must_equal %w[alunos sombras rivais professores chefes]
     _(roster.map(&:group).uniq.map(&:short)).must_equal %w[Alunos Cavaleiros Rivais Professores Chefes]
-    _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 18
+    _(roster.map(&:skill)).must_equal [ 1 ] * 8 + [ 2 ] * 13 + [ 3 ] * 5
 
     legends = Characters::Roster.trail("dm").last(4)
     _(legends.map(&:id)).must_equal %w[dark_magician_girl joey kaiba yugi]
     _(legends.map { |character| [ character.group.short, character.skill, character.victory_bonus ] }).must_equal [ 2000, 2090, 2180, 2270 ].map { |prize| [ "Lendas", 3, prize ] }
+  end
+
+  it "o fim da trilha de toda época joga no nível mais forte" do
+    _(Card::ERAS.index_with { |era| Characters::Roster.trail(era).last.skill }).must_equal(Card::ERAS.index_with { 3 })
   end
 
   it "todos ensaiam o turno, menos os rivais do DM antes dos finalistas" do

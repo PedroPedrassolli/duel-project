@@ -1,15 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { signIn, surrender, whileDeclining } from "./support.ts";
 
-test("a conta nova começa no DM: loja, trilha, deck inicial e duelo", async ({ page }) => {
+test("a conta nova começa no DM: loja, campeonatos, trilha, deck inicial e duelo", async ({
+  page,
+}) => {
   await signIn(page, "zane@example.com");
 
   await page.goto("/loja");
   const shelves = page.getByRole("group", { name: "Época" });
-  await shelves.getByRole("button", { name: "DM", exact: true }).click();
-  await expect(page.getByText("41 de 154 pacotes")).toBeVisible();
-  await shelves.getByRole("button", { name: "GX", exact: true }).click();
-  await expect(page.getByText("38 de 154 pacotes")).toBeVisible();
+  const packs = { DM: 41, GX: 38, "5D's": 24, ZEXAL: 25, "Arc-V": 30 };
+  for (const [era, count] of Object.entries(packs)) {
+    await shelves.getByRole("button", { name: era, exact: true }).click();
+    await expect(page.getByText(`${count} de 158 pacotes`)).toBeVisible();
+  }
+
+  await page.goto("/desafios");
+  const tournaments = page.getByRole("region", { name: "Campeonatos" });
+  await expect(tournaments.getByRole("listitem")).toContainText([
+    "Reino dos Duelistas",
+    "Batalha da Cidade",
+    "Grande Campeonato KaibaCorp",
+  ]);
+  await tournaments.getByRole("button", { name: "Arc-V 0 de 3" }).click();
+  await expect(tournaments).toContainText("Abre Máquinas do Infinito na loja.");
 
   await page.goto("/personagens");
   const eras = page.getByRole("group", { name: "Época" });

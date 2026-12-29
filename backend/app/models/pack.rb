@@ -9,9 +9,11 @@ class Pack < ApplicationRecord
   def self.title(name) = PORTUGUESE.fetch(name, name)
   def title = self.class.title(name)
 
+  def self.rules(availability) = availability["regra"] == "qualquer" ? availability["regras"] : [ availability ]
+
   def self.sources = where("sources <> '[]'").order(:position).pluck(:name, :sources).to_h
 
-  def self.opened_with(names)
-    (names + sources.select { |_name, sources| sources.intersect?(names) }.keys).map { |name| title(name) }
+  def self.opened_by(goal)
+    on_sale.order(:position, :id).select { |pack| rules(pack.availability).any? { |rule| rule >= goal } }.map(&:title)
   end
 end

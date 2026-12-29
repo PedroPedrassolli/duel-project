@@ -259,30 +259,38 @@ const NO_PROGRESS = ["dm", "gx", "5ds", "zexal", "arcv"].map((id) => ({
   cards: 1500,
   percent: 0,
 }));
+const mission = (id: string, name: string, more: object = {}) => ({
+  id,
+  name,
+  goal: "Vencer 10 duelos do 5D's",
+  reward: "Abre Rapsódia das Garotas Cibernéticas e Engrenagens e Gladiadores na loja",
+  progress: 4,
+  target: 10,
+  done: false,
+  repeats: false,
+  ...more,
+});
 const MISSIONS = [
-  {
-    id: "torneio_slifer_red",
-    name: "Torneio Slifer Vermelho com um nome bem comprido",
-    goal: "Vença 10 duelos",
-    reward: "Libera Teste de Sorte e Poder dos Heróis na loja",
-    progress: 4,
-    target: 10,
-    done: false,
-    repeats: false,
-  },
+  ...["5ds", "zexal", "arcv"].flatMap((era) => [
+    mission("copa_da_fortuna", "Copa da Fortuna", { era, done: true }),
+    mission("semifinais_do_carnaval", "Semifinais do Carnaval Mundial", { era }),
+    mission("grande_campeonato_kaibacorp", "Campeonato com um nome bem comprido", { era }),
+  ]),
+  mission("antes_dos_numeros", "Antes dos Números", { eras: true }),
+  mission("campeonato_de_domingo", "Campeonato de domingo"),
+  mission("carta_da_semana", "Carta da semana", { done: true, repeats: true }),
+  mission("visitante_do_abismo", "Visitante do abismo"),
 ];
-const DAILY = [
-  {
-    id: "dano_20000",
-    name: "Causar 20.000 de dano",
-    difficulty: "dificil",
-    difficulty_label: "Difícil",
-    dp: 500,
-    progress: 12500,
-    target: 20000,
-    done: false,
-  },
-];
+const DAILY = ["dano_20000", "vencer_1", "magias_5"].map((id, index) => ({
+  id,
+  name: "Causar 20.000 de dano",
+  difficulty: "dificil",
+  difficulty_label: "Difícil",
+  dp: 500,
+  progress: 12500,
+  target: 20000,
+  done: index === 2,
+}));
 const metric = (p75: number) => ({ p75, count: 40 });
 const VITALS = {
   route: "/duelo/:id",
@@ -516,12 +524,9 @@ export const FINISHED_MATCH = {
     challenge_prizes: [
       rewardLine("challenge_prize", "Desafio: Vença sem usar Invocação-Especial no duelo", 1500),
     ],
-    level_ups: [
-      {
-        ...rewardLine("level_up", "Subiu para o nível 100", 500),
-        packs: ["Rapsódia das Garotas Cibernéticas", "Engrenagens e Gladiadores"],
-      },
-    ],
+    level_ups: [rewardLine("level_up", "Subiu para o nível 100", 500)],
+    missions: [{ name: "Eliminatórias do Carnaval Mundial", card: null }],
+    packs: ["Rapsódia das Garotas Cibernéticas", "Engrenagens e Gladiadores"],
     challenges: [{ number: 12, label: "Vença sem usar Invocação-Especial nenhuma vez no duelo" }],
     card: { id: 1, name: "Dark Magician", name_pt: "Mago Negro", image: 46986414 },
     unlocked: { id: "personagem-2", name: "Dr. Vellian Crowler" },

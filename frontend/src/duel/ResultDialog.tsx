@@ -85,7 +85,6 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
       </tr>
     ));
   const challenges = rewards.challenges ?? [];
-  const levelPacks = rewards.level_ups.flatMap((line) => line.packs ?? []);
   return (
     <>
       {rewards.card && <NewCard card={rewards.card} />}
@@ -97,16 +96,12 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
           <p>
             <Link to="/desafios">Missão concluída: {mission.name}</Link>
           </p>
-          <p>
-            {mission.card
-              ? `Você ganhou a carta ${mission.card}.`
-              : `Pacotes liberados na loja: ${listNames(mission.packs)}.`}
-          </p>
+          {mission.card && <p>Você ganhou a carta {mission.card}.</p>}
         </div>
       ))}
-      {levelPacks.length > 0 && (
+      {rewards.packs && (
         <p className="new-challenges">
-          O nível {rewards.level} abriu na <Link to="/loja">loja</Link>: {listNames(levelPacks)}.
+          Abriu na <Link to="/loja">loja</Link>: {listNames(rewards.packs)}.
         </p>
       )}
       {challenges.length > 0 && (

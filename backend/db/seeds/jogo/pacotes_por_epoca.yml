@@ -1,18 +1,19 @@
-# Os pacotes de DM e de GX na loja (ADR 0030): cada um só com cartas da época da aba dele. Escrito à mão.
-# As cartas saem do pacotes.yml e do novos_pacotes.yml, que têm os pacotes do jogo de referência.
+# Os pacotes de cada época na loja (ADR 0030): cada um só com cartas da época da aba dele. Escrito à mão.
+# As cartas saem do pacotes.yml e do novos_pacotes.yml. Do 5D's em diante, só estão aqui os que mudam em relação
+# ao novos_pacotes.yml.
 #   nome    a chave do pacote no banco, que não muda mais depois que alguém abre um; os que não estão no pacotes.yml
 #           nem no novos_pacotes.yml são daqui;
 #   era     a aba da loja. O pacote fica só com as cartas dessa época;
 #   capa    a carta da capa, que tem de estar no pacote;
-#   recebe  os pacotes de onde vêm as cartas desta época que saíram de lá. Quem já abre um deles abre este também,
-#           e a contagem da Ultra rara garantida segue junto;
+#   recebe  os pacotes de onde vêm as cartas desta época que saíram de lá. Quem guardou um deles aberto abre este
+#           também (users.kept_pack_ids), e a contagem da Ultra rara garantida segue junto;
+#   junta   o pacote tem todas as cartas da época, com a raridade do pacote de cada uma;
 #   sai     o pacote não está mais na loja, e fica no banco pelo histórico de quem já abriu. Sobravam 6 cartas
 #           do GX nele, que foram para o da Sadie.
 #   preco   nos pacotes do jogo, só quando não é o do pacotes.yml: o que a medição de 28/12/2026 mudou (ADR 0005).
-#           Nos novos, sempre: o do pacote de onde as cartas vieram (o menor, quando são vários) ou o da medição.
-# Só nos pacotes novos:
-#   ordem   o lugar na aba, o mesmo do pacote que ele acompanha na outra;
-#   regra   como o pacote abre (os tipos estão no disponibilidade.yml).
+#           Nos novos, sempre: o do pacote de onde as cartas vieram (o menor, quando são vários) ou o da medição;
+#   regra   como o pacote abre (os tipos estão no disponibilidade.yml);
+#   ordem   só nos novos: o lugar na aba, o mesmo do pacote que ele acompanha.
 
 # DM: os pacotes do jogo
 - { nome: "Beginner Monsters", era: dm, capa: "Kuriboh" }
@@ -50,13 +51,13 @@
 - { nome: "Cartas Perdidas 1", era: dm, capa: "The Legendary Exodia Incarnate" }
 
 # DM: as cartas que estavam nos pacotes de personagens do GX
-- { nome: "Dinossauros e Máquinas", era: dm, capa: "Gate Guardian", ordem: 19, preco: 100, regra: { regra: nivel, nivel: 30 }, recebe: ["Machiner's Force", "Technology Master", "Control Your Destiny", "Over the Rainbow"] }
-- { nome: "União de Combate", era: dm, capa: "XYZ-Dragon Cannon", ordem: 20, preco: 100, regra: { regra: nivel, nivel: 31 }, recebe: ["Ojama Strike"] }
-- { nome: "Fadas e Guerreiras", era: dm, capa: "Injection Fairy Lily", ordem: 22, preco: 100, regra: { regra: nivel, nivel: 33 }, recebe: ["A Maiden's Love"] }
-- { nome: "Harpias e Amazonas", era: dm, capa: "Harpie Lady Sisters", ordem: 23, preco: 100, regra: { regra: nivel, nivel: 34 }, recebe: ["Cyber Girl Rhapsody"] }
-- { nome: "Reino das Sombras", era: dm, capa: "Dark Necrofear", ordem: 32, preco: 125, regra: { regra: nivel, nivel: 43 }, recebe: ["Twilight Ruler"] }
-- { nome: "Contra-Ataque", era: dm, capa: "Solemn Judgment", ordem: 37, preco: 150, regra: { regra: missao, missao: torneio_ra_yellow }, recebe: ["Dramatic a la carte"] }
-- { nome: "Dano Direto", era: dm, capa: "Magic Cylinder", ordem: 42, preco: 150, regra: { regra: missao, missao: torneio_obelisk_blue }, recebe: ["Sadie's Special Pack"] }
+- { nome: "Dinossauros e Máquinas", era: dm, capa: "Gate Guardian", ordem: 19, preco: 100, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: paradox }, { regra: nivel, nivel: 20 }] }, recebe: ["Machiner's Force", "Technology Master", "Control Your Destiny", "Over the Rainbow"] }
+- { nome: "União de Combate", era: dm, capa: "XYZ-Dragon Cannon", ordem: 20, preco: 100, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: kaiba }, { regra: nivel, nivel: 21 }] }, recebe: ["Ojama Strike"] }
+- { nome: "Fadas e Guerreiras", era: dm, capa: "Injection Fairy Lily", ordem: 22, preco: 100, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: rebecca }, { regra: nivel, nivel: 23 }] }, recebe: ["A Maiden's Love"] }
+- { nome: "Harpias e Amazonas", era: dm, capa: "Harpie Lady Sisters", ordem: 23, preco: 100, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: mai }, { regra: nivel, nivel: 24 }] }, recebe: ["Cyber Girl Rhapsody"] }
+- { nome: "Reino das Sombras", era: dm, capa: "Dark Necrofear", ordem: 32, preco: 125, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: bakura }, { regra: nivel, nivel: 33 }] }, recebe: ["Twilight Ruler"] }
+- { nome: "Contra-Ataque", era: dm, capa: "Solemn Judgment", ordem: 37, preco: 150, regra: { regra: missao, missao: batalha_da_cidade }, recebe: ["Dramatic a la carte"] }
+- { nome: "Dano Direto", era: dm, capa: "Magic Cylinder", ordem: 42, preco: 150, regra: { regra: qualquer, regras: [{ regra: missao, missao: grande_campeonato_kaibacorp }, { regra: nivel, nivel: 35 }] }, recebe: ["Sadie's Special Pack"] }
 - { nome: "Fonte de Vida", era: dm, capa: "Dian Keto the Cure Master", ordem: 43, preco: 150, regra: { regra: desafios, quantos: 10 }, recebe: ["Ms. Dorothy's Special Pack"] }
 
 # GX: os pacotes do jogo, quase todos de um personagem da Academia
@@ -84,20 +85,67 @@
 - { nome: "Raios de Hamon", era: gx, capa: "Hamon, Lord of Striking Thunder", ordem: 5, preco: 100, regra: { regra: porcentagem_de_pacote, pacote: "Calouros da Academia", porcentagem: 50 }, recebe: ["Intermediate Spells", "Expert Spells"] }
 - { nome: "Chamas de Uria", era: gx, capa: "Uria, Lord of Searing Flames", ordem: 6, preco: 100, regra: { regra: porcentagem_de_pacote, pacote: "Calouros da Academia", porcentagem: 50 }, recebe: ["Intermediate Traps"] }
 - { nome: "Prisão Dimensional", era: gx, capa: "Dimensional Prison", ordem: 9, preco: 150, regra: { regra: porcentagem_de_pacote, pacote: "Chamas de Uria", porcentagem: 50 }, recebe: ["Expert Traps"] }
-- { nome: "Avatares Perversos", era: gx, capa: "The Wicked Dreadroot", ordem: 10, preco: 100, regra: { regra: dia, dia: segunda, nivel_libera: 21 }, recebe: ["Creeping Darkness"] }
-- { nome: "Vento e Chamas", era: gx, capa: "Raiza the Storm Monarch", ordem: 11, preco: 100, regra: { regra: dia, dia: terca, nivel_libera: 22 }, recebe: ["Dueling with Fire", "A Gust of Wind"] }
-- { nome: "Lagoa dos Sapos", era: gx, capa: "Treeborn Frog", ordem: 12, preco: 75, regra: { regra: dia, dia: quarta, nivel_libera: 23 }, recebe: ["Raging Waters"] }
-- { nome: "Segredos da Alquimia", era: gx, capa: "Golden Homunculus", ordem: 14, preco: 100, regra: { regra: dia, dia: sexta, nivel_libera: 25 }, recebe: ["Light from Above"] }
-- { nome: "Guardiões da Floresta", era: gx, capa: "Green Baboon, Defender of the Forest", ordem: 15, preco: 100, regra: { regra: dia, dia: sabado, nivel_libera: 26 }, recebe: ["Earthly Powers", "A Bug's Duel"] }
-- { nome: "Engrenagens e Gladiadores", era: gx, capa: "Ancient Gear Golem", ordem: 16, preco: 100, regra: { regra: nivel, nivel: 27 }, recebe: ["Making the Team 1"] }
-- { nome: "Instinto Selvagem", era: gx, capa: "Gene-Warped Warwolf", ordem: 17, preco: 100, regra: { regra: nivel, nivel: 28 }, recebe: ["Making the Team 2"] }
-- { nome: "Mundo dos Zumbis", era: gx, capa: "Zombie Master", ordem: 25, preco: 125, regra: { regra: nivel, nivel: 36 }, recebe: ["Back for More"] }
-- { nome: "Vila dos Feiticeiros", era: gx, capa: "Dark Eradicator Warlock", ordem: 28, preco: 125, regra: { regra: nivel, nivel: 39 }, recebe: ["Magic Carpet", "Reserve Magic", "Test of Luck"] }
-- { nome: "Terra dos Fósseis", era: gx, capa: "Fossil Dyna Pachycephalo", ordem: 29, preco: 75, regra: { regra: nivel, nivel: 40 }, recebe: ["Rock-Solid Tactics"] }
-- { nome: "Dragões da Escuridão", era: gx, capa: "Red-Eyes Darkness Metal Dragon", ordem: 31, preco: 125, regra: { regra: nivel, nivel: 42 }, recebe: ["A Dragon's Tale"] }
-- { nome: "Asas de Luz", era: gx, capa: "Winged Kuriboh LV9", ordem: 33, preco: 125, regra: { regra: nivel, nivel: 44 }, recebe: ["Celestial Sign"] }
-- { nome: "Bandeira da Academia 1", era: gx, capa: "Elemental HERO Shining Phoenix Enforcer", ordem: 35, preco: 250, regra: { regra: porcentagem_do_total, porcentagem: 60 }, recebe: ["Checkered Flag 1"] }
-- { nome: "Os Seis Samurais", era: gx, capa: "Great Shogun Shien", ordem: 38, preco: 100, regra: { regra: missao, missao: torneio_obelisk_blue }, recebe: ["Banner of Courage"] }
+- { nome: "Avatares Perversos", era: gx, capa: "The Wicked Dreadroot", ordem: 10, preco: 100, regra: { regra: dia, dia: segunda, nivel_libera: 6 }, recebe: ["Creeping Darkness"] }
+- { nome: "Vento e Chamas", era: gx, capa: "Raiza the Storm Monarch", ordem: 11, preco: 100, regra: { regra: dia, dia: terca, nivel_libera: 8 }, recebe: ["Dueling with Fire", "A Gust of Wind"] }
+- { nome: "Lagoa dos Sapos", era: gx, capa: "Treeborn Frog", ordem: 12, preco: 75, regra: { regra: dia, dia: quarta, nivel_libera: 10 }, recebe: ["Raging Waters"] }
+- { nome: "Segredos da Alquimia", era: gx, capa: "Golden Homunculus", ordem: 14, preco: 100, regra: { regra: dia, dia: sexta, nivel_libera: 14 }, recebe: ["Light from Above"] }
+- { nome: "Guardiões da Floresta", era: gx, capa: "Green Baboon, Defender of the Forest", ordem: 15, preco: 100, regra: { regra: dia, dia: sabado, nivel_libera: 16 }, recebe: ["Earthly Powers", "A Bug's Duel"] }
+- { nome: "Engrenagens e Gladiadores", era: gx, capa: "Ancient Gear Golem", ordem: 16, preco: 100, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: crowler }, { regra: nivel, nivel: 17 }] }, recebe: ["Making the Team 1"] }
+- { nome: "Instinto Selvagem", era: gx, capa: "Gene-Warped Warwolf", ordem: 17, preco: 100, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: chumley }, { regra: nivel, nivel: 18 }] }, recebe: ["Making the Team 2"] }
+- { nome: "Mundo dos Zumbis", era: gx, capa: "Zombie Master", ordem: 25, preco: 125, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: camula }, { regra: nivel, nivel: 26 }] }, recebe: ["Back for More"] }
+- { nome: "Vila dos Feiticeiros", era: gx, capa: "Dark Eradicator Warlock", ordem: 28, preco: 125, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: bonaparte }, { regra: nivel, nivel: 29 }] }, recebe: ["Magic Carpet", "Reserve Magic", "Test of Luck"] }
+- { nome: "Terra dos Fósseis", era: gx, capa: "Fossil Dyna Pachycephalo", ordem: 29, preco: 75, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: hassleberry }, { regra: nivel, nivel: 30 }] }, recebe: ["Rock-Solid Tactics"] }
+- { nome: "Dragões da Escuridão", era: gx, capa: "Red-Eyes Darkness Metal Dragon", ordem: 31, preco: 125, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: atticus }, { regra: nivel, nivel: 32 }] }, recebe: ["A Dragon's Tale"] }
+- { nome: "Asas de Luz", era: gx, capa: "Winged Kuriboh LV9", ordem: 33, preco: 125, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: sartorius }, { regra: nivel, nivel: 34 }] }, recebe: ["Celestial Sign"] }
+- { nome: "Bandeira da Academia 1", era: gx, capa: "Elemental HERO Shining Phoenix Enforcer", ordem: 35, preco: 250, regra: { regra: porcentagem_da_epoca, epoca: gx, porcentagem: 60 }, recebe: ["Checkered Flag 1"] }
+- { nome: "Os Seis Samurais", era: gx, capa: "Great Shogun Shien", ordem: 38, preco: 100, regra: { regra: qualquer, regras: [{ regra: missao, missao: torneio_obelisk_blue }, { regra: nivel, nivel: 35 }] }, recebe: ["Banner of Courage"] }
 - { nome: "Frota Estelar", era: gx, capa: "B.E.S. Tetran", ordem: 47, preco: 573, regra: { regra: codigo, codigo: konami }, recebe: ["Midday Constellation"] }
-- { nome: "Bandeira da Academia 2", era: gx, capa: "Winged Kuriboh", ordem: 48, preco: 300, regra: { regra: qualquer, regras: [{ regra: porcentagem_do_total, porcentagem: 90 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, recebe: ["Checkered Flag 2"] }
+- { nome: "Bandeira da Academia 2", era: gx, capa: "Winged Kuriboh", ordem: 48, preco: 300, regra: { regra: qualquer, regras: [{ regra: porcentagem_da_epoca, epoca: gx, porcentagem: 90 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, recebe: ["Checkered Flag 2"] }
 - { nome: "Cartas Perdidas 3", era: gx, capa: "Armed Dragon, the Armored Dragon", ordem: 103, preco: 100, regra: { regra: sempre }, recebe: ["Cartas Perdidas 1"] }
+
+# 5D's
+- { nome: "Reunião da Academia 2", era: 5ds, recebe: ["Heróis sem Fim", "Lendas de Volta"] }
+- { nome: "Núcleo de Pedra", era: 5ds, regra: { regra: missao, missao: eliminatorias_do_grande_premio } }
+- { nome: "Barreira de Gelo", era: 5ds, regra: { regra: qualquer, regras: [{ regra: missao, missao: final_do_grande_premio }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Lâminas Cruzadas", era: 5ds, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Imperadores de Aço", porcentagem: 50 }, { regra: nivel, nivel: 10 }] } }
+- { nome: "Asas e Presas", era: 5ds, regra: { regra: qualquer, regras: [{ regra: missao, missao: campeonato_de_domingo }, { regra: desafios, quantos: 15 }] } }
+- { nome: "Invasão dos Vermes", era: 5ds, regra: { regra: missao, missao: copa_da_fortuna } }
+- { nome: "Mentes e Magia", era: 5ds, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Curto-Circuito", porcentagem: 50 }, { regra: nivel, nivel: 15 }] } }
+- { nome: "Sucata e Estrelas", era: 5ds, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yusei }, { regra: nivel, nivel: 40 }] } }
+- { nome: "Trono Escarlate", era: 5ds, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: jack }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Penas Negras", era: 5ds, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: crow }, { regra: nivel, nivel: 30 }] } }
+- { nome: "Jardim de Espinhos", era: 5ds, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: akiza }, { regra: nivel, nivel: 25 }] } }
+- { nome: "Imortais da Terra", era: 5ds, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: kalin }, { regra: nivel, nivel: 20 }] } }
+- { nome: "Bandeira da Cidade", era: 5ds, regra: { regra: qualquer, regras: [{ regra: porcentagem_da_epoca, epoca: 5ds, porcentagem: 60 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, capa: "Shooting Star Dragon", ordem: 125, preco: 175, junta: true }
+
+# ZEXAL
+- { nome: "Velhos Conhecidos", era: zexal, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Casa Mal-Assombrada", porcentagem: 50 }, { regra: nivel, nivel: 10 }] }, capa: "Cyber Dragon Nova", ordem: 139, preco: 175, recebe: ["Reunião da Academia 2", "Heróis sem Fim", "Lendas de Volta"] }
+- { nome: "Enxame Sombrio", era: zexal, regra: { regra: missao, missao: semifinais_do_carnaval } }
+- { nome: "Bosque e Correnteza", era: zexal, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Evolução", porcentagem: 50 }, { regra: nivel, nivel: 15 }] } }
+- { nome: "Ringue de Cavaleiros", era: zexal, regra: { regra: qualquer, regras: [{ regra: missao, missao: final_do_carnaval }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Guerra dos Terminais", era: zexal, regra: { regra: missao, missao: eliminatorias_do_carnaval } }
+- { nome: "Além da Classe", era: zexal, regra: { regra: qualquer, regras: [{ regra: missao, missao: campeonato_de_domingo }, { regra: desafios, quantos: 15 }] } }
+- { nome: "Números da Esperança", era: zexal, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yuma }, { regra: nivel, nivel: 40 }] } }
+- { nome: "Olhos da Galáxia", era: zexal, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: kite }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Mar Fundo", era: zexal, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: shark }, { regra: nivel, nivel: 20 }] } }
+- { nome: "Fios de Marionete", era: zexal, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: quattro }, { regra: nivel, nivel: 25 }] } }
+- { nome: "Bandeira de Heartland", era: zexal, regra: { regra: qualquer, regras: [{ regra: porcentagem_da_epoca, epoca: zexal, porcentagem: 60 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, capa: "Number 39: Utopia Beyond", ordem: 148, preco: 200, junta: true }
+
+# Arc-V
+- { nome: "Heróis sem Fim", era: arcv, recebe: ["Reunião da Academia 2"] }
+- { nome: "Rito das Feras", era: arcv, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Heróis sem Fim", porcentagem: 50 }, { regra: nivel, nivel: 10 }] } }
+- { nome: "Máquinas do Infinito", era: arcv, regra: { regra: missao, missao: campeonato_de_maiami } }
+- { nome: "Espaço Profundo", era: arcv, regra: { regra: missao, missao: batalha_real_de_maiami } }
+- { nome: "Ruínas Vivas", era: arcv, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Sombras e Espelhos", porcentagem: 50 }, { regra: nivel, nivel: 15 }] } }
+- { nome: "Reis e Dragões", era: arcv, regra: { regra: qualquer, regras: [{ regra: missao, missao: copa_da_amizade }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Agentes em Campo", era: arcv, regra: { regra: qualquer, regras: [{ regra: missao, missao: campeonato_de_domingo }, { regra: desafios, quantos: 15 }] } }
+- { nome: "Cubo do Juízo", era: arcv, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Alquimia de Cristal", porcentagem: 50 }, { regra: nivel, nivel: 18 }] } }
+- { nome: "Lendas de Volta", era: arcv }
+- { nome: "Que Comece o Show 1", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yuya }, { regra: nivel, nivel: 40 }] } }
+- { nome: "Que Comece o Show 2", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yuya }, { regra: nivel, nivel: 40 }] } }
+- { nome: "Contratos Sombrios", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: declan }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Falcões em Formação", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: shay }, { regra: nivel, nivel: 20 }] } }
+- { nome: "Vento Veloz", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yugo }, { regra: nivel, nivel: 25 }] } }
+- { nome: "Fusão Voraz", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yuri }, { regra: nivel, nivel: 30 }] } }
+- { nome: "Quatro Dimensões", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: leo_akaba }, { regra: nivel, nivel: 45 }] } }
+- { nome: "Bandeira de Maiami", era: arcv, regra: { regra: qualquer, regras: [{ regra: porcentagem_da_epoca, epoca: arcv, porcentagem: 60 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, capa: "Supreme King Z-ARC", ordem: 177, preco: 225, junta: true }

@@ -47,9 +47,9 @@ class NewAccountWalk
   def names_in(pack) = pack.pack_cards.map { |row| @by_id.fetch(row.card_id).name }
 
   def open_packs(codes:)
-    first_eras = @cards.values.select { |card| Card::ERA_GROUPS.fetch("gx").include?(card.era) }
-    shop = Shop::Availability.new(level: TOP_LEVEL, day: DAY, total: progress(first_eras.map(&:name)), packs: @packs.to_h { |pack| [ pack.name, progress(names_in(pack)) ] },
-                                  rules: Pack.pluck(:name, :availability).to_h, challenges: challenges.size, characters: RIVALS,
+    eras = @cards.values.group_by(&:era).transform_values { |cards| progress(cards.map(&:name)) }
+    shop = Shop::Availability.new(level: TOP_LEVEL, day: DAY, eras:, packs: @packs.to_h { |pack| [ pack.name, progress(names_in(pack)) ] },
+                                  challenges: challenges.size, characters: RIVALS,
                                   missions: Economy::Missions.all.pluck("id"), codes:)
     @packs.select { |pack| shop.of(pack)[:available] }
   end

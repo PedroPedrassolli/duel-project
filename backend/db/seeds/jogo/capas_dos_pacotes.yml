@@ -1,5 +1,5 @@
-# A capa de cada pacote do 5D's, do ZEXAL e do Arc-V: a carta que é a cara dele. Escrito à mão.
-# A carta tem de sair no próprio pacote e ser da época dele. As de DM e GX ficam no pacotes_por_epoca.yml.
+# A capa de cada pacote do 5D's, do ZEXAL e do Arc-V que está no novos_pacotes.yml: a carta que é a cara dele.
+# Escrito à mão. A carta tem de sair no próprio pacote e ser da época dele. As outras ficam no pacotes_por_epoca.yml.
 Primeira Marcha 1: Power Tool Dragon
 Primeira Marcha 2: Master Hyperion
 Magias da Cidade 1: Cards of Consonance
@@ -74,4 +74,4 @@ Contratos Sombrios: D/D/D Doom King Armageddon
 Falcões em Formação: Raidraptor - Ultimate Falcon
 Vento Veloz: Hi-Speedroid Kendama
 Fusão Voraz: Predaplant Chimerafflesia
-Quatro Dimensões: Supreme King Z-ARC
+Quatro Dimensões: Dark Rebellion Xyz Dragon

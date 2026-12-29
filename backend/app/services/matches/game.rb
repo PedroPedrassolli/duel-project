@@ -122,8 +122,10 @@ module Matches
 
     def reward
       field = @session.with_engine { |engine| engine.query_field }
-      Economy::DuelRewards.new(@match, field).call
-      Characters::Victory.new(@match).call
+      Shop::NewPacks.during(@match) do
+        Economy::DuelRewards.new(@match, field).call
+        Characters::Victory.new(@match).call
+      end
       PlayerRecord.count!(@match)
     end
 

@@ -6,28 +6,26 @@ module Shop
 
     OPEN = { available: true, hint: nil, progress: nil }.freeze
 
-    def self.for(user)
+    def self.for(user, day: DAYS[Time.current.wday])
       progress = Collections::Progress.new(user)
       names = Pack.pluck(:id, :name).to_h
-      new(level: user.level, day: DAYS[Time.current.wday], total: progress.first_eras,
-          packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] }, rules: Pack.pluck(:name, :availability).to_h,
-          characters: user.character_wins.pluck(:character), challenges: user.user_challenges.count,
+      new(level: user.level, day:, eras: progress.eras.index_by { |era| era[:id] },
+          packs: progress.packs.to_h { |pack| [ names.fetch(pack[:id]), pack ] },
+          characters: user.character_wins.pluck(:character), challenges: UserChallenge.where(user:).count,
           missions: user.mission_completions.where(period: Economy::Missions::ONCE).pluck(:mission), codes: user.code_unlocks.pluck(:code),
-          kept: user.kept_pack_ids)
+          kept: names.values_at(*user.kept_pack_ids))
     end
 
-    def self.opened_by_level(user, before)
-      now = self.for(user)
-      earlier = now.at(level: before)
-      Pack.on_sale.order(:position, :id).select { |pack| now.of(pack)[:available] && !earlier.of(pack)[:available] }.map(&:title)
+    def self.open_packs(user)
+      shop = self.for(user)
+      Pack.on_sale.order(:position, :id).select { |pack| shop.of(pack)[:available] }
     end
 
-    def initialize(level:, day:, total:, packs:, rules: {}, challenges: 0, characters: [], missions: [], codes: [], kept: [])
+    def initialize(level:, day:, eras:, packs:, challenges: 0, characters: [], missions: [], codes: [], kept: [])
       @level = level
       @day = day
-      @total = total
+      @eras = eras
       @packs = packs
-      @rules = rules
       @characters = characters
       @challenges = challenges
       @missions = missions
@@ -35,31 +33,17 @@ module Shop
       @kept = kept
     end
 
-    def at(level: @level, day: @day) = dup.tap { |shop| shop.level, shop.day = level, day }
-
-    def of(pack)
-      return OPEN if @kept.include?(pack.id)
-
-      state = call(pack.availability)
-      return state if state[:available]
-
-      @rules.values_at(*pack.sources).compact.map { |rule| call(rule) }.find { |other| other[:available] } || state
-    end
+    def of(pack) = @kept.intersect?([ pack.name, *pack.sources ]) ? OPEN : call(pack.availability)
 
     def call(rule)
-      parts = rules(rule).map { |each| check(each) }
+      parts = Pack.rules(rule).map { |each| check(each) }
       return OPEN if parts.any? { |part| part[:available] }
 
       { available: false, hint: hint(parts), progress: parts.filter_map { |part| part[:progress] }.max }
     end
 
-    protected
-
-    attr_writer :level, :day
-
     private
 
-    def rules(rule) = rule["regra"] == "qualquer" ? rule["regras"] : [ rule ]
 
     def check(rule)
       case rule["regra"]
@@ -67,7 +51,7 @@ module Shop
       when "dia" then by_day(rule["dia"], rule["nivel_libera"])
       when "nivel" then by_level(rule["nivel"])
       when "porcentagem_de_pacote" then percent(@packs.fetch(rule["pacote"]), rule["porcentagem"], "das cartas de #{Pack.title(rule['pacote'])}")
-      when "porcentagem_do_total" then percent(@total, rule["porcentagem"], "de todas as cartas de DM e GX")
+      when "porcentagem_da_epoca" then percent(@eras.fetch(rule["epoca"]), rule["porcentagem"], "das cartas do #{Card::ERA_NAMES.fetch(rule['epoca'])}")
       when "desafios" then by_challenges(rule["quantos"])
       when "vitoria" then { available: @characters.include?(rule["personagem"]), hint: "vença #{Characters::Roster.name_of(rule['personagem'])}" }
       when "missao" then { available: @missions.include?(rule["missao"]), hint: "conclua a missão #{Economy::Missions.name_of(rule['missao'])}" }

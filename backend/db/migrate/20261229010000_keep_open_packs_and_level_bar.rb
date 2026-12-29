@@ -14,7 +14,7 @@ class KeepOpenPacksAndLevelBar < ActiveRecord::Migration[8.1]
 
   def keep_open_packs
     User.find_each do |user|
-      shop = Shop::Availability.for(user).at(day: nil)
+      shop = Shop::Availability.for(user, day: nil)
       open = Pack.on_sale.select { |pack| shop.of(pack)[:available] }
       user.update_columns(kept_pack_ids: user.kept_pack_ids | open.pluck(:id))
     end

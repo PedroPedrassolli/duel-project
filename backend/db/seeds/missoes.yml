@@ -1,36 +1,114 @@
 # Missões do Duel Project. Online não existe minigame, torneio, história nem download: as
 # missões liberam o que no jogo de referência saía assim (respostas do Pedro ao Anexo C,
-# 07/11/2026). Cada pacote ficou com o torneio que o próprio jogo dava como alternativa.
+# 07/11/2026), e desde 29/12/2026 cada época tem os campeonatos dela (ADR 0005).
 # Os números são o padrão; o admin pode mudar (escopo, 3.5).
-#   objetivo.vitorias: vitórias somadas desde o cadastro (fila ou sala);
 #   objetivo.vitorias_no_mesmo_domingo / vitorias_na_semana: no fuso de São Paulo;
 #   objetivo.vitorias_seguidas: sem perder no meio;
 #   objetivo.vitorias_na_regra: as que cumprem a regra da missão (Economy::EraWin).
+# regra.da_epoca: vitória contra personagem da época ou, entre jogadores, com um deck dela. O maior
+#   campeonato pede 20 no DM e no GX, que têm 24 e 26 rivais, e 15 nas outras, que têm de 10 a 12.
 # epoca: aparece no grupo "Fora de época" (ADR 0026).
-# Escrito à mão; os nomes de pacote e de carta são os de backend/db/seeds/jogo.
+# A missão sem prêmio abre os pacotes de jogo/disponibilidade.yml e de jogo/pacotes_por_epoca.yml
+# que têm { regra: missao, missao: <id> }.
+# Escrito à mão; os nomes de carta são os de backend/db/seeds/jogo.
+
+- id: reino_dos_duelistas
+  nome: "Reino dos Duelistas"
+  descricao: "Vencer 5 duelos do DM"
+  objetivo: { vitorias_na_regra: 5 }
+  regra: { da_epoca: "dm" }
+
+- id: batalha_da_cidade
+  nome: "Batalha da Cidade"
+  descricao: "Vencer 10 duelos do DM"
+  objetivo: { vitorias_na_regra: 10 }
+  regra: { da_epoca: "dm" }
+
+- id: grande_campeonato_kaibacorp
+  nome: "Grande Campeonato KaibaCorp"
+  descricao: "Vencer 20 duelos do DM"
+  objetivo: { vitorias_na_regra: 20 }
+  regra: { da_epoca: "dm" }
 
 - id: torneio_slifer_red
   nome: "Torneio Slifer Vermelho"
-  objetivo: { vitorias: 10 }
-  libera_pacotes: ["Test of Luck", "Power of the Heroes"]
+  descricao: "Vencer 5 duelos do GX"
+  objetivo: { vitorias_na_regra: 5 }
+  regra: { da_epoca: "gx" }
 
 - id: torneio_ra_yellow
   nome: "Torneio Rá Amarelo"
-  objetivo: { vitorias: 20 }
-  libera_pacotes: ["Dramatic a la carte", "Reserve Magic"]
+  descricao: "Vencer 10 duelos do GX"
+  objetivo: { vitorias_na_regra: 10 }
+  regra: { da_epoca: "gx" }
 
 - id: torneio_obelisk_blue
   nome: "Torneio Obelisco Azul"
-  objetivo: { vitorias: 30 }
-  libera_pacotes: ["Banner of Courage", "Sadie's Special Pack"]
+  descricao: "Vencer 20 duelos do GX"
+  objetivo: { vitorias_na_regra: 20 }
+  regra: { da_epoca: "gx" }
+
+- id: copa_da_fortuna
+  nome: "Copa da Fortuna"
+  descricao: "Vencer 5 duelos do 5D's"
+  objetivo: { vitorias_na_regra: 5 }
+  regra: { da_epoca: "5ds" }
+
+- id: eliminatorias_do_grande_premio
+  nome: "Eliminatórias do Grande Prêmio"
+  descricao: "Vencer 10 duelos do 5D's"
+  objetivo: { vitorias_na_regra: 10 }
+  regra: { da_epoca: "5ds" }
+
+- id: final_do_grande_premio
+  nome: "Final do Grande Prêmio"
+  descricao: "Vencer 15 duelos do 5D's"
+  objetivo: { vitorias_na_regra: 15 }
+  regra: { da_epoca: "5ds" }
+
+- id: eliminatorias_do_carnaval
+  nome: "Eliminatórias do Carnaval Mundial"
+  descricao: "Vencer 5 duelos do ZEXAL"
+  objetivo: { vitorias_na_regra: 5 }
+  regra: { da_epoca: "zexal" }
+
+- id: semifinais_do_carnaval
+  nome: "Semifinais do Carnaval Mundial"
+  descricao: "Vencer 10 duelos do ZEXAL"
+  objetivo: { vitorias_na_regra: 10 }
+  regra: { da_epoca: "zexal" }
+
+- id: final_do_carnaval
+  nome: "Final do Carnaval Mundial"
+  descricao: "Vencer 15 duelos do ZEXAL"
+  objetivo: { vitorias_na_regra: 15 }
+  regra: { da_epoca: "zexal" }
+
+- id: campeonato_de_maiami
+  nome: "Campeonato de Maiami"
+  descricao: "Vencer 5 duelos do Arc-V"
+  objetivo: { vitorias_na_regra: 5 }
+  regra: { da_epoca: "arcv" }
+
+- id: batalha_real_de_maiami
+  nome: "Batalha Real de Maiami"
+  descricao: "Vencer 10 duelos do Arc-V"
+  objetivo: { vitorias_na_regra: 10 }
+  regra: { da_epoca: "arcv" }
+
+- id: copa_da_amizade
+  nome: "Copa da Amizade"
+  descricao: "Vencer 15 duelos do Arc-V"
+  objetivo: { vitorias_na_regra: 15 }
+  regra: { da_epoca: "arcv" }
 
 - id: campeonato_de_domingo
   nome: "Campeonato de domingo"
   objetivo: { vitorias_no_mesmo_domingo: 5 }
-  libera_pacotes: ["Spice Up Your Deck", "Double Triple Destiny Draw"]
 
 # No jogo, uma carta nova saía para download a cada semana. Aqui, quem vence 5 duelos na
-# semana ganha a carta da vez, na ordem em que o jogo lançou.
+# semana ganha a carta da vez: as 13 do jogo, na ordem em que ele lançou, e a partir da oitava
+# também cartas do 5D's, do ZEXAL e do Arc-V.
 - id: carta_da_semana
   nome: "Carta da semana"
   objetivo: { vitorias_na_semana: 5 }
@@ -44,11 +122,23 @@
       - "Miracle Contact"
       - "Abyssal Kingshark"
       - "Mormolith"
+      - "Effect Veiler"
+      - "Number 17: Leviathan Dragon"
       - "Fossil Tusker"
+      - "Castel, the Skyblaster Musketeer"
+      - "Red Nova Dragon"
       - "Phantom Dragonray Bronto"
+      - "Abyss Dweller"
+      - "Ghost Ogre & Snow Rabbit"
       - "Il Blud"
+      - "Majestic Star Dragon"
+      - "Number 107: Galaxy-Eyes Tachyon Dragon"
       - "Blazewing Butterfly"
+      - "Odd-Eyes Vortex Dragon"
+      - "Trishula, Dragon of the Ice Barrier"
       - "Elemental HERO Air Neos"
+      - "Shooting Quasar Dragon"
+      - "Crystal Wing Synchro Dragon"
       - "Cranium Fish"
 
 # No jogo, cada vez que o jogador chegava ao andar 100 do minigame, ganhava uma destas
@@ -65,6 +155,14 @@
       - "Pot of Greed"
       - "Monster Reborn"
 
+- id: antes_da_academia
+  nome: "Antes da Academia"
+  descricao: "Vencer 3 duelistas do GX com um deck só com cartas de DM"
+  epoca: true
+  objetivo: { vitorias_na_regra: 3 }
+  regra: { contra_era: "gx", deck_ate: "dm" }
+  premio: { raridade: "ultra_rara", era: "gx" }
+
 - id: antes_da_estrada
   nome: "Antes da estrada"
   descricao: "Vencer 3 duelistas do 5D's com um deck só com cartas de DM e GX"
@@ -72,6 +170,14 @@
   objetivo: { vitorias_na_regra: 3 }
   regra: { contra_era: "5ds", deck_ate: "gx" }
   premio: { raridade: "ultra_rara", era: "5ds" }
+
+- id: antes_dos_numeros
+  nome: "Antes dos Números"
+  descricao: "Vencer 3 duelistas do ZEXAL com um deck só com cartas de DM e GX"
+  epoca: true
+  objetivo: { vitorias_na_regra: 3 }
+  regra: { contra_era: "zexal", deck_ate: "gx" }
+  premio: { raridade: "ultra_rara", era: "zexal" }
 
 - id: fossil_vivo
   nome: "Fóssil vivo"
@@ -87,7 +193,6 @@
   epoca: true
   objetivo: { vitorias_na_regra: 1 }
   regra: { contra_era: "dm", deck_da_era: "arcv", turnos: 7 }
-  libera_pacotes: ["Lendas de Volta"]
 
 - id: de_ponta_a_ponta
   nome: "De ponta a ponta"

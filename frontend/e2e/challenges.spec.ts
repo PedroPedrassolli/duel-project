@@ -20,14 +20,29 @@ const eras = {
 };
 
 const HINT = "Conta a vitória de todo duelo com pelo menos 3 turnos e 1 minuto.";
+const tournament = (era: string, name: string, progress: number, target: number) => ({
+  id: "torneio_slifer_red",
+  name,
+  goal: `Vencer ${target} duelos do GX`,
+  reward: "Abre Poder dos Heróis na loja",
+  progress: Math.min(progress, target),
+  target,
+  done: progress >= target,
+  repeats: false,
+  era,
+});
 const missions = [
+  tournament("dm", "Reino dos Duelistas", 2, 5),
+  tournament("gx", "Torneio Slifer Vermelho", 7, 5),
+  tournament("gx", "Torneio Rá Amarelo", 7, 10),
+  tournament("gx", "Torneio Obelisco Azul", 7, 20),
   {
-    id: "torneio_slifer_red",
-    name: "Torneio Slifer Vermelho",
-    goal: "Vença 10 duelos",
-    reward: "Libera Teste de Sorte e Poder dos Heróis na loja",
+    id: "campeonato_de_domingo",
+    name: "Campeonato de domingo",
+    goal: "Vencer 5 duelos no mesmo domingo",
+    reward: "Abre Tempere o Seu Deck na loja",
     progress: 4,
-    target: 10,
+    target: 5,
     done: false,
     repeats: false,
   },
@@ -101,9 +116,9 @@ test("a lista mostra o progresso, os concluídos e os que faltam", async ({ page
 
   await expect(page.getByText("1 de 104 desafios concluídos")).toBeVisible();
   const cards = page.getByRole("region", { name: "Missões", exact: true }).getByRole("listitem");
-  await expect(cards.nth(0)).toContainText("Torneio Slifer Vermelho");
-  await expect(cards.nth(0)).toContainText("Vença 10 duelos. Libera Teste de Sorte");
-  await expect(cards.nth(0)).toContainText("4 de 10");
+  await expect(cards.nth(0)).toContainText("Campeonato de domingo");
+  await expect(cards.nth(0)).toContainText("Vencer 5 duelos no mesmo domingo. Abre Tempere");
+  await expect(cards.nth(0)).toContainText("4 de 5");
   await expect(cards.nth(1)).toContainText("Concluída nesta semana; volta na segunda-feira");
   await expect(page.getByText(HINT)).toBeVisible();
   const items = page.locator("ol.challenges").getByRole("listitem");
@@ -116,6 +131,38 @@ test("a lista mostra o progresso, os concluídos e os que faltam", async ({ page
 
   await page.getByLabel("Só os que faltam").check();
   await expect(items).toHaveCount(2);
+});
+
+test("os campeonatos abrem na época em andamento, e cada aba mostra os da época dela", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  await page.route("**/api/missions", (route) =>
+    route.fulfill({ json: { data: missions, meta: { hint: HINT } } }),
+  );
+  await page.route("**/api/daily_missions", (route) =>
+    route.fulfill({ json: { data: daily, meta: { hint: DAILY_HINT } } }),
+  );
+  await page.route("**/api/challenges", (route) =>
+    route.fulfill({ json: { data: { done: 1, total: 104, challenges, eras } } }),
+  );
+  await page.goto("/desafios");
+
+  const section = page.getByRole("region", { name: "Campeonatos" });
+  await expect(section.getByRole("button", { name: "GX 1 de 3" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(section.getByRole("listitem")).toContainText([
+    "Torneio Slifer VermelhoVencer 5 duelos do GX. Abre Poder dos Heróis na loja.Concluída",
+    "7 de 10",
+    "7 de 20",
+  ]);
+
+  await section.getByRole("button", { name: "DM 0 de 1" }).click();
+  await expect(section.getByRole("listitem")).toContainText(["Reino dos Duelistas"]);
+  await expect(section.getByText(/entre jogadores, com um deck dela/)).toBeVisible();
+  await expectAccessible(page);
 });
 
 test("missão concluída mostra a barra cheia, mesmo com a contagem de agora menor", async ({
@@ -233,7 +280,7 @@ test("sem conexão, missões e desafios dizem o que houve e tentam de novo", asy
   await expect(page.getByText("1 de 104 desafios concluídos")).toBeVisible();
 });
 
-test("cada missão é uma linha com a arte; duas colunas no computador e uma no celular", async ({
+test("cada missão é uma linha com a arte; três colunas no computador e uma no celular", async ({
   page,
 }) => {
   await mockSession(page, { loggedIn: true });
@@ -253,8 +300,7 @@ test("cada missão é uma linha com a arte; duas colunas no computador e uma no 
   await page.goto("/desafios");
   await expect(rows.first().locator(".mission-art img")).toHaveAttribute("src", /40640057/);
   const wide = await tops();
-  expect(wide[0]).toBe(wide[1]);
-  expect(wide[2]).toBeGreaterThan(wide[0] ?? 0);
+  expect(wide).toEqual([wide[0], wide[0], wide[0]]);
   await expect(rows.nth(1).locator(".mission-prize")).toHaveCSS("color", "rgb(111, 224, 176)");
 
   await page.setViewportSize({ width: 390, height: 844 });

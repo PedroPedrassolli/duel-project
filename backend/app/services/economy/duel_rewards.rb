@@ -91,12 +91,11 @@ module Economy
         climbed = Level.climbed(user)
         next [] if climbed.empty?
 
-        before = user.level
-        level = before + climbed.size
+        level = user.level + climbed.size
         dp = climbed.sum { |each| Level.prize(each) }
         user.update!(level:, level_started_dp: user.level_started_dp + climbed.sum { |each| Level.cost(each) })
         Ledger.post!(user, dp, reason: "level_up", key: "nivel:#{level}", ref: @match)
-        [ { key: "level_up", label: "Subiu para o nível #{level}", dp:, packs: Shop::Availability.opened_by_level(user, before) } ]
+        [ { key: "level_up", label: "Subiu para o nível #{level}", dp: } ]
       end
     end
   end

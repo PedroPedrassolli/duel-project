@@ -100,7 +100,7 @@ module Catalog
     def import_packs
       availability = load("disponibilidade.yml")
       rows = packs.map { |pack| pack_row(pack, availability.fetch(pack["nome"])) } +
-             new_packs.map { |pack| pack_row(pack, pack["regra"]) } +
+             new_packs.map { |pack| pack_row(pack, shelf.dig(pack["nome"], "regra") || pack["regra"]) } +
              own_packs.map { |pack| pack_row(pack.merge("cartas_por_pacote" => CARDS_PER_PACK), pack["regra"]) }
       Pack.upsert_all(rows, unique_by: :name, record_timestamps: true)
       Pack.where.not(name: rows.pluck(:name)).destroy_all
@@ -130,9 +130,14 @@ module Catalog
       place = shelf[name]
       return own unless place
       return {} if place["sai"]
+      return whole_era(place["era"]) if place["junta"]
 
       received = place["recebe"].to_a.map { |source| pack_cards.fetch(source) }
       [ *received.reverse, own ].reduce(:merge).select { |card_id, _rarity| card_eras.fetch(card_id) == place["era"] }
+    end
+
+    def whole_era(era)
+      new_packs.pluck("nome").map { |name| pack_cards.fetch(name) }.reduce(:merge).select { |card_id, _rarity| card_eras.fetch(card_id) == era }
     end
 
     def card_eras = @card_eras ||= Card.pluck(:id, :era).to_h

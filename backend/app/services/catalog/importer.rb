@@ -117,9 +117,10 @@ module Catalog
       place = shelf.fetch(pack["nome"], {})
       { name: pack["nome"], position: pack["ordem"], price: place["preco"] || pack["preco"], cards_per_pack: pack["cartas_por_pacote"], availability:,
         source_revision: pack["fonte"], era: place["era"] || pack["era"] || "gx",
-        cover_code: codes_by_name[place["capa"]], sources: place["recebe"].to_a }
+        cover_code: codes_by_name[place["capa"] || covers[pack["nome"]]], sources: place["recebe"].to_a }
     end
 
+    def covers = @covers ||= GameData::Pool.covers(@directory)
     def codes_by_name = @codes_by_name ||= Card.pluck(:name, :engine_code).to_h
 
     def pack_card_rows(name, pack_id) = cards_on_shelf(name).map { |card_id, rarity| { pack_id:, card_id:, rarity: } }

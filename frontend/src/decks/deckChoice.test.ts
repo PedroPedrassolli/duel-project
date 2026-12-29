@@ -18,7 +18,7 @@ const ids = (decks: DeckSummary[]) => decks.map((each) => each.id);
 test("o seletor abre na época do deck guardado, com ele marcado", () => {
   const choice = chooseDeck(DECKS, "3");
   assert.equal(choice.era, "gx");
-  assert.deepEqual(ids(choice.listed), [1, 3, 4]);
+  assert.deepEqual(ids(choice.listed), [1, 3]);
   assert.equal(choice.deck?.id, 3);
   assert.equal(chooseDeck(DECKS, "2").era, "arcv");
   assert.equal(chooseDeck(DECKS, "apagado").deck?.id, 1);
@@ -38,17 +38,17 @@ test("sem deck guardado, o seletor abre num deck que pode duelar, e não no que 
   assert.equal(chooseDeck([empty(1), empty(3)], "").deck?.id, 1);
 });
 
-test("o deck ainda sem cartas fica com os do GX, e sem nenhum deck nada fica marcado", () => {
+test("o deck ainda sem cartas fica com os da primeira época, e sem nenhum deck nada fica marcado", () => {
   const choice = chooseDeck([deck(1), deck(2)], "2");
-  assert.equal(choice.era, "gx");
+  assert.equal(choice.era, "dm");
   assert.equal(choice.deck?.id, 2);
   assert.equal(chooseDeck([], "").deck, undefined);
 });
 
-test("as abas contam os decks de cada época, e o deck ainda sem cartas conta no GX", () => {
+test("as abas contam os decks de cada época, e o deck ainda sem cartas conta na primeira", () => {
   assert.deepEqual(decksByEra(DECKS), {
-    dm: "0 decks",
-    gx: "3 decks",
+    dm: "1 deck",
+    gx: "2 decks",
     "5ds": "0 decks",
     zexal: "0 decks",
     arcv: "1 deck",

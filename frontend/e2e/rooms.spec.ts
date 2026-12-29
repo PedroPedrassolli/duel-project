@@ -44,18 +44,21 @@ const DECKS = [
   {
     id: 7,
     name: "Heróis",
+    era: "gx",
     updated_at: "2026-11-14T12:00:00Z",
     counts: { main: 40, extra: 0 },
   },
   {
     id: 8,
     name: "Vazio",
+    era: "gx",
     updated_at: "2026-11-14T12:00:00Z",
     counts: { main: 3, extra: 0 },
   },
   {
     id: 9,
     name: "Proibidas",
+    era: "gx",
     updated_at: "2026-11-14T12:00:00Z",
     counts: { main: 40, extra: 0 },
   },

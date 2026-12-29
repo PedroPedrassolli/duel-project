@@ -47,7 +47,16 @@ test("junta os personagens por grupo, na ordem em que vêm", () => {
   assert.deepEqual(byGroup([]), []);
 });
 
-test("o próximo desafiante é o primeiro liberado que ainda não foi vencido", () => {
+test("o próximo desafiante é o que o servidor sugere, da época que o jogador está jogando", () => {
+  const open = { ...character("tea", "alunos", 1), era: "dm", status: "unlocked" } as const;
+  const suggested = { ...open, id: "bronk", era: "zexal", suggested: true } as const;
+
+  assert.equal(nextCharacter([open, suggested])?.id, "bronk");
+  assert.equal(trailOf([open, suggested], null), "zexal");
+  assert.equal(nextCharacter([open])?.id, "tea");
+});
+
+test("sem sugestão, o próximo desafiante é o primeiro liberado que ainda não foi vencido", () => {
   const beaten = { ...character("chumley", "alunos", 1), status: "beaten" as const, wins: 2 };
   const open = { ...character("syrus", "alunos", 2), status: "unlocked" as const };
   const locked = character("blair", "alunos", 3);

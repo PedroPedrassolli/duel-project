@@ -41,6 +41,7 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal [ 82, %w[tea chumley trudge bronk gong], %w[dm gx 5ds zexal arcv] ], [ characters.size, open.pluck("id"), open.pluck("era") ]
     assert_equal [ 50 ], characters.pluck("era_bonus").uniq
+    assert_equal %w[tea], characters.select { |character| character["suggested"] }.pluck("id")
     assert_equal "Vença Trudge para liberar.", characters.find { |character| character["id"] == "luna" }["unlock_hint"]
   end
 

@@ -26,6 +26,14 @@ export function groupByEra<T extends { era: EraId }>(items: T[]) {
   })).filter((group) => group.items.length > 0);
 }
 
+export const countByEra = <T extends { era?: EraId }>(items: T[], done: (item: T) => boolean) =>
+  Object.fromEntries(
+    ERAS.map(({ id }) => {
+      const own = items.filter((item) => item.era === id);
+      return [id, `${own.filter(done).length} de ${own.length}`];
+    }),
+  );
+
 const eraIndex = (id: EraId) => ERAS.findIndex((era) => era.id === id);
 
 export const deckEra = (deck: { era?: EraId } | undefined): EraId => deck?.era ?? "gx";

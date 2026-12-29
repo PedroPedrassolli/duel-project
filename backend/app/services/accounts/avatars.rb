@@ -1,6 +1,6 @@
 module Accounts
   class Avatars
-    DORMS = { "red" => "Dormitório vermelho", "yellow" => "Dormitório amarelo", "blue" => "Dormitório azul" }.freeze
+    COLORS = { "red" => "Vermelho", "yellow" => "Amarelo", "blue" => "Azul" }.freeze
     CHARACTER = "character:".freeze
 
     class Refused < StandardError; end
@@ -14,7 +14,7 @@ module Accounts
       users.to_h do |user|
         key = user.avatar
         character = characters[user.id]
-        avatar = { key: } if DORMS.key?(key)
+        avatar = { key: } if COLORS.key?(key)
         avatar = { key:, image: images[character.signature] } if character && beaten.include?([ user.id, character.id ])
         [ user.id, avatar ]
       end
@@ -37,15 +37,16 @@ module Accounts
       beaten = @user.character_wins.pluck(:character).to_set
       roster = Characters::Roster.all
       images = Card.where(name: roster.map(&:signature)).pluck(:name, :image_code).to_h
-      dorms = DORMS.map { |key, label| { key:, label:, unlocked: true } }
-      dorms + roster.map do |character|
-        { key: "#{CHARACTER}#{character.id}", label: character.name, image: images[character.signature], unlocked: beaten.include?(character.id) }
+      colors = COLORS.map { |key, label| { key:, label:, unlocked: true } }
+      colors + roster.map do |character|
+        { key: "#{CHARACTER}#{character.id}", label: character.name, image: images[character.signature], era: character.era,
+          unlocked: beaten.include?(character.id) }
       end
     end
 
     def choose!(key)
       character = self.class.character_for(key)
-      raise Refused, "Escolha um avatar da lista." unless DORMS.key?(key) || character
+      raise Refused, "Escolha um avatar da lista." unless COLORS.key?(key) || character
       raise Refused, "Vença #{character.name} para usar esta carta." if character && !@user.character_wins.exists?(character: character.id)
 
       @user.update!(avatar: key)

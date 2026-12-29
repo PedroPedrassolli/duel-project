@@ -4,12 +4,13 @@ import type { User } from "./api.ts";
 import { useSession } from "./account/api.ts";
 import { BRAND, CARD_RANGE } from "./brand.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
-import type { CardSummary } from "./catalog/api.ts";
 import { useCharacters } from "./characters/api.ts";
 import { ChallengerHero } from "./play/ChallengerHero.tsx";
 import { useCollection } from "./collection/api.ts";
 import { useShop, type Shop } from "./shop/api.ts";
 import { EraNews } from "./eras/EraNews.tsx";
+import { ERAS } from "./eras/eras.ts";
+import { ERA_ICONS } from "./eras/icons.ts";
 import { InstallApp } from "./install/InstallApp.tsx";
 import { useChallenges } from "./challenges/api.ts";
 import {
@@ -104,7 +105,7 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
 
         <div className="home-side">
           <Link to="/colecao" className="home-stat">
-            <StatArt image={89943723} />
+            <StatArt image={ERA_ICONS["5ds"].image} />
             <span className="stat-text">
               <span className="tile-label">Coleção</span>
               <span className="tile-number">
@@ -117,7 +118,7 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
             </span>
           </Link>
           <Link to="/desafios" className="home-stat">
-            <StatArt image={35809262} />
+            <StatArt image={ERA_ICONS.gx.image} />
             <span className="stat-text">
               <span className="tile-label">Desafios</span>
               <span className="tile-number">
@@ -211,7 +212,7 @@ const SHORTCUTS = [
     title: "Jogar",
     text: "Personagens e salas",
     frame: "effect",
-    card: { image: 57116033 },
+    card: ERA_ICONS.arcv,
   },
   {
     to: "/decks",
@@ -225,23 +226,15 @@ const SHORTCUTS = [
     title: "Coleção",
     text: "Suas cartas",
     frame: "normal",
-    card: { image: 46986414 },
+    card: ERA_ICONS.dm,
   },
   {
     to: "/loja",
     title: "Loja",
     text: "Pacotes e conversor",
-    frame: "fusion",
-    card: { image: 1546123 },
+    frame: "xyz",
+    card: ERA_ICONS.zexal,
   },
-];
-
-const SHOWCASE: CardSummary[] = [
-  { id: 1, name: "Kuriboh Alado", image: 57116033 },
-  { id: 2, name: "Homem-Alado das Chamas, o HERÓI do Elemento", image: 35809262 },
-  { id: 3, name: "Neos, o HERÓI do Elemento", image: 89943723 },
-  { id: 4, name: "Dragão Final Cibernético", image: 1546123 },
-  { id: 5, name: "Mago Negro", image: 46986414 },
 ];
 
 function VisitorHome() {
@@ -265,8 +258,8 @@ function VisitorHome() {
           </Link>
         </p>
         <div className="showcase" aria-hidden="true">
-          {SHOWCASE.map((card) => (
-            <CardImage key={card.id} card={card} size="m" width={268} height={391} />
+          {ERAS.map(({ id }) => (
+            <CardImage key={id} card={ERA_ICONS[id]} size="m" width={268} height={391} />
           ))}
         </div>
       </section>

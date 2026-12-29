@@ -21,6 +21,9 @@ export function zoneName(location: number, sequence: number, mine: boolean) {
   if (location === SZONE && sequence === 5) {
     return mine ? "sua zona de campo" : "zona de campo do oponente";
   }
+  if (location === MZONE && sequence > 4) {
+    return `Zona de Monstro Extra da ${(sequence === 5) === mine ? "esquerda" : "direita"}`;
+  }
   const row = location === MZONE ? "zona de monstro" : "zona de magia e armadilha";
   const column = mine ? sequence + 1 : 5 - sequence;
   return `${mine ? `sua ${row}` : `${row} do oponente`}, ${column}ª da esquerda`;

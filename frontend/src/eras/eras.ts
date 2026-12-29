@@ -6,6 +6,7 @@ export const ERAS = [
   { id: "5ds", name: "5D's", short: "5D's" },
   { id: "zexal", name: "ZEXAL", short: "ZEXAL" },
   { id: "arcv", name: "Arc-V", short: "Arc-V" },
+  { id: "vrains", name: "VRAINS", short: "VRAINS" },
 ] as const;
 
 export type EraId = (typeof ERAS)[number]["id"];

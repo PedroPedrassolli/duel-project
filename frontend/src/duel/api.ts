@@ -87,6 +87,7 @@ export type EngineCard = Omit<CardDetail, "id"> & { code: number };
 export type View = {
   you: number;
   pendulum?: boolean;
+  links?: boolean;
   turn: number;
   turn_team: number;
   phase?: "draw" | "standby" | "main1" | "battle" | "main2" | "end";

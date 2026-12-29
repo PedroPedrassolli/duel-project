@@ -11,6 +11,8 @@ import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
 import { LitMark } from "./LitMark.tsx";
 import { SideNotes } from "./SideNotes.tsx";
+import { ZoneButton } from "./ZoneButton.tsx";
+import { pointedZones } from "./linkArrows.ts";
 
 export function SideArea(
   props: Props & { side: Side; opponent?: boolean; onPile: (key: string) => void },
@@ -29,6 +31,7 @@ export function SideArea(
   const free = (place: string) => props.zones?.free.has(`${team}-${place}`) || undefined;
   const suggested = (place: string) => props.zones?.suggested === `${team}-${place}` || undefined;
   const pick = (place: string) => <ZoneButton {...props} place={`${team}-${place}`} />;
+  const pointed = pointedZones(props.view.links ? props.view.sides : [], props.cards);
   const links = chainLinksByPlace(props.chain);
   const linkBadge = (place: string) => <ChainBadge links={links.get(`${team}-${place}`)} />;
   const open = (location: number) => () => props.onPile(pileAt(team, location));
@@ -48,11 +51,12 @@ export function SideArea(
         {linkBadge("8-5")}
       </div>
       <ol className="zones monster-row" aria-label={`Monstros de ${name}`}>
-        {side.monsters.map((card, index) => (
+        {side.monsters.slice(0, 5).map((card, index) => (
           <li
             key={index}
             className="zone"
             data-place={`${team}-4-${index}`}
+            data-linked={pointed.has(`${team}-4-${index}`) || undefined}
             data-fresh={props.freshPlace === `${team}-4-${index}` || undefined}
             data-actionable={lit(`4-${index}`)}
             data-target={aimed(`4-${index}`)}
@@ -345,20 +349,6 @@ function LpChange({ event }: { event?: DuelEvent }) {
       {LP_SIGNS[kind] ?? ""}
       {Number(event.amount).toLocaleString("pt-BR")}
     </span>
-  );
-}
-
-function ZoneButton(props: Props & { place: string }) {
-  const zone = props.zones?.free.get(props.place);
-  if (!zone || !props.onZone) return null;
-  const suggested = props.zones?.suggested === props.place;
-  return (
-    <button
-      type="button"
-      className="zone-pick"
-      aria-label={suggested ? `${zone.label} (sugerida)` : zone.label}
-      onClick={() => props.onZone?.(props.place)}
-    />
   );
 }
 

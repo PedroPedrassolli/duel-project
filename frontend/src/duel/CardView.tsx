@@ -5,6 +5,7 @@ import type { Props } from "./boardTypes.ts";
 import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
+import { LinkArrows } from "./LinkArrows.tsx";
 import { levelLabel, materialCount, materialLabel } from "./overlay.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
@@ -52,7 +53,8 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     defense && "em defesa",
     revealed && "revelada",
     monster && `ATK ${monster.atk}`,
-    typeof monster?.def === "number" && `DEF ${monster.def}`,
+    data?.link !== undefined && `Link ${data.link}`,
+    data?.link === undefined && typeof monster?.def === "number" && `DEF ${monster.def}`,
     field.base_atk !== undefined && `ATK original ${field.base_atk}`,
     field.base_def !== undefined && `DEF original ${field.base_def}`,
     field.level !== undefined && data && levelLabel(field.level, data),
@@ -95,6 +97,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           nameIfMissing={data ? name : undefined}
         />
       </button>
+      {monster && data?.arrows !== undefined && <LinkArrows arrows={data.arrows} />}
       {hint && (
         <span className="card-hint" aria-hidden="true">
           {cardHintValue(hint, props)}
@@ -118,6 +121,11 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
       {materials !== undefined && (
         <span className="card-materials" aria-hidden="true">
           {materials}
+        </span>
+      )}
+      {monster && data?.link !== undefined && (
+        <span className="card-link" aria-hidden="true">
+          L{data.link}
         </span>
       )}
       {field.level !== undefined && (

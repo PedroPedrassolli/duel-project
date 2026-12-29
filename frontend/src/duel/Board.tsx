@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { imageUrl } from "../catalog/cards.ts";
+import { ExtraZones } from "./ExtraZones.tsx";
 import { LinkLines } from "./LinkLines.tsx";
 import type { Props } from "./boardTypes.ts";
 import { PhaseSlot } from "./PhaseSlot.tsx";
@@ -16,7 +17,7 @@ export function Board(props: Props) {
   const terrain = terrainImage([mine, theirs], props.cards);
   return (
     <div
-      className={["board", track ? "" : "no-track", props.offline ? "offline" : ""]
+      className={["board", track ? "" : "no-track", view.links ? "with-links" : "", props.offline ? "offline" : ""]
         .filter(Boolean)
         .join(" ")}
       inert={props.offline}
@@ -33,7 +34,9 @@ export function Board(props: Props) {
         </div>
       )}
       <SideArea {...props} side={theirs} opponent onPile={setPile} />
-      {track ? (
+      {view.links ? (
+        <ExtraZones {...props} />
+      ) : track ? (
         <PhaseTrack {...props} />
       ) : (
         <div className="phase-row">

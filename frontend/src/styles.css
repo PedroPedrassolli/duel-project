@@ -23,6 +23,7 @@
   --frame-ritual: #5b95e8;
   --frame-synchro: #e6e6ee;
   --frame-xyz: #6f7196;
+  --frame-link: #3f8fe0;
   --frame-spell: #35b892;
   --frame-trap: #d85a97;
   --frame-token: #a9b0c0;
@@ -1084,6 +1085,10 @@ button[aria-busy="true"] {
 
 .frame-synchro {
   --frame: var(--frame-synchro);
+}
+
+.frame-link {
+  --frame: var(--frame-link);
 }
 
 .frame-xyz {
@@ -4707,5 +4712,81 @@ button.picker-close {
   @media (width < 24rem) {
     padding-inline: 0.1rem;
     font-size: 0.75rem;
+  }
+}
+
+@media (width < 40rem) {
+  .era-tabs:has(> :nth-child(6)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    > button {
+      grid-column: span 4;
+      padding-inline: 0;
+    }
+
+    &:has(> :nth-child(7)) > button:nth-child(-n + 4) {
+      grid-column: span 3;
+    }
+  }
+}
+
+@media (width >= 60rem) {
+  .chest .era-tabs:has(> :nth-child(7)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    > button {
+      grid-column: span 4;
+    }
+
+    > button:nth-child(-n + 4) {
+      grid-column: span 3;
+    }
+  }
+}
+
+@media (width < 24rem) {
+  .era-tabs:has(> :nth-child(5):last-child) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    > button {
+      grid-column: span 2;
+    }
+
+    > button:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+}
+
+.arrow-picker {
+  grid-column: 1 / -1;
+  order: 1;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+
+  > div {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  button {
+    min-height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--color-field-border);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 1.125rem;
+  }
+
+  button[aria-pressed="true"] {
+    border-color: var(--frame-link);
+    background: var(--frame-link);
+    color: var(--color-bg);
   }
 }

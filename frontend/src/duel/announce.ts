@@ -20,7 +20,7 @@ export function freeZones(prompt: Prompt): Zone[] {
   for (const side of [0, 1]) {
     const player = side === 0 ? prompt.player : 1 - prompt.player;
     const groups: [number, number, number][] = [
-      [MZONE, 0, 5],
+      [MZONE, 0, 7],
       [SZONE, 8, 6],
     ];
     for (const [location, firstBit, size] of groups) {

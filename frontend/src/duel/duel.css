@@ -126,24 +126,27 @@
   min-height: 0;
 }
 
-.side {
+.side,
+.extra-row {
   --zone: clamp(2rem, (100cqi - 6 * var(--gap)) / 7, 4.5rem);
+}
 
+.side {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   justify-items: center;
 }
 
-.duel-page > .board .side {
+.duel-page > .board :is(.side, .extra-row) {
   --zone: clamp(
     var(--zone-min, 1.75rem),
-    min((100cqi - 6 * var(--gap)) / 7, (100cqh - var(--board-fixed, 17.5rem)) / 6.5),
+    min((100cqi - 6 * var(--gap)) / 7, (100cqh - var(--board-fixed, 17.5rem)) / (6.5 + var(--extra-rows, 0))),
     5.5rem
   );
 }
 
-.duel-page > .board.no-track .side {
+.duel-page > .board.no-track :is(.side, .extra-row) {
   --board-fixed: 12.75rem;
 }
 
@@ -197,13 +200,13 @@
     container-type: inline-size;
   }
 
-  .replay-page > .board .side {
+  .replay-page > .board :is(.side, .extra-row) {
     --zone: clamp(1.75rem, (100cqi - 6 * var(--gap)) / 7, 5.5rem);
   }
 }
 
 @container (height < 36rem) {
-  .duel-page > .board .side {
+  .duel-page > .board :is(.side, .extra-row) {
     --board-fixed: 15rem;
 
     gap: 0.25rem;
@@ -2597,10 +2600,10 @@ button.pile {
       --mobile-fixed: 23rem;
     }
 
-    .duel-page > .board .side {
+    .duel-page > .board :is(.side, .extra-row) {
       --zone: clamp(
         var(--zone-min, 1.75rem),
-        min((100cqi - 4 * var(--gap)) / 5, (100cqh - var(--mobile-fixed, 19rem)) / 5.6),
+        min((100cqi - 4 * var(--gap)) / 5, (100cqh - var(--mobile-fixed, 19rem)) / (5.6 + var(--extra-rows, 0))),
         5.5rem
       );
     }
@@ -2795,15 +2798,15 @@ button.pile {
 }
 
 .duel-page:has(> .turn-bar) > .board {
-  .side {
+  :is(.side, .extra-row) {
     --zone: clamp(
       var(--zone-min, 1.75rem),
-      min((100cqi - 6 * var(--gap)) / 7, (100cqh - 9rem) / 9.1),
+      min((100cqi - 6 * var(--gap)) / 7, (100cqh - 9rem) / (9.1 + var(--extra-rows, 0))),
       7rem
     );
   }
 
-  :is(.field-grid, .zones) > .zone {
+  :is(.field-grid, .zones, .extra-zones) > .zone {
     aspect-ratio: 0.7;
   }
 
@@ -2818,10 +2821,10 @@ button.pile {
 
 @media (orientation: portrait) {
   @container (width < 40rem) {
-    .duel-page:has(> .turn-bar) > .board .side {
+    .duel-page:has(> .turn-bar) > .board :is(.side, .extra-row) {
       --zone: clamp(
         var(--zone-min, 1.75rem),
-        min((100cqi - 4 * var(--gap)) / 5, (100cqh - 8.5rem) / 9.1),
+        min((100cqi - 4 * var(--gap)) / 5, (100cqh - 8.5rem) / (9.1 + var(--extra-rows, 0))),
         6rem
       );
     }
@@ -2839,4 +2842,80 @@ button.pile {
       }
     }
   }
+}
+
+.board.with-links {
+  --extra-rows: 1.1;
+}
+
+.duel-page:has(> .turn-bar) > .board.with-links {
+  --extra-rows: 1.55;
+}
+
+.extra-row {
+  display: grid;
+  gap: var(--gap);
+  justify-items: center;
+}
+
+.extra-row:not(:has(.phase-slot > *)) .extra-zones {
+  translate: 0 calc((2.75rem + var(--gap)) / 2);
+}
+
+.extra-zones {
+  display: grid;
+  grid-template-columns: var(--zone) var(--zone);
+  gap: calc(var(--zone) + 2 * var(--gap));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.extra-zone {
+  border-color: rgb(120 190 255 / 0.55);
+  background: rgb(70 140 235 / 0.14);
+}
+
+.zone[data-linked]:not([data-free]) {
+  border-color: rgb(255 122 82 / 0.85);
+  box-shadow: inset 0 0 0.6rem rgb(255 104 60 / 0.45);
+}
+
+.link-arrows {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    display: none;
+  }
+
+  .on {
+    display: inline;
+    fill: #ff6a3d;
+    stroke: #1a0905;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+}
+
+.opponent .zone:has(> .link-arrows) > :is(.card, .link-arrows),
+.extra-zone.theirs > :is(.card, .link-arrows) {
+  rotate: 180deg;
+}
+
+.card-link {
+  position: absolute;
+  top: 0.95rem;
+  left: -0.3rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: #17161c;
+  box-shadow: 0 0 0 1.5px #6db4ff;
+  color: #9bcbff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  pointer-events: none;
 }

@@ -1,5 +1,6 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect, type Page } from "@playwright/test";
+import { CARDS as LINK_CARDS, LINK_MATCH } from "../fotos/mesa.ts";
 import { DECK, DETAIL, MATCH, PACKS, PROFILE, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
@@ -64,6 +65,20 @@ const ERA_CARDS: CardSummary[] = [
     monster_types: ["Fusion", "Effect"],
     level: 6,
     era: "gx",
+  },
+  {
+    ...monster,
+    def: undefined,
+    id: 6,
+    code: 1861629,
+    name: "Decode Talker",
+    name_pt: "Decodificar Transmissor",
+    race: "Cyberse",
+    monster_types: ["Link", "Effect"],
+    link: 3,
+    arrows: 0x85,
+    era: "vrains",
+    image: 2001861629,
   },
 ];
 
@@ -131,6 +146,7 @@ const ERA_CHARACTERS = [
     status: "locked",
     unlock_hint: "Vença Yuya para liberar.",
   }),
+  rival("playmaker", "Playmaker", "vrains", 1, { signature: ERA_CARDS[5] }),
 ];
 
 const BEATEN_CHARACTERS = [
@@ -166,7 +182,7 @@ export const RECIPES = {
 };
 
 const ROSTER = ["Téa", "Mokuba", "Dr. Vellian Crowler", "Leo Akaba", "Superintendente Rhett"];
-const FULL_TRAILS = ["dm", "gx", "5ds", "zexal", "arcv"].flatMap((era) =>
+const FULL_TRAILS = ["dm", "gx", "5ds", "zexal", "arcv", "vrains"].flatMap((era) =>
   Array.from({ length: 26 }, (_, index) =>
     rival(`${era}-${index}`, ROSTER[index % ROSTER.length] ?? "", era, index + 1, {
       status: index < 3 && era !== "arcv" ? "beaten" : "locked",
@@ -194,9 +210,10 @@ const PACK_NAMES: [string, string, string | null][] = [
   ["Que Comece o Show 1", "arcv", "Vença Yuya."],
   ["Beginner Traps", "dm", "Chegue ao nível 5."],
   ["Poder dos Heróis", "gx", null],
+  ["Portas de Link VRAINS 1", "vrains", null],
 ];
 
-const PACK_CARDS = [1, 2, 3, 4, 1, 2, 3, 1, 5];
+const PACK_CARDS = [1, 2, 3, 4, 1, 2, 3, 1, 5, 6];
 
 const ERA_PACKS = PACK_NAMES.map(([name, era, hint], index) => ({
   ...PACKS[index],
@@ -343,6 +360,18 @@ export const STARTERS = [
     ],
     [1094415058, 1016178681, 1020409757],
   ),
+  starter(
+    "vrains",
+    "Ciclone de Dados",
+    "Playmaker",
+    "Junte monstros do campo, e um Link sai do Extra Deck.",
+    [
+      "Baixe dois Cibersos no mesmo turno: vários se invocam sozinhos da mão.",
+      "Mande os dois para o Cemitério e chame um Link na Zona de Monstro Extra.",
+      "Aponte as setas para as suas zonas e encha o campo com o Decodificar Transmissor.",
+    ],
+    [2001861629, 2098978921, 2005043010],
+  ),
 ];
 
 export const ERA_DATA = {
@@ -386,6 +415,7 @@ export const ERA_DATA = {
         progress("5ds", 80, 1452),
         progress("zexal", 20, 1593),
         progress("arcv", 4, 1766),
+        progress("vrains", 2, 2048),
       ],
     },
   },
@@ -547,7 +577,51 @@ const copyDeck = async (page: Page) => {
   await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
 };
 
+const LINK_DUEL = { "/api/matches/5": LINK_MATCH, "/api/cards": LINK_CARDS };
+const LINK_CHAIN = {
+  ...LINK_MATCH,
+  view: {
+    ...LINK_MATCH.view,
+    chain: [1861629, 5043010, 31833038].map((code, index) => ({
+      code,
+      link: index + 1,
+      controller: index % 2,
+      location: 4,
+      sequence: 5,
+      position: 1,
+    })),
+  },
+};
+const LINK_PLACE = {
+  ...LINK_MATCH,
+  view: {
+    ...LINK_MATCH.view,
+    sides: LINK_MATCH.view.sides.map((side, index) =>
+      index ? side : { ...side, monsters: side.monsters.map((card, zone) => (zone === 5 ? null : card)) },
+    ),
+    prompt: { type: "select_place", player: 0, count: 1, flag: 0xffffffff & ~0x2a },
+  },
+};
+
 export const ERA_STATES: OpenState[] = [
+  {
+    name: "Duelo com Link",
+    path: "/duelo/5",
+    overrides: LINK_DUEL,
+    open: (page) => expect(page.locator(".link-arrows").first()).toBeVisible(),
+  },
+  {
+    name: "Duelo com Link e corrente",
+    path: "/duelo/5",
+    overrides: { ...LINK_DUEL, "/api/matches/5": LINK_CHAIN },
+    open: (page) => expect(page.locator(".link-arrows").first()).toBeVisible(),
+  },
+  {
+    name: "Duelo com Link escolhendo a zona",
+    path: "/duelo/5",
+    overrides: { ...LINK_DUEL, "/api/matches/5": LINK_PLACE },
+    open: (page) => expect(page.locator(".zone-pick").first()).toBeVisible(),
+  },
   {
     name: "Copiar deck de personagem, com as épocas",
     path: "/decks",

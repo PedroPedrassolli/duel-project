@@ -1,0 +1,70 @@
+name: Fotos das telas
+
+on:
+  push:
+    branches: [fotos-vrains]
+
+permissions: {}
+
+concurrency:
+  group: fotos-vrains
+  cancel-in-progress: true
+
+jobs:
+  fotos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - uses: ./.github/actions/playwright
+
+      - name: Imagens das cartas das fotos e conferência de todas
+        run: |
+          mkdir -p fotos/out /tmp/cartas
+          agent="duel-project-imagens/1.0 (https://github.com/PedroPedrassolli/duel-project)"
+          curl -fsS --retry 3 -A "$agent" -o /tmp/todas.json "https://db.ygoprodeck.com/api/v7/cardinfo.php"
+          jq -r '.data[].card_images[].id' /tmp/todas.json | sort -u > /tmp/tem.txt
+          sort -u fotos/codigos.txt > /tmp/quero.txt
+          comm -13 /tmp/tem.txt /tmp/quero.txt > fotos/out/sem-imagem.txt
+          shuf -n 80 --random-source=fotos/codigos.txt fotos/codigos.txt > /tmp/amostra.txt
+          sort -u fotos/cartas.txt /tmp/amostra.txt fotos/out/sem-imagem.txt | head -300 > /tmp/baixar.txt
+          while read -r code; do
+            curl -fsS --retry 2 -A "$agent" -o "/tmp/cartas/$code.jpg" "https://images.ygoprodeck.com/images/cards/$code.jpg" ||
+              echo "$code" >> fotos/out/falhas.txt
+            sleep 0.2
+          done < /tmp/baixar.txt
+          identify -format '%f %w %h %b\n' /tmp/cartas/*.jpg > fotos/out/tamanhos.txt || true
+
+      - name: Fotos e problemas de layout
+        env:
+          CARTAS: /tmp/cartas
+          OUT: fotos/out
+        run: npx playwright test -c fotos/playwright.config.ts telas > fotos/out/registro.txt || true
+
+      - name: Guardar na branch fotos-vrains-resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd fotos/out
+          git init -q -b fotos-vrains-resultado
+          git config user.name Pedrassolli
+          git config user.email pedropedrassolli@outlook.com
+          git add .
+          git commit -q -m "Fotos das telas"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fotos-vrains-resultado

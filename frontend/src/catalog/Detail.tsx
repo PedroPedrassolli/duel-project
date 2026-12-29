@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { CardEffects } from "./CardEffects.tsx";
 import { CardImage } from "./CardImage.tsx";
 import type { CardDetail } from "./api.ts";
+import { arrowText } from "../duel/linkArrows.ts";
 import { type Language, frame, displayName, IMAGE_WIDTHS, levelText, typeLine } from "./cards.ts";
 import { eraName } from "../eras/eras.ts";
 import { label, ATTRIBUTES, BANLIST, RARITIES } from "./labels.ts";
@@ -34,6 +35,11 @@ export function Detail({
       </li>
     ),
     monster && card.level !== undefined && <li key="level">★ {levelText(card)}</li>,
+    card.link !== undefined && (
+      <li key="link">
+        Link {card.link} {arrowText(card.arrows)}
+      </li>
+    ),
     card.scale !== undefined && <li key="scale">◆ Escala {card.scale}</li>,
     type && <li key="type">{type}</li>,
     card.era && <li key="era">{eraName(card.era)}</li>,
@@ -88,10 +94,17 @@ export function Detail({
             <dt>ATK</dt>
             <dd>{card.atk ?? "?"}</dd>
           </div>
-          <div>
-            <dt>DEF</dt>
-            <dd>{card.def ?? "?"}</dd>
-          </div>
+          {card.link === undefined ? (
+            <div>
+              <dt>DEF</dt>
+              <dd>{card.def ?? "?"}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>Link</dt>
+              <dd>{card.link}</dd>
+            </div>
+          )}
         </dl>
       )}
       {onLanguage && (

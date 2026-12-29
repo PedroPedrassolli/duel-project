@@ -24,6 +24,8 @@ export type CardSummary = {
   banlist?: "forbidden" | "limited" | "semi_limited";
   rarity?: string;
   image?: number;
+  link?: number;
+  arrows?: number;
 };
 
 export type CardDetail = CardSummary & {

@@ -6,6 +6,7 @@ import { EraTabs } from "../eras/EraTabs.tsx";
 import { Choices } from "./Choices.tsx";
 import { Field } from "../Field.tsx";
 import { PackField } from "./PackField.tsx";
+import { ArrowPicker } from "./ArrowPicker.tsx";
 import { count } from "../format.ts";
 
 const numbers = (from: number, to: number) =>
@@ -17,7 +18,7 @@ const MORE_FILTERS: FilterField[] = [
   ["attribute", "Atributo", ATTRIBUTES],
   ["race", "Tipo de monstro", RACES],
   ["monsterType", "Categoria", MONSTER_TYPES, "Todas"],
-  ["level", "Nível ou Classe", numbers(0, 13)],
+  ["level", "Nível, Classe ou Link", numbers(0, 13)],
   ["scale", "Escala de Pêndulo", numbers(0, 13), "Todas"],
   ["atkMin", "ATK mínimo"],
   ["atkMax", "ATK máximo"],
@@ -131,6 +132,10 @@ export function CatalogFilters(props: Props) {
               onChange={(value) => onChange({ [key]: value })}
             />
           ))}
+          <ArrowPicker
+            value={Number(filters.arrow)}
+            onChange={(arrows) => onChange({ arrow: arrows ? String(arrows) : "" })}
+          />
           <PackField
             packs={props.packs}
             value={props.pack}

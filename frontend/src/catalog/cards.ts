@@ -23,6 +23,7 @@ export type Filters = {
   monsterType: string;
   level: string;
   scale: string;
+  arrow: string;
   era: string;
   atkMin: string;
   atkMax: string;
@@ -41,6 +42,7 @@ export const EMPTY_FILTERS: Filters = {
   monsterType: "",
   level: "",
   scale: "",
+  arrow: "",
   era: "",
   atkMin: "",
   atkMax: "",
@@ -58,12 +60,19 @@ export function filtersChanged(filters: Filters, pack: string) {
 
 const IMAGES_SITE = "https://gx-project-imagens.pages.dev";
 const NEW_IMAGES_SITE = "https://duel-project-imagens.pages.dev";
+const VRAINS_IMAGES_SITE = "https://vrains-project-imagens.pages.dev";
 const FIRST_NEW_IMAGE = 1_000_000_000;
+const FIRST_VRAINS_IMAGE = 2_000_000_000;
 export const IMAGE_WIDTHS = { p: 112, m: 268, g: 813 };
 export const FIRST_TILES = 6;
 
 export function imageUrl(code: number, size: keyof typeof IMAGE_WIDTHS): string {
-  const site = code < FIRST_NEW_IMAGE ? IMAGES_SITE : NEW_IMAGES_SITE;
+  const site =
+    code < FIRST_NEW_IMAGE
+      ? IMAGES_SITE
+      : code < FIRST_VRAINS_IMAGE
+        ? NEW_IMAGES_SITE
+        : VRAINS_IMAGES_SITE;
   return `${site}/cards/${size}/${code}.webp`;
 }
 
@@ -114,8 +123,9 @@ export function matches(card: CardSummary, filters: Filters): boolean {
     (filters.attribute === "" || card.attribute === filters.attribute) &&
     (filters.race === "" || card.race === filters.race) &&
     (filters.monsterType === "" || (card.monster_types ?? []).includes(filters.monsterType)) &&
-    (filters.level === "" || card.level === Number(filters.level)) &&
+    (filters.level === "" || (card.link ?? card.level) === Number(filters.level)) &&
     (filters.scale === "" || card.scale === Number(filters.scale)) &&
+    ((card.arrows ?? 0) & Number(filters.arrow)) === Number(filters.arrow) &&
     (filters.era === "" || card.era === filters.era) &&
     inRange(card.atk, filters.atkMin, filters.atkMax) &&
     inRange(card.def, filters.defMin, filters.defMax) &&
@@ -179,7 +189,7 @@ export function frame(card: CardSummary): string {
   if (card.card_type === "Trap") return "trap";
   const types = card.monster_types ?? [];
   return (
-    ["Fusion", "Ritual", "Synchro", "Xyz", "Token", "Normal"]
+    ["Fusion", "Ritual", "Synchro", "Xyz", "Link", "Token", "Normal"]
       .find((type) => types.includes(type))
       ?.toLowerCase() ?? "effect"
   );

@@ -1,7 +1,8 @@
 import { CARD_RANGE } from "../brand.ts";
 import { CardImage } from "../catalog/CardImage.tsx";
+import { ERA_ICONS } from "../eras/icons.ts";
 
-const FAN = [21844576, 35809262, 58932615];
+const FAN = [ERA_ICONS.dm, ERA_ICONS["5ds"], ERA_ICONS.arcv];
 
 export function AuthCall() {
   return (
@@ -11,9 +12,9 @@ export function AuthCall() {
         Monte seu deck e enfrente os personagens do anime ou os seus amigos, direto no navegador.
       </p>
       <ul className="sign-in-fan" aria-hidden="true">
-        {FAN.map((image) => (
-          <li key={image}>
-            <CardImage card={{ image }} size="m" width={268} height={391} lazy />
+        {FAN.map((card) => (
+          <li key={card.image}>
+            <CardImage card={card} size="m" width={268} height={391} lazy />
           </li>
         ))}
       </ul>

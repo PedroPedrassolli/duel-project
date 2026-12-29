@@ -4,23 +4,23 @@ class Catalog::PacksByEraTest < ActiveSupport::TestCase
   ERAS = %w[dm gx].freeze
 
   let(:shelf) { YAML.safe_load_file(Rails.root.join("db/seeds/jogo/pacotes_por_epoca.yml")) }
+  let(:newer_covers) { YAML.safe_load_file(Rails.root.join("db/seeds/jogo/capas_dos_pacotes.yml")) }
   let(:eras) { Card.pluck(:id, :era).to_h }
   let(:names) { Card.pluck(:id, :name).to_h }
 
-  it "cada pacote só tem carta da época dele, e toda carta dos pacotes sai de algum da época dela" do
+  it "cada pacote só tem carta da época dele, com capa própria, e toda carta dos pacotes sai de algum da época dela" do
     Catalog::Importer.new.run
     open = Pack.on_sale.order(:position, :id).to_h { |pack| [ pack, pack.pack_cards.pluck(:card_id) ] }
 
     assert_equal({ "dm" => 41, "gx" => 38, "5ds" => 24, "zexal" => 25, "arcv" => 30 }, open.keys.map(&:era).tally)
     assert_equal [], open.flat_map { |pack, cards| cards.reject { |id| eras.fetch(id) == pack.era }.map { |id| [ pack.name, names.fetch(id) ] } }
 
-    chosen = open.select { |pack, _cards| shelf.find { |row| row["nome"] == pack.name }&.key?("capa") }
-    covers = chosen.to_h { |pack, cards| [ pack.name, cards.find { |id| names.fetch(id) == shelf.find { |row| row["nome"] == pack.name }["capa"] } ] }
-    assert_equal ERAS, chosen.keys.select { |pack| ERAS.include?(pack.era) }.map(&:era).uniq.sort
-    assert_equal [], open.keys.select { |pack| ERAS.include?(pack.era) } - chosen.keys
+    chosen = shelf.select { |row| row["capa"] }.map { |row| row.values_at("nome", "capa") } + newer_covers.to_a
+    assert_equal open.keys.map(&:name).sort, chosen.map(&:first).sort
+    covers = open.to_h { |pack, cards| [ pack.name, cards.find { |id| names.fetch(id) == chosen.to_h[pack.name] } ] }
     assert_equal [], covers.select { |_name, card_id| card_id.nil? }.keys
     assert_equal covers.values.uniq, covers.values
-    assert_equal chosen.keys.to_h { |pack| [ pack.name, pack.cover_code ] }, covers.transform_values { |id| Card.find(id).engine_code }
+    assert_equal open.keys.to_h { |pack| [ pack.name, pack.cover_code ] }, covers.transform_values { |id| Card.find(id).engine_code }
 
     original = %w[pacotes novos_pacotes].flat_map { |file| YAML.safe_load_file(Rails.root.join("db/seeds/jogo/#{file}.yml")) }.flat_map { |pack| pack["cartas"].to_a.pluck("nome") }
     assert_equal [], Card.where(name: original).where.not(id: open.values.flatten).pluck(:name)

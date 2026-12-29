@@ -77,6 +77,33 @@ test("Jogar mostra o próximo personagem e as salas abertas para entrar direto",
   await expectAccessible(page);
 });
 
+test("quem está jogando a trilha do ZEXAL recebe o próximo rival dela, e não o primeiro do DM", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true });
+  const rival = (id: string, name: string, era: string, suggested: boolean) => ({
+    ...CHARACTERS[1],
+    id,
+    name,
+    era,
+    suggested,
+  });
+  const characters = [rival("tea", "Téa", "dm", false), rival("kite", "Kite", "zexal", true)];
+  await page.route("**/api/characters", (route) =>
+    route.fulfill({ json: { data: { characters, starters: [] } } }),
+  );
+  await page.route("**/api/rooms", (route) => route.fulfill({ json: { data: [] } }));
+
+  await page.goto("/jogar");
+  await expect(page.getByRole("heading", { name: "Próximo desafiante: Kite" })).toBeVisible();
+  await expect(page.getByText("Próximo no ZEXAL")).toBeVisible();
+  await page.goto("/personagens");
+  await expect(page.getByRole("button", { name: "ZEXAL 0 de 1" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
 test("no celular, as portas do Jogar ficam uma embaixo da outra, sem rolar para o lado", async ({
   page,
 }) => {

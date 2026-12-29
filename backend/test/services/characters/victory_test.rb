@@ -28,6 +28,7 @@ class Characters::VictoryTest < ActiveSupport::TestCase
     assert_equal({ "total" => 900 }, rewards(again))
     assert_equal 1, user.collection_cards.find_by!(card: oz).quantity
     assert_equal 2, user.character_wins.find_by!(character: "chumley").wins
+    assert_operator user.character_wins.find_by!(character: "chumley").updated_at, :>, user.character_wins.find_by!(character: "chumley").created_at
   end
 
   it "vencer o Jaden, o último do GX, não libera ninguém da trilha do DM" do

@@ -58,8 +58,9 @@ test("só reconhece as épocas que existem", () => {
   assert.deepEqual(["dm", "gx", "vrains", null].map(isEra), [true, true, false, false]);
 });
 
-test("o deck ainda sem cartas conta como do GX", () => {
-  assert.deepEqual([deckEra({ era: "dm" }), deckEra({}), deckEra(undefined)], ["dm", "gx", "gx"]);
+test("o deck ainda sem cartas conta como da primeira época", () => {
+  assert.deepEqual([deckEra({ era: "dm" }), deckEra({}), deckEra(undefined)], ["dm", "dm", "dm"]);
+  assert.equal(eraLimitProblem(deckEra({}), "dm"), undefined);
 });
 
 test("a época mais nova é a da carta mais recente, em qualquer posição da lista", () => {

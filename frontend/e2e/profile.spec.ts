@@ -4,11 +4,12 @@ import { expectAccessible, mockSession, PLAYER } from "./support.ts";
 const side = (wins: number, losses: number, draws: number) => ({ wins, losses, draws });
 
 const AVATARS = [
-  { key: "red", label: "Dormitório vermelho", unlocked: true },
-  { key: "yellow", label: "Dormitório amarelo", unlocked: true },
-  { key: "blue", label: "Dormitório azul", unlocked: true },
-  { key: "character:chumley", label: "Chumley", image: 81866673, unlocked: true },
-  { key: "character:syrus", label: "Syrus", image: 41230939, unlocked: false },
+  { key: "red", label: "Vermelho", unlocked: true },
+  { key: "yellow", label: "Amarelo", unlocked: true },
+  { key: "blue", label: "Azul", unlocked: true },
+  { key: "character:tea", label: "Téa", image: 38033121, era: "dm", unlocked: false },
+  { key: "character:chumley", label: "Chumley", image: 81866673, era: "gx", unlocked: true },
+  { key: "character:syrus", label: "Syrus", image: 41230939, era: "gx", unlocked: false },
 ];
 
 const PROFILE = {
@@ -231,13 +232,21 @@ test("troca o avatar entre os liberados, e o topo muda na hora", async ({ page }
   await page.getByRole("button", { name: "Trocar avatar" }).click();
 
   const dialog = page.getByRole("dialog", { name: "Trocar avatar" });
+  await expect(dialog.getByRole("button", { name: "GX 1 de 2" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await dialog.getByRole("button", { name: "DM 0 de 1" }).click();
+  await expect(dialog.getByRole("button", { name: "Téa" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Chumley" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "GX 1 de 2" }).click();
   await expect(dialog.getByRole("button", { name: "Syrus" })).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "Syrus" })).toHaveAccessibleDescription(
     "Vença para liberar",
   );
   await expectAccessible(page, "dialog[open]");
 
-  await dialog.getByRole("button", { name: "Dormitório azul" }).click();
+  await dialog.getByRole("button", { name: "Azul" }).click();
   await expect(dialog.getByRole("status")).toHaveText("Avatar trocado.");
   await expect(page.getByRole("banner").locator(".avatar-initial")).toHaveClass(/avatar-blue/);
   await dialog.getByRole("button", { name: "Chumley" }).click();

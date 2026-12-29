@@ -4153,6 +4153,10 @@ button.picker-close {
   padding: 0;
   list-style: none;
 
+  &.colors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   li {
     display: grid;
     gap: 0.25rem;

@@ -8,7 +8,10 @@ class Api::CharactersController < Api::BaseController
     progress = Characters::Progress.new(current_user)
     roster = Characters::Roster.all
     signatures = Card.where(name: roster.map(&:signature)).index_by(&:name)
-    characters = roster.map { |character| character_json(character, progress, signatures[character.signature]) }
+    suggested = progress.suggested
+    characters = roster.map do |character|
+      { **character_json(character, progress, signatures[character.signature]), suggested: character == suggested }
+    end
     render json: { data: { characters:, starters: Decks::EraStarter.listing(current_user) } }
   end
 

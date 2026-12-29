@@ -334,8 +334,9 @@ export const PROFILE = {
   collection: { owned: 1200, cards: 3548, percent: 33.8 },
   decks: 12,
   avatars: [
-    { key: "red", label: "Dormitório vermelho", unlocked: true },
-    { key: "yellow", label: "Dormitório amarelo", unlocked: true },
+    { key: "red", label: "Vermelho", unlocked: true },
+    { key: "yellow", label: "Amarelo", unlocked: true },
+    { key: "blue", label: "Azul", unlocked: true },
   ],
 };
 

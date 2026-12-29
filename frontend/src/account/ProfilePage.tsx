@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { ApiError, type User } from "../api.ts";
 import { day, moment } from "../dates.ts";
@@ -7,11 +7,10 @@ import { imageUrl } from "../catalog/cards.ts";
 import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
-import { PlainDialog } from "../PlainDialog.tsx";
 import { AvatarBadge } from "./AvatarBadge.tsx";
+import { AvatarDialog } from "./AvatarDialog.tsx";
 import { LEDGER } from "./ledger.ts";
 import {
-  chooseAvatar,
   useDpHistory,
   useProfile,
   type Profile,
@@ -25,7 +24,6 @@ import { TextField } from "./TextField.tsx";
 import { useFirstErrorFocus } from "./useFirstErrorFocus.ts";
 import { InstallApp } from "../install/InstallApp.tsx";
 import { count, formatNumber } from "../format.ts";
-import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
 import { MoreButton } from "../MoreButton.tsx";
 import { Choices } from "../catalog/Choices.tsx";
@@ -274,58 +272,11 @@ function ProfileHead(props: { user: User; profile: Profile | undefined }) {
         <AvatarDialog
           open={choosing}
           user={user}
-          profile={profile}
+          choices={profile.avatars}
           onClose={() => setChoosing(false)}
         />
       )}
     </div>
-  );
-}
-
-function AvatarDialog(props: { open: boolean; user: User; profile: Profile; onClose: () => void }) {
-  const client = useQueryClient();
-  const choose = useMutation({
-    mutationFn: chooseAvatar,
-    onSuccess: (user) => {
-      client.setQueryData(queryKeys.session, (old: object | undefined) => old && { ...old, user });
-      void client.invalidateQueries({ queryKey: queryKeys.profile });
-    },
-  });
-  const current = props.user.avatar?.key;
-  return (
-    <PlainDialog id="avatar-title" title="Trocar avatar" open={props.open} onClose={props.onClose}>
-      <ul className="avatar-choices">
-        {props.profile.avatars.map((choice) => (
-          <li key={choice.key}>
-            <BusyButton
-              type="button"
-              aria-pressed={choice.key === current}
-              busy={choose.isPending && choose.variables === choice.key}
-              disabled={choose.isPending || !choice.unlocked}
-              aria-describedby={choice.unlocked ? undefined : `avatar-${choice.key}-dica`}
-              onClick={() => choose.mutate(choice.key)}
-            >
-              <AvatarBadge
-                nickname={props.user.nickname}
-                avatar={{ key: choice.key, image: choice.image ?? undefined }}
-              />
-              <span>{choice.label}</span>
-            </BusyButton>
-            {!choice.unlocked && (
-              <span id={`avatar-${choice.key}-dica`} className="hint">
-                Vença para liberar
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-      {choose.isError && (
-        <p role="alert" className="form-error">
-          {choose.error.message}
-        </p>
-      )}
-      {choose.isSuccess && <p role="status">Avatar trocado.</p>}
-    </PlainDialog>
   );
 }
 

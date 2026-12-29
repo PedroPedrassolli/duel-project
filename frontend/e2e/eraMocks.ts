@@ -1,6 +1,6 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect, type Page } from "@playwright/test";
-import { DECK, DETAIL, MATCH, PACKS, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
+import { DECK, DETAIL, MATCH, PACKS, PROFILE, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
   card_type: "Monster" as const,
@@ -164,6 +164,25 @@ export const RECIPES = {
     ]),
   ),
 };
+
+const ROSTER = ["Téa", "Mokuba", "Dr. Vellian Crowler", "Leo Akaba", "Superintendente Rhett"];
+const FULL_TRAILS = ["dm", "gx", "5ds", "zexal", "arcv"].flatMap((era) =>
+  Array.from({ length: 26 }, (_, index) =>
+    rival(`${era}-${index}`, ROSTER[index % ROSTER.length] ?? "", era, index + 1, {
+      status: index < 3 && era !== "arcv" ? "beaten" : "locked",
+    }),
+  ),
+);
+const FULL_AVATARS = [
+  ...PROFILE.avatars,
+  ...FULL_TRAILS.map(({ id, name, era, status, signature }) => ({
+    key: `character:${id}`,
+    label: name,
+    era,
+    image: signature?.code,
+    unlocked: status === "beaten",
+  })),
+];
 
 const PACK_NAMES: [string, string, string | null][] = [
   ["Beginner Monsters", "dm", null],
@@ -555,6 +574,25 @@ export const ERA_STATES: OpenState[] = [
       await copyDeck(page);
       await page.getByRole("button", { name: "ZEXAL 0 de 1" }).click();
       await expect(page.getByText("nenhum personagem da época ZEXAL")).toBeVisible();
+    },
+  },
+  {
+    name: "Trocar avatar com as cinco épocas",
+    path: "/perfil",
+    overrides: { ...ERA_DATA, "/api/me/profile": { ...PROFILE, avatars: FULL_AVATARS } },
+    open: async (page) => {
+      await page.getByRole("button", { name: "Trocar avatar" }).click();
+      await expect(page.getByRole("button", { name: "DM 3 de 26" })).toBeVisible();
+    },
+  },
+  {
+    name: "Verso do deck com as cinco épocas",
+    path: "/decks/7",
+    overrides: { ...ERA_DATA, "/api/characters": { characters: FULL_TRAILS, starters: [] } },
+    open: async (page) => {
+      await page.getByRole("button", { name: "Verso" }).click();
+      await page.getByRole("button", { name: "Arc-V 0 de 26" }).click();
+      await expect(page.getByText("Vença para liberar")).toHaveCount(26);
     },
   },
   {

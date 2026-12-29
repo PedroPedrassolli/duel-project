@@ -31,9 +31,10 @@ class Api::MeProfileTest < ActionDispatch::IntegrationTest
     assert_equal [ 0, 82, [] ], data["characters"].values_at("beaten", "total", "cards")
     assert_equal({ "done" => 0, "total" => Economy::Challenges.all.size }, data["challenges"])
     assert_equal [ 0, 0 ], [ data.dig("collection", "owned"), data["decks"] ]
-    assert_equal [ [ "red", "Dormitório vermelho", true ], [ "yellow", "Dormitório amarelo", true ], [ "blue", "Dormitório azul", true ] ],
+    assert_equal [ [ "red", "Vermelho", true ], [ "yellow", "Amarelo", true ], [ "blue", "Azul", true ] ],
                  data["avatars"].first(3).map { |avatar| avatar.values_at("key", "label", "unlocked") }
-    assert_equal [ "Chumley", false ], data["avatars"].find { |avatar| avatar["key"] == "character:chumley" }.values_at("label", "unlocked")
+    assert_equal [ "Chumley", "gx", false ], data["avatars"].find { |avatar| avatar["key"] == "character:chumley" }.values_at("label", "era", "unlocked")
+    assert_equal Card::ERAS.sort, data["avatars"].filter_map { |avatar| avatar["era"] }.uniq.sort
   end
 
   it "mostra o histórico de duelos, os personagens vencidos com a carta e o avatar escolhido" do

@@ -1,0 +1,80 @@
+
+Running 19 tests using 4 workers
+
+[1/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-hoje 1280
+[2/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-hoje 390
+[3/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-link 390
+[4/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-link 320
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-hoje 390
+mesa-hoje 390 []
+
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-link 390
+mesa-link 390 []
+
+[5/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-link 1280
+[6/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-link 768
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-link 320
+mesa-link 320 []
+
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-hoje 1280
+mesa-hoje 1280 []
+
+[7/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-link 844
+[8/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-zona 390
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-link 1280
+mesa-link 1280 []
+
+[9/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-zona 1280
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-link 768
+mesa-link 768 []
+
+[10/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-carta 390
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-link 844
+mesa-link 844 []
+
+[11/19] [chromium] › fotos/telas.spec.ts:98:5 › mesa-carta 1280
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-zona 390
+mesa-zona 390 []
+
+[12/19] [chromium] › fotos/telas.spec.ts:98:5 › loja 390
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-zona 1280
+mesa-zona 1280 []
+
+[13/19] [chromium] › fotos/telas.spec.ts:98:5 › loja 1280
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-carta 390
+mesa-carta 390 []
+
+[14/19] [chromium] › fotos/telas.spec.ts:98:5 › personagens 390
+[chromium] › fotos/telas.spec.ts:98:5 › mesa-carta 1280
+mesa-carta 1280 []
+
+[chromium] › fotos/telas.spec.ts:98:5 › loja 390
+loja 390 []
+
+[15/19] [chromium] › fotos/telas.spec.ts:98:5 › personagens 1280
+[16/19] [chromium] › fotos/telas.spec.ts:98:5 › cartas 1280
+[chromium] › fotos/telas.spec.ts:98:5 › loja 1280
+loja 1280 []
+
+[17/19] [chromium] › fotos/telas.spec.ts:98:5 › cartas 390
+[chromium] › fotos/telas.spec.ts:98:5 › personagens 390
+personagens 390 []
+
+[18/19] [chromium] › fotos/telas.spec.ts:98:5 › filtros 390
+[chromium] › fotos/telas.spec.ts:98:5 › personagens 1280
+personagens 1280 []
+
+[19/19] [chromium] › fotos/telas.spec.ts:98:5 › filtros 1280
+[chromium] › fotos/telas.spec.ts:98:5 › cartas 1280
+cartas 1280 []
+
+[chromium] › fotos/telas.spec.ts:98:5 › cartas 390
+cartas 390 []
+
+[chromium] › fotos/telas.spec.ts:98:5 › filtros 390
+filtros 390 []
+
+[chromium] › fotos/telas.spec.ts:98:5 › filtros 1280
+filtros 1280 []
+
+  19 passed (22.7s)

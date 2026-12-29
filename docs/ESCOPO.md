@@ -384,14 +384,14 @@ Fonte: Yugipedia (página de bônus e desafios do jogo de referência). Fórmula
 | 11 | Duelista (nível do deck do NPC) | 90 × nível do deck | 90 × faixa do oponente (1–10) |
 | 12 | Oponente sem cartas para comprar | 20 | Igual |
 | 13–23 | Formas de vencer | Rápida em ≤ 5 turnos 10 · virada 20 · no turno do oponente 20 · no turno do parceiro 10 · LP < 1000 20 · LP < 100 100 · sem sofrer dano 10 · LP > 20.000 100 · exatamente 5.730 LP 573 · deck < 10 20 · deck = 0 100 | Igual |
-| 24–31 | Uso de cartas | 10+ magias 2/magia · 10+ armadilhas 2/armadilha · sem magias 15 · sem armadilhas 15 · Fusão 4/cada · Ritual 4/cada · Tributo 4/cada · sem invocação especial 10 | Igual |
+| 24–31 | Uso de cartas | 10+ magias 2/magia · 10+ armadilhas 2/armadilha · sem magias 15 · sem armadilhas 15 · Fusão 4/cada · Ritual 4/cada · Tributo 4/cada · sem invocação especial 10 | Igual, mais Sincro, Xyz e Pêndulo 4/cada (GXP-453) |
 | 32–36 | Picos | Cadeia ≥ 3: 2 × maior elo · ATK ≥ 3000: ATK/500 · dano de um ataque ≥ 3000: dano/250 · desvantagem ≥ 5000 de LP: diferença/250 · dano refletido: 1 a cada 100 | Igual |
 | 37–39 | Tipo de dano | LP exatamente 0 10 · só dano de batalha 10 · só dano de efeito 30 | Igual |
 | 40–45 | 10+ cartas | Destruir em batalha / destruir por efeito / remover / descartar da mão / descartar do deck / devolver à mão: 4 por carta | Igual |
 | 46–52 | Diversos | Sorte em moeda/dado 2 por acerto seguido · marcadores de magia ≥ 5: 4 por marcador · União 6 · 3 cópias da mesma carta no campo 5 · todas as zonas de monstro 10 · nenhuma zona de monstro livre para o oponente 60 · carta-chave do oponente 20 | Igual |
-| 53–57 | Vitórias especiais | Exodia 50 · Destiny Board 100 · Final Countdown 50 · Last Turn 50 · Skull Servant 1 | Igual |
-| 58–71 | Invocou carta específica | 10 a 30 (lista na fonte) | Igual |
-| 72–82 | Usou carta específica | 5 a 30 (lista na fonte) | Igual |
+| 53–57 | Vitórias especiais | Exodia 50 · Destiny Board 100 · Final Countdown 50 · Last Turn 50 · Skull Servant 1 | Igual, mais toda carta do catálogo que vence o duelo sozinha, 50 ou 100 (GXP-453) |
+| 58–71 | Invocou carta específica | 10 a 30 (lista na fonte) | Igual, mais 15 cartas do 5D's, do ZEXAL e do Arc-V (GXP-453) |
+| 72–82 | Usou carta específica | 5 a 30 (lista na fonte) | Igual, mais 6 cartas do 5D's, do ZEXAL e do Arc-V (GXP-453) |
 | 83 | New Bonus | 30 | Condição a descobrir; sem ela, fica desligado |
 
 ## Anexo B: dados a levantar na F0 (com fonte por item)

@@ -202,9 +202,10 @@ test("renomeia, marca Destiny, tira uma cópia e salva; o Salvo não parece clic
 test("escolhe o verso do deck: cores livres, personagem só depois de vencido (GXP-284)", async ({
   page,
 }) => {
-  const character = (id: string, name: string, status: string, image: number) => ({
+  const character = (id: string, name: string, status: string, image: number, era = "gx") => ({
     id,
     name,
+    era,
     position: 1,
     description: "",
     group: { id: "alunos", name: "Alunos da Academia", short: "Alunos" },
@@ -221,6 +222,7 @@ test("escolhe o verso do deck: cores livres, personagem só depois de vencido (G
           characters: [
             character("chumley", "Chumley", "beaten", 11111111),
             character("syrus", "Syrus", "unlocked", 22222222),
+            character("yuya", "Yuya", "beaten", 33333333, "arcv"),
           ],
         },
       },
@@ -253,6 +255,18 @@ test("escolhe o verso do deck: cores livres, personagem só depois de vencido (G
   await dialog.getByRole("button", { name: "Fechar" }).click();
   await page.getByRole("button", { name: "Salvar" }).click();
   await expect.poll(() => saved?.sleeve).toBe("personagem:chumley");
+
+  await page.getByRole("button", { name: "Verso" }).click();
+  await expect(dialog.getByRole("button", { name: "GX 1 de 2" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await dialog.getByRole("button", { name: "Arc-V 1 de 1" }).click();
+  await expect(dialog.getByText("Chumley")).toHaveCount(0);
+  await dialog.getByText("Yuya").click();
+  await dialog.getByRole("button", { name: "Fechar" }).click();
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect.poll(() => saved?.sleeve).toBe("personagem:yuya");
 });
 
 test("tirar uma cópia sem querer: Desfazer volta o deck como estava", async ({ page }) => {

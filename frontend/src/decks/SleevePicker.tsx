@@ -1,21 +1,38 @@
-import { useCharacters } from "../characters/api.ts";
+import { useState } from "react";
+import { beatenByEra, trailOf, useCharacters } from "../characters/api.ts";
+import { EraTabs } from "../eras/EraTabs.tsx";
+import type { EraId } from "../eras/eras.ts";
 import { characterSleeve, SLEEVE_COLORS, sleeveLook, type Sleeve } from "../sleeve.ts";
 
 type Option = { sleeve: Sleeve; label: string; locked?: boolean };
 
 export function SleevePicker(props: { value: Sleeve; onChange: (sleeve: Sleeve) => void }) {
   const characters = useCharacters(true).data?.characters ?? [];
+  const [picked, setPicked] = useState<EraId>();
+  const chosen = characters.find(({ id }) => characterSleeve(id) === props.value.sleeve);
+  const era = trailOf(characters, picked ?? chosen?.era);
   const colors: Option[] = SLEEVE_COLORS.map(([sleeve, label]) => ({ sleeve: { sleeve }, label }));
-  const people: Option[] = characters.map((character) => ({
-    sleeve: { sleeve: characterSleeve(character.id), sleeve_image: character.signature?.image },
-    label: character.name,
-    locked: character.status !== "beaten",
-  }));
+  const people: Option[] = characters
+    .filter((character) => character.era === era)
+    .map((character) => ({
+      sleeve: { sleeve: characterSleeve(character.id), sleeve_image: character.signature?.image },
+      label: character.name,
+      locked: character.status !== "beaten",
+    }));
   return (
     <div className="sleeve-picker">
       <p className="hint">É o verso que o oponente vê na sua mão e no seu deck.</p>
       <Group title="Cores" options={colors} {...props} />
-      {people.length > 0 && <Group title="Personagens" options={people} {...props} />}
+      {era && (
+        <>
+          <EraTabs
+            value={era}
+            notes={beatenByEra(characters)}
+            onChange={(value) => value && setPicked(value)}
+          />
+          <Group title="Personagens" options={people} {...props} />
+        </>
+      )}
     </div>
   );
 }

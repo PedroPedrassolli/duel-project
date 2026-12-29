@@ -1,6 +1,6 @@
 import type { Avatar } from "../api.ts";
 
-const DORMS = ["red", "yellow", "blue"];
+const COLORS = ["red", "yellow", "blue"];
 
-export const dormClass = (avatar?: Avatar | null) =>
-  avatar && DORMS.includes(avatar.key) ? ` avatar-${avatar.key}` : "";
+export const colorClass = (avatar?: Avatar | null) =>
+  avatar && COLORS.includes(avatar.key) ? ` avatar-${avatar.key}` : "";

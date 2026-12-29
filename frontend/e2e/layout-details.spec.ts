@@ -148,12 +148,23 @@ test("ao lado do deck, o baú mostra os filtros e as épocas por inteiro", async
 
 test("os avatares trancados têm todos a mesma altura", async ({ page }) => {
   const names = ["Syrus", "Dr. Vellian Crowler", "Rex", "Weevil"];
-  const avatars = names.map((label) => ({ key: label, label, unlocked: false }));
+  const avatars = names.map((label) => ({ key: label, label, era: "dm", unlocked: false }));
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, "/perfil", { "/api/me/profile": { ...PROFILE, avatars } });
   await page.getByRole("button", { name: "Trocar avatar" }).click();
   const hints = page.getByRole("dialog").getByText("Vença para liberar");
   expect(await heights(hints)).toHaveLength(1);
+});
+
+test("as três cores do avatar ficam numa linha só, no celular e no computador", async ({
+  page,
+}) => {
+  await open(page, "/perfil");
+  await page.getByRole("button", { name: "Trocar avatar" }).click();
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await rows(page.locator(".avatar-choices.colors li")), `${width}px`).toEqual([3]);
+  }
 });
 
 test("no celular, as escolhas de quem já está numa sala têm a mesma largura", async ({ page }) => {

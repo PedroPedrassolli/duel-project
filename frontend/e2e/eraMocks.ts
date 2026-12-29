@@ -1,6 +1,6 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect, type Page } from "@playwright/test";
-import { DECK, DETAIL, MATCH, PACKS, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
+import { DECK, DETAIL, MATCH, PACKS, PROFILE, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
   card_type: "Monster" as const,
@@ -165,6 +165,25 @@ export const RECIPES = {
   ),
 };
 
+const ROSTER = ["Téa", "Mokuba", "Dr. Vellian Crowler", "Leo Akaba", "Superintendente Rhett"];
+const FULL_TRAILS = ["dm", "gx", "5ds", "zexal", "arcv"].flatMap((era) =>
+  Array.from({ length: 26 }, (_, index) =>
+    rival(`${era}-${index}`, ROSTER[index % ROSTER.length] ?? "", era, index + 1, {
+      status: index < 3 && era !== "arcv" ? "beaten" : "locked",
+    }),
+  ),
+);
+const FULL_AVATARS = [
+  ...PROFILE.avatars,
+  ...FULL_TRAILS.map(({ id, name, era, status, signature }) => ({
+    key: `character:${id}`,
+    label: name,
+    era,
+    image: signature?.code,
+    unlocked: status === "beaten",
+  })),
+];
+
 const PACK_NAMES: [string, string, string | null][] = [
   ["Beginner Monsters", "dm", null],
   ["Armadilhas da Cidade 2", "5ds", null],
@@ -202,12 +221,31 @@ const mission = (id: string, name: string, goal: string, reward: string, more: o
 });
 
 const MISSIONS = [
+  mission("copa_da_fortuna", "Copa da Fortuna", "Vencer 5 duelos do 5D's", "Abre A na loja", {
+    era: "5ds",
+    target: 5,
+    done: true,
+  }),
   mission(
-    "torneio_slifer_red",
-    "Torneio Slifer Vermelho",
-    "Vencer 10 duelos",
-    "Libera Teste de Sorte e Poder dos Heróis na loja",
+    "eliminatorias_do_grande_premio",
+    "Eliminatórias do Grande Prêmio",
+    "Vencer 10 duelos do 5D's",
+    "Abre Núcleo de Pedra na loja",
+    { era: "5ds" },
   ),
+  mission(
+    "final_do_grande_premio",
+    "Final do Grande Prêmio",
+    "Vencer 20 duelos do 5D's",
+    "Abre Barreira de Gelo e Rapsódia das Garotas Cibernéticas na loja",
+    { era: "5ds", target: 20 },
+  ),
+  mission("torneio_slifer_red", "Torneio Slifer Vermelho", "Vencer 5 duelos do GX", "Abre B", {
+    era: "gx",
+    progress: 0,
+    target: 5,
+  }),
+  mission("carta_da_semana", "Carta da semana", "Vencer 5 duelos na semana", "Dá uma carta"),
   mission(
     "antes_da_estrada",
     "Antes da estrada",
@@ -219,7 +257,7 @@ const MISSIONS = [
     "varrida",
     "Varrida",
     "Vencer um duelista do DM em até 7 turnos com um deck do Arc-V",
-    "Libera Lendas de Volta na loja",
+    "Abre Lendas de Volta na loja",
     { eras: true, target: 1, done: true },
   ),
 ];
@@ -536,6 +574,25 @@ export const ERA_STATES: OpenState[] = [
       await copyDeck(page);
       await page.getByRole("button", { name: "ZEXAL 0 de 1" }).click();
       await expect(page.getByText("nenhum personagem da época ZEXAL")).toBeVisible();
+    },
+  },
+  {
+    name: "Trocar avatar com as cinco épocas",
+    path: "/perfil",
+    overrides: { ...ERA_DATA, "/api/me/profile": { ...PROFILE, avatars: FULL_AVATARS } },
+    open: async (page) => {
+      await page.getByRole("button", { name: "Trocar avatar" }).click();
+      await expect(page.getByRole("button", { name: "DM 3 de 26" })).toBeVisible();
+    },
+  },
+  {
+    name: "Verso do deck com as cinco épocas",
+    path: "/decks/7",
+    overrides: { ...ERA_DATA, "/api/characters": { characters: FULL_TRAILS, starters: [] } },
+    open: async (page) => {
+      await page.getByRole("button", { name: "Verso" }).click();
+      await page.getByRole("button", { name: "Arc-V 0 de 26" }).click();
+      await expect(page.getByText("Vença para liberar")).toHaveCount(26);
     },
   },
   {

@@ -32,6 +32,7 @@ module Duel
     def fixed(key, content)
       fix = FIXES[key]
       return content unless fix
+      return content.gsub(fix["troca"], fix["por"]) if fix["troca"]
 
       content.sub(fix["antes_de"]) { |line| "#{fix["inclui"]} #{line}" }
     end

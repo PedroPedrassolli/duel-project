@@ -11,12 +11,12 @@
 #   dia                     só no dia da semana; a partir de nivel_libera, todo dia
 #   nivel                   a partir do nível
 #   porcentagem_de_pacote   ter a porcentagem das cartas de outro pacote
-#   porcentagem_do_total    ter a porcentagem de todas as cartas do jogo
+#   porcentagem_da_epoca    ter a porcentagem de todas as cartas da época (dm, gx, 5ds, zexal ou arcv)
 #   codigo                  digitar na loja o código indicado (o id em codigos.yml)
 #   desafios                concluir a quantidade de desafios indicada, os que o jogador quiser (o jogo pedia todos)
 #   qualquer                vale qualquer uma das regras da lista
 #   missao                  concluir a missão indicada
-#   vitoria                 vencer o personagem indicado (só nos pacotes do novos_pacotes.yml)
+#   vitoria                 vencer o personagem indicado
 # Dados da Yugipedia (CC BY-SA), reorganizados. Veja o README desta pasta.
 
 "Beginner Monsters": { regra: sempre }
@@ -30,38 +30,38 @@
 "Expert Spells": { regra: porcentagem_de_pacote, pacote: "Intermediate Spells", porcentagem: 50 }
 "Expert Traps": { regra: porcentagem_de_pacote, pacote: "Intermediate Traps", porcentagem: 50 }
 
-"Creeping Darkness": { regra: dia, dia: segunda, nivel_libera: 21 }
-"Dueling with Fire": { regra: dia, dia: terca, nivel_libera: 22 }
-"Raging Waters": { regra: dia, dia: quarta, nivel_libera: 23 }
-"A Gust of Wind": { regra: dia, dia: quinta, nivel_libera: 24 }
-"Light from Above": { regra: dia, dia: sexta, nivel_libera: 25 }
-"Earthly Powers": { regra: dia, dia: sabado, nivel_libera: 26 }
+"Creeping Darkness": { regra: dia, dia: segunda, nivel_libera: 6 }
+"Dueling with Fire": { regra: dia, dia: terca, nivel_libera: 8 }
+"Raging Waters": { regra: dia, dia: quarta, nivel_libera: 10 }
+"A Gust of Wind": { regra: dia, dia: quinta, nivel_libera: 12 }
+"Light from Above": { regra: dia, dia: sexta, nivel_libera: 14 }
+"Earthly Powers": { regra: dia, dia: sabado, nivel_libera: 16 }
 
-"Making the Team 1": { regra: nivel, nivel: 27, original: "terminar uma história com o parceiro com menos de 2 corações, ou nível 27" }
-"Making the Team 2": { regra: nivel, nivel: 28, original: "terminar uma história com o parceiro com 2 corações ou mais, ou nível 28" }
-"A Fresh, New Taste": { regra: nivel, nivel: 29, original: "parceiro Jaden, ou nível 29" }
-"Machiner's Force": { regra: nivel, nivel: 30, original: "parceiro Syrus, ou nível 30" }
-"Ojama Strike": { regra: nivel, nivel: 31, original: "parceiro Chazz, ou nível 31" }
-"Technology Master": { regra: nivel, nivel: 32, original: "parceiro Zane, ou nível 32" }
-"A Maiden's Love": { regra: nivel, nivel: 33, original: "parceira Blair, ou nível 33" }
-"Cyber Girl Rhapsody": { regra: nivel, nivel: 34, original: "parceira Alexis, ou nível 34" }
-"Simple is Best": { regra: nivel, nivel: 35, original: "parceiro Bastion, ou nível 35" }
-"Back for More": { regra: nivel, nivel: 36, original: "parceiros Camula, Abidos ou Kagemaru, ou nível 36" }
-"Control Your Destiny": { regra: nivel, nivel: 37, original: "parceiros Aster ou Sartorius, ou nível 37" }
-"Over the Rainbow": { regra: nivel, nivel: 38, original: "parceiros Jesse, Adrian ou Axel, ou nível 38" }
-"Magic Carpet": { regra: nivel, nivel: 39, original: "parceiras Dark Magician Girl ou Yasmin, ou nível 39" }
-"Rock-Solid Tactics": { regra: nivel, nivel: 40, original: "parceiro Jim, ou nível 40" }
-"A Bug's Duel": { regra: nivel, nivel: 41, original: "parceiro aluno Slifer Red do tier 3, ou nível 41" }
-"A Dragon's Tale": { regra: nivel, nivel: 42, original: "parceiros Nightshroud ou aluno Ra Yellow do tier 3, ou nível 42" }
-"Twilight Ruler": { regra: nivel, nivel: 43, original: "parceiros Yubel ou aluno Obelisk Blue do tier 3, ou nível 43" }
-"Celestial Sign": { regra: nivel, nivel: 44, original: "parceiras Jasmine, Mindy ou aluna Obelisk Blue do tier 3, ou nível 44" }
-"Don't Stop!": { regra: nivel, nivel: 45, original: "parceiro Charisma, ou todas as histórias dos personagens do tier 1, ou nível 45" }
+"Making the Team 1": { regra: qualquer, regras: [{ regra: vitoria, personagem: rare_hunter }, { regra: nivel, nivel: 17 }], original: "terminar uma história com o parceiro com menos de 2 corações, ou nível 27" }
+"Making the Team 2": { regra: qualquer, regras: [{ regra: vitoria, personagem: arkana }, { regra: nivel, nivel: 18 }], original: "terminar uma história com o parceiro com 2 corações ou mais, ou nível 28" }
+"A Fresh, New Taste": { regra: qualquer, regras: [{ regra: vitoria, personagem: jaden }, { regra: nivel, nivel: 19 }], original: "parceiro Jaden, ou nível 29" }
+"Machiner's Force": { regra: qualquer, regras: [{ regra: vitoria, personagem: syrus }, { regra: nivel, nivel: 20 }], original: "parceiro Syrus, ou nível 30" }
+"Ojama Strike": { regra: qualquer, regras: [{ regra: vitoria, personagem: chazz }, { regra: nivel, nivel: 21 }], original: "parceiro Chazz, ou nível 31" }
+"Technology Master": { regra: qualquer, regras: [{ regra: vitoria, personagem: zane }, { regra: nivel, nivel: 22 }], original: "parceiro Zane, ou nível 32" }
+"A Maiden's Love": { regra: qualquer, regras: [{ regra: vitoria, personagem: blair }, { regra: nivel, nivel: 23 }], original: "parceira Blair, ou nível 33" }
+"Cyber Girl Rhapsody": { regra: qualquer, regras: [{ regra: vitoria, personagem: alexis }, { regra: nivel, nivel: 24 }], original: "parceira Alexis, ou nível 34" }
+"Simple is Best": { regra: qualquer, regras: [{ regra: vitoria, personagem: mokuba }, { regra: nivel, nivel: 25 }], original: "parceiro Bastion, ou nível 35" }
+"Back for More": { regra: qualquer, regras: [{ regra: vitoria, personagem: panik }, { regra: nivel, nivel: 26 }], original: "parceiros Camula, Abidos ou Kagemaru, ou nível 36" }
+"Control Your Destiny": { regra: qualquer, regras: [{ regra: vitoria, personagem: aster }, { regra: nivel, nivel: 27 }], original: "parceiros Aster ou Sartorius, ou nível 37" }
+"Over the Rainbow": { regra: qualquer, regras: [{ regra: vitoria, personagem: jesse }, { regra: nivel, nivel: 28 }], original: "parceiros Jesse, Adrian ou Axel, ou nível 38" }
+"Magic Carpet": { regra: qualquer, regras: [{ regra: vitoria, personagem: dark_magician_girl }, { regra: nivel, nivel: 29 }], original: "parceiras Dark Magician Girl ou Yasmin, ou nível 39" }
+"Rock-Solid Tactics": { regra: qualquer, regras: [{ regra: vitoria, personagem: yugi }, { regra: nivel, nivel: 30 }], original: "parceiro Jim, ou nível 40" }
+"A Bug's Duel": { regra: qualquer, regras: [{ regra: vitoria, personagem: weevil }, { regra: nivel, nivel: 31 }], original: "parceiro aluno Slifer Red do tier 3, ou nível 41" }
+"A Dragon's Tale": { regra: qualquer, regras: [{ regra: vitoria, personagem: kaiba }, { regra: nivel, nivel: 32 }], original: "parceiros Nightshroud ou aluno Ra Yellow do tier 3, ou nível 42" }
+"Twilight Ruler": { regra: qualquer, regras: [{ regra: vitoria, personagem: yubel }, { regra: nivel, nivel: 33 }], original: "parceiros Yubel ou aluno Obelisk Blue do tier 3, ou nível 43" }
+"Celestial Sign": { regra: qualquer, regras: [{ regra: vitoria, personagem: serenity }, { regra: nivel, nivel: 34 }], original: "parceiras Jasmine, Mindy ou aluna Obelisk Blue do tier 3, ou nível 44" }
+"Don't Stop!": { regra: qualquer, regras: [{ regra: vitoria, personagem: ishizu }, { regra: nivel, nivel: 35 }], original: "parceiro Charisma, ou todas as histórias dos personagens do tier 1, ou nível 45" }
 
-"Checkered Flag 1": { regra: porcentagem_do_total, porcentagem: 60 }
+"Checkered Flag 1": { regra: porcentagem_da_epoca, epoca: dm, porcentagem: 60 }
 "Checkered Flag 2":
   regra: qualquer
   regras:
-    - { regra: porcentagem_do_total, porcentagem: 90 }
+    - { regra: porcentagem_da_epoca, epoca: dm, porcentagem: 90 }
     - { regra: desafios, quantos: 40 }
     - { regra: nivel, nivel: 50 }
 
@@ -80,11 +80,11 @@
 "Ms. Dorothy's Special Pack": { regra: desafios, quantos: 10, original: "todos os desafios, ou terminar o jogo com a Dorothy; só com ela no balcão" }
 "Midday Constellation": { regra: codigo, codigo: konami, original: "código Konami digitado na loja" }
 
-"Test of Luck": { regra: missao, missao: torneio_slifer_red, original: "50.000 pontos no minigame Destiny Number 21, ou vencer o torneio Slifer Red" }
+"Test of Luck": { regra: missao, missao: reino_dos_duelistas, original: "50.000 pontos no minigame Destiny Number 21, ou vencer o torneio Slifer Red" }
 "Dramatic a la carte": { regra: missao, missao: torneio_ra_yellow, original: "100.000 pontos no minigame Survival Dodge Ball, ou vencer o torneio Ra Yellow" }
-"Banner of Courage": { regra: missao, missao: torneio_obelisk_blue, original: "terminar o minigame Can You Make 400 Friends?, ou vencer o torneio Obelisk Blue" }
-"Reserve Magic": { regra: missao, missao: torneio_ra_yellow, original: "50.000 pontos no minigame Stones of Strategy, ou vencer o torneio Ra Yellow" }
-"Spice Up Your Deck": { regra: missao, missao: campeonato_de_domingo, original: "vencer o campeonato de domingo, andar 50 no minigame Visitor from the Abyss, ou todas as histórias dos personagens do tier 1" }
+"Banner of Courage": { regra: qualquer, regras: [{ regra: missao, missao: grande_campeonato_kaibacorp }, { regra: nivel, nivel: 35 }], original: "terminar o minigame Can You Make 400 Friends?, ou vencer o torneio Obelisk Blue" }
+"Reserve Magic": { regra: missao, missao: batalha_da_cidade, original: "50.000 pontos no minigame Stones of Strategy, ou vencer o torneio Ra Yellow" }
+"Spice Up Your Deck": { regra: qualquer, regras: [{ regra: missao, missao: campeonato_de_domingo }, { regra: desafios, quantos: 15 }], original: "vencer o campeonato de domingo, andar 50 no minigame Visitor from the Abyss, ou todas as histórias dos personagens do tier 1" }
 "Power of the Heroes": { regra: missao, missao: torneio_slifer_red, original: "vencer o torneio Slifer Red, 4.500 pontos no minigame Ball or Bread, ou todas as histórias dos personagens do tier 1" }
-"Sadie's Special Pack": { regra: missao, missao: torneio_obelisk_blue, original: "vencer o torneio Obelisk Blue, ou terminar o jogo com a Sadie; só com ela no balcão" }
-"Double Triple Destiny Draw": { regra: missao, missao: campeonato_de_domingo, original: "ganhar o Golden Egg Sandwich, ou vencer o campeonato de domingo" }
+"Sadie's Special Pack": { regra: qualquer, regras: [{ regra: missao, missao: torneio_obelisk_blue }, { regra: nivel, nivel: 35 }], original: "vencer o torneio Obelisk Blue, ou terminar o jogo com a Sadie; só com ela no balcão" }
+"Double Triple Destiny Draw": { regra: qualquer, regras: [{ regra: missao, missao: campeonato_de_domingo }, { regra: desafios, quantos: 15 }], original: "ganhar o Golden Egg Sandwich, ou vencer o campeonato de domingo" }

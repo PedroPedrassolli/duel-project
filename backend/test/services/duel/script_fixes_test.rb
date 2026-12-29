@@ -17,6 +17,15 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
   MYSTICAL_SPACE_TYPHOON = 5_318_639
   JAR_OF_GREED = 83_968_380
   POT_OF_GREED = 55_144_522
+  FIEND_MIRROR = 100_000_080
+  LORD_OF_DARKNESS = 52_768_390
+  LORD_OF_DARKNESS_TOKEN = 100_000_082
+  DEFENSE_MAIDEN = 100_000_136
+  MAIDEN_IN_LOVE = 8_445_808
+  CROWNING_OF_THE_EMPEROR = 511_000_007
+  TOY_SOLDIER = 65_504_487
+  TOY_EMPEROR = 511_000_006
+  SKILL_DRAIN = 82_732_705
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
   SZONE = Duel::Query::SPELLS
@@ -45,9 +54,11 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
     case prompt[:type]
     when :select_idlecmd
       command, code, location = actions.shift
-      { command:, index: prompt[LISTS.fetch(command)].index { |card| card.values_at(:code, :location) == [ code, location ] } }
+      { command:, index: (prompt[LISTS.fetch(command)].index { |card| card.values_at(:code, :location) == [ code, location ] } if code) }.compact
     when :select_chain then { index: (prompt[:chains].pluck(:code).index(response) if actions.empty?) || -1 }
     when :select_card then { indexes: [ Array(target).filter_map { |code| prompt[:cards].pluck(:code).index(code) }.first ] }
+    when :select_unselect_card then { index: prompt[:selectable].pluck(:code).index(Array(target).first) }
+    when :select_position then { position: UP }
     when :select_effectyn then { yes: true }
     when :announce_attrib then { mask: LIGHT }
     end
@@ -125,5 +136,35 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
 
     assert_equal :select_battlecmd, puzzle.next_prompt[:type]
     assert_equal [ 8000 - 1500, 8000 - 1500 ], puzzle.query_field.pluck(:lp)
+  end
+
+  it "a Infinite Fiend Mirror enche de Fichas as zonas de quem tem a Lord of Darkness, na Fase Final" do
+    puzzle = DuelPuzzle.new(in_hand(FIEND_MIRROR) + [ [ 0, LORD_OF_DARKNESS, MZONE, 0, UP ] ]).start
+    play(puzzle, [ [ "activate", FIEND_MIRROR, HAND ], [ "end" ] ], response: FIEND_MIRROR)
+
+    assert_equal [ LORD_OF_DARKNESS, *[ LORD_OF_DARKNESS_TOKEN ] * 4 ].sort, puzzle.query_location(0, MZONE).compact.pluck(:code).sort
+  end
+
+  it "a Defense Maiden desvia para a Maiden in Love o ataque a outro monstro" do
+    cards = [ [ 0, MAIDEN_IN_LOVE, MZONE, 0, UP ], [ 0, PENDULUM_SORCERER, MZONE, 1, UP ], [ 0, DEFENSE_MAIDEN, SZONE, 0, UP ],
+              [ 1, PENDULUM_SORCERER, MZONE, 0, UP ], [ 1, SKILL_DRAIN, SZONE, 0, UP ] ]
+    puzzle = DuelPuzzle.new(cards).start
+    puzzle.choose(puzzle.next_prompt, command: "end")
+    puzzle.choose(puzzle.next_prompt, command: "battle")
+    puzzle.choose(puzzle.next_prompt, command: "attack", index: 0)
+    puzzle.choose(prompt = puzzle.next_prompt, indexes: [ prompt[:cards].pluck(:code).index(PENDULUM_SORCERER) ])
+    puzzle.choose(puzzle.next_prompt, yes: true)
+    puzzle.choose(puzzle.next_prompt, indexes: [ 0 ])
+
+    assert_equal :select_battlecmd, puzzle.next_prompt[:type]
+    assert_equal [ 8000 - (1500 - 400), 8000 ], puzzle.query_field.pluck(:lp)
+    assert_equal [ PENDULUM_SORCERER ], puzzle.query_location(0, MZONE).compact.pluck(:code)
+  end
+
+  it "a Crowning of the Emperor troca o Toy Soldier pelo Toy Emperor da mão" do
+    puzzle = DuelPuzzle.new(in_hand(CROWNING_OF_THE_EMPEROR, TOY_EMPEROR) + [ [ 0, TOY_SOLDIER, MZONE, 0, UP ] ]).start
+    play(puzzle, [ [ "activate", CROWNING_OF_THE_EMPEROR, HAND ] ], response: nil, target: [ TOY_SOLDIER, TOY_EMPEROR ])
+
+    assert_equal [ TOY_EMPEROR ], puzzle.query_location(0, MZONE).compact.pluck(:code)
   end
 end

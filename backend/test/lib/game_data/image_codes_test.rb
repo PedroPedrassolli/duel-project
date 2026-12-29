@@ -4,6 +4,16 @@ require "open3"
 describe "bin/image-codes" do
   def list(*options) = Open3.capture2e("bundle", "exec", "bin/image-codes", *options, chdir: Rails.root.to_s)
 
+  def tokens_in_play
+    engine = Rails.root.join("vendor/engine")
+    scripts = GameData::Auxiliary.paths(engine.join("CardScripts").to_s)
+    creators = GameData::Pool.codes(Rails.root.join("db/seeds/jogo")).select { |code| scripts[code] && File.binread(scripts[code]).include?("CreateToken") }
+    found = Duel::CardDatabase::DEFAULT_FILES.flat_map do |file|
+      GameData::Auxiliary.codes(scripts: engine.join("CardScripts").to_s, database: engine.join("BabelCDB", file).to_s, pool: creators)
+    end
+    found.select { |code| Duel::Engine.cards.find(code).type.anybits?(Duel::CardSummary::TOKEN) }
+  end
+
   it "lista, fora do Rails, o número e o endereço da imagem de cada carta, ficha e carta citada, sem repetir" do
     output, status = list
     codes = output.lines.map { |line| line.split("\t").first.to_i }
@@ -15,6 +25,15 @@ describe "bin/image-codes" do
     _(codes).must_include GameData::Pictures.code("MachineToken-MADU-EN-VG-artwork.png")
     _(codes).wont_include 42427231
     _(codes.max).must_be :<, GameData::Pictures::NEW
+  end
+
+  it "tem a imagem de toda ficha que alguma carta do jogo cria, que é a mesma que o duelo pede" do
+    listed = list.first.lines.map(&:to_i)
+    images = tokens_in_play.index_with { |code| Duel::CardSummary.call(code)[:image] }
+
+    _(images.size).must_be :>, 130
+    _(images.keys).must_include 100000082
+    _(images.reject { |_code, image| listed.include?(image) }).must_be_empty
   end
 
   it "lista à parte as imagens das cartas novas, que ficam no outro site" do

@@ -25,15 +25,16 @@ class Api::MeProfileTest < ActionDispatch::IntegrationTest
     get profile_api_me_path, as: :json
 
     assert_equal [ "Jaden", nil, 1, 0, jaden.created_at.as_json ], data.values_at("nickname", "avatar", "level", "dp", "member_since")
-    assert_equal({ "earned" => 0, "from" => 0, "to" => 1_200 }, data["next_level"])
+    assert_equal({ "earned" => 0, "from" => 0, "to" => 1_100 }, data["next_level"])
     assert_equal({ "player" => { "wins" => 0, "losses" => 0, "draws" => 0 }, "character" => { "wins" => 0, "losses" => 0, "draws" => 0 },
                    "surrenders" => 0, "streak" => 0, "best_streak" => 0 }, data["record"])
     assert_equal [ 0, 82, [] ], data["characters"].values_at("beaten", "total", "cards")
     assert_equal({ "done" => 0, "total" => Economy::Challenges::SHOWN.size }, data["challenges"])
     assert_equal [ 0, 0 ], [ data.dig("collection", "owned"), data["decks"] ]
-    assert_equal [ [ "red", "Dormitório vermelho", true ], [ "yellow", "Dormitório amarelo", true ], [ "blue", "Dormitório azul", true ] ],
+    assert_equal [ [ "red", "Vermelho", true ], [ "yellow", "Amarelo", true ], [ "blue", "Azul", true ] ],
                  data["avatars"].first(3).map { |avatar| avatar.values_at("key", "label", "unlocked") }
-    assert_equal [ "Chumley", false ], data["avatars"].find { |avatar| avatar["key"] == "character:chumley" }.values_at("label", "unlocked")
+    assert_equal [ "Chumley", "gx", false ], data["avatars"].find { |avatar| avatar["key"] == "character:chumley" }.values_at("label", "era", "unlocked")
+    assert_equal Card::ERAS.sort, data["avatars"].filter_map { |avatar| avatar["era"] }.uniq.sort
   end
 
   it "mostra o histórico de duelos, os personagens vencidos com a carta e o avatar escolhido" do
@@ -46,7 +47,7 @@ class Api::MeProfileTest < ActionDispatch::IntegrationTest
     get profile_api_me_path, as: :json
 
     assert_equal({ "key" => "character:chumley", "image" => oz.image_code }, data["avatar"])
-    assert_equal({ "earned" => 11_000, "from" => 10_500, "to" => 11_700 }, data["next_level"])
+    assert_equal({ "earned" => 11_000, "from" => 10_500, "to" => 14_100 }, data["next_level"])
     assert_equal [ { "wins" => 3, "losses" => 1, "draws" => 0 }, { "wins" => 2, "losses" => 0, "draws" => 0 }, 1, 2, 3 ],
                  data["record"].values_at("player", "character", "surrenders", "streak", "best_streak")
     assert_equal [ 1, [ { "name" => "Master of Oz", "image" => oz.image_code } ] ], data["characters"].values_at("beaten", "cards")

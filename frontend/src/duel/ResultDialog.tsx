@@ -7,7 +7,7 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { Thumb } from "../catalog/Thumb.tsx";
 import { roomAction } from "../rooms/api.ts";
 import type { MatchState, Rewards, RewardLine } from "./api.ts";
-import { formatNumber } from "../format.ts";
+import { formatNumber, listNames } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { type StatusProps, resultTitle } from "./status.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -96,13 +96,14 @@ function RewardsTable({ rewards }: { rewards: Rewards }) {
           <p>
             <Link to="/desafios">Missão concluída: {mission.name}</Link>
           </p>
-          <p>
-            {mission.card
-              ? `Você ganhou a carta ${mission.card}.`
-              : `Pacotes liberados na loja: ${mission.packs.join(" e ")}.`}
-          </p>
+          {mission.card && <p>Você ganhou a carta {mission.card}.</p>}
         </div>
       ))}
+      {rewards.packs && (
+        <p className="new-challenges">
+          Abriu na <Link to="/loja">loja</Link>: {listNames(rewards.packs)}.
+        </p>
+      )}
       {challenges.length > 0 && (
         <div className="new-challenges">
           <p>

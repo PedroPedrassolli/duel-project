@@ -4,7 +4,7 @@ module Economy
     ONCE = "once"
     NEW_ERAS = %w[5ds zexal arcv].freeze
     RARITIES = { "super_rara" => "Super rara", "ultra_rara" => "Ultra rara" }.freeze
-    GOALS = { "vitorias" => "Vencer %d duelos", "vitorias_no_mesmo_domingo" => "Vencer %d duelos no mesmo domingo",
+    GOALS = { "vitorias_no_mesmo_domingo" => "Vencer %d duelos no mesmo domingo",
               "vitorias_na_semana" => "Vencer %d duelos na mesma semana", "vitorias_seguidas" => "Vencer %d duelos seguidos" }.freeze
 
     def self.all = @all ||= YAML.safe_load_file(FILE)
@@ -20,7 +20,7 @@ module Economy
         finished = done.include?([ mission["id"], period(mission, nil) ])
         { id: mission["id"], name: mission["nome"], goal: mission["descricao"] || format(GOALS.fetch(goal), target), reward: reward_text(mission),
           progress: finished ? target : progress_of(mission, goal, target), target:, done: finished, repeats: mission.key?("repete"),
-          eras: (true if mission["epoca"]) }.compact
+          eras: (true if mission["epoca"]), era: mission.dig("regra", "da_epoca") }.compact
       end
     end
 
@@ -70,7 +70,7 @@ module Economy
       card = prize(mission)
       @user.mission_completions.create!(mission: mission["id"], period:, card:, match:)
       CollectionCard.add!(@user, { card.id => 1 }) if card
-      { name: mission["nome"], card: card&.title, packs: packs(mission) }
+      { name: mission["nome"], card: card&.title }
     end
 
     def prize(mission)
@@ -91,13 +91,11 @@ module Economy
     def reward_text(mission)
       prize = mission["premio"].to_h
       return "Dá uma #{RARITIES.fetch(prize['raridade'])} #{prize['era'] ? "do #{Card::ERA_NAMES.fetch(prize['era'])}" : 'das épocas novas'}" if prize["raridade"]
-      return "Libera #{sentence(packs(mission))} na loja" if mission["libera_pacotes"]
+      return "Abre #{sentence(Pack.opened_by('missao' => mission['id']))} na loja" if prize.empty?
       return "Dá a carta da vez, uma por semana" if mission.dig("premio", "carta_da_vez")
 
       "Dá uma carta sorteada entre #{sentence(Card.where(name: mission.dig('premio', 'carta_sorteada_entre')).order(:id).map(&:title))}"
     end
-
-    def packs(mission) = Pack.opened_with(mission["libera_pacotes"].to_a)
 
     def sentence(names) = names.to_sentence(two_words_connector: " e ", last_word_connector: " e ")
 
@@ -105,7 +103,6 @@ module Economy
       today = Date.current
       case goal
       when "vitorias_na_regra" then rule_count(mission["id"])
-      when "vitorias" then record&.mission_wins.to_i
       when "vitorias_no_mesmo_domingo" then today.sunday? ? recent_wins.count { |time| time.to_date == today } : 0
       when "vitorias_na_semana" then recent_wins.count { |time| time >= Time.current.beginning_of_week }
       else record&.mission_streak.to_i

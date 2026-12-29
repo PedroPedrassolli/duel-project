@@ -35,14 +35,14 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ false, "Chegue ao nível 10.", 10, false ], data["packs"].second.values_at("available", "hint", "progress", "new")
   end
 
-  it "a loja diz a época de cada pacote, abre o do personagem vencido, e a dica fala das cartas de DM e GX" do
+  it "a loja diz a época de cada pacote, abre o do personagem vencido, e a dica fala das cartas da época" do
     Pack.find_by!(name: "Pack B").update!(era: "5ds", availability: { regra: "vitoria", personagem: "yusei" })
-    pack_a.update!(availability: { regra: "porcentagem_do_total", porcentagem: 60 })
+    pack_a.update!(availability: { regra: "porcentagem_da_epoca", epoca: "gx", porcentagem: 60 })
     user.character_wins.create!(character: "yusei", wins: 1)
     get api_shop_path
 
     packs = response.parsed_body.dig("data", "packs").index_by { |pack| pack["name"] }
-    assert_equal [ "gx", "Tenha 60% de todas as cartas de DM e GX (você tem 0%)." ], packs["Pack A"].values_at("era", "hint")
+    assert_equal [ "gx", "Tenha 60% das cartas do GX (você tem 0%)." ], packs["Pack A"].values_at("era", "hint")
     assert_equal [ "5ds", true ], packs["Pack B"].values_at("era", "available")
   end
 
@@ -161,7 +161,7 @@ class Api::ShopControllerTest < ActionDispatch::IntegrationTest
   end
 
   it "o código secreto libera o pacote e paga o prêmio uma vez; código errado tem sempre a mesma resposta" do
-    Shop::Code.stubs(:all).returns([ { "id" => "teste", "codigo" => "↑ ↑ ↓ ↓", "libera_pacotes" => [ "Pack B" ],
+    Shop::Code.stubs(:all).returns([ { "id" => "teste", "codigo" => "↑ ↑ ↓ ↓",
                                        "premio" => { "dp" => 10_000, "cartas" => [ "Trap Hole" ] } } ])
     Pack.find_by!(name: "Pack B").update!(availability: { "regra" => "qualquer", "regras" => [ { "regra" => "nivel", "nivel" => 10 },
                                                                                                { "regra" => "codigo", "codigo" => "teste" } ] })

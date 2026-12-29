@@ -28,7 +28,17 @@ module ChallengeRecipes
     51 => { hand: [ "Dark Sage" ], field: [ "Dark Magician", "Time Wizard" ], turns: 9 },
     52 => { hand: [ *Economy::Challenges::DARK_SCORPIONS, "Mustering of the Dark Scorpions" ] },
     53 => { hand: [ *Economy::Challenges::DARK_SCORPIONS, "Mustering of the Dark Scorpions" ] },
-    54 => { hand: [ "Skull Servant" ], lp: 300, attack: true, turns: 3 }
+    54 => { hand: [ "Skull Servant" ], lp: 300, attack: true, turns: 3 },
+    213 => { field: [ "Junk Synchron", "Cyber Dragon" ], extra: [ "Stardust Dragon" ] },
+    214 => { field: [ "Formula Synchron", "Stardust Dragon" ], extra: [ "Shooting Star Dragon" ] },
+    215 => { field: [ "Junk Synchron", "Cyber Dragon", "Rose, Warrior of Revenge", "Summoner Monk" ], extra: [ "Stardust Dragon", "Red Dragon Archfiend" ] },
+    216 => { hand: [ "Closed Forest", "Earthbound Immortal Ccapac Apu" ], field: FIENDS.first(2) },
+    218 => { field: FIENDS.first(2), extra: [ "Number 39: Utopia" ] },
+    219 => { field: FIENDS.first(2), extra: [ "Number 39: Utopia", "Number C39: Utopia Ray" ] },
+    220 => { field: [ *FIENDS.first(2), "Junk Synchron", "Dark Resonator" ], extra: [ "Number 39: Utopia", "Number C39: Utopia Ray", "Number 17: Leviathan Dragon" ] },
+    221 => { hand: [ "Galaxy-Eyes Photon Dragon" ], field: [ "Cyber Dragon", "Blue-Eyes White Dragon" ] },
+    222 => { hand: [ "Odd-Eyes Pendulum Dragon" ], field: FIENDS.first(2) },
+    224 => { field: [ *FIENDS, "Junk Synchron" ], extra: [ "Dark Rebellion Xyz Dragon", "Clear Wing Synchro Dragon" ] }
   }.freeze
 
   def self.cards(recipe) = recipe.values_at(:hand, :field, :spells, :extra).flatten.compact

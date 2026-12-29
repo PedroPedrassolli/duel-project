@@ -120,7 +120,12 @@ export function ChallengesPage() {
             </span>
           </h3>
           <ChallengeList challenges={shown(data.eras)} />
-          <h3>Do começo</h3>
+          <h3>
+            Do começo{" "}
+            <span className="hint">
+              {data.done - data.eras.done} de {data.total - data.eras.total}
+            </span>
+          </h3>
           <ChallengeList challenges={shown(data)} />
         </section>
       )}

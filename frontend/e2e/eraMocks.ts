@@ -270,8 +270,8 @@ const challenge = (number: number, label: string, done = false) => ({
 });
 
 const CHALLENGES = {
-  done: 0,
-  total: 1,
+  done: 1,
+  total: 3,
   challenges: [challenge(1, "Causar 10.000 ou mais de dano de batalha num duelo")],
   eras: {
     done: 1,

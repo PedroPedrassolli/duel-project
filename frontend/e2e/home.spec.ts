@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ERAS } from "../src/eras/eras.ts";
+import { ERA_ICONS } from "../src/eras/icons.ts";
 import { expectAccessible, mockSession, apiError, PASSWORD, PLAYER, IMAGE } from "./support.ts";
 
 test.beforeEach(async ({ page }) => mockSession(page));
@@ -92,6 +94,26 @@ test("sem conta, o início convida a criar conta e mostra o jogo", async ({ page
   await expect(
     page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Criar conta" }),
   ).toHaveAttribute("href", "/cadastro");
+});
+
+test("a vitrine de quem chega e o início de quem joga mostram uma carta de cada época", async ({
+  page,
+}) => {
+  const icons = ERAS.map(({ id }) => `${ERA_ICONS[id].image}.webp`);
+  const shown = (place: string) =>
+    page
+      .locator(`${place} img`)
+      .evaluateAll((images) => images.map((image) => image.getAttribute("src")?.split("/").pop()));
+  await page.goto("/");
+  await expect(page.locator(".showcase img")).toHaveCount(ERAS.length);
+  expect(await shown(".showcase")).toEqual(icons);
+
+  await mockSession(page, { loggedIn: true });
+  await mockHomeApi(page);
+  await page.goto("/");
+  await expect(page.locator(".home-shortcut")).toHaveCount(4);
+  const home = [...(await shown(".home-side")), ...(await shown(".home-shortcuts"))];
+  expect(icons.filter((icon) => !home.includes(icon))).toEqual([]);
 });
 
 test("com conta, o início mostra o próximo personagem, o progresso e a loja", async ({ page }) => {

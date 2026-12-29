@@ -1,6 +1,7 @@
 import type { CardSummary } from "../catalog/api.ts";
 import { type Language, displayName } from "../catalog/cards.ts";
 import type { Prompt } from "./api.ts";
+import type { Shields } from "./combat.ts";
 import type { Portraits } from "./duelists.ts";
 import { placeLabel, onField } from "./zones.ts";
 
@@ -15,7 +16,7 @@ export type PromptCard = {
   description?: number;
   text?: string | null;
   materials?: string;
-};
+} & Shields;
 
 export type PromptProps = {
   prompt: Prompt;

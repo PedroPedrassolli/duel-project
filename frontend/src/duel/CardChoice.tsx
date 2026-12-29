@@ -33,6 +33,8 @@ export function CardChoice(props: PromptProps) {
           return text ? [{ card, text }] : [];
         })
       : [];
+  const target = cards[chosen[0] ?? -1];
+  const result = previews.find(({ card }) => card === target)?.text;
   return (
     <>
       {must.length > 0 && (
@@ -49,7 +51,7 @@ export function CardChoice(props: PromptProps) {
         unavailable={fromExtra ? unavailableExtra(props.extra ?? [], cards) : undefined}
         onPick={pick}
       />
-      {previews.length > 0 && (
+      {previews.length > 0 && !result && (
         <ul className="combat-preview" aria-label="Prévia do combate">
           {previews.map(({ card, text }) => (
             <li key={`${card.controller}-${card.sequence}`}>
@@ -72,7 +74,12 @@ export function CardChoice(props: PromptProps) {
           data-over={meter.value > meter.target || undefined}
         />
       )}
-      <p className="actions">
+      <p className={previews.length > 0 ? "actions attack-actions" : "actions"}>
+        {result && (
+          <span className="combat-result" role="status">
+            {result}
+          </span>
+        )}
         <Choice
           label="Confirmar"
           detail={missingText(prompt, chosen)}

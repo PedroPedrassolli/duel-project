@@ -138,6 +138,11 @@ export function describe(event: DuelEvent, ctx: Context): string | null {
       return `O elo ${Number(event.link)} foi negado.`;
     case "attack":
       return attack(event, ctx);
+    case "battle": {
+      const shields = event.codes as number[];
+      if (shields.length === 0) return "Nada foi destruído em batalha.";
+      return `O efeito de ${names(shields, ctx)} impediu a destruição em batalha.`;
+    }
     case "lp": {
       const amount = Number(event.amount).toLocaleString("pt-BR");
       const verb =

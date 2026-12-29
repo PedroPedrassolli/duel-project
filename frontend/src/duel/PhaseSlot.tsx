@@ -3,6 +3,7 @@ import { displayName } from "../catalog/cards.ts";
 import type { ChainLink } from "./api.ts";
 import type { Props } from "./boardTypes.ts";
 import type { CombatSummary } from "./combatSummary.ts";
+import { describe } from "./log.ts";
 import { PHASES } from "./phases.ts";
 
 export function PhaseSlot(props: Props) {
@@ -69,6 +70,7 @@ function CombatNote(props: Props & { combat: CombatSummary }) {
           A carta <s>{name(code)}</s> foi destruída.
         </span>
       ))}
+      {combat.survived && <> {describe(combat.survived, { ...props, you: props.view.you })}</>}
       {combat.damage.map((hit, index) => (
         <span key={index}>
           {" "}

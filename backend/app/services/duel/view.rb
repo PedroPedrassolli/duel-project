@@ -8,6 +8,7 @@ module Duel
                       cards must selectable unselectable chains].freeze
     CODE_KEYS = %i[code codes deck_top overlay].freeze
     PENDULUM = 0x1000000
+    ATTACK_TARGET_HINT = 549
     ZONES = { Query::MONSTERS => "monsters", Query::SPELLS => "spells" }.freeze
 
     def self.phase_name(phase) = phase.anybits?(BATTLE) ? "battle" : PHASES[phase]
@@ -146,12 +147,20 @@ module Duel
     def notes_at(spot) = @hints.to_a.select { |hint| hint.values_at(:controller, :location, :sequence) == spot }
 
     def mask(prompt)
+      prompt = with_battle_shields(prompt) if prompt[:hint] == ATTACK_TARGET_HINT
       shown = prompt.to_h do |key, value|
         [ key, PROMPT_LISTS.include?(key) ? value.map { |card| with_text(shown_card(card)) } : value ]
       end
       shown[:options_text] = shown[:options].map { |option| text(option) } if shown[:type].to_s == "select_option"
       shown[:hint_text] = text(shown[:hint]) if shown[:hint]
       with_text(shown)
+    end
+
+    def with_battle_shields(prompt)
+      cards = prompt[:cards].map do |card|
+        card[:position].anybits?(FACE_DOWN) ? card : card.merge(@engine.battle_shields(card[:controller], card[:sequence]))
+      end
+      prompt.merge(cards:)
     end
 
     def shown_card(card)

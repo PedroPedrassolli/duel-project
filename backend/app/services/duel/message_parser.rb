@@ -20,6 +20,7 @@ module Duel
     }.freeze
 
     SELECT_HINT = 3
+    SHOWN_CARD_HINT = 10
     HINTED = %i[select_card select_tribute select_sum select_unselect_card select_counter select_disfield
                 select_option select_position sort_card announce_race announce_attrib announce_card
                 announce_number].freeze
@@ -53,6 +54,13 @@ module Duel
       hints = messages.filter_map { |message| message.payload.unpack("CCQ<") if message.type == HINT }
       _type, _player, data = hints.reverse.find { |type, player, _| type == SELECT_HINT && player == prompt[:player] }
       data if data.to_i.positive?
+    end
+
+    def shown_card(message)
+      return unless message.type == HINT
+
+      kind, _player, code = message.payload.unpack("CCQ<")
+      code if kind == SHOWN_CARD_HINT
     end
 
     def win(message)

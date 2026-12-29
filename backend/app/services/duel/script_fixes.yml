@@ -49,3 +49,15 @@ c13599884.lua:
   carta: "Steel Scorpion"
   antes_de: "e3:SetCountLimit(1)"
   inclui: "e3:SetCondition(function() return #g>0 end)"
+c100000080.lua:
+  carta: "Infinite Fiend Mirror"
+  troca: "id+1"
+  por: "52768390"
+c100000136.lua:
+  carta: "Defense Maiden"
+  troca: "100000139"
+  por: "8445808"
+c511000007.lua:
+  carta: "Crowning of the Emperor"
+  troca: "511000005"
+  por: "65504487"

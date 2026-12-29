@@ -123,7 +123,7 @@
 
 ### 3.5 Economia (DP, nível e desafios)
 - **DP no fim de cada duelo:** soma dos bônus do Anexo A, calculada a partir das estatísticas do duelo, mais dois prêmios do projeto (20/11/2026: o Pedro pediu tudo bem mais fácil, também para quem perde): 300 para todo duelo e mais 200 para quem vence. A tela de resultado mostra linha por linha.
-- **Nível:** inspirado no jogo de referência, onde o nível acompanha o DP ganho e os pacotes liberam entre os níveis 21 e 50: sobe 1 nível a cada 1.200 DP **ganhos em duelos** (não gastos), do 1 ao 99 (o nível 50 chega em uns 100 duelos). Cada nível novo paga 100 DP, que não contam para o próximo nível (ADR 0005). Em 06/12/2026 o passo foi de 300 para 1.200 DP, a pedido do Pedro (4 vezes mais demorado). Desde 12/12/2026 (GXP-218), os 1.200 DP contam a partir do nível em que o jogador está, não do zero: quem tinha subido na regra antiga ficou com aquele nível mais 1 nível a cada 1.200 DP ganhos depois da mudança, e ninguém desceu.
+- **Nível:** inspirado no jogo de referência, onde o nível acompanha o DP ganho e os pacotes liberam entre os níveis 21 e 50: sair do nível N pede 1.000 + 100 × N DP **ganhos em duelos** (não gastos), do 1 ao 99 (o nível 50 chega em uns 100 duelos), e paga 10% disso, que não conta para o próximo nível (ADR 0005). Era 1.200 DP em todo nível até 28/12/2026, quando os prêmios dos duelos subiram. O DP conta a partir do nível em que o jogador está, não do zero, e nenhuma mudança de custo faz alguém descer.
 - **Desafios:** os 104, avaliados no fim do duelo pelas estatísticas e pela composição do deck. O progresso fica visível no perfil. Desde 13/12/2026 (GXP-210), as contagens cabem num duelo com deck de 40 cartas (ex.: 15.000 de dano, 6 armadilhas, 3 Invocações-Fusão, moeda 5 vezes seguidas); quem já concluiu continua com o desafio. Em 28/12/2026 (GXP-448), a pedido do Pedro, os que pediam mais de 20 duelos mesmo com um deck feito só para eles ficaram mais leves, e nenhum pacote pede mais todos os desafios (ADR 0005).
 - **Missões:** liberam o que no jogo saía por minigame, torneio, história ou download: os 8 pacotes que não têm outra regra (quatro torneios) e as 18 cartas que não saem em pacote (carta da semana e visitante do abismo). Lista e números padrão em `backend/db/seeds/missoes.yml`, com os valores no admin.
 - **Missões de hoje** (GXP-219, 12/12/2026, a pedido do Pedro): todo dia, à meia-noite de Brasília, saem 6 missões de DP sorteadas pela data, 2 de cada dificuldade: fácil (100 DP), média (250 DP) e difícil (500 DP). Contam os duelos do dia que não são curtos (jogar, vencer, vencer personagens, magias, armadilhas, invocações, dano, monstros destruídos em batalha). O DP sai no fim do duelo que conclui a missão, uma vez por dia, e conta para o nível. Lista em `backend/db/seeds/missoes_diarias.yml`.
@@ -380,18 +380,18 @@ Fonte: Yugipedia (página de bônus e desafios do jogo de referência). Fórmula
 | 07 | Vitória em Tag | 50 | **Removido** (sem dupla) |
 | 08 | Vitória em rede | 50 | Vale em toda vitória |
 | 09 | Vitória em Match | 50 | **Removido** (sem melhor de 3) |
-| 10 | Subir de nível | 400 | 100, com o nível a cada 1.200 DP a partir do nível atual (06/12/2026; era 300 desde 20/11) |
+| 10 | Subir de nível | 400 | 10% do que o nível pediu: 1.000 + 100 × N DP a partir do nível atual (28/12/2026; era 100, com o nível a cada 1.200 DP) |
 | 11 | Duelista (nível do deck do NPC) | 90 × nível do deck | 90 × faixa do oponente (1–10) |
 | 12 | Oponente sem cartas para comprar | 20 | Igual |
 | 13–23 | Formas de vencer | Rápida em ≤ 5 turnos 10 · virada 20 · no turno do oponente 20 · no turno do parceiro 10 · LP < 1000 20 · LP < 100 100 · sem sofrer dano 10 · LP > 20.000 100 · exatamente 5.730 LP 573 · deck < 10 20 · deck = 0 100 | Igual |
-| 24–31 | Uso de cartas | 10+ magias 2/magia · 10+ armadilhas 2/armadilha · sem magias 15 · sem armadilhas 15 · Fusão 4/cada · Ritual 4/cada · Tributo 4/cada · sem invocação especial 10 | Igual |
+| 24–31 | Uso de cartas | 10+ magias 2/magia · 10+ armadilhas 2/armadilha · sem magias 15 · sem armadilhas 15 · Fusão 4/cada · Ritual 4/cada · Tributo 4/cada · sem invocação especial 10 | Igual, mais Sincro, Xyz e Pêndulo 4/cada (GXP-453) |
 | 32–36 | Picos | Cadeia ≥ 3: 2 × maior elo · ATK ≥ 3000: ATK/500 · dano de um ataque ≥ 3000: dano/250 · desvantagem ≥ 5000 de LP: diferença/250 · dano refletido: 1 a cada 100 | Igual |
 | 37–39 | Tipo de dano | LP exatamente 0 10 · só dano de batalha 10 · só dano de efeito 30 | Igual |
 | 40–45 | 10+ cartas | Destruir em batalha / destruir por efeito / remover / descartar da mão / descartar do deck / devolver à mão: 4 por carta | Igual |
 | 46–52 | Diversos | Sorte em moeda/dado 2 por acerto seguido · marcadores de magia ≥ 5: 4 por marcador · União 6 · 3 cópias da mesma carta no campo 5 · todas as zonas de monstro 10 · nenhuma zona de monstro livre para o oponente 60 · carta-chave do oponente 20 | Igual |
-| 53–57 | Vitórias especiais | Exodia 50 · Destiny Board 100 · Final Countdown 50 · Last Turn 50 · Skull Servant 1 | Igual |
-| 58–71 | Invocou carta específica | 10 a 30 (lista na fonte) | Igual |
-| 72–82 | Usou carta específica | 5 a 30 (lista na fonte) | Igual |
+| 53–57 | Vitórias especiais | Exodia 50 · Destiny Board 100 · Final Countdown 50 · Last Turn 50 · Skull Servant 1 | Igual, mais toda carta do catálogo que vence o duelo sozinha, 50 ou 100 (GXP-453) |
+| 58–71 | Invocou carta específica | 10 a 30 (lista na fonte) | Igual, mais 15 cartas do 5D's, do ZEXAL e do Arc-V (GXP-453) |
+| 72–82 | Usou carta específica | 5 a 30 (lista na fonte) | Igual, mais 6 cartas do 5D's, do ZEXAL e do Arc-V (GXP-453) |
 | 83 | New Bonus | 30 | Condição a descobrir; sem ela, fica desligado |
 
 ## Anexo B: dados a levantar na F0 (com fonte por item)
@@ -417,5 +417,5 @@ Fontes: Yugipedia (CC BY-SA, dar crédito), guias do GameFAQs e Supercheats (só
 - [x] O que cada pacote de UMD/nota de prova deve exigir aqui? Pela fonte: os dois pacotes de UMD também saem no jogo por "todos os desafios", e fica essa regra. Em 14/12/2026 (GXP-233) o Pedro pediu os códigos dos discos: os dois pacotes saem pelo código ou por todos os desafios. Desde 28/12/2026 (GXP-448), por uma quantidade de desafios.
 - [x] Como liberar os 8 pacotes que no jogo dependem de minigame, torneio ou história? Por missões (3.5): cada pacote ficou com o torneio que o jogo já dava como alternativa.
 - [x] Como conseguir aqui as cartas que no jogo saem só por DLC (13) ou num minigame (5)? Por missões (3.5): a carta da semana, na ordem dos downloads, e o visitante do abismo.
-- [x] Você lembra quanto DP sobe um nível? Regra inspirada no jogo: 1 nível a cada 1.000 DP ganhos (3.5). Em 20/11/2026 ficou a cada 300 e em 06/12/2026 a cada 1.200, os dois a pedido do Pedro.
+- [x] Você lembra quanto DP sobe um nível? Regra inspirada no jogo: 1 nível a cada 1.000 DP ganhos (3.5). Em 20/11/2026 ficou a cada 300 e em 06/12/2026 a cada 1.200, os dois a pedido do Pedro. Desde 28/12/2026 cada nível pede 100 DP a mais que o anterior.
 - [x] Você lembra das chances por raridade dos pacotes? Decisão nossa: pesos 75, 18, 5 e 2 (3.4).

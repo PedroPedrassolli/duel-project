@@ -1159,7 +1159,12 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     cuts: [line("daily_cap", "Teto de 15.000 DP por dia em duelos", -32)],
     daily: [line("daily_mission", "Missão de hoje: Vencer 1 duelo", 100)],
     challenge_prizes: [line("challenge_prize", "Desafio: Empatar um duelo", 1500)],
-    level_ups: [line("level_up", "Subiu para o nível 2", 400)],
+    level_ups: [
+      {
+        ...line("level_up", "Subiu para o nível 2", 400),
+        packs: ["Formando a Equipe 1", "Mundo dos Zumbis", "Terra dos Fósseis"],
+      },
+    ],
     challenges: [{ number: 26, label: "Empatar um duelo" }],
     missions: [
       {
@@ -1197,6 +1202,11 @@ test("o resultado mostra o DP do duelo linha por linha, com os cortes e o saldo"
     page.getByText("Pacotes liberados na loja: Teste de Sorte e Poder dos Heróis."),
   ).toBeVisible();
   await expect(page.getByText("Você ganhou a carta Toon Kingdom.")).toBeVisible();
+  await expect(
+    page.getByText(
+      "O nível 2 abriu na loja: Formando a Equipe 1, Mundo dos Zumbis e Terra dos Fósseis.",
+    ),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: "Desafio concluído" })).toHaveAttribute(
     "href",
     "/desafios",

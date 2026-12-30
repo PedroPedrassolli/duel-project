@@ -37,7 +37,7 @@ export function MonsterZone(props: MonsterZoneProps) {
       data-ghost={preview ? true : undefined}
     >
       <PointedMarks marks={marks} />
-      {card && <CardView {...props} card={card} place={place} />}
+      {card && <CardView key={card.code} {...props} card={card} place={place} />}
       {preview && (
         <>
           <span className="card ghost" aria-hidden="true">

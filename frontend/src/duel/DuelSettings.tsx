@@ -1,4 +1,5 @@
 import { CHAIN_MODES, type ChainMode } from "./chainSetting.ts";
+import { LessMotionNote } from "./LessMotionNote.tsx";
 import { MOTIONS, type Motion } from "./motionSetting.ts";
 
 export function DuelSettings(props: {
@@ -26,6 +27,7 @@ export function DuelSettings(props: {
           </option>
         ))}
       </select>
+      <LessMotionNote motion={props.motion} />
       <label htmlFor="duel-chain">Perguntar na corrente</label>
       <select
         id="duel-chain"

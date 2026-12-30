@@ -107,15 +107,11 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .duel-page:is([data-motion="normal"], [data-motion="fast"]) .board-terrain img {
-    transition: opacity calc(var(--motion) * 3) ease-out;
-  }
+.duel-page:is([data-motion="normal"], [data-motion="fast"]) .board-terrain img {
+  transition: opacity calc(var(--motion) * 3) ease-out;
 
   @starting-style {
-    .duel-page:is([data-motion="normal"], [data-motion="fast"]) .board-terrain img {
-      opacity: 0;
-    }
+    opacity: 0;
   }
 }
 
@@ -437,6 +433,10 @@ button.pile {
 .zone-pick:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+
+  .card > & {
+    outline-offset: -3px;
+  }
 }
 
 [data-target] > .card,
@@ -682,17 +682,19 @@ button.pile {
 
 .side:not(.opponent) .hand li:is(:hover, :focus-within) {
   z-index: 1;
-  translate: 0 -0.5rem;
 
-  @media (prefers-reduced-motion: reduce) {
-    translate: none;
+  > * {
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 -0.5rem;
+    }
   }
 }
 
-.side:not(.opponent) .hand li {
-  @media (prefers-reduced-motion: no-preference) {
-    transition: translate 0.15s ease-out;
-  }
+.side:not(.opponent) .hand li > * {
+  transition:
+    opacity var(--motion, 0s) ease-out,
+    scale var(--motion, 0s) ease-out,
+    translate 0.15s ease-out;
 }
 
 .side-info {
@@ -913,16 +915,15 @@ button.pile {
   --motion: 150ms;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .duel-page:is([data-motion="normal"], [data-motion="fast"]) :is(.card, .chain-stack li) {
-    transition:
-      opacity var(--motion) ease-out,
-      scale var(--motion) ease-out;
-  }
+.duel-page:is([data-motion="normal"], [data-motion="fast"]) :is(.card, .chain-stack li) {
+  transition:
+    opacity var(--motion) ease-out,
+    scale var(--motion) ease-out;
 
   @starting-style {
-    .duel-page:is([data-motion="normal"], [data-motion="fast"]) :is(.card, .chain-stack li) {
-      opacity: 0;
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
       scale: 0.6;
     }
   }
@@ -1676,14 +1677,15 @@ button.pile {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .duel-page:not([data-motion="off"]) .duel-dialog:modal {
-    transition:
-      opacity 160ms ease-out,
-      translate 160ms ease-out;
+.duel-page:not([data-motion="off"]) .duel-dialog:modal {
+  transition:
+    opacity 160ms ease-out,
+    translate 160ms ease-out;
 
-    @starting-style {
-      opacity: 0;
+  @starting-style {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
       translate: 0 1rem;
     }
   }
@@ -2567,7 +2569,10 @@ button.pile {
     stroke: var(--color-primary);
     stroke-dasharray: 9 7;
     stroke-width: 4;
-    animation: arrow-march var(--arrow-time, 900ms) linear both;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: arrow-march var(--arrow-time, 900ms) linear both;
+    }
   }
 
   .arrow-head {

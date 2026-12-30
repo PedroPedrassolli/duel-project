@@ -748,10 +748,18 @@
   border-radius: 6px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .pack-cards .face,
-  .featured-card .foil {
-    animation: flip-in 300ms ease-out;
+.pack-cards .face,
+.featured-card .foil {
+  animation: show-card 300ms ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: flip-in;
+  }
+}
+
+@keyframes show-card {
+  from {
+    opacity: 0;
   }
 }
 

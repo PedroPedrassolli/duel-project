@@ -6,11 +6,19 @@ import { arrowShape } from "./attackArrow.ts";
 
 export const DURATION: Record<Motion, number> = { normal: 300, fast: 150, off: 0 };
 
-export function useFreshEvents(events: DuelEvent[] | undefined): DuelEvent[] {
+const LASTS: Record<string, number> = { coin: 5, attack: 3, lp: 2, summon: 1, move: 1, draw: 1 };
+
+export function animationTime(events: DuelEvent[], duration: number) {
+  return Math.max(0, ...events.map((event) => (LASTS[event.type] ?? 0) * duration));
+}
+
+export function useFreshEvents(events: DuelEvent[] | undefined) {
   const [openedAt, setOpenedAt] = useState<number | null>(null);
   if (openedAt === null && events) setOpenedAt(lastId(events));
-  if (openedAt === null || !events) return [];
-  return events.filter((event) => event.id > openedAt);
+  return {
+    fresh: openedAt === null || !events ? [] : events.filter((event) => event.id > openedAt),
+    forget: (old: DuelEvent[]) => setOpenedAt(lastId(old)),
+  };
 }
 
 export function lastId(events: DuelEvent[]) {
@@ -42,25 +50,29 @@ const monsterZone = (root: HTMLElement, { controller, sequence }: Place) => {
   );
 };
 
-export function play(root: HTMLElement, events: DuelEvent[], you: number, duration: number) {
+type Table = { root: HTMLElement; you: number; duration: number; still: boolean };
+
+export function play(events: DuelEvent[], { root, you, duration, still }: Table) {
   for (const event of events) {
     if (event.type === "attack") {
       const attacker = event.attacker as Place;
-      const from = monsterZone(root, attacker);
-      const card = from?.querySelector(".card") ?? null;
+      const zone = monsterZone(root, attacker);
       const step = attacker.controller === you ? "-0.75rem" : "0.75rem";
-      card?.animate([{ translate: "0 0" }, { translate: `0 ${step}` }, { translate: "0 0" }], {
-        duration,
-        easing: "ease-in-out",
-      });
+      if (!still)
+        zone
+          ?.querySelector(".card")
+          ?.animate([{ translate: "0 0" }, { translate: `0 ${step}` }, { translate: "0 0" }], {
+            duration,
+            easing: "ease-in-out",
+          });
       const target = event.target as Place | null;
       const aim = target
         ? monsterZone(root, target)
         : root.querySelector(`[data-lp="${1 - attacker.controller}"]`);
-      drawArrow(card ?? from, aim, duration * 3);
+      drawArrow(zone, aim, duration * 3);
     }
     const to = event.to as Place | undefined;
-    if (event.type === "move" && to?.location === GRAVE) {
+    if (!still && event.type === "move" && to?.location === GRAVE) {
       root
         .querySelector(`[data-place="${to.controller}-${GRAVE}"]`)
         ?.animate([{ scale: 1 }, { scale: 1.12 }, { scale: 1 }], { duration, easing: "ease-out" });
@@ -81,7 +93,6 @@ function drawArrow(from: Element | null, to: Element | null, lifetime: number) {
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("class", "attack-arrow");
   svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
   svg.style.setProperty("--arrow-time", `${lifetime}ms`);
   for (const [className, d] of [
     ["arrow-glow", shape.line],

@@ -18,16 +18,23 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
   const chosen = props.chosen?.has(props.place);
   if (!card.code) {
     const back = ["card back", defense && "defense", chosen && "chosen"].filter(Boolean).join(" ");
-    if (props.onCardAt && props.actionable?.has(props.place))
-      return (
-        <button
-          type="button"
-          className={back}
-          aria-label={chosen ? "Carta virada para baixo, escolhida" : "Carta virada para baixo"}
-          onClick={() => props.onCardAt?.(props.place, 0)}
-        />
-      );
-    return <span className={back} role="img" aria-label="Carta virada para baixo" />;
+    const pickable = props.onCardAt && props.actionable?.has(props.place);
+    return (
+      <span
+        className={back}
+        role={pickable ? undefined : "img"}
+        aria-label={pickable ? undefined : "Carta virada para baixo"}
+      >
+        {pickable && (
+          <button
+            type="button"
+            className="zone-pick"
+            aria-label={chosen ? "Carta virada para baixo, escolhida" : "Carta virada para baixo"}
+            onClick={() => props.onCardAt?.(props.place, 0)}
+          />
+        )}
+      </span>
+    );
   }
 
   const code = card.code;

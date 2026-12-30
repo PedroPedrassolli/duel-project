@@ -29,6 +29,7 @@ import { MoreButton } from "../MoreButton.tsx";
 import { Choices } from "../catalog/Choices.tsx";
 import { useCardLanguage } from "../catalog/language.ts";
 import type { Language } from "../catalog/cards.ts";
+import { LessMotionNote } from "../duel/LessMotionNote.tsx";
 import { MOTIONS, useMotion, type Motion } from "../duel/motionSetting.ts";
 import { useMatchList, type MatchSummary } from "../duel/api.ts";
 import { RESULTS } from "../duel/replays.ts";
@@ -202,6 +203,7 @@ function Preferences() {
         options={Object.fromEntries(MOTIONS)}
         onChange={(value) => setMotion(value as Motion)}
       />
+      <LessMotionNote motion={motion} />
       <Choices
         name="profile-language"
         title="Idioma das cartas"

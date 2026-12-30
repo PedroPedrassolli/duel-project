@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lastCoin, lastId, lpChanges } from "./motion.ts";
+import { animationTime, lastCoin, lastId, lpChanges } from "./motion.ts";
 
 test("lpChanges guarda a última mudança de PV de cada time", () => {
   const events = [
@@ -24,6 +24,19 @@ test("lastCoin é a última moeda jogada, de qualquer time", () => {
   ];
   assert.equal(lastCoin(events)?.id, 2);
   assert.equal(lastCoin(events.slice(2)), undefined);
+});
+
+test("animationTime é o tempo da animação mais longa, e zero para o que não anima", () => {
+  const phase = { id: 1, type: "phase" };
+  const move = { id: 2, type: "move" };
+  const attack = { id: 3, type: "attack" };
+  const coin = { id: 4, type: "coin", results: [1] };
+  assert.equal(animationTime([], 300), 0);
+  assert.equal(animationTime([phase], 300), 0);
+  assert.equal(animationTime([phase, move], 300), 300);
+  assert.equal(animationTime([move, attack, phase], 300), 900);
+  assert.equal(animationTime([coin, attack], 150), 750);
+  assert.equal(animationTime([coin, attack], 0), 0);
 });
 
 test("lastId é o maior id, ou 0 sem eventos", () => {

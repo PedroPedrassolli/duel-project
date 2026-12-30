@@ -112,7 +112,7 @@ aqui deve ser possível vencer."
     os eventos do passo (`Matches::Frames`, o mesmo quadro do replay) em `matches.frames`. A
     lista troca a cada resposta do jogador e tem no máximo 60 quadros: passado isso, os passos
     entram no último. A mesa e a resposta da jogada trazem os quadros; o front toca um por vez
-    (700 ms nas animações normais, 350 ms nas rápidas, tudo de uma vez com elas desligadas),
+    (1 s nas animações normais, 0,5 s nas rápidas, tudo de uma vez com elas desligadas),
     com "Pular", e a pergunta do jogador só abre no fim. O navegador guarda o último passo visto
     na aba (`sessionStorage`): recarregar mostra o fim, sem repetir. Medido em três duelos
     contra personagens: 4,2 quadros por jogada em média (12 no máximo), uns 2 KB por quadro e

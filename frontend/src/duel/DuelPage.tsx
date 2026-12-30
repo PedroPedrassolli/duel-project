@@ -49,7 +49,13 @@ import { DuelMenu } from "./DuelMenu.tsx";
 import { turnBar } from "./turnBar.ts";
 import { chosenPlaces, pickIndexAt, picksOne, withPick } from "./fieldPick.ts";
 import { zonePick } from "./zonePick.ts";
-import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
+import {
+  useAnimationHold,
+  useChainSettings,
+  useDuelActions,
+  useDuelMatch,
+  useTableAnimations,
+} from "./useDuel.ts";
 
 const SIDE_COLUMN_LAYOUT = "(width >= 72rem), (orientation: landscape) and (height < 30rem)";
 
@@ -62,7 +68,8 @@ export function DuelPage() {
   const [shortcuts, setShortcuts] = useShortcuts();
   const playback = usePlayback(match.data, motion);
   const shown = match.data && playback.frame ? shownState(match.data, playback.frame) : match.data;
-  const fresh = useFreshEvents(shown?.view.events);
+  const { fresh, forget } = useFreshEvents(shown?.view.events);
+  const { holding, release } = useAnimationHold(fresh, motion);
   const page = useRef<HTMLElement>(null);
   useTableAnimations(page, motion, Boolean(match.data), fresh, match.data?.you ?? 0);
   const catalog = useCatalog();
@@ -199,12 +206,24 @@ export function DuelPage() {
     offline: Boolean(match.error),
     playback: Boolean(playback.frame),
   });
+  const showQuestion = () => {
+    setMinimizedSeq(null);
+    release();
+  };
+  const showResult = () => {
+    setResultClosed(false);
+    release();
+  };
+  const skip = () => {
+    playback.skip();
+    forget(match.data?.view.events ?? []);
+  };
   const runMain = () => {
     const main = bar.main;
-    if (main.kind === "result") setResultClosed(false);
-    else if (main.kind === "skip") playback.skip();
+    if (main.kind === "result") showResult();
+    else if (main.kind === "skip") skip();
     else if (main.kind === "all") setAllCommandsSeq(state.seq);
-    else if (main.kind === "respond") setMinimizedSeq(null);
+    else if (main.kind === "respond") showQuestion();
     else if (main.kind === "phase" && !answer.isPending)
       common.onAnswer({ command: main.command.command });
   };
@@ -233,7 +252,7 @@ export function DuelPage() {
       if (byPlace.has(place)) setActing({ place, code, seq: state.seq });
       else if (prompt && picked >= 0) {
         choose(withPick(chosen, picked, picksOne(prompt)));
-        setMinimizedSeq(null);
+        showQuestion();
       } else if (code) setSelected(code);
     },
     zones,
@@ -263,9 +282,9 @@ export function DuelPage() {
         error={commandPrompt ? answer.error?.message : undefined}
         onAnswer={common.onAnswer}
         onAllCommands={() => setAllCommandsSeq(state.seq)}
-        onRespond={() => setMinimizedSeq(null)}
-        onResult={() => setResultClosed(false)}
-        onSkip={playback.frame ? playback.skip : undefined}
+        onRespond={showQuestion}
+        onResult={showResult}
+        onSkip={playback.frame ? skip : undefined}
         title={question}
       />
     ),
@@ -304,9 +323,9 @@ export function DuelPage() {
           chain={chainButton(true)}
           onAnswer={common.onAnswer}
           onAllCommands={() => setAllCommandsSeq(state.seq)}
-          onRespond={() => setMinimizedSeq(null)}
-          onResult={() => setResultClosed(false)}
-          onSkip={playback.frame ? playback.skip : undefined}
+          onRespond={showQuestion}
+          onResult={showResult}
+          onSkip={playback.frame ? skip : undefined}
           onMore={() => setMore(true)}
           onTimeUp={() => match.refetch()}
         />
@@ -384,7 +403,7 @@ export function DuelPage() {
           prompt={prompt}
           chain={chain}
           names={names}
-          minimized={minimizedSeq === state.seq}
+          minimized={holding || minimizedSeq === state.seq}
           onMinimize={() => setMinimizedSeq(state.seq)}
           chosen={chosen}
           onChoose={choose}
@@ -412,7 +431,7 @@ export function DuelPage() {
         <ResultDialog
           state={state}
           names={names}
-          open={!resultClosed}
+          open={!holding && !resultClosed}
           onClose={() => setResultClosed(true)}
         />
       )}

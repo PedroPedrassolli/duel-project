@@ -9,6 +9,8 @@ export const MOTIONS: [Motion, string][] = [
   ["off", "Desligadas"],
 ];
 
+export const LESS_MOTION = "(prefers-reduced-motion: reduce)";
+
 function motionFrom(stored: string | null): Motion {
   return stored === "fast" || stored === "off" ? stored : "normal";
 }

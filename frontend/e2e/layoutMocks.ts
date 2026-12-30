@@ -818,6 +818,22 @@ export const STATES: OpenState[] = [
     },
   },
   {
+    name: "Ajustes do duelo com o aviso de menos movimento",
+    path: "/duelo/5",
+    open: async (page) => {
+      const settings = page.getByRole("button", { name: "Ajustes", exact: true });
+      const more = page.locator(".turn-bar").getByRole("button", { name: "Mais" });
+      await settings.or(more).click();
+      await expect(page.getByText(/^Os efeitos de animação estão desligados/)).toBeVisible();
+    },
+  },
+  {
+    name: "Perfil com o aviso de menos movimento",
+    path: "/perfil",
+    open: (page) =>
+      expect(page.getByText(/^Os efeitos de animação estão desligados/)).toBeVisible(),
+  },
+  {
     name: "Duelo escolhendo a zona na mesa",
     path: "/duelo/5",
     overrides: { "/api/matches/5": PLACE_PROMPT },

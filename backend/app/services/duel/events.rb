@@ -17,6 +17,7 @@ module Duel
     DRAW = 90
     LP = { 91 => "damage", 92 => "recover", 94 => "set", 100 => "cost" }.freeze
     ATTACK = 110
+    BATTLE = 111
     TOSSES = { 130 => "coin", 131 => "dice" }.freeze
     HAND_RES = 133
     CARD_HINT = 160
@@ -37,7 +38,11 @@ module Duel
 
     module_function
 
-    def from(messages) = messages.filter_map { |message| event(message) }
+    def from(messages)
+      messages.each_with_index.filter_map do |message, index|
+        message.type == BATTLE ? battle_event(message, messages.first(index)) : event(message)
+      end
+    end
 
     def event(message)
       type = message.type
@@ -95,6 +100,20 @@ module Duel
 
     def attack_event(reader)
       { type: "attack", attacker: reader.location, target: reader.location.then { |at| at if at[:location].positive? } }
+    end
+
+    def battle_event(message, earlier)
+      reader = ByteReader.new(message.payload)
+      _attacker, attacker_falls = fighter(reader)
+      target, target_falls = fighter(reader)
+      shields = earlier.reverse_each.lazy.map { |previous| MessageParser.shown_card(previous) }.take_while(&:present?).to_a
+      { type: "battle", codes: shields.uniq } if target[:location].positive? && (shields.any? || !(attacker_falls || target_falls))
+    end
+
+    def fighter(reader)
+      place = reader.location
+      _attack_and_defense = reader.bytes(8)
+      [ place, reader.u8 == 1 ]
     end
 
     def reveal_event(reader)

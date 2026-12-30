@@ -48,6 +48,61 @@ test("contra monstro em defesa: passa sem dano, empata ou o atacante leva o dano
   );
 });
 
+test("monstro protegido por efeito não aparece como destruído (report 21)", () => {
+  const golem = card({ atk: 3000 });
+  const target = { target_survives: true };
+  const attacker = { attacker_survives: true };
+  assert.equal(
+    combatPreview(golem, card({ atk: 500, def: 1200, defense: true }), target),
+    "Seu 3000 passa a DEF 1200, mas um efeito protege o monstro: nada é destruído.",
+  );
+  assert.equal(
+    combatPreview(golem, card({ atk: 500 }), target),
+    "Seu 3000 contra ATK 500: um efeito protege o monstro, que não é destruído, e o oponente perde 2500 PV.",
+  );
+  assert.equal(
+    combatPreview(card({ atk: 300 }), golem, attacker),
+    "Seu 300 contra ATK 3000: um efeito protege o seu, que não é destruído, e você perde 2700 PV.",
+  );
+});
+
+test("a proteção não muda o combate em que ela não faz diferença", () => {
+  const both = { target_survives: true, attacker_survives: true };
+  assert.equal(
+    combatPreview(card({ atk: 1200 }), card({ atk: 500, def: 1200, defense: true }), both),
+    "Seu 1200 empata com a DEF 1200: nada é destruído.",
+  );
+  assert.equal(
+    combatPreview(card({ atk: 1000 }), card({ atk: 500, def: 1200, defense: true }), both),
+    "Seu 1000 não passa a DEF 1200: você perde 200 PV.",
+  );
+  assert.equal(
+    combatPreview(card({ atk: 2000 }), card({ atk: 500 }), { attacker_survives: true }),
+    "Seu 2000 contra ATK 500: ele é destruído e o oponente perde 1500 PV.",
+  );
+  assert.equal(
+    combatPreview(card({ atk: 500 }), card({ atk: 2000 }), { target_survives: true }),
+    "Seu 500 contra ATK 2000: o seu é destruído e você perde 1500 PV.",
+  );
+});
+
+test("no empate de ATK, só cai quem não está protegido", () => {
+  const tie = (shields: object) =>
+    combatPreview(card({ atk: 2000 }), card({ atk: 2000 }), shields)?.replace(/^.*: /, "");
+  assert.equal(
+    tie({ target_survives: true }),
+    "só o seu é destruído, porque um efeito protege o dele.",
+  );
+  assert.equal(
+    tie({ attacker_survives: true }),
+    "só o dele é destruído, porque um efeito protege o seu.",
+  );
+  assert.equal(
+    tie({ target_survives: true, attacker_survives: true }),
+    "um efeito protege os dois e nada é destruído.",
+  );
+});
+
 test("virado para baixo não revela a DEF, e sem atacante ou alvo não há prévia", () => {
   assert.equal(
     combatPreview(card({ atk: 1000 }), { face_down: true, defense: true }),

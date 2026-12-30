@@ -29,7 +29,7 @@ import { chainReason, describe } from "./log.ts";
 import { lastCombat } from "./combatSummary.ts";
 import { fieldCards } from "./overlay.ts";
 import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
-import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
+import { combatPreview, saveAttacker, savedAttacker, type Shields, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { effectReason } from "./effectReason.ts";
 import { cardLabel, type PromptCard } from "./promptParts.ts";
@@ -167,11 +167,11 @@ export function DuelPage() {
       }
       send(response);
     },
-    combat: (target: Spot) => {
+    combat: (target: Spot & Shields) => {
       const at = (place: Spot | null) =>
         place &&
         state.view.sides.find((side) => side.team === place.controller)?.monsters[place.sequence];
-      return combatPreview(at(attacker), at(target));
+      return combatPreview(at(attacker), at(target), target);
     },
     onCard: setSelected,
   };

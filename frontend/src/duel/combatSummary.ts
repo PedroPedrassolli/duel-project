@@ -9,6 +9,7 @@ export type CombatSummary = {
   target: number | null;
   destroyed: number[];
   damage: { team: number; amount: number }[];
+  survived?: DuelEvent;
 };
 
 export function lastCombat(events: DuelEvent[] = []): CombatSummary | undefined {
@@ -29,6 +30,7 @@ export function lastCombat(events: DuelEvent[] = []): CombatSummary | undefined 
   const damage = after
     .filter((event) => event.type === "lp" && event.kind === "damage")
     .map((event) => ({ team: Number(event.team), amount: Number(event.amount) }));
+  const survived = after.find((event) => event.type === "battle");
   const targetCode = target ? Number(target.code) : null;
-  return { attacker: Number(attacker.code), target: targetCode, destroyed, damage };
+  return { attacker: Number(attacker.code), target: targetCode, destroyed, damage, survived };
 }

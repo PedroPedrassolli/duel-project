@@ -2111,15 +2111,27 @@ button.pile {
   margin-left: auto;
 }
 
-.combat-preview {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0.75rem 0 0;
+.combat-preview,
+.combat-result {
   padding: 0.6rem 0.75rem;
   border-radius: 10px;
   background: rgb(114 98 226 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(114 98 226 / 0.35);
   font-size: 0.875rem;
+}
+
+.duel-dialog .attack-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > :is(.combat-result, button:only-of-type) {
+    grid-column: 1 / -1;
+  }
+}
+
+.combat-preview {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
   list-style: none;
 
   strong {

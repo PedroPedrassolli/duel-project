@@ -124,6 +124,11 @@ module Duel
 
     def query_field = Query.field(read_query { |length| Native.query_field(@handle, length) })
 
+    def battle_shields(team, sequence)
+      shields = as_current { Native.battle_shields(@handle, team, sequence) }
+      { target_survives: shields.anybits?(1), attacker_survives: shields.anybits?(2) }.select { |_name, survives| survives }
+    end
+
     def close
       return unless @handle
 

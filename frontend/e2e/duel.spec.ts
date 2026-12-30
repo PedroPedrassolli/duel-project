@@ -2278,6 +2278,14 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
     cards: [
       { code: 46986414, controller: 1, location: 4, sequence: 0, position: 1 },
       { code: 0, controller: 1, location: 4, sequence: 1, position: 8 },
+      {
+        code: 46986414,
+        controller: 1,
+        location: 4,
+        sequence: 2,
+        position: 4,
+        target_survives: true,
+      },
     ],
   };
   const sides = STATE.view.sides.map((side) =>
@@ -2287,7 +2295,7 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
           monsters: [
             { code: 46986414, face_down: false, defense: false, atk: 2500, def: 2100 },
             { face_down: true, defense: true },
-            null,
+            { code: 46986414, face_down: false, defense: true, atk: 2500, def: 2100 },
             null,
             null,
           ],
@@ -2320,11 +2328,39 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
   await expect(preview.getByRole("listitem")).toHaveText([
     /Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV\./,
     /Está virado para baixo: o resultado depende da DEF dele\./,
+    /Seu 3000 passa a DEF 2100, mas um efeito protege o monstro: nada é destruído\./,
   ]);
   await expectAccessible(page);
 
   await page.reload();
   await expect(preview.getByRole("listitem").first()).toContainText(
+    "Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV.",
+  );
+
+  const dialog = page.getByRole("dialog", { name: "Escolha o alvo do ataque" });
+  await dialog.getByRole("radio").last().check();
+  await expect(dialog.locator(".card-text")).toBeVisible();
+  const result = dialog.getByRole("status");
+  for (const [width, height] of [
+    [320, 568],
+    [360, 739],
+    [844, 390],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(result).toHaveText(
+      "Seu 3000 passa a DEF 2100, mas um efeito protege o monstro: nada é destruído.",
+    );
+    for (const part of [result, dialog.getByRole("button", { name: "Confirmar" })]) {
+      await expect(part).toBeInViewport({ ratio: 1 });
+    }
+    expect(await result.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  }
+  await expect(preview).toHaveCount(0);
+  await expectAccessible(page);
+
+  await dialog.getByRole("radio").first().check();
+  await expect(result).toHaveText(
     "Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV.",
   );
 });
@@ -2379,6 +2415,15 @@ for (const { width, height } of [
     await expect(note.locator("s")).toHaveText("Mago Negro");
     const box = await note.boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+
+    const survived = { id: 9, type: "battle", codes: [46986414] };
+    match.set({ ...STATE, view: { ...STATE.view, events: [attack, survived, damage] } });
+    await page.reload();
+    await expect(note).toHaveText(
+      "Blue-Eyes White Dragon atacou Mago Negro. O efeito de Mago Negro impediu a destruição em batalha. Syrus perdeu 500 PV.",
+    );
+    const longer = await note.boundingBox();
+    expect(longer && longer.x >= 0 && longer.x + longer.width <= width).toBe(true);
 
     match.set({
       ...STATE,

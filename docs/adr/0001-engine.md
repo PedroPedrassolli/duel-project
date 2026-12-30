@@ -128,6 +128,11 @@ partir do Rails.
     Zefraath, conforme a posição das cartas na memória. O nosso `ext/engine/effect_reset.cpp` troca só esse
     percurso, na ligação da biblioteca, como a arena faz com o `malloc`: anda por uma cópia da lista e pula quem
     já saiu. O submódulo continua no mesmo commit.
+18. **Quem não cai em batalha (GXP-466, 29/12/2026):** a prévia do ataque comparava só ATK e DEF e dizia que um
+    monstro protegido, como o Viser Des, seria destruído. A engine sabe a resposta, mas a API dela não tem como
+    perguntar. O nosso `ext/engine/battle_shields.cpp` faz só essa pergunta: entre o atacante e o alvo, quem
+    não cai. Ele usa a conta da própria engine, inclusive a proteção que vale uma vez por turno, e não muda nada
+    no duelo. O submódulo continua no mesmo commit.
 
 ## Números do GXP-3 (07/11/2026)
 

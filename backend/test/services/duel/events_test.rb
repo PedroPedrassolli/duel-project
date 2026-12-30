@@ -123,6 +123,20 @@ class Duel::EventsTest < ActiveSupport::TestCase
     ], events
   end
 
+  it "o combate que não derruba ninguém vira aviso, com as cartas que protegeram; ataque direto e destruição não viram" do
+    fighter = ->(sequence, falls) { loc(sequence, 4, 0, 1) + [ 1000, 1000, falls ].pack("L<L<C") }
+    shield = ->(code) { engine_message(2, [ 10, 0, code ].pack("CCQ<")) }
+    other_hint = engine_message(2, [ 9, 0, 42 ].pack("CCQ<"))
+    events = subject.from([
+      shield.(5), other_hint, shield.(7), shield.(7), engine_message(111, fighter.(0, 1) + fighter.(1, 0)),
+      shield.(8), other_hint, engine_message(111, fighter.(0, 0) + fighter.(1, 0)),
+      engine_message(111, fighter.(0, 0) + fighter.(1, 1)),
+      engine_message(111, fighter.(0, 0) + ("\0" * 19))
+    ])
+
+    assert_equal [ { type: "battle", codes: [ 7 ] }, { type: "battle", codes: [] } ], events
+  end
+
   it "carta do Deck revelada a um só jogador fica escondida do outro; a revelada aos dois, não (GXP-236)" do
     reveal = { type: "reveal", team: 1, cards: [ { code: 9, controller: 0, location: 1, sequence: 27 }, { code: 8, controller: 0, location: 2, sequence: 0 } ] }
 

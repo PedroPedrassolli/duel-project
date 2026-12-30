@@ -623,7 +623,7 @@ export const ERA_STATES: OpenState[] = [
     },
   },
   {
-    name: "Trocar avatar com as cinco épocas",
+    name: "Trocar avatar com as seis épocas",
     path: "/perfil",
     overrides: { ...ERA_DATA, "/api/me/profile": { ...PROFILE, avatars: FULL_AVATARS } },
     open: async (page) => {
@@ -632,7 +632,7 @@ export const ERA_STATES: OpenState[] = [
     },
   },
   {
-    name: "Verso do deck com as cinco épocas",
+    name: "Verso do deck com as seis épocas",
     path: "/decks/7",
     overrides: { ...ERA_DATA, "/api/characters": { characters: FULL_TRAILS, starters: [] } },
     open: async (page) => {

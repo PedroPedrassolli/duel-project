@@ -115,7 +115,7 @@ for (const [path, name, account] of PAGES) {
 }
 
 for (const [path, name] of ERA_PAGES) {
-  test(`com as cinco épocas, ${name} fica inteira em todos os tamanhos`, async ({ page }) => {
+  test(`com as seis épocas, ${name} fica inteira em todos os tamanhos`, async ({ page }) => {
     await mockSession(page, { loggedIn: true });
     const missing = await mockApi(page, 0, ERA_DATA);
     await openAndFit(page, name, async () => {

@@ -1,0 +1,42 @@
+name: Medir as imagens
+
+on:
+  push:
+    branches: [fotos-vrains-imagens]
+
+permissions: {}
+
+concurrency:
+  group: fotos-vrains-imagens
+  cancel-in-progress: true
+
+jobs:
+  medir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -q webp imagemagick tesseract-ocr > /dev/null
+
+      - name: Medir
+        run: bash frontend/fotos/imagens/medir.sh /tmp/medir "$PWD/saida"
+
+      - name: Guardar na branch fotos-vrains-imagens-resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd saida
+          git init -q -b fotos-vrains-imagens-resultado
+          git config user.name Pedrassolli
+          git config user.email pedropedrassolli@outlook.com
+          git add .
+          git commit -q -m "Medidas das imagens"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fotos-vrains-imagens-resultado

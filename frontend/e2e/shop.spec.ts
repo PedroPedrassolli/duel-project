@@ -450,6 +450,13 @@ test("a abertura tem raios de luz e a 5ª carta em dourado, e segue a velocidade
       .first()
       .evaluate((face) => getComputedStyle(face).animationName),
   ).toBe("flip-in");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(dialog.locator(".pack-cards .face").first()).toHaveCSS(
+    "animation-name",
+    "show-card",
+  );
+  expect(await rays()).toBe("none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await dialog.getByRole("button", { name: "Fechar o pacote" }).click();
 
   await page.evaluate(() => localStorage.setItem("gx-animacoes-do-duelo", "off"));

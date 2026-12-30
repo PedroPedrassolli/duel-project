@@ -55,6 +55,19 @@ async function mockReports(page: Page, reply: (count: number) => Reply = () => R
 const reportButton = (page: Page) =>
   page.getByRole("button", { name: "Reportar problema", exact: true });
 
+test("o report conta que o aparelho está com as animações desligadas", async ({ page }) => {
+  await mockApi(page);
+  await mockSession(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/entrar");
+  await reportButton(page).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("O que vai junto").click();
+  await expect(dialog.locator("pre")).toContainText(
+    '"animations": "normal, aparelho sem animação"',
+  );
+});
+
 test("sem login, o botão abre o report, mostra o que vai junto e manda sem o token", async ({
   page,
 }) => {

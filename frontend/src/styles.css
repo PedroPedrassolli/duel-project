@@ -470,11 +470,13 @@ h2 {
 }
 
 .home-shortcut {
+  --height: 5.5rem;
+
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  height: 5.5rem;
+  height: var(--height);
   padding: 0.7rem 0.85rem;
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -496,11 +498,15 @@ h2 {
   }
 
   &:hover {
+    height: calc(var(--height) + 3px);
+    margin-bottom: -3px;
+    border-bottom-width: 6px;
     transform: translateY(-3px);
   }
 
   @media (width >= 48rem) {
-    height: 7.5rem;
+    --height: 7.5rem;
+
     padding: 0.9rem 1rem;
   }
 }

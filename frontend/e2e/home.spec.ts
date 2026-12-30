@@ -116,6 +116,34 @@ test("a vitrine de quem chega e o início de quem joga mostram uma carta de cada
   expect(icons.filter((icon) => !home.includes(icon))).toEqual([]);
 });
 
+test("com o mouse na borda de baixo, o atalho do início sobe e fica parado", async ({ page }) => {
+  await page.setViewportSize({ width: 1879, height: 914 });
+  await mockSession(page, { loggedIn: true });
+  await mockHomeApi(page);
+  await page.goto("/");
+  const shortcut = page.locator(".home-shortcut").first();
+  await shortcut.scrollIntoViewIfNeeded();
+  const rest = await shortcut.boundingBox();
+  if (!rest) throw new Error("o atalho não apareceu");
+  await page.mouse.move(rest.x + rest.width / 2, rest.y + rest.height - 2);
+  const top = async () => Math.round(rest.y - ((await shortcut.boundingBox())?.y ?? 0));
+  await expect.poll(top).toBe(3);
+  await page.mouse.move(rest.x + rest.width / 2 + 1, rest.y + rest.height - 2);
+  const steady = await shortcut.evaluate(async (element) => {
+    const seen = new Set<boolean>();
+    for (let frame = 0; frame < 30; frame += 1) {
+      await new Promise(requestAnimationFrame);
+      seen.add(element.matches(":hover"));
+    }
+    return [...seen];
+  });
+  expect(steady).toEqual([true]);
+  const lifted = await shortcut.boundingBox();
+  expect(Math.round((lifted?.y ?? 0) + (lifted?.height ?? 0))).toBe(
+    Math.round(rest.y + rest.height),
+  );
+});
+
 test("com conta, o início mostra o próximo personagem, o progresso e a loja", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await mockHomeApi(page);

@@ -61,3 +61,16 @@ test("a mesa do passo mostra o histórico até ele, a vez do computador e nenhum
     ["dueling", 0, undefined, [10, 11, 12]],
   );
 });
+
+test("na jogada longa, o passo mostra os eventos dele mesmo que o histórico já tenha cortado", () => {
+  const state = {
+    id: 7,
+    you: 1,
+    view: view([70, 71, 72]),
+  } as unknown as MatchState;
+  const shown = shownState(state, { step: 6, view: view([11, 12]) });
+  assert.deepEqual(
+    shown.view.events?.map((event) => event.id),
+    [11, 12],
+  );
+});

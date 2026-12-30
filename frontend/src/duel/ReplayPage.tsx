@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./duel.css";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ApiError } from "../api.ts";
@@ -9,7 +9,7 @@ import { useCardLanguage } from "../catalog/language.ts";
 import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
-import { useReplayTurn } from "./api.ts";
+import { useReplayTurn, type DuelEvent } from "./api.ts";
 import { namesOf, portraitsOf } from "./duelists.ts";
 import { Board } from "./Board.tsx";
 import { PhaseTrack } from "./PhaseTrack.tsx";
@@ -17,8 +17,13 @@ import { DuelDetail } from "./DuelDetail.tsx";
 import { fieldCards } from "./overlay.ts";
 import { withEngineCards } from "./engineCards.ts";
 import { ChainStack } from "./ChainStack.tsx";
+import { CoinToss } from "./CoinToss.tsx";
 import { DuelLog } from "./DuelLog.tsx";
+import { lastCoin, lpChanges } from "./motion.ts";
+import { useMotion } from "./motionSetting.ts";
+import { useTableAnimations } from "./useDuel.ts";
 
+const NO_EVENTS: DuelEvent[] = [];
 const NORMAL_STEP_MS = 1500;
 const SPEEDS: [string, number][] = [
   ["Normal", NORMAL_STEP_MS],
@@ -34,6 +39,7 @@ export function ReplayPage() {
   const wide = useMediaQuery("(width >= 72rem)");
   const [turn, setTurn] = useState(1);
   const [frame, setFrame] = useState(0);
+  const [forward, setForward] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [stepMs, setStepMs] = useState(NORMAL_STEP_MS);
   const replay = useReplayTurn(id, turn, side, Boolean(user));
@@ -48,13 +54,23 @@ export function ReplayPage() {
     catalog.data?.byCode ?? NO_CARDS,
     (data?.frames ?? []).map((item) => item.view.cards),
   );
-  const index = frame < 0 ? frames.length - 1 : Math.min(frame, frames.length - 1);
+  const last = frames.length - 1;
+  const loading = replay.isPlaceholderData;
+  const wanted = frame < 0 ? last : Math.min(frame, last);
+  const index = loading ? (frame < 0 ? 0 : last) : wanted;
   const turns = data?.turns ?? 1;
   const atStart = turn === 1 && index <= 0;
-  const atEnd = turn >= turns && index >= frames.length - 1;
+  const atEnd = turn >= turns && index >= last;
+  const [saved] = useMotion();
+  const motion = saved === "normal" && stepMs < NORMAL_STEP_MS ? "fast" : saved;
+  const events = frames[index]?.view.events ?? NO_EVENTS;
+  const fresh = forward && !loading ? events : NO_EVENTS;
+  const page = useRef<HTMLElement>(null);
+  useTableAnimations(page, motion, Boolean(data), fresh, data?.you ?? 0);
 
   function next() {
-    if (index < frames.length - 1) return setFrame(index + 1);
+    setForward(true);
+    if (index < last) return setFrame(index + 1);
     if (turn < turns) {
       setTurn(turn + 1);
       return setFrame(0);
@@ -63,6 +79,7 @@ export function ReplayPage() {
   }
 
   function previous() {
+    setForward(false);
     if (index > 0) return setFrame(index - 1);
     if (turn > 1) {
       setTurn(turn - 1);
@@ -71,7 +88,7 @@ export function ReplayPage() {
   }
 
   useEffect(() => {
-    if (!playing || replay.isPlaceholderData) return;
+    if (!playing || loading) return;
     const timer = setTimeout(next, stepMs);
     return () => clearTimeout(timer);
   });
@@ -116,11 +133,13 @@ export function ReplayPage() {
     cards,
     language,
     onCard: setSelected,
+    lpChanges: motion === "off" ? undefined : lpChanges(fresh),
   };
   return (
-    <main className="page duel-page replay-page">
+    <main className="page duel-page replay-page" ref={page}>
       <h1 className="visually-hidden">Replay do duelo de {names.join(" contra ")}</h1>
       <Board {...boardProps} track={!wide} />
+      <CoinToss event={motion === "off" ? undefined : lastCoin(fresh)} names={names} />
       <div className="duel-status-area replay-controls">
         <p className="duel-status">
           Turno {turn} de {turns}
@@ -145,6 +164,7 @@ export function ReplayPage() {
             id="replay-turn"
             value={turn}
             onChange={(event) => {
+              setForward(false);
               setTurn(Number(event.target.value));
               setFrame(0);
             }}

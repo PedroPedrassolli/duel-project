@@ -11,6 +11,7 @@ import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
 import { LitMark } from "./LitMark.tsx";
 import { SideNotes } from "./SideNotes.tsx";
+import { cardKeys } from "./cardKeys.ts";
 
 export function SideArea(
   props: Props & { side: Side; opponent?: boolean; onPile: (key: string) => void },
@@ -43,7 +44,14 @@ export function SideArea(
         data-free={free("8-5")}
         data-suggested={suggested("8-5")}
       >
-        {side.field_spell && <CardView {...props} card={side.field_spell} place={`${team}-8-5`} />}
+        {side.field_spell && (
+          <CardView
+            key={side.field_spell.code}
+            {...props}
+            card={side.field_spell}
+            place={`${team}-8-5`}
+          />
+        )}
         {pick("8-5")}
         {linkBadge("8-5")}
       </div>
@@ -59,7 +67,9 @@ export function SideArea(
             data-free={free(`4-${index}`)}
             data-suggested={suggested(`4-${index}`)}
           >
-            {card && <CardView {...props} card={card} place={`${team}-4-${index}`} />}
+            {card && (
+              <CardView key={card.code} {...props} card={card} place={`${team}-4-${index}`} />
+            )}
             {pick(`4-${index}`)}
             {linkBadge(`4-${index}`)}
           </li>
@@ -78,7 +88,9 @@ export function SideArea(
             data-free={free(`8-${index}`)}
             data-suggested={suggested(`8-${index}`)}
           >
-            {card && <CardView {...props} card={card} place={`${team}-8-${index}`} />}
+            {card && (
+              <CardView key={card.code} {...props} card={card} place={`${team}-8-${index}`} />
+            )}
             {pick(`8-${index}`)}
             {linkBadge(`8-${index}`)}
           </li>
@@ -146,6 +158,7 @@ export function SideArea(
       )}
     </div>
   );
+  const handKeys = cardKeys(side.hand);
   const hand = (
     <ol
       className="hand"
@@ -153,7 +166,7 @@ export function SideArea(
       style={{ "--count": side.hand.length } as CSSProperties}
     >
       {side.hand.map((card, index) => (
-        <li key={index} data-actionable={lit(`2-${index}`)}>
+        <li key={handKeys[index]} data-actionable={lit(`2-${index}`)}>
           <CardView {...props} card={card} place={`${team}-2-${index}`} />
         </li>
       ))}

@@ -1,6 +1,6 @@
 import { savedCardLanguage } from "../catalog/language.ts";
 import { savedChainMode } from "../duel/chainSetting.ts";
-import { savedMotion } from "../duel/motionSetting.ts";
+import { LESS_MOTION, savedMotion } from "../duel/motionSetting.ts";
 import { buildContext, noteConsoleError, type CrashInfo } from "./journal.ts";
 import { runningInstalled } from "../install/install.ts";
 
@@ -14,7 +14,9 @@ export function currentContext(crash?: CrashInfo) {
       viewport: `${innerWidth}x${innerHeight}`,
       installed: runningInstalled(window),
       language: savedCardLanguage(),
-      animations: savedMotion(),
+      animations: matchMedia(LESS_MOTION).matches
+        ? `${savedMotion()}, aparelho sem animação`
+        : savedMotion(),
       chainMode: savedChainMode(),
     },
     crash,

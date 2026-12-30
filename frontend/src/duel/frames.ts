@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Frame, MatchState } from "./api.ts";
-import { lastId } from "./motion.ts";
 import type { Motion } from "./motionSetting.ts";
 import { SEEN_STEP } from "../browserData.ts";
 
@@ -16,14 +15,15 @@ export function playFrames(frames: Frame[], delay: number, show: (frame: Frame |
 }
 
 export function shownState(state: MatchState, frame: Frame): MatchState {
-  const upTo = lastId(frame.view.events ?? []);
+  const step = frame.view.events ?? [];
+  const before = step[0]?.id ?? 0;
   return {
     ...state,
     status: "dueling",
     view: {
       ...frame.view,
       waiting_for: 1 - state.you,
-      events: (state.view.events ?? []).filter((event) => event.id <= upTo),
+      events: [...(state.view.events ?? []).filter((event) => event.id < before), ...step],
     },
   };
 }

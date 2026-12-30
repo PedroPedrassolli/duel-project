@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { useMutation, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { ApiError } from "../api.ts";
 import { useRealtime } from "../realtime/useRealtime.ts";
@@ -15,8 +15,8 @@ import {
 import { useChainMode, useChooseOrder, useSelfChain, type ChainMode } from "./chainSetting.ts";
 import type { EmotePlayer } from "./emotes.ts";
 import { followDuel, showEmote } from "./followDuel.ts";
-import { DURATION, lastId, play } from "./motion.ts";
-import type { Motion } from "./motionSetting.ts";
+import { animationTime, DURATION, lastId, play } from "./motion.ts";
+import { LESS_MOTION, type Motion } from "./motionSetting.ts";
 import { useDuelReportInfo } from "./reportInfo.ts";
 import { queryKeys } from "../queryKeys.ts";
 
@@ -108,16 +108,40 @@ export function useTableAnimations(
   useEffect(() => {
     const main = page.current;
     if (!main) return;
-    const frame = requestAnimationFrame(() => (main.dataset.motion = motion));
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => (main.dataset.motion = motion));
+    });
     return () => cancelAnimationFrame(frame);
   }, [page, motion, hasData]);
   const played = useRef(0);
   useEffect(() => {
-    const latest = lastId(fresh);
-    if (!page.current || latest <= played.current) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const news = fresh.filter((event) => event.id > played.current);
-    if (motion !== "off" && !still) play(page.current, news, you, DURATION[motion]);
-    played.current = latest;
+    played.current = lastId(fresh);
+    if (!page.current || motion === "off") return;
+    const still = matchMedia(LESS_MOTION).matches;
+    play(news, { root: page.current, you, duration: DURATION[motion], still });
   }, [page, fresh, motion, you]);
+}
+
+export function useAnimationHold(fresh: DuelEvent[], motion: Motion) {
+  const latest = lastId(fresh);
+  const [settled, setSettled] = useState(0);
+  const seen = useRef(0);
+  const endsAt = useRef(0);
+  const start = useEffectEvent(() => {
+    const now = performance.now();
+    const news = fresh.filter((event) => event.id > seen.current);
+    seen.current = latest;
+    endsAt.current = Math.max(endsAt.current, now + animationTime(news, DURATION[motion]));
+    const timer = setTimeout(() => setSettled(latest), endsAt.current - now);
+    return () => clearTimeout(timer);
+  });
+  useEffect(() => {
+    if (latest > 0) return start();
+  }, [latest]);
+  const running = fresh.filter((event) => event.id > settled);
+  return {
+    holding: animationTime(running, DURATION[motion]) > 0,
+    release: () => setSettled(latest),
+  };
 }

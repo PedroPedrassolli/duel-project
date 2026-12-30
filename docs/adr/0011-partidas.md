@@ -89,7 +89,19 @@ semente, os decks e a lista de respostas: a engine refaz o resto (ADR 0001).
     entra na mão ou no campo e o elo novo crescem até o lugar (CSS, `@starting-style`); o PV
     que muda sobe e some; o ataque e a pilha do cemitério usam o Web Animations API. A
     velocidade (normais, rápidas, desligadas) fica no navegador; com "reduzir movimento" no
-    aparelho, nada se desloca.
+    aparelho, nada se desloca, mas tudo aparece (a seta, a carta e a moeda só com fade), e os
+    Ajustes e o Perfil avisam que é o aparelho que pede isso. No Windows, é o "Efeitos de
+    animação" desligado (GXP-468).
+    - A pergunta e o resultado do duelo esperam a animação do que acabou de chegar
+      (`animationTime`): no computador a janela abre no meio da tela e cobria a moeda, a seta, o
+      dano e o golpe final. "Responder" e "Ver o resultado" abrem na hora, e "Pular" não toca o
+      que foi pulado.
+    - A seta sai da zona, e não da carta, porque o monstro que morre atacando já saiu da mesa.
+      A carta da zona tem a chave do código dela, e a da mão, a do código e da cópia: assim a
+      que chega numa zona ocupada (Tributo, Fusão, Xyz) entra animada e a que ficou não repete.
+    - O que sobe com o mouse em cima sobe por dentro de uma área parada (`.hand li > *`): se a
+      própria área sobe, ela sai de baixo do mouse e a carta treme.
+    - O replay tem as mesmas animações; a seta, o dano e a moeda, só ao avançar um lance.
 18. **O dono da sala escolhe os tempos** (GXP-80): resposta de 30 s, 1 min, 1 min 30 s
     (padrão), 3 min ou sem limite, e duelo de 20, 40, 60 (padrão), 90 min ou sem limite. A
     partida copia a escolha da sala ao começar (`decision_seconds` e `duel_minutes`; nulo é

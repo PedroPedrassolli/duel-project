@@ -10,7 +10,14 @@ export const CARDS = [
     card_type: "Monster",
     era: "dm",
   },
-  { id: 2, code: 83764718, name: "Monster Reborn", name_pt: "Renascer do Monstro", era: "dm" },
+  {
+    id: 2,
+    code: 83764718,
+    name: "Monster Reborn",
+    name_pt: "Renascer do Monstro",
+    era: "dm",
+    banlist: "limited",
+  },
   {
     id: 3,
     name: "Elemental HERO Flame Wingman",

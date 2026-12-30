@@ -6,6 +6,8 @@ import { useSession } from "../account/api.ts";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { NO_CARDS, NO_PACKS, useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
+import { displayName } from "../catalog/cards.ts";
+import { pointedText } from "./linkArrows.ts";
 import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
@@ -121,6 +123,7 @@ export function ReplayPage() {
     <main className="page duel-page replay-page">
       <h1 className="visually-hidden">Replay do duelo de {names.join(" contra ")}</h1>
       <Board {...boardProps} track={!wide} />
+      {!wide && current.view.links && <PhaseTrack {...boardProps} track={false} slot={false} />}
       <div className="duel-status-area replay-controls">
         <p className="duel-status">
           Turno {turn} de {turns}
@@ -177,11 +180,15 @@ export function ReplayPage() {
         cards={cards}
         packs={packs}
         field={fieldCards(selected, current.view.sides)}
+        points={pointedText(selected, current.view.sides, cards, (code) => {
+          const card = cards.get(code);
+          return card ? displayName(card, language) : `Carta ${code}`;
+        })}
         language={language}
         onClose={() => setSelected(null)}
       />
       <div className="duel-side">
-        {wide && <PhaseTrack {...boardProps} slot={false} />}
+        {wide && <PhaseTrack {...boardProps} track={false} slot={false} />}
         <ChainStack
           chain={current.view.chain ?? []}
           you={data.you}

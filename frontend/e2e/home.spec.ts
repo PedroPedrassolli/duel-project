@@ -163,7 +163,7 @@ test("com conta, o início tem o herói largo, o progresso ao lado e um atalho c
     await shortcuts.evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
   ).toEqual(["/jogar", "/decks", "/colecao", "/loja"]);
   await expect(shortcuts.first()).toHaveClass(/frame-effect/);
-  await expect(shortcuts.nth(1)).toHaveClass(/frame-spell/);
+  await expect(shortcuts.nth(1)).toHaveClass(/frame-link/);
   await expect(page.locator(".home-hero .hero-name")).toHaveText("Syrus");
 
   const hero = page.locator(".home-hero");

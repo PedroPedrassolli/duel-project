@@ -2,7 +2,10 @@ import { useState, type ReactNode } from "react";
 import { BusyButton } from "../BusyButton.tsx";
 import type { MatchState } from "./api.ts";
 import { clock } from "./time.ts";
+import type { TableTask } from "./tableTask.ts";
+import { TaskButton } from "./TaskButton.tsx";
 import type { BarMain, TurnBarState } from "./turnBar.ts";
+import { UndoIcon } from "./UndoIcon.tsx";
 import { useDeadline } from "./useDeadline.ts";
 
 type Props = {
@@ -13,6 +16,7 @@ type Props = {
   pending: boolean;
   error?: string;
   chain: ReactNode;
+  task?: TableTask;
   onAnswer: (response: Record<string, unknown>) => void;
   onAllCommands: () => void;
   onRespond: () => void;
@@ -32,10 +36,22 @@ export function TurnBar(props: Props) {
           {props.error}
         </p>
       )}
-      <button type="button" className="secondary turn-bar-more" onClick={props.onMore}>
-        <span aria-hidden="true">···</span>
-        <span className="visually-hidden">Mais</span>
-      </button>
+      {props.task?.back ? (
+        <button
+          type="button"
+          className="secondary turn-bar-more"
+          aria-label={props.task.back.label}
+          disabled={props.pending || props.task.back.disabled}
+          onClick={props.task.back.run}
+        >
+          <UndoIcon />
+        </button>
+      ) : (
+        <button type="button" className="secondary turn-bar-more" onClick={props.onMore}>
+          <span aria-hidden="true">···</span>
+          <span className="visually-hidden">Mais</span>
+        </button>
+      )}
       <div className="turn-bar-text">
         <p className="turn-bar-title">
           <span role="status">
@@ -131,5 +147,7 @@ function MainButton(props: Props & { main: BarMain }) {
       );
     case "chain":
       return props.chain;
+    case "task":
+      return props.task && <TaskButton task={props.task} pending={props.pending} />;
   }
 }

@@ -35,6 +35,8 @@ const BANLIST: Record<string, string> = {
   semi_limited: "Semilimitadas",
 };
 
+const ACCESS = { off: "Ninguém", admins: "Só admins", all: "Todos" };
+
 type Values = Record<string, number | boolean | string>;
 
 export function AdminGamePage() {
@@ -57,7 +59,7 @@ function GameSettings() {
       <AdminNav />
       <LoadError what="os valores do jogo" query={settings} />
       {settings.data &&
-        ["rarity_weights", "anti_farm", "era_bonus", ...SWITCHES].map((key) => {
+        ["vrains_era", "rarity_weights", "anti_farm", "era_bonus", ...SWITCHES].map((key) => {
           const item = find(key);
           return (
             item && (
@@ -212,6 +214,26 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
       </>
     );
   }
+
+  if (item.key === "vrains_era")
+    return (
+      <div className="field">
+        <span id="vrains-access">Quem vê a era VRAINS</span>
+        <div className="segmented" role="group" aria-labelledby="vrains-access">
+          {Object.entries(ACCESS).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={values.access === value}
+              onClick={() => set("access", value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="hint">Vale para as cartas, os pacotes, os rivais e a mesa com Link.</span>
+      </div>
+    );
 
   return <Numbers item={item} names={Object.keys(item.default)} values={values} onChange={set} />;
 }

@@ -212,6 +212,20 @@ test("com o Deck virado (Convulsion of Nature), o monte mostra a carta do topo p
   ).toBeVisible();
 });
 
+const lineIsOnCards = (page: Page, from: string, to: string) =>
+  page.locator(".link-lines line").evaluate(
+    (line, places) => {
+      const box = line.closest("svg")!.getBoundingClientRect();
+      return places.every((place, index) => {
+        const zone = document.querySelector(`[data-place="${place}"]`)!.getBoundingClientRect();
+        const x = box.x + Number(line.getAttribute(`x${index + 1}`));
+        const y = box.y + Number(line.getAttribute(`y${index + 1}`));
+        return Math.hypot(x - zone.x - zone.width / 2, y - zone.y - zone.height / 2) < 1;
+      });
+    },
+    [from, to],
+  );
+
 test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", async ({ page }) => {
   const match = await mockMatch(page);
   const changed = structuredClone(STATE);
@@ -240,19 +254,8 @@ test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", asyn
   match.set(changed);
   await page.goto("/duelo/5");
 
-  const line = page.locator(".link-lines line");
-  await expect(line).toHaveCount(1);
-  const ends = await line.evaluate((element) => {
-    const board = element.closest("svg")!.getBoundingClientRect();
-    const inside = (place: string, x: string, y: string) => {
-      const zone = document.querySelector(`[data-place="${place}"]`)!.getBoundingClientRect();
-      const px = board.x + Number(element.getAttribute(x));
-      const py = board.y + Number(element.getAttribute(y));
-      return px > zone.left && px < zone.right && py > zone.top && py < zone.bottom;
-    };
-    return [inside("0-8-1", "x1", "y1"), inside("1-4-2", "x2", "y2")];
-  });
-  expect(ends).toEqual([true, true]);
+  await expect(page.locator(".link-lines line")).toHaveCount(1);
+  await expect.poll(() => lineIsOnCards(page, "0-8-1", "1-4-2")).toBe(true);
 
   const mine = page.getByRole("region", { name: "Lado de JadenYuki" });
   const dragon = mine.getByRole("button", {
@@ -272,6 +275,71 @@ test("a carta na mesa mostra ATK mudado, marcadores, dono e efeito negado", asyn
   await expect(theirs.locator(".card-negated")).toHaveText("Negada");
   await expect(page.locator(".card-negated, .card-counters, .card-stats.up")).toHaveCount(3);
   await expectAccessible(page);
+});
+
+for (const [width, height] of [
+  [360, 739],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1280, 800],
+  [1920, 1080],
+] as const) {
+  test(`em ${width}x${height}, a linha entre as cartas acompanha o campo quando as mãos esvaziam e voltam`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const match = await mockMatch(page);
+    const linked = structuredClone(STATE);
+    linked.view.sides[1]!.monsters[2] = {
+      code: 46986414,
+      face_down: false,
+      defense: false,
+      links: [{ team: 0, zone: "monsters", sequence: 0 }],
+    } as never;
+    match.set(linked);
+    await page.goto("/duelo/5");
+    await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+
+    const myHand = page.getByRole("list", { name: "Sua mão" }).getByRole("listitem");
+    const empty = structuredClone(linked);
+    for (const side of empty.view.sides) side.hand = [];
+    match.set(empty);
+    await expect(myHand).toHaveCount(0);
+    await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+
+    match.set(linked);
+    await expect(myHand).toHaveCount(1);
+    await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+  });
+}
+
+test("a carta ligada duas vezes ao mesmo monstro tem uma linha só, que acompanha a tela ao girar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const match = await mockMatch(page);
+  const equipped = structuredClone(STATE);
+  const monster = { team: 0, zone: "monsters", sequence: 0 };
+  equipped.view.sides[0]!.spells[1] = {
+    code: 83764718,
+    face_down: false,
+    defense: false,
+    links: [monster, monster],
+  } as never;
+  match.set(equipped);
+  await page.goto("/duelo/5");
+
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [390, 844],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator(".link-lines line")).toHaveCount(1);
+    await expect.poll(() => lineIsOnCards(page, "0-8-1", "0-4-0")).toBe(true);
+  }
 });
 
 test("no computador, o título da vez cabe inteiro na coluna e o painel vazio da carta é pequeno", async ({
@@ -2210,6 +2278,14 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
     cards: [
       { code: 46986414, controller: 1, location: 4, sequence: 0, position: 1 },
       { code: 0, controller: 1, location: 4, sequence: 1, position: 8 },
+      {
+        code: 46986414,
+        controller: 1,
+        location: 4,
+        sequence: 2,
+        position: 4,
+        target_survives: true,
+      },
     ],
   };
   const sides = STATE.view.sides.map((side) =>
@@ -2219,7 +2295,7 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
           monsters: [
             { code: 46986414, face_down: false, defense: false, atk: 2500, def: 2100 },
             { face_down: true, defense: true },
-            null,
+            { code: 46986414, face_down: false, defense: true, atk: 2500, def: 2100 },
             null,
             null,
           ],
@@ -2252,11 +2328,39 @@ test("ao escolher o alvo do ataque, a lista mostra o resultado de cada combate (
   await expect(preview.getByRole("listitem")).toHaveText([
     /Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV\./,
     /Está virado para baixo: o resultado depende da DEF dele\./,
+    /Seu 3000 passa a DEF 2100, mas um efeito protege o monstro: nada é destruído\./,
   ]);
   await expectAccessible(page);
 
   await page.reload();
   await expect(preview.getByRole("listitem").first()).toContainText(
+    "Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV.",
+  );
+
+  const dialog = page.getByRole("dialog", { name: "Escolha o alvo do ataque" });
+  await dialog.getByRole("radio").last().check();
+  await expect(dialog.locator(".card-text")).toBeVisible();
+  const result = dialog.getByRole("status");
+  for (const [width, height] of [
+    [320, 568],
+    [360, 739],
+    [844, 390],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(result).toHaveText(
+      "Seu 3000 passa a DEF 2100, mas um efeito protege o monstro: nada é destruído.",
+    );
+    for (const part of [result, dialog.getByRole("button", { name: "Confirmar" })]) {
+      await expect(part).toBeInViewport({ ratio: 1 });
+    }
+    expect(await result.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  }
+  await expect(preview).toHaveCount(0);
+  await expectAccessible(page);
+
+  await dialog.getByRole("radio").first().check();
+  await expect(result).toHaveText(
     "Seu 3000 contra ATK 2500: ele é destruído e o oponente perde 500 PV.",
   );
 });
@@ -2311,6 +2415,15 @@ for (const { width, height } of [
     await expect(note.locator("s")).toHaveText("Mago Negro");
     const box = await note.boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+
+    const survived = { id: 9, type: "battle", codes: [46986414] };
+    match.set({ ...STATE, view: { ...STATE.view, events: [attack, survived, damage] } });
+    await page.reload();
+    await expect(note).toHaveText(
+      "Blue-Eyes White Dragon atacou Mago Negro. O efeito de Mago Negro impediu a destruição em batalha. Syrus perdeu 500 PV.",
+    );
+    const longer = await note.boundingBox();
+    expect(longer && longer.x >= 0 && longer.x + longer.width <= width).toBe(true);
 
     match.set({
       ...STATE,

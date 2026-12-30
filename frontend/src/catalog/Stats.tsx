@@ -1,6 +1,6 @@
 import type { CardSummary } from "./api.ts";
 import { isXyz, levelText } from "./cards.ts";
-import { arrowText } from "../duel/linkArrows.ts";
+import { LinkRating } from "./LinkRating.tsx";
 import { label, ATTRIBUTES } from "./labels.ts";
 
 export function Stats({ card }: { card: CardSummary }) {
@@ -11,9 +11,7 @@ export function Stats({ card }: { card: CardSummary }) {
         {label(ATTRIBUTES, card.attribute)}
       </span>
       {card.link !== undefined ? (
-        <span>
-          Link {card.link} {arrowText(card.arrows)}
-        </span>
+        <LinkRating card={card} />
       ) : (
         <span>★ {isXyz(card) ? levelText(card) : card.level}</span>
       )}

@@ -416,6 +416,7 @@ test("quem cria a sala limita até qual delas os decks vão", async ({ page }) =
     "Decks só de DM e GX",
     "Decks até o 5D's",
     "Decks até o ZEXAL",
+    "Decks até o Arc-V",
     "Sem limite",
   ]);
   await expectAccessible(page);
@@ -469,6 +470,7 @@ test("na sala com limite, a janela separa os decks por época e diz quais passam
     /1 deck$/,
     /0 decks$/,
     /1 deck$/,
+    /0 decks$/,
   ]);
   await expect(dialog.locator(".deck-option")).toHaveText([/^Heróis.*GX✓ Válido$/]);
 

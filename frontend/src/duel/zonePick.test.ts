@@ -43,3 +43,9 @@ test("só vale para escolher uma zona; duas ou mais continuam na lista", () => {
   assert.equal(zonePick({ type: "select_card", player: 0, count: 1 }), undefined);
   assert.equal(zonePick(undefined), undefined);
 });
+
+test("a nota da zona vence o meio, e a zona extra só é sugerida quando ganha na nota", () => {
+  const prompt = { type: "select_place", player: 0, count: 1, flag: free(2, 4, 5) };
+  assert.equal(zonePick(prompt)?.suggested, "0-4-2");
+  assert.equal(zonePick(prompt, (zone) => (zone.sequence === 5 ? 1 : 0))?.suggested, "0-4-5");
+});

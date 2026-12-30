@@ -58,7 +58,7 @@ export function PlayPage() {
             text="Reveja seus duelos lance por lance, contra jogadores e personagens."
             to="/replays"
             action="Ver replays"
-            art={ERA_ICONS.arcv.image}
+            art={ERA_ICONS.vrains.image}
           />
         </li>
       </ul>

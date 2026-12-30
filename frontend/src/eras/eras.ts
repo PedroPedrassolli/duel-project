@@ -62,3 +62,8 @@ export const eraBonus = (bonus: number, behind: number, percent: number) =>
 
 export const newestEra = (cards: (CardSummary | undefined)[]) =>
   ERAS.findLast((era) => cards.some((card) => card?.era === era.id))?.id;
+
+export function fullRows(count: number) {
+  const columns = count > 6 ? 4 : 3;
+  return { columns, first: ((columns - (count % columns)) % columns) + 1 };
+}

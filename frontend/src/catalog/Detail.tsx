@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CardEffects } from "./CardEffects.tsx";
 import { CardImage } from "./CardImage.tsx";
 import type { CardDetail } from "./api.ts";
-import { arrowText } from "../duel/linkArrows.ts";
+import { LinkRating } from "./LinkRating.tsx";
 import { type Language, frame, displayName, IMAGE_WIDTHS, levelText, typeLine } from "./cards.ts";
 import { eraName } from "../eras/eras.ts";
 import { label, ATTRIBUTES, BANLIST, RARITIES } from "./labels.ts";
@@ -37,7 +37,7 @@ export function Detail({
     monster && card.level !== undefined && <li key="level">★ {levelText(card)}</li>,
     card.link !== undefined && (
       <li key="link">
-        Link {card.link} {arrowText(card.arrows)}
+        <LinkRating card={card} />
       </li>
     ),
     card.scale !== undefined && <li key="scale">◆ Escala {card.scale}</li>,

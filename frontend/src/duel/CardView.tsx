@@ -6,6 +6,7 @@ import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
 import { LinkArrows } from "./LinkArrows.tsx";
+import { arrowsText } from "./linkArrows.ts";
 import { levelLabel, materialCount, materialLabel } from "./overlay.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
@@ -53,7 +54,7 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     defense && "em defesa",
     revealed && "revelada",
     monster && `ATK ${monster.atk}`,
-    data?.link !== undefined && `Link ${data.link}`,
+    data?.link !== undefined && `Link ${data.link}, aponta para ${arrowsText(data.arrows)}`,
     data?.link === undefined && typeof monster?.def === "number" && `DEF ${monster.def}`,
     field.base_atk !== undefined && `ATK original ${field.base_atk}`,
     field.base_def !== undefined && `DEF original ${field.base_def}`,
@@ -97,7 +98,9 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
           nameIfMissing={data ? name : undefined}
         />
       </button>
-      {monster && data?.arrows !== undefined && <LinkArrows arrows={data.arrows} />}
+      {monster && !faceDown && data?.arrows !== undefined && (
+        <LinkArrows arrows={data.arrows} place={props.place} />
+      )}
       {hint && (
         <span className="card-hint" aria-hidden="true">
           {cardHintValue(hint, props)}

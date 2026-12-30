@@ -1,6 +1,7 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect, type Page } from "@playwright/test";
-import { CARDS as LINK_CARDS, LINK_MATCH } from "../fotos/mesa.ts";
+import { LINK_CARDS } from "./linkCards.ts";
+import { TABLES } from "./linkTables.ts";
 import { DECK, DETAIL, MATCH, PACKS, PROFILE, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
@@ -577,51 +578,22 @@ const copyDeck = async (page: Page) => {
   await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
 };
 
-const LINK_DUEL = { "/api/matches/5": LINK_MATCH, "/api/cards": LINK_CARDS };
-const LINK_CHAIN = {
-  ...LINK_MATCH,
-  view: {
-    ...LINK_MATCH.view,
-    chain: [1861629, 5043010, 31833038].map((code, index) => ({
-      code,
-      link: index + 1,
-      controller: index % 2,
-      location: 4,
-      sequence: 5,
-      position: 1,
-    })),
-  },
-};
-const LINK_PLACE = {
-  ...LINK_MATCH,
-  view: {
-    ...LINK_MATCH.view,
-    sides: LINK_MATCH.view.sides.map((side, index) =>
-      index ? side : { ...side, monsters: side.monsters.map((card, zone) => (zone === 5 ? null : card)) },
-    ),
-    prompt: { type: "select_place", player: 0, count: 1, flag: 0xffffffff & ~0x2a },
-  },
-};
+const linkState = (name: string, table: keyof typeof TABLES): OpenState => ({
+  name: `Duelo com Link: ${name}`,
+  path: "/duelo/8",
+  overrides: { "/api/matches/8": TABLES[table], "/api/cards": LINK_CARDS },
+  open: (page) => expect(page.locator(".extra-zones")).toBeVisible(),
+});
 
 export const ERA_STATES: OpenState[] = [
-  {
-    name: "Duelo com Link",
-    path: "/duelo/5",
-    overrides: LINK_DUEL,
-    open: (page) => expect(page.locator(".link-arrows").first()).toBeVisible(),
-  },
-  {
-    name: "Duelo com Link e corrente",
-    path: "/duelo/5",
-    overrides: { ...LINK_DUEL, "/api/matches/5": LINK_CHAIN },
-    open: (page) => expect(page.locator(".link-arrows").first()).toBeVisible(),
-  },
-  {
-    name: "Duelo com Link escolhendo a zona",
-    path: "/duelo/5",
-    overrides: { ...LINK_DUEL, "/api/matches/5": LINK_PLACE },
-    open: (page) => expect(page.locator(".zone-pick").first()).toBeVisible(),
-  },
+  linkState("mesa cheia", "cheia"),
+  linkState("escolhendo as matérias", "materias1"),
+  linkState("escolhendo a zona do Link", "zonaLinkDuas"),
+  linkState("escolhendo a zona de um monstro comum", "zonaComum"),
+  linkState("nove elos na corrente", "corrente9"),
+  linkState("resultado do ataque", "ataque"),
+  linkState("carta com todos os selos", "selos"),
+  linkState("junto com Pêndulo", "pendulo"),
   {
     name: "Copiar deck de personagem, com as épocas",
     path: "/decks",

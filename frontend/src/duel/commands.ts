@@ -1,3 +1,4 @@
+import type { CardSummary } from "../catalog/api.ts";
 import type { Prompt } from "./api.ts";
 
 type CommandCard = {
@@ -19,6 +20,9 @@ export type Command = {
 
 const SPELLS = 0x08;
 const SCALE = 1160;
+const EXTRA = 0x40;
+
+type Cards = Map<number, CardSummary>;
 
 type Group = [string, string, string, string];
 
@@ -45,15 +49,15 @@ export const noAttackers = (prompt?: Prompt) =>
 const placeKey = (card: Pick<CommandCard, "controller" | "location" | "sequence">) =>
   `${card.controller}-${card.location}-${card.sequence}`;
 
-export function commands(prompt?: Prompt): Command[] {
+export function commands(prompt?: Prompt, cards?: Cards): Command[] {
   if (!isCommandPrompt(prompt)) return [];
   const groups = prompt?.type === "select_idlecmd" ? IDLE : BATTLE;
   return groups.flatMap(([key, command, verb, prefix]) => {
-    const cards = (prompt?.[key] as CommandCard[] | undefined) ?? [];
-    return cards.map((card, index) => ({
+    const items = (prompt?.[key] as CommandCard[] | undefined) ?? [];
+    return items.map((card, index) => ({
       verb,
       prefix,
-      ...pendulum(command, card),
+      ...special(command, card, cards),
       command,
       index,
       card,
@@ -61,7 +65,9 @@ export function commands(prompt?: Prompt): Command[] {
   });
 }
 
-function pendulum(command: string, card: CommandCard) {
+function special(command: string, card: CommandCard, cards?: Cards) {
+  if (command === "spsummon" && card.location === EXTRA && cards?.get(card.code)?.link)
+    return { verb: "Fazer a Invocação-Link", prefix: "Fazer a Invocação-Link de" };
   if (command === "spsummon" && card.location === SPELLS)
     return { verb: "Fazer a Invocação-Pêndulo", prefix: "Fazer a Invocação-Pêndulo com" };
   if (command === "activate" && card.description === SCALE)
@@ -69,9 +75,9 @@ function pendulum(command: string, card: CommandCard) {
   return undefined;
 }
 
-export function commandsByPlace(prompt?: Prompt): Map<string, Command[]> {
+export function commandsByPlace(prompt?: Prompt, cards?: Cards): Map<string, Command[]> {
   const byPlace = new Map<string, Command[]>();
-  for (const item of commands(prompt)) {
+  for (const item of commands(prompt, cards)) {
     const key = placeKey(item.card);
     byPlace.set(key, [...(byPlace.get(key) ?? []), item]);
   }

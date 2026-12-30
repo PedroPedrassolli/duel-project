@@ -73,6 +73,7 @@ module Duel
     attach_function :arena_save, [], :size_t
     attach_function :arena_rewind, [], :void
     attach_function :arena_close, [], :void
+    attach_function :battle_shields, [ :pointer, :uint8, :uint32 ], :int
     attach_function :query_field, :OCG_DuelQueryField, [ :pointer, :pointer ], :pointer
   end
 end

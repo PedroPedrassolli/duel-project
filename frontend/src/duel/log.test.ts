@@ -48,6 +48,14 @@ test("o turno, a Batalha e a compra viram uma linha para cada lado", () => {
   assert.equal(line({ type: "draw", team: 1, count: 2 }), "Syrus comprou 2 cartas.");
 });
 
+test("o combate sem destruição diz qual efeito protegeu, ou só que nada caiu (report 21)", () => {
+  assert.equal(line({ type: "battle", codes: [] }), "Nada foi destruído em batalha.");
+  assert.equal(
+    line({ type: "battle", codes: [46986414, 89631139] }),
+    "O efeito de Mago Negro e Blue-Eyes White Dragon impediu a destruição em batalha.",
+  );
+});
+
 test("invocação, carta baixada e carta que muda de lugar", () => {
   const summon = { type: "summon", code: 89631139, ...at(1, 4, 2) };
   assert.equal(line({ ...summon, kind: "normal" }), "Syrus invocou Blue-Eyes White Dragon.");

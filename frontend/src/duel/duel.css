@@ -141,8 +141,12 @@
 .duel-page > .board :is(.side, .extra-row) {
   --zone: clamp(
     var(--zone-min, 1.75rem),
-    min((100cqi - 6 * var(--gap)) / 7, (100cqh - var(--board-fixed, 17.5rem)) / (6.5 + var(--extra-rows, 0))),
-    5.5rem
+    min(
+      (100cqi - 6 * var(--gap)) / 7,
+      (100cqh - var(--board-fixed, 17.5rem) + var(--slot-saved, 0rem)) /
+        (6.5 + var(--extra-rows, 0))
+    ),
+    var(--zone-max, 5.5rem)
   );
 }
 
@@ -2112,15 +2116,27 @@ button.pile {
   margin-left: auto;
 }
 
-.combat-preview {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0.75rem 0 0;
+.combat-preview,
+.combat-result {
   padding: 0.6rem 0.75rem;
   border-radius: 10px;
   background: rgb(114 98 226 / 0.1);
   box-shadow: inset 0 0 0 1px rgb(114 98 226 / 0.35);
   font-size: 0.875rem;
+}
+
+.duel-dialog .attack-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > :is(.combat-result, button:only-of-type) {
+    grid-column: 1 / -1;
+  }
+}
+
+.combat-preview {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
   list-style: none;
 
   strong {
@@ -2603,7 +2619,11 @@ button.pile {
     .duel-page > .board :is(.side, .extra-row) {
       --zone: clamp(
         var(--zone-min, 1.75rem),
-        min((100cqi - 4 * var(--gap)) / 5, (100cqh - var(--mobile-fixed, 19rem)) / (5.6 + var(--extra-rows, 0))),
+        min(
+          (100cqi - 4 * var(--gap)) / 5,
+          (100cqh - var(--mobile-fixed, 19rem) + var(--slot-saved, 0rem)) /
+            (5.6 + var(--extra-rows, 0))
+        ),
         5.5rem
       );
     }
@@ -2801,7 +2821,10 @@ button.pile {
   :is(.side, .extra-row) {
     --zone: clamp(
       var(--zone-min, 1.75rem),
-      min((100cqi - 6 * var(--gap)) / 7, (100cqh - 9rem) / (9.1 + var(--extra-rows, 0))),
+      min(
+        (100cqi - 6 * var(--gap)) / 7,
+        (100cqh - 9rem + var(--slot-saved, 0rem)) / (9.1 + var(--extra-rows, 0))
+      ),
       7rem
     );
   }
@@ -2824,7 +2847,10 @@ button.pile {
     .duel-page:has(> .turn-bar) > .board :is(.side, .extra-row) {
       --zone: clamp(
         var(--zone-min, 1.75rem),
-        min((100cqi - 4 * var(--gap)) / 5, (100cqh - 8.5rem) / (9.1 + var(--extra-rows, 0))),
+        min(
+          (100cqi - 4 * var(--gap)) / 5,
+          (100cqh - 8.5rem + var(--slot-saved, 0rem)) / (9.1 + var(--extra-rows, 0))
+        ),
         6rem
       );
     }
@@ -2845,30 +2871,43 @@ button.pile {
 }
 
 .board.with-links {
-  --extra-rows: 1.1;
+  --extra-rows: 1;
+  --slot-saved: 2.75rem;
+  --zone-max: 7.5rem;
+}
+
+@container (height < 36rem) {
+  .duel-page > .board.with-links :is(.side, .extra-row) {
+    --board-fixed: 12.5rem;
+  }
+}
+
+@container (height < 26rem) {
+  .duel-page > .board.with-links :is(.side, .extra-row) {
+    --board-fixed: 11rem;
+  }
 }
 
 .duel-page:has(> .turn-bar) > .board.with-links {
-  --extra-rows: 1.55;
+  --extra-rows: 1.45;
 }
 
 .extra-row {
   display: grid;
-  gap: var(--gap);
   justify-items: center;
-}
-
-.extra-row:not(:has(.phase-slot > *)) .extra-zones {
-  translate: 0 calc((2.75rem + var(--gap)) / 2);
 }
 
 .extra-zones {
   display: grid;
-  grid-template-columns: var(--zone) var(--zone);
-  gap: calc(var(--zone) + 2 * var(--gap));
+  grid-template-columns: repeat(5, var(--zone));
+  gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
+
+  > :first-child {
+    grid-column: 2;
+  }
 }
 
 .extra-zone {
@@ -2876,28 +2915,168 @@ button.pile {
   background: rgb(70 140 235 / 0.14);
 }
 
-.zone[data-linked]:not([data-free]) {
-  border-color: rgb(255 122 82 / 0.85);
-  box-shadow: inset 0 0 0.6rem rgb(255 104 60 / 0.45);
+.chain-spot {
+  display: grid;
+}
+
+.chain-now {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline: min(0px, (var(--zone) - 2.75rem) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+
+  img,
+  .card-placeholder {
+    width: calc(var(--zone) * 0.5);
+    min-width: 1.25rem;
+    height: auto;
+    aspect-ratio: 59 / 86;
+    border: 1px solid var(--color-accent);
+    border-radius: 3px;
+  }
+
+  &[data-more] :is(img, .card-placeholder) {
+    box-shadow:
+      3px -3px 0 -1px var(--color-bg),
+      3px -3px 0 0 var(--color-accent);
+  }
+
+  &.negated :is(img, .card-placeholder) {
+    opacity: 0.45;
+  }
+}
+
+@container (height < 26rem) {
+  .chain-now {
+    margin-block: min(0px, (var(--zone) - 2.75rem) / 2);
+  }
+
+  .chain-now-count {
+    margin-top: -0.6rem;
+  }
+}
+
+.chain-now-count {
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.1rem;
+  white-space: nowrap;
+}
+
+.pointed-mark {
+  --light: var(--color-accent);
+
+  position: absolute;
+  width: 34%;
+  height: 3px;
+  border: 0 solid var(--light);
+  border-radius: 999px;
+  background: var(--light);
+  pointer-events: none;
+
+  &.theirs {
+    --light: var(--color-rival);
+  }
+
+  &[data-side$="center"] {
+    left: 33%;
+  }
+
+  &[data-side^="middle"] {
+    top: 33%;
+    width: 3px;
+    height: 34%;
+  }
+
+  &[data-side^="top"] {
+    top: -2px;
+  }
+
+  &[data-side^="bottom"] {
+    bottom: -2px;
+  }
+
+  &[data-side$="left"] {
+    left: -2px;
+  }
+
+  &[data-side$="right"] {
+    right: -2px;
+  }
+
+  &:is(
+    [data-side="top left"],
+    [data-side="top right"],
+    [data-side="bottom left"],
+    [data-side="bottom right"]
+  ) {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0;
+    background: none;
+  }
+
+  &[data-side="top left"] {
+    border-width: 3px 0 0 3px;
+    border-top-left-radius: 7px;
+  }
+
+  &[data-side="top right"] {
+    border-width: 3px 3px 0 0;
+    border-top-right-radius: 7px;
+  }
+
+  &[data-side="bottom left"] {
+    border-width: 0 0 3px 3px;
+    border-bottom-left-radius: 7px;
+  }
+
+  &[data-side="bottom right"] {
+    border-width: 0 3px 3px 0;
+    border-bottom-right-radius: 7px;
+  }
 }
 
 .link-arrows {
   position: absolute;
-  inset: 0;
+  width: calc(var(--zone) * 0.68);
+  aspect-ratio: 100 / 143;
+  place-self: center;
   overflow: visible;
   pointer-events: none;
 
   path {
-    display: none;
+    fill: var(--color-accent);
+    stroke: #05060f;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke;
   }
 
-  .on {
-    display: inline;
-    fill: #ff6a3d;
-    stroke: #1a0905;
-    stroke-width: 2.5;
-    stroke-linejoin: round;
+  .outside {
+    opacity: 0.45;
   }
+}
+
+.duel-page:has(> .turn-bar) > .board .link-arrows {
+  width: calc(var(--zone) * 0.94);
+}
+
+.opponent .link-arrows path,
+.extra-zone.theirs > .link-arrows path {
+  fill: var(--color-rival);
 }
 
 .opponent .zone:has(> .link-arrows) > :is(.card, .link-arrows),
@@ -2905,10 +3084,14 @@ button.pile {
   rotate: 180deg;
 }
 
+.zone:has(> .link-arrows) > .card-stats {
+  bottom: 0.45rem;
+}
+
 .card-link {
   position: absolute;
-  top: 0.95rem;
-  left: -0.3rem;
+  top: 27%;
+  left: -0.15rem;
   padding: 0 0.2rem;
   border-radius: 999px;
   background: #17161c;
@@ -2917,5 +3100,56 @@ button.pile {
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1.1rem;
+  translate: 0 -50%;
   pointer-events: none;
+}
+
+@media (orientation: landscape) and (height < 30rem) {
+  .card-link {
+    display: none;
+  }
+}
+
+.zone:has(> .link-arrows) > .card-negated {
+  top: 45%;
+  rotate: none;
+}
+
+.zone:has(> .link-arrows) > .card-counters {
+  top: 27%;
+  right: -0.15rem;
+  translate: 0 -50%;
+}
+
+.zone[data-ghost] {
+  border: 2px solid var(--color-accent);
+  background: rgb(143 227 255 / 0.16);
+  box-shadow: 0 0 0.9rem rgb(143 227 255 / 0.4);
+}
+
+.card.ghost {
+  opacity: 0.6;
+}
+
+[data-place] > .card.chosen {
+  outline: 3px solid var(--color-text);
+  outline-offset: 1px;
+}
+
+.turn-task {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+
+  strong {
+    display: block;
+    color: var(--color-title);
+    font-family: var(--font-title);
+    font-size: 1rem;
+  }
+}
+
+.duel-side > .phase-track > .combat-note {
+  margin: 0.25rem 0 0;
 }

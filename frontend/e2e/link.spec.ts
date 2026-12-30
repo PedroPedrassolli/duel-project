@@ -1,0 +1,168 @@
+import { expect, test, type Page } from "@playwright/test";
+import { LINK_CARDS } from "./linkCards.ts";
+import { TABLES } from "./linkTables.ts";
+import { mockApi } from "./layoutMocks.ts";
+import { expectAccessible, mockSession } from "./support.ts";
+
+type Table = keyof typeof TABLES;
+
+async function openTable(page: Page, table: Table, replies: Table[] = []) {
+  const sent: unknown[] = [];
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { "/api/matches/8": TABLES[table], "/api/cards": LINK_CARDS });
+  await page.route("**/api/matches/8/responses", (route) => {
+    sent.push((route.request().postDataJSON() as { response: unknown }).response);
+    const next = TABLES[replies.shift() ?? table];
+    return route.fulfill({ json: { data: { ...next, seq: 1000 + sent.length } } });
+  });
+  await page.goto("/duelo/8");
+  await expect(page.locator(".extra-zones")).toBeVisible();
+  return sent;
+}
+
+const mine = (page: Page, name: string) =>
+  page.locator(".side:not(.opponent) .monster-row, .extra-zones").getByRole("button", { name });
+const marked = (page: Page) =>
+  page.locator("[data-pointed]").evaluateAll((zones) => zones.map((zone) => zone.dataset.place));
+
+test("a Invocação-Link sai do Extra, escolhe as matérias na mesa e soma o que cada uma vale", async ({
+  page,
+}) => {
+  const sent = await openTable(page, "invocar", [
+    "materias0",
+    "materias1",
+    "materiasProntas",
+    "materias1",
+    "materiasProntas",
+  ]);
+  await page.getByRole("button", { name: /^Seu Extra/ }).click();
+  await page.getByRole("button", { name: /Transcodificar Transmissor.*Usar/ }).click();
+  await page.getByRole("button", { name: "Fazer a Invocação-Link" }).click();
+
+  const task = page.locator(".turn-task");
+  await expect(task).toContainText("Soma 0 de 3");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Invocar", exact: true })).toBeDisabled();
+
+  await mine(page, "Codificar Transmissor").click();
+  await expect(task).toContainText("Soma 2 de 3");
+  await mine(page, "Senhor Balanceamento").click();
+  await expect(task).toContainText("Soma 3 de 3");
+  await expect(mine(page, "Senhor Balanceamento")).toHaveAccessibleName(/escolhida$/);
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Tirar Senhor Balanceamento" }).click();
+  await expect(task).toContainText("Soma 2 de 3");
+  await mine(page, "Senhor Balanceamento").click();
+  await page.getByRole("button", { name: "Invocar", exact: true }).click();
+  await expect
+    .poll(() => sent)
+    .toEqual([
+      { command: "spsummon", index: 0 },
+      { index: 3 },
+      { index: 1 },
+      { index: 3 },
+      { index: 1 },
+      { index: -1 },
+    ]);
+});
+
+test("a zona sugerida já mostra o Link e para onde ele aponta; tocar em outra muda, e confirmar põe", async ({
+  page,
+}) => {
+  const sent = await openTable(page, "zonaLinkDuas");
+  const left = page.getByRole("button", { name: "Zona de Monstro Extra da esquerda" });
+  const right = page.getByRole("button", { name: "Zona de Monstro Extra da direita" });
+  await expect(left).toHaveAttribute("aria-pressed", "true");
+  expect((await marked(page)).sort()).toEqual(["0-4-3", "1-4-0", "1-4-2"]);
+  await expectAccessible(page);
+
+  await right.click();
+  await expect(right).toHaveAttribute("aria-pressed", "true");
+  expect((await marked(page)).sort()).toEqual(["0-4-1", "1-4-2", "1-4-4"]);
+  expect(sent).toEqual([]);
+
+  await page.getByRole("button", { name: "Pôr aqui" }).click();
+  await expect.poll(() => sent).toEqual([{ places: [1, 4, 6] }]);
+});
+
+test("tocar de novo na zona escolhida também confirma", async ({ page }) => {
+  const sent = await openTable(page, "zonaComum");
+  const zone = page.getByRole("button", { name: "Sua zona de monstro, 5ª da esquerda" });
+  await zone.click();
+  await zone.click();
+  await expect.poll(() => sent).toEqual([{ places: [1, 4, 4] }]);
+});
+
+test("a corrente fica entre as zonas extras e abre a lista inteira", async ({ page }) => {
+  await openTable(page, "corrente9");
+  await page.getByRole("button", { name: /^Corrente com 9 elos/ }).click();
+  await expect(page.getByRole("dialog", { name: "Corrente" }).getByRole("listitem")).toHaveCount(9);
+});
+
+test("o detalhe do Link diz para quem ele aponta, e o do rival fica de cabeça para baixo", async ({
+  page,
+}) => {
+  await openTable(page, "rival");
+  await mine(page, "Decodificar Transmissor").click();
+  await expect(page.locator(".detail-now")).toHaveText(
+    "Aponta para: Senhor Balanceamento, Codificar Gerador e 1 zona vazia.",
+  );
+  await expect(page.locator(".extra-zone.theirs > .card")).toHaveCSS("rotate", "180deg");
+});
+
+test("no celular, o combate e o lance do rival aparecem na barra, sem mexer na mesa", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTable(page, "ataque");
+  await expect(page.locator(".turn-bar-line")).toHaveText(
+    "Destruída: Dispositivo Ciberso. Você perdeu 1.100 PV.",
+  );
+});
+
+test("o ataque entre as zonas extras desenha a seta até quem saiu da mesa", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(window, { attackArrows: 0 });
+    new MutationObserver((changes) => {
+      for (const node of changes.flatMap((change) => [...change.addedNodes]))
+        if (node instanceof SVGElement && node.classList.contains("attack-arrow"))
+          Object.assign(window, {
+            attackArrows: (window as unknown as { attackArrows: number }).attackArrows + 1,
+          });
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await openTable(page, "cheia", ["ataqueExtra"]);
+  await page.getByRole("button", { name: "Ir para a Batalha" }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { attackArrows: number }).attackArrows))
+    .toBe(1);
+});
+
+test("com a corrente cheia, a mesa cabe inteira no celular deitado, sem encostar na borda", async ({
+  page,
+}) => {
+  await openTable(page, "corrente9");
+  for (const [width, height] of [
+    [667, 375],
+    [740, 360],
+    [844, 390],
+    [932, 430],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const left = await page.locator(".board").evaluate((board) => {
+      const parts = [...board.querySelectorAll(":scope > .side > *, :scope > .extra-row")];
+      const bottom = Math.max(...parts.map((part) => part.getBoundingClientRect().bottom));
+      return board.getBoundingClientRect().bottom - bottom;
+    });
+    expect(left, `${width}x${height}`).toBeGreaterThan(3);
+  }
+});
+
+test("duelo sem Link fica com a mesa de sempre, sem as zonas extras", async ({ page }) => {
+  await mockSession(page, { loggedIn: true });
+  await mockApi(page, 0, { "/api/matches/8": TABLES.semLink, "/api/cards": LINK_CARDS });
+  await page.goto("/duelo/8");
+  await expect(page.locator(".phase-slot")).toBeVisible();
+  await expect(page.locator(".extra-zones")).toHaveCount(0);
+});

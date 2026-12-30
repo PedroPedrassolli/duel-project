@@ -19,8 +19,9 @@ test("as abas de época separam as cartas, e os filtros ganham Classe, escala e 
     /5D's/,
     /ZEXAL/,
     /Arc-V/,
+    /VRAINS/,
   ]);
-  await expect(status).toHaveText("5 cartas");
+  await expect(status).toHaveText("6 cartas");
   await eras.getByRole("button", { name: "Arc-V" }).click();
   await expect(status).toHaveText("1 carta");
   await expect(page).toHaveURL(/epoca=arcv/);
@@ -28,11 +29,11 @@ test("as abas de época separam as cartas, e os filtros ganham Classe, escala e 
   await eras.getByRole("button", { name: "Todas" }).click();
   await page.getByRole("button", { name: "Filtros", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Filtros" });
-  await sheet.getByLabel("Nível ou Classe").selectOption("4");
+  await sheet.getByLabel("Nível, Classe ou Link").selectOption("4");
   await sheet.getByLabel("Categoria").selectOption("Xyz");
   await expect(status).toHaveText("1 carta");
   await sheet.getByLabel("Categoria").selectOption("");
-  await sheet.getByLabel("Nível ou Classe").selectOption("");
+  await sheet.getByLabel("Nível, Classe ou Link").selectOption("");
   await sheet.getByLabel("Escala de Pêndulo").selectOption("4");
   await expect(status).toHaveText("1 carta");
   await expectAccessible(page);
@@ -44,7 +45,7 @@ test("com 154 pacotes, o filtro e a coleção separam os pacotes por época", as
   await page.goto("/cartas");
   await page.getByRole("button", { name: "Filtros", exact: true }).click();
   const groups = page.getByLabel("Pacote").locator("optgroup");
-  await expect(groups).toHaveCount(5);
+  await expect(groups).toHaveCount(6);
   await expect(groups.nth(2)).toHaveAttribute("label", "5D's");
   await expect(groups.nth(2).locator("option")).toHaveCount(3);
 
@@ -58,8 +59,9 @@ test("com 154 pacotes, o filtro e a coleção separam os pacotes por época", as
     /5,5%$/,
     /1,2%$/,
     /0,2%$/,
+    /0%$/,
   ]);
-  await expect(shelf).toHaveCount(9);
+  await expect(shelf).toHaveCount(10);
   await eras.getByRole("button", { name: "5D's 5,5%" }).click();
   await expect(shelf).toHaveCount(3);
   await expect(page).toHaveURL(/epoca=5ds/);
@@ -192,8 +194,8 @@ test("a coleção conta cada época, e o deck diz a época mais nova e separa o 
   await mockApi(page, 0, ERA_DATA);
   await page.goto("/colecao");
   const progress = page.locator(".era-progress li");
-  await expect(progress).toHaveCount(5);
-  await expect(progress.last()).toHaveText("Arc-V0,2%");
+  await expect(progress).toHaveCount(6);
+  await expect(progress.last()).toHaveText("VRAINS0%");
   const title = await page.getByRole("heading", { level: 1 }).boundingBox();
   const summary = await page.locator(".progress").boundingBox();
   expect(Math.abs((title?.y ?? 0) - (summary?.y ?? 99))).toBeLessThan(12);
@@ -337,22 +339,22 @@ test("ao desanexar, a pergunta mostra cada matéria e de qual zona ela sai", asy
   await expect(dialog).toContainText("Mago Negro (matéria na sua zona de monstro, 3ª da esquerda)");
 });
 
-test("a novidade da era DM aparece mesmo para quem já fechou a anterior, até a pessoa fechar", async ({
+test("a novidade da era VRAINS aparece mesmo para quem já fechou a anterior, até a pessoa fechar", async ({
   page,
 }) => {
   await mockSession(page);
   await mockApi(page, 0, ERA_DATA);
   await page.goto("/");
-  await expect(page.locator("body")).toContainText("do primeiro anime até o Arc-V");
-  const news = page.getByRole("region", { name: "Chegou a era DM" });
+  await expect(page.locator("body")).toContainText("do primeiro anime até o VRAINS");
+  const news = page.getByRole("region", { name: "Chegou a era VRAINS" });
   await expect(news).toHaveCount(0);
 
   await mockSession(page, { loggedIn: true });
-  await page.evaluate(() => localStorage.setItem("gx-novidade-das-epocas", "vista"));
+  await page.evaluate(() => localStorage.setItem("gx-novidade-das-epocas", "dm"));
   await page.reload();
   await expect(news.getByRole("link", { name: "Ver os rivais novos" })).toHaveAttribute(
     "href",
-    "/personagens?epoca=dm",
+    "/personagens?epoca=vrains",
   );
   await expectAccessible(page);
   await news.getByRole("button", { name: "Fechar" }).click();
@@ -376,7 +378,7 @@ test("quem nunca venceu um personagem não vê a novidade, e o primeiro duelo fi
   await page.goto("/");
 
   await expect(page.getByRole("link", { name: /^Duelar contra/ })).toBeInViewport();
-  await expect(page.getByRole("region", { name: "Chegou a era DM" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Chegou a era VRAINS" })).toHaveCount(0);
 });
 
 test("cada época tem a própria trilha de personagens, e o deck velho mostra o prêmio maior", async ({
@@ -408,6 +410,7 @@ test("cada época tem a própria trilha de personagens, e o deck velho mostra o 
     /0 decks$/,
     /0 decks$/,
     /1 deck$/,
+    /0 decks$/,
   ]);
   await expect(dialog.getByRole("radio")).toHaveCount(1);
   await expect(dialog.getByRole("radio", { name: /Arc-V · \+2\.250 DP/ })).toBeChecked();
@@ -432,11 +435,11 @@ test("a loja separa os pacotes por época, e o do topo diz quem vencer", async (
   const eras = page.getByRole("group", { name: "Época" });
   const status = page.getByRole("search").getByRole("status");
   const tiles = page.locator(".pack-tile");
-  await expect(status).toHaveText("9 pacotes");
+  await expect(status).toHaveText("10 pacotes");
   await expect(tiles.first().locator(".pack-era")).toHaveText("DM");
 
   await eras.getByRole("button", { name: "5D's" }).click();
-  await expect(status).toHaveText("3 de 9 pacotes");
+  await expect(status).toHaveText("3 de 10 pacotes");
   await expect(page).toHaveURL(/epoca=5ds/);
   await expect(page.locator(".pack-era")).toHaveCount(0);
   await expect(tiles.filter({ hasText: "Jardim de Espinhos" })).toContainText("Vença Akiza.");
@@ -444,7 +447,7 @@ test("a loja separa os pacotes por época, e o do topo diz quem vencer", async (
 
   await page.getByRole("button", { name: "Limpar filtros" }).click();
   await page.getByLabel("Buscar pacote ou carta").fill("utopia");
-  await expect(status).toHaveText("2 de 9 pacotes");
+  await expect(status).toHaveText("2 de 10 pacotes");
   await expect(tiles.first()).toContainText("Tem Número 39: Utopia");
 });
 
@@ -490,6 +493,7 @@ test("quem copiar sai separado por época, com quantos a pessoa venceu em cada u
     /2 de 3$/,
     /0 de 1$/,
     /1 de 2$/,
+    /0 de 0$/,
   ]);
   await expect(dialog).toHaveAccessibleName("Copiar o deck de Trudge");
   await expect(dialog.getByRole("radio")).toHaveCount(2);
@@ -532,10 +536,10 @@ test("no conversor, a época escolhida muda as cartas que podem sair e vai no pe
   await page.getByText("Ver as cartas que podem sair com 10").click();
   await expect(page.locator(".converter-group li")).toHaveText(["Mago Negro"]);
   const eras = page.getByRole("group", { name: "Época da carta que sai" });
-  await expect(eras.getByRole("button")).toHaveCount(4);
+  await expect(eras.getByRole("button")).toHaveCount(5);
   const [group, last] = await Promise.all([
     eras.boundingBox(),
-    eras.getByRole("button", { name: "Arc-V" }).boundingBox(),
+    eras.getByRole("button", { name: "VRAINS" }).boundingBox(),
   ]);
   const gap = (group?.x ?? 0) + (group?.width ?? 0) - (last?.x ?? 0) - (last?.width ?? 0);
   expect(gap, "as abas vão até o fim da barra").toBeLessThan(5);

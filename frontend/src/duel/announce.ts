@@ -35,8 +35,17 @@ export function freeZones(prompt: Prompt): Zone[] {
       }
     }
   }
-  return zones;
+  return zones.filter(
+    (zone) => zone.player === prompt.player || !zones.some((own) => isSameZone(own, zone)),
+  );
 }
+
+const isSameZone = (own: Zone, other: Zone) =>
+  own.location === MZONE &&
+  other.location === MZONE &&
+  own.player !== other.player &&
+  own.sequence > 4 &&
+  own.sequence + other.sequence === 11;
 
 const RACE_BITS: [number, string][] = [
   [0x1, "Warrior"],

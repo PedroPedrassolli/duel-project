@@ -13,12 +13,12 @@ test("a loja tem a aba do DM, com os pacotes dele, e a do GX fica só com os do 
   const eras = page.getByRole("group", { name: "Época" });
   const status = page.getByRole("search").getByRole("status");
   const tiles = page.locator(".pack-tile h2");
-  await expect(eras.getByRole("button")).toHaveCount(6);
-  await expect(status).toHaveText("9 pacotes");
+  await expect(eras.getByRole("button")).toHaveCount(7);
+  await expect(status).toHaveText("10 pacotes");
   await expect(page.locator(".pack-era").first()).toHaveText("DM");
 
   await eras.getByRole("button", { name: "DM", exact: true }).click();
-  await expect(status).toHaveText("2 de 9 pacotes");
+  await expect(status).toHaveText("2 de 10 pacotes");
   await expect(tiles).toHaveText(["Beginner Monsters", "Beginner Traps"]);
   await expect(page).toHaveURL(/epoca=dm/);
   await page.getByText("Liberados", { exact: true }).click();
@@ -33,7 +33,7 @@ test("a loja tem a aba do DM, com os pacotes dele, e a do GX fica só com os do 
   await expect(tiles).toHaveText(["Poder dos Heróis"]);
 });
 
-test("a coleção mostra as cinco épocas, e Por pacote separa os do DM", async ({ page }) => {
+test("a coleção mostra as seis épocas, e Por pacote separa os do DM", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await mockApi(page, 0, ERA_DATA);
   await page.goto("/colecao");
@@ -43,11 +43,12 @@ test("a coleção mostra as cinco épocas, e Por pacote separa os do DM", async 
     /^5D's/,
     /^ZEXAL/,
     /^Arc-V/,
+    /^VRAINS/,
   ]);
 
   await page.goto("/colecao/pacotes");
   const shelf = page.locator(".pack-shelf").getByRole("listitem");
-  await expect(shelf).toHaveCount(9);
+  await expect(shelf).toHaveCount(10);
   await page.getByRole("group", { name: "Época" }).getByRole("button", { name: /^DM / }).click();
   await expect(shelf).toHaveCount(2);
   await expectAccessible(page);
@@ -90,7 +91,7 @@ test("a sala pode aceitar só decks do DM, e o conversor junta o DM e o GX", asy
 
   await page.goto("/loja/conversor");
   const eras = page.getByRole("group", { name: "Época da carta que sai" });
-  await expect(eras.getByRole("button")).toHaveCount(4);
+  await expect(eras.getByRole("button")).toHaveCount(5);
   await expect(eras.getByRole("button", { name: "DM e GX" })).toHaveAttribute(
     "aria-pressed",
     "true",

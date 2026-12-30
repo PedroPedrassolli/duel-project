@@ -2,7 +2,7 @@ import { CARD_RANGE } from "../brand.ts";
 import { CardImage } from "../catalog/CardImage.tsx";
 import { ERA_ICONS } from "../eras/icons.ts";
 
-const FAN = [ERA_ICONS.dm, ERA_ICONS["5ds"], ERA_ICONS.arcv];
+const FAN = [ERA_ICONS.dm, ERA_ICONS["5ds"], ERA_ICONS.vrains];
 
 export function AuthCall() {
   return (

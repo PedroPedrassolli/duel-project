@@ -139,7 +139,7 @@ const SORT_VALUE: Record<
 > = {
   atk: (card) => card.atk,
   def: (card) => card.def,
-  level: (card) => card.level,
+  level: (card) => card.link ?? card.level,
   type: (card) => card.card_type,
 };
 

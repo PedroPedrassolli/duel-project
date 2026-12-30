@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 import { useSession } from "../account/api.ts";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { NO_CARDS, NO_PACKS, useCatalog } from "../catalog/api.ts";
+import { displayName } from "../catalog/cards.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { LoadError } from "../LoadError.tsx";
 import { PageNotice } from "../PageNotice.tsx";
@@ -26,10 +27,10 @@ import { withEngineCards } from "./engineCards.ts";
 import { shownState, usePlayback } from "./frames.ts";
 import { ReportLink } from "../report/ReportLink.tsx";
 import { chainReason, describe } from "./log.ts";
-import { lastCombat } from "./combatSummary.ts";
+import { combatResult, lastCombat } from "./combatSummary.ts";
 import { fieldCards } from "./overlay.ts";
 import { lastPlay, opponentMoveThisTurn } from "./lastPlay.ts";
-import { combatPreview, saveAttacker, savedAttacker, type Spot } from "./combat.ts";
+import { combatPreview, saveAttacker, savedAttacker, type Shields, type Spot } from "./combat.ts";
 import { DuelBar } from "./DuelBar.tsx";
 import { effectReason } from "./effectReason.ts";
 import { cardLabel, type PromptCard } from "./promptParts.ts";
@@ -48,6 +49,9 @@ import { TurnBar } from "./TurnBar.tsx";
 import { DuelMenu } from "./DuelMenu.tsx";
 import { turnBar } from "./turnBar.ts";
 import { chosenPlaces, pickIndexAt, picksOne, withPick } from "./fieldPick.ts";
+import { linkMaterials } from "./linkSummon.ts";
+import { linkZoneScore, pointedText } from "./linkArrows.ts";
+import { materialsTask, zoneTask } from "./tableTask.ts";
 import { zonePick } from "./zonePick.ts";
 import { useChainSettings, useDuelActions, useDuelMatch, useTableAnimations } from "./useDuel.ts";
 
@@ -72,6 +76,9 @@ export function DuelPage() {
   const [allCommandsSeq, setAllCommandsSeq] = useState<number | null>(null);
   const [minimizedSeq, setMinimizedSeq] = useState<number | null>(null);
   const [choice, setChoice] = useState<{ chosen: number[]; seq: number } | null>(null);
+  const [summoning, setSummoning] = useState<number>();
+  const [picked, setPicked] = useState<string[]>([]);
+  const [zoneAt, setZoneAt] = useState<{ place: string; seq: number } | null>(null);
   const [more, setMore] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resultClosed, setResultClosed] = useState(false);
@@ -120,7 +127,7 @@ export function DuelPage() {
   const play = lastPlay(state.view.events ?? [], state.you);
   const theirTurn = live && state.view.turn_team !== state.you;
   const move = theirTurn ? opponentMoveThisTurn(state.view.events ?? [], state.you) : null;
-  const byPlace = commandsByPlace(prompt);
+  const byPlace = commandsByPlace(prompt, cards);
   const actingNow = acting?.seq === state.seq ? acting : null;
   const chain = state.view.chain ?? [];
   const portraits = portraitsOf(state.players);
@@ -158,13 +165,18 @@ export function DuelPage() {
         setAttacker(spot);
         saveAttacker(id, spot);
       }
+      if (response.command === "spsummon") {
+        const items = (prompt?.spsummonable as { code: number }[] | undefined) ?? [];
+        setSummoning(items[Number(response.index)]?.code);
+        setPicked([]);
+      }
       send(response);
     },
-    combat: (target: Spot) => {
+    combat: (target: Spot & Shields) => {
       const at = (place: Spot | null) =>
         place &&
         state.view.sides.find((side) => side.team === place.controller)?.monsters[place.sequence];
-      return combatPreview(at(attacker), at(target));
+      return combatPreview(at(attacker), at(target), target);
     },
     onCard: setSelected,
   };
@@ -193,11 +205,58 @@ export function DuelPage() {
       />
     </>
   );
+  const nameOf = (code: number) => {
+    const card = cards.get(code);
+    return card ? displayName(card, language) : "a carta";
+  };
+  const placing = prompt?.type === "select_place" ? Number(prompt.placing ?? 0) : 0;
+  const zones = zonePick(
+    prompt,
+    placing ? linkZoneScore(state.view.sides, cards, cards.get(placing)) : undefined,
+  );
+  const ghostPlace = zoneAt?.seq === state.seq ? zoneAt.place : zones?.suggested;
+  const ghost = placing && ghostPlace ? { place: ghostPlace, code: placing } : undefined;
+  const putAt = (place: string) => {
+    const zone = zones?.free.get(place);
+    if (zone && !answer.isPending)
+      common.onAnswer({ places: [zone.player, zone.location, zone.sequence] });
+  };
+  const summoned = summoning === undefined ? undefined : cards.get(summoning);
+  const materials = linkMaterials(prompt, cards, summoned);
+  const pickMaterial = (place: string) => {
+    setPicked([...picked, place]);
+    common.onAnswer({ index: materials?.places.get(place) });
+  };
+  const task = materials
+    ? materialsTask({
+        materials,
+        name: summoned && nameOf(summoned.code ?? 0),
+        picked,
+        nameOf,
+        onIndex: (index) => common.onAnswer({ index }),
+      })
+    : ghost && zoneTask(nameOf(placing), () => putAt(ghost.place));
   const question = prompt && !commandPrompt ? promptTitle(prompt, common) : undefined;
+  const combat = live ? lastCombat(state.view.events) : undefined;
+  const playNote = move
+    ? (describe(move.event, { you: state.you, names, cards, language }) ?? undefined)
+    : undefined;
+  const news = state.view.links
+    ? combat
+      ? combatResult(
+          combat,
+          nameOf,
+          (team) => (team === state.you ? "Você" : (names[team] ?? "")),
+          combat.survived && describe(combat.survived, { you: state.you, names, cards, language }),
+        )
+      : playNote
+    : undefined;
   const bar = turnBar(state, names, {
     title: question,
     offline: Boolean(match.error),
     playback: Boolean(playback.frame),
+    task,
+    news,
   });
   const runMain = () => {
     const main = bar.main;
@@ -205,7 +264,9 @@ export function DuelPage() {
     else if (main.kind === "skip") playback.skip();
     else if (main.kind === "all") setAllCommandsSeq(state.seq);
     else if (main.kind === "respond") setMinimizedSeq(null);
-    else if (main.kind === "phase" && !answer.isPending)
+    else if (main.kind === "task") {
+      if (task && !task.main.disabled) task.main.run();
+    } else if (main.kind === "phase" && !answer.isPending)
       common.onAnswer({ command: main.command.command });
   };
   const chainButton = (short: boolean) =>
@@ -218,7 +279,6 @@ export function DuelPage() {
         short={short}
       />
     );
-  const zones = zonePick(prompt);
   const chosen = choice?.seq === state.seq ? choice.chosen : [];
   const choose = (next: number[]) => setChoice({ chosen: next, seq: state.seq });
   const boardProps = {
@@ -229,29 +289,28 @@ export function DuelPage() {
     language,
     onCard: setSelected,
     onCardAt: (place: string, code: number) => {
-      const picked = pickIndexAt(prompt, place);
+      const index = pickIndexAt(prompt, place);
       if (byPlace.has(place)) setActing({ place, code, seq: state.seq });
-      else if (prompt && picked >= 0) {
-        choose(withPick(chosen, picked, picksOne(prompt)));
+      else if (materials?.places.has(place)) pickMaterial(place);
+      else if (prompt && index >= 0) {
+        choose(withPick(chosen, index, picksOne(prompt)));
         setMinimizedSeq(null);
       } else if (code) setSelected(code);
     },
-    zones,
+    zones: ghost && zones ? { free: zones.free } : zones,
     onZone: (place: string) => {
-      const zone = zones?.free.get(place);
-      if (zone && !answer.isPending)
-        common.onAnswer({ places: [zone.player, zone.location, zone.sequence] });
+      if (ghost && place !== ghost.place) setZoneAt({ place, seq: state.seq });
+      else putAt(place);
     },
+    ghost,
     finished: !live,
-    combat: live ? lastCombat(state.view.events) : undefined,
-    playNote: move
-      ? (describe(move.event, { you: state.you, names, cards, language }) ?? undefined)
-      : undefined,
+    combat,
+    playNote,
     freshPlace: move?.place,
     offline: Boolean(match.error),
     lpChanges: motion === "off" ? undefined : lpChanges(fresh),
     actionable: actionablePlaces(state.view.prompt),
-    chosen: chosenPlaces(prompt, chosen),
+    chosen: materials ? new Set(materials.chosen) : chosenPlaces(prompt, chosen),
     emotes,
     portraits,
     chain,
@@ -267,6 +326,7 @@ export function DuelPage() {
         onResult={() => setResultClosed(false)}
         onSkip={playback.frame ? playback.skip : undefined}
         title={question}
+        task={task}
       />
     ),
   };
@@ -299,6 +359,7 @@ export function DuelPage() {
           names={names}
           bar={bar}
           title={question}
+          task={task}
           pending={answer.isPending}
           error={(commandPrompt ? answer.error?.message : undefined) ?? say.error?.message}
           chain={chainButton(true)}
@@ -317,6 +378,7 @@ export function DuelPage() {
         cards={cards}
         packs={packs}
         field={fieldCards(selected, state.view.sides)}
+        points={pointedText(selected, state.view.sides, cards, nameOf)}
         language={language}
         lastPlay={
           play && {
@@ -330,7 +392,7 @@ export function DuelPage() {
       />
       {sideColumn && (
         <div className="duel-side">
-          <PhaseTrack {...boardProps} slot={false} />
+          <PhaseTrack {...boardProps} track={false} slot={false} />
           {history}
           <button
             type="button"
@@ -377,7 +439,7 @@ export function DuelPage() {
           {settings}
         </DuelMenu>
       )}
-      {prompt && !isCommandPrompt(prompt) && (
+      {prompt && !isCommandPrompt(prompt) && !task && (
         <PromptDialog
           key={state.seq}
           {...common}

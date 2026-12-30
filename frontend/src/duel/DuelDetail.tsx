@@ -12,6 +12,7 @@ export function DuelDetail(props: {
   cards: Map<number, CardSummary>;
   packs: Map<number, string>;
   field: FieldCard[];
+  points?: string[];
   language: Language;
   lastPlay?: { code: number; who: string; text: string } | null;
   onCard?: (code: number) => void;
@@ -23,7 +24,11 @@ export function DuelDetail(props: {
     const materials = props.field.flatMap((copy) => copy.overlay ?? []);
     const levels = new Set(props.field.flatMap((copy) => copy.level ?? []));
     const notes = new Set(props.field.flatMap((copy) => copy.notes ?? []));
-    const now = (materials.length > 0 || levels.size > 0 || notes.size > 0) && (
+    const points = props.points ?? [];
+    const now = (materials.length > 0 ||
+      levels.size > 0 ||
+      notes.size > 0 ||
+      points.length > 0) && (
       <div className="detail-now">
         {materials.length > 0 && (
           <p>
@@ -33,6 +38,11 @@ export function DuelDetail(props: {
         {[...levels].map((level) => (
           <p key={level}>
             <strong>{levelLabel(level, card)}</strong>
+          </p>
+        ))}
+        {points.map((text, index) => (
+          <p key={index}>
+            <strong>Aponta para:</strong> {text}.
           </p>
         ))}
         {[...notes].map((note) => (

@@ -17,7 +17,7 @@ test("as zonas livres saem do flag, dos dois lados, com o nome de cada uma", () 
     { player: 0, location: 8, sequence: 5, label: "Zona de campo do oponente" },
   ]);
   const all = freeZones({ type: "select_place", player: 0, count: 1, flag: 0 });
-  assert.equal(all.length, 22, "5 de monstro, 5 de magia e a de campo em cada lado");
+  assert.equal(all.length, 24, "11 zonas de cada lado e as duas extras, que são dos dois");
 });
 
 test("o anúncio de tipo e de atributo só mostra o que a engine deixa", () => {

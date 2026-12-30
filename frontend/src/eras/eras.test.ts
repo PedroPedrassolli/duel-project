@@ -8,6 +8,7 @@ import {
   erasBehind,
   fitsEraLimit,
   groupByEra,
+  fullRows,
   isEra,
   newestEra,
   type EraId,
@@ -54,8 +55,19 @@ test("a sala diz o limite, e o deck que passa dele diz por quê", () => {
   assert.equal(eraLimitProblem("arcv", null), undefined);
 });
 
+test("as abas em duas linhas nunca deixam buraco, nem com mais uma época", () => {
+  assert.deepEqual(fullRows(5), { columns: 3, first: 2 });
+  assert.deepEqual(fullRows(6), { columns: 3, first: 1 });
+  assert.deepEqual(fullRows(7), { columns: 4, first: 2 });
+  assert.deepEqual(fullRows(8), { columns: 4, first: 1 });
+  for (let count = 5; count <= 12; count += 1) {
+    const { columns, first } = fullRows(count);
+    assert.equal((count - 1 + first) % columns, 0, `${count} abas`);
+  }
+});
+
 test("só reconhece as épocas que existem", () => {
-  assert.deepEqual(["dm", "gx", "vrains", null].map(isEra), [true, true, false, false]);
+  assert.deepEqual(["dm", "vrains", "sevens", null].map(isEra), [true, true, false, false]);
 });
 
 test("o deck ainda sem cartas conta como da primeira época", () => {

@@ -171,7 +171,7 @@ function CommandList(props: Props) {
   return (
     <>
       <p className="actions command-list">
-        {commands(props.prompt).map((item) => (
+        {commands(props.prompt, props.cards).map((item) => (
           <Choice
             key={`${item.command}-${item.index}`}
             label={`${item.prefix} ${cardLabel(item.card, props)}`}

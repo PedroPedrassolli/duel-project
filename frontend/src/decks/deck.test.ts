@@ -352,21 +352,21 @@ test("o resumo conta os monstros do Main por faixa de nível, só as que têm al
   assert.deepEqual(levelCounts([row(5, "main", 3)], leveled), []);
 });
 
-test("o Extra separa Fusão, Sincro e Xyz, só os que o deck tem", () => {
+test("o Extra separa Fusão, Sincro, Xyz e Link, só os que o deck tem", () => {
   const extra = (id: number, type: string): CardSummary => ({
     id,
     name: type,
     card_type: "Monster",
     monster_types: [type],
   });
-  const rows = [1, 2, 3].map((card_id) => ({
+  const rows = [1, 2, 3, 4].map((card_id) => ({
     card_id,
     section: "extra" as const,
     quantity: 1,
     destiny: false,
   }));
   const deck = new Map(
-    ["Fusion", "Synchro", "Xyz"].map((type, index) => [index + 1, extra(index + 1, type)]),
+    ["Fusion", "Synchro", "Xyz", "Link"].map((type, index) => [index + 1, extra(index + 1, type)]),
   );
   const groups = (list = rows) =>
     extraGroups(list, deck).map((group) => [group.title, group.rows.map((row) => row.card_id)]);
@@ -375,9 +375,15 @@ test("o Extra separa Fusão, Sincro e Xyz, só os que o deck tem", () => {
     ["Fusão", [1]],
     ["Sincro", [2]],
     ["Xyz", [3]],
+    ["Link", [4]],
   ]);
   assert.deepEqual(groups(rows.slice(1, 2)), [["Sincro", [2]]]);
   assert.equal(goesToExtra(extra(3, "Xyz")), true);
+  assert.equal(goesToExtra(extra(4, "Link")), true);
+  assert.equal(
+    cardFacts({ ...extra(4, "Link"), attribute: "DARK", link: 3, atk: 2300 }),
+    "Trevas · Link 3 · ATK 2300",
+  );
 });
 
 test("a época do deck é a da carta mais nova dele; sem carta, nenhuma", () => {

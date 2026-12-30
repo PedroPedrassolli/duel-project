@@ -5,6 +5,7 @@ import type { Sleeve } from "../sleeve.ts";
 import type { ChainLink, DuelEvent, View } from "./api.ts";
 import type { CombatSummary } from "./combatSummary.ts";
 import type { Portraits } from "./duelists.ts";
+import type { Pointed } from "./linkArrows.ts";
 import type { ZonePick } from "./zonePick.ts";
 
 export type Props = {
@@ -26,6 +27,8 @@ export type Props = {
   onCardAt?: (place: string, code: number) => void;
   zones?: ZonePick;
   onZone?: (place: string) => void;
+  ghost?: { place: string; code: number };
+  pointed?: Pointed;
   center?: ReactNode;
   chain?: ChainLink[];
   combat?: CombatSummary;

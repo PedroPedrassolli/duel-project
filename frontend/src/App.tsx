@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { User } from "./api.ts";
 import { useSession } from "./account/api.ts";
@@ -218,8 +218,8 @@ const SHORTCUTS = [
     to: "/decks",
     title: "Decks",
     text: "Monte e ajuste",
-    frame: "spell",
-    card: { image: 24094653 },
+    frame: "link",
+    card: ERA_ICONS.vrains,
   },
   {
     to: "/colecao",
@@ -257,9 +257,15 @@ function VisitorHome() {
             Ver as cartas
           </Link>
         </p>
-        <div className="showcase" aria-hidden="true">
-          {ERAS.map(({ id }) => (
-            <CardImage key={id} card={ERA_ICONS[id]} size="m" width={268} height={391} />
+        <div
+          className="showcase"
+          style={{ "--cards": ERAS.length } as CSSProperties}
+          aria-hidden="true"
+        >
+          {ERAS.map(({ id }, index) => (
+            <span key={id} style={{ "--turn": index - (ERAS.length - 1) / 2 } as CSSProperties}>
+              <CardImage card={ERA_ICONS[id]} size="m" width={268} height={391} />
+            </span>
           ))}
         </div>
       </section>

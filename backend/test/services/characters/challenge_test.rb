@@ -58,7 +58,7 @@ class Characters::ChallengeTest < ActiveSupport::TestCase
   it "aceita o deck com carta proibida, porque contra personagem não vale banlist" do
     load_character_cards("chumley")
     forbidden = deck.deck_cards.where(section: "main").first.card
-    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).entries.create!(card: forbidden, status: "forbidden")
+    Banlist.find_or_create_by!(name: Banlist::DEFAULT).entries.create!(card: forbidden, status: "forbidden")
 
     assert Decks::Validator.for(deck, banlist: true).errors.any?
     assert_equal "dueling", challenge.status

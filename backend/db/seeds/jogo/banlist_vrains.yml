@@ -1,0 +1,197 @@
+# Banlist da época VRAINS: a lista oficial do OCG de 1º de janeiro de 2020 (ADR 0029). Entra no lugar da de 2017
+# quando a época abre. Vem do yaml-yugi-limit-regulation e foi conferida com a Yugipedia (CC BY-SA), "January 2020
+# Lists (OCG)", e com a página da Konami do Japão. Na importação, cada carta passa a permitir as cópias que o
+# personagem que mais a usa tem no deck.
+# fonte: revisão da página (yugipedia.com/index.php?oldid=N).
+fonte: 5830247
+cartas:
+  - { nome: "Amazoness Archer", status: "proibida" }
+  - { nome: "Ancient Fairy Dragon", status: "proibida" }
+  - { nome: "Blackwing - Gofu the Vague Shadow", status: "proibida" }
+  - { nome: "Blackwing - Steam the Cloak", status: "proibida" }
+  - { nome: "Blaster, Dragon Ruler of Infernos", status: "proibida" }
+  - { nome: "Butterfly Dagger - Elma", status: "proibida" }
+  - { nome: "Cannon Soldier", status: "proibida" }
+  - { nome: "Cannon Soldier MK-2", status: "proibida" }
+  - { nome: "Card of Safe Return", status: "proibida" }
+  - { nome: "Change of Heart", status: "proibida" }
+  - { nome: "Cold Wave", status: "proibida" }
+  - { nome: "Confiscation", status: "proibida" }
+  - { nome: "Cyber Jar", status: "proibida" }
+  - { nome: "Dandylion", status: "proibida" }
+  - { nome: "Delinquent Duo", status: "proibida" }
+  - { nome: "Dimension Fusion", status: "proibida" }
+  - { nome: "Divine Sword - Phoenix Blade", status: "proibida" }
+  - { nome: "Eclipse Wyvern", status: "proibida" }
+  - { nome: "Elder Entity Norden", status: "proibida" }
+  - { nome: "Fiber Jar", status: "proibida" }
+  - { nome: "Firewall Dragon", status: "proibida" }
+  - { nome: "Fishborg Blaster", status: "proibida" }
+  - { nome: "Gandora-X the Dragon of Demolition", status: "proibida" }
+  - { nome: "Giant Trunade", status: "proibida" }
+  - { nome: "Glow-Up Bulb", status: "proibida" }
+  - { nome: "Graceful Charity", status: "proibida" }
+  - { nome: "Guardragon Agarpain", status: "proibida" }
+  - { nome: "Heavy Storm", status: "proibida" }
+  - { nome: "Knightmare Goblin", status: "proibida" }
+  - { nome: "Knightmare Mermaid", status: "proibida" }
+  - { nome: "Last Turn", status: "proibida" }
+  - { nome: "Last Will", status: "proibida" }
+  - { nome: "Lavalval Chain", status: "proibida" }
+  - { nome: "Level Eater", status: "proibida" }
+  - { nome: "Life Equalizer", status: "proibida" }
+  - { nome: "M-X-Saber Invoker", status: "proibida" }
+  - { nome: "Magical Explosion", status: "proibida" }
+  - { nome: "Magical Scientist", status: "proibida" }
+  - { nome: "Majespecter Unicorn - Kirin", status: "proibida" }
+  - { nome: "Makyura the Destructor", status: "proibida" }
+  - { nome: "Mass Driver", status: "proibida" }
+  - { nome: "Master Peace, the True Dracoslaying King", status: "proibida" }
+  - { nome: "Metamorphosis", status: "proibida" }
+  - { nome: "Mind Master", status: "proibida" }
+  - { nome: "Mirage of Nightmare", status: "proibida" }
+  - { nome: "Number 16: Shock Master", status: "proibida" }
+  - { nome: "Number 95: Galaxy-Eyes Dark Matter Dragon", status: "proibida" }
+  - { nome: "Outer Entity Azathot", status: "proibida" }
+  - { nome: "Painful Choice", status: "proibida" }
+  - { nome: "Performage Plushfire", status: "proibida" }
+  - { nome: "Performapal Monkeyboard", status: "proibida" }
+  - { nome: "Phoenixian Cluster Amaryllis", status: "proibida" }
+  - { nome: "Pot of Greed", status: "proibida" }
+  - { nome: "Premature Burial", status: "proibida" }
+  - { nome: "Red-Eyes Darkness Metal Dragon", status: "proibida" }
+  - { nome: "Redox, Dragon Ruler of Boulders", status: "proibida" }
+  - { nome: "Return from the Different Dimension", status: "proibida" }
+  - { nome: "Royal Oppression", status: "proibida" }
+  - { nome: "Sixth Sense", status: "proibida" }
+  - { nome: "Snatch Steal", status: "proibida" }
+  - { nome: "Soul Charge", status: "proibida" }
+  - { nome: "Spellbook of Judgment", status: "proibida" }
+  - { nome: "Substitoad", status: "proibida" }
+  - { nome: "Summon Sorceress", status: "proibida" }
+  - { nome: "Tellarknight Ptolemaeus", status: "proibida" }
+  - { nome: "The Forceful Sentry", status: "proibida" }
+  - { nome: "The Tyrant Neptune", status: "proibida" }
+  - { nome: "Tidal, Dragon Ruler of Waterfalls", status: "proibida" }
+  - { nome: "Time Seal", status: "proibida" }
+  - { nome: "Toon Cannon Soldier", status: "proibida" }
+  - { nome: "Topologic Gumblar Dragon", status: "proibida" }
+  - { nome: "Trap Dustshoot", status: "proibida" }
+  - { nome: "Ultimate Offering", status: "proibida" }
+  - { nome: "Victory Dragon", status: "proibida" }
+  - { nome: "Wind-Up Hunter", status: "proibida" }
+  - { nome: "Yata-Garasu", status: "proibida" }
+  - { nome: "Zoodiac Broadbull", status: "proibida" }
+  - { nome: "Altergeist Multifaker", status: "limitada" }
+  - { nome: "Armageddon Knight", status: "limitada" }
+  - { nome: "Astrograph Sorcerer", status: "limitada" }
+  - { nome: "Blaze Fenix, the Burning Bombardment Bird", status: "limitada" }
+  - { nome: "Card Destruction", status: "limitada" }
+  - { nome: "Chronograph Sorcerer", status: "limitada" }
+  - { nome: "Crystron Halqifibrax", status: "limitada" }
+  - { nome: "Dewloren, Tiger King of the Ice Barrier", status: "limitada" }
+  - { nome: "Divine Wind of Mist Valley", status: "limitada" }
+  - { nome: "Double Iris Magician", status: "limitada" }
+  - { nome: "Draconnet", status: "limitada" }
+  - { nome: "Dragonic Diagram", status: "limitada" }
+  - { nome: "Exodia the Forbidden One", status: "limitada" }
+  - { nome: "Foolish Burial", status: "limitada" }
+  - { nome: "Genex Ally Birdman", status: "limitada" }
+  - { nome: "Gold Sarcophagus", status: "limitada" }
+  - { nome: "Grinder Golem", status: "limitada" }
+  - { nome: "Harmonizing Magician", status: "limitada" }
+  - { nome: "Harpie's Feather Duster", status: "limitada" }
+  - { nome: "Heavymetalfoes Electrumite", status: "limitada" }
+  - { nome: "Imperial Order", status: "limitada" }
+  - { nome: "Infernity Launcher", status: "limitada" }
+  - { nome: "Left Arm of the Forbidden One", status: "limitada" }
+  - { nome: "Left Leg of the Forbidden One", status: "limitada" }
+  - { nome: "Lonefire Blossom", status: "limitada" }
+  - { nome: "Luster Pendulum, the Dracoslayer", status: "limitada" }
+  - { nome: "Mask Change II", status: "limitada" }
+  - { nome: "Metaverse", status: "limitada" }
+  - { nome: "Monster Reborn", status: "limitada" }
+  - { nome: "Morphing Jar", status: "limitada" }
+  - { nome: "Mystic Mine", status: "limitada" }
+  - { nome: "Necroface", status: "limitada" }
+  - { nome: "Night Assailant", status: "limitada" }
+  - { nome: "One Day of Peace", status: "limitada" }
+  - { nome: "PSY-Framelord Omega", status: "limitada" }
+  - { nome: "Pendulum Call", status: "limitada" }
+  - { nome: "Performapal Skullcrobat Joker", status: "limitada" }
+  - { nome: "Primal Seed", status: "limitada" }
+  - { nome: "Raigeki", status: "limitada" }
+  - { nome: "Reinforcement of the Army", status: "limitada" }
+  - { nome: "Right Arm of the Forbidden One", status: "limitada" }
+  - { nome: "Right Leg of the Forbidden One", status: "limitada" }
+  - { nome: "Salamangreat Gazelle", status: "limitada" }
+  - { nome: "Saryuja Skull Dread", status: "limitada" }
+  - { nome: "Set Rotation", status: "limitada" }
+  - { nome: "Sky Striker Ace - Kagari", status: "limitada" }
+  - { nome: "Sky Striker Mecha - Hornet Drones", status: "limitada" }
+  - { nome: "Souleating Oviraptor", status: "limitada" }
+  - { nome: "Speedroid Terrortop", status: "limitada" }
+  - { nome: "Supreme King Dragon Darkwurm", status: "limitada" }
+  - { nome: "Symbol of Heritage", status: "limitada" }
+  - { nome: "Tempest, Dragon Ruler of Storms", status: "limitada" }
+  - { nome: "Terraforming", status: "limitada" }
+  - { nome: "The Beginning of the End", status: "limitada" }
+  - { nome: "Thunder Dragon Colossus", status: "limitada" }
+  - { nome: "Thunder Dragonhawk", status: "limitada" }
+  - { nome: "Trickstar Reincarnation", status: "limitada" }
+  - { nome: "Vanity's Emptiness", status: "limitada" }
+  - { nome: "White Dragon Wyverburster", status: "limitada" }
+  - { nome: "Zoodiac Barrage", status: "limitada" }
+  - { nome: "Zoodiac Drident", status: "limitada" }
+  - { nome: "Zoodiac Ratpier", status: "limitada" }
+  - { nome: "A Hero Lives", status: "semi_limitada" }
+  - { nome: "Allure of Darkness", status: "semi_limitada" }
+  - { nome: "Altergeist Meluseek", status: "semi_limitada" }
+  - { nome: "Ash Blossom & Joyous Spring", status: "semi_limitada" }
+  - { nome: "Babycerasaurus", status: "semi_limitada" }
+  - { nome: "Dark Grepher", status: "semi_limitada" }
+  - { nome: "Deep Sea Diva", status: "semi_limitada" }
+  - { nome: "Dinowrestler Pankratops", status: "semi_limitada" }
+  - { nome: "Emergency Teleport", status: "semi_limitada" }
+  - { nome: "Fossil Dig", status: "semi_limitada" }
+  - { nome: "Galatea, the Orcust Automaton", status: "semi_limitada" }
+  - { nome: "Lady Debug", status: "semi_limitada" }
+  - { nome: "Mathematician", status: "semi_limitada" }
+  - { nome: "Mind Control", status: "semi_limitada" }
+  - { nome: "Nekroz of Unicore", status: "semi_limitada" }
+  - { nome: "One for One", status: "semi_limitada" }
+  - { nome: "Orcust Harp Horror", status: "semi_limitada" }
+  - { nome: "Personal Spoofing", status: "semi_limitada" }
+  - { nome: "Predaplant Ophrys Scorpio", status: "semi_limitada" }
+  - { nome: "Red Reboot", status: "semi_limitada" }
+  - { nome: "SPYRAL Quik-Fix", status: "semi_limitada" }
+  - { nome: "SPYRAL Resort", status: "semi_limitada" }
+  - { nome: "Salamangreat Circle", status: "semi_limitada" }
+  - { nome: "Scapegoat", status: "semi_limitada" }
+  - { nome: "Sky Striker Mecha - Widow Anchor", status: "semi_limitada" }
+  - { nome: "Sky Striker Mecha Modules - Multirole", status: "semi_limitada" }
+  - { nome: "Sky Striker Mobilize - Engage!", status: "semi_limitada" }
+  - { nome: "Super Polymerization", status: "semi_limitada" }
+  - { nome: "That Grass Looks Greener", status: "semi_limitada" }
+  - { nome: "Thunder Dragonroar", status: "semi_limitada" }
+  - { nome: "Tour Guide From the Underworld", status: "semi_limitada" }
+  - { nome: "Trickstar Candina", status: "semi_limitada" }
+# Aqui estas jogam com o texto antigo (motivo "pre_errata" no cobertura.yml). A lista oficial só as liberou
+# junto com um texto novo, mais fraco; com o antigo, todas estavam proibidas. Vale esta situação, não a de cima.
+texto_antigo:
+  - { nome: "Brain Control", status: "proibida" }
+  - { nome: "Brionac, Dragon of the Ice Barrier", status: "proibida" }
+  - { nome: "Chaos Emperor Dragon - Envoy of the End", status: "proibida" }
+  - { nome: "Crush Card Virus", status: "proibida" }
+  - { nome: "Dark Magician of Chaos", status: "proibida" }
+  - { nome: "Destiny HERO - Disk Commander", status: "proibida" }
+  - { nome: "Exchange of the Spirit", status: "proibida" }
+  - { nome: "Future Fusion", status: "proibida" }
+  - { nome: "Goyo Guardian", status: "proibida" }
+  - { nome: "Imperial Order", status: "proibida" }
+  - { nome: "Rescue Cat", status: "proibida" }
+  - { nome: "Ring of Destruction", status: "proibida" }
+  - { nome: "Sangan", status: "proibida" }
+  - { nome: "Sinister Serpent", status: "proibida" }
+  - { nome: "Temple of the Kings", status: "proibida" }
+  - { nome: "Witch of the Black Forest", status: "proibida" }

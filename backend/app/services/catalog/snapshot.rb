@@ -40,11 +40,11 @@ module Catalog
       @eras = vrains ? Card::ERAS : Card::ERAS - [ VrainsEra::ID ]
       @checked_at = Time.current
       @pack_cards = PackCard.joins(:card, :pack).where(cards: { era: @eras }, packs: { era: @eras }).order(:id).pluck(:card_id, :pack_id, :rarity).group_by(&:first)
-      @statuses = default_banlist_statuses
+      @statuses = BanlistEntry.in_force(vrains).pluck(:card_id, :status).to_h
       index_cards(card_rows)
       @used_covers = Set.new
       @packs = Pack.on_sale.where(era: @eras).order(:position, :id).map { |pack| pack_row(pack) }
-      @banlists = Banlist.order(:id).includes(:entries).map { |banlist| banlist_row(banlist) }
+      @banlists = Banlist.in_force(vrains).includes(:entries).map { |banlist| banlist_row(banlist) }
       @version = Digest::SHA256.hexdigest(JSON.generate([ @cards, @extras, @packs, @banlists ]))[0, 16]
     end
 
@@ -73,10 +73,6 @@ module Catalog
     def details(era = nil) = era ? @extras.select { |id, _extra| @by_id[id][:era] == era } : @extras
 
     private
-
-    def default_banlist_statuses
-      BanlistEntry.joins(:banlist).where(banlists: { name: Importer::DEFAULT_BANLIST }).pluck(:card_id, :status).to_h
-    end
 
     def card_rows = Card.where(era: @eras).order(:name, :id).pluck(*COLUMNS).map { |values| COLUMNS.zip(values).to_h }
 

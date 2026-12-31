@@ -5,7 +5,7 @@ module Decks
     def initialize(user)
       @copies = {}
       @owned = user.collection_cards.pluck(:card_id, :quantity).to_h
-      @banlist = BanlistEntry.joins(:banlist).where(banlists: { name: Catalog::Importer::DEFAULT_BANLIST }).pluck(:card_id, :status).to_h
+      @banlist = BanlistEntry.in_force(VrainsEra.open_to?(user)).pluck(:card_id, :status).to_h
       @cards = Traits.of(Card.shown_to(user).where(id: @owned.keys).order(:id)).index_by { |traits| traits.card.id }
     end
 

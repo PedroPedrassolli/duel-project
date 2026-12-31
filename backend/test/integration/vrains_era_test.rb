@@ -49,7 +49,7 @@ class VrainsEraTest < ActionDispatch::IntegrationTest
   before do
     load_catalog
     [ card, old_card ].each { |item| pack.pack_cards.create!(card: item, rarity: "ultra_rare") }
-    Banlist.first.entries.create!(card:, status: "forbidden")
+    Banlist.find_each { |banlist| banlist.entries.create!(card:, status: "forbidden") }
     ConverterGroup.find_by!(amount: 10).cards << card
     roster = [ old_character, *Characters::Roster.all.drop(1), character ]
     starters = [ *Decks::EraStarter.all, starter ]
@@ -122,6 +122,28 @@ class VrainsEraTest < ActionDispatch::IntegrationTest
     open_to("off")
     assert_equal %w[me#export], pages_with_secrets
     assert_equal [ 3, 1 ], [ player.collection_cards.find_by!(card:).quantity, player.character_wins.where(character: character.id).count ]
+  end
+
+  it "a banlist segue a chave na lista, na carta, no deck, no deck automático e na sala" do
+    CollectionCard.add!(admin, { old_card.id => 3 })
+    traits = Decks::Traits.of([ old_card ]).sole
+    seen = lambda do |access, user|
+      open_to(access)
+      log_in(user)
+      get api_banlists_path
+      listed = response.parsed_body["data"].sole["entries"].find { |entry| entry["card_id"] == old_card.id }["status"]
+      get api_cards_path
+      shown = response.parsed_body["data"].find { |row| row["id"] == old_card.id }["banlist"]
+      copies = [ user, nil ].map do |viewer|
+        Decks::Validator.build(admin, [ Decks::Entry.new(old_card.id, "main", 2, false) ], viewer:).errors.none? { |error| error.include?("limitada") } ? 2 : 1
+      end
+      [ listed, shown, *copies, (Decks::Stock.new(user).copies(traits) if user == admin) ].compact
+    end
+    today = [ "limited", "limited", 1, 1 ]
+    era = [ "semi_limited", "semi_limited", 2, 2 ]
+
+    assert_equal [ today, today, era ], %w[off admins everyone].map { |access| seen.call(access, player) }
+    assert_equal [ [ *today, 1 ], [ "semi_limited", "semi_limited", 2, 1, 2 ], [ *era, 2 ] ], %w[off admins everyone].map { |access| seen.call(access, admin) }
   end
 
   it "a sessão diz ao site as épocas que a pessoa vê" do

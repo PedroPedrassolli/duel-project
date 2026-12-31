@@ -31,7 +31,7 @@ module Economy
     end
 
     def restricted
-      @restricted ||= BanlistEntry.joins(:banlist).where(banlists: { name: Catalog::Importer::DEFAULT_BANLIST }).pluck(:card_id).to_set
+      @restricted ||= BanlistEntry.in_force(@match.vrains?).pluck(:card_id).to_set
     end
   end
 end

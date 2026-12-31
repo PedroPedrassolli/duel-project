@@ -15,6 +15,13 @@ class Decks::CardFilterTest < ActiveSupport::TestCase
     assert_equal [ true, false ], [ 4, 5 ].map { |level| accepts?("2 Level 4 monsters", monster(level:)) }
   end
 
+  it "conhece o Tipo de todos os monstros do jogo, fora o Ilusão, que só tem uma carta" do
+    seeds = Rails.root.join("db/seeds/jogo")
+    races = [ "cartas.yml", *GameData::Pool::NEW_CARDS ].flat_map { |file| YAML.safe_load_file(seeds.join(file)).pluck("raca") }.compact.uniq
+
+    assert_equal [ "Illusion" ], races - Decks::CardFilter::RACES
+  end
+
   it "a família é a do código da carta, e não um pedaço do nome" do
     refute accepts?("1 \"Scrap\" monster", monster("Scrap-Iron Golem"))
     assert accepts?("1 \"Scrap\" monster", monster("Scrap Beast", codes: [ 0x24 ]))

@@ -60,6 +60,7 @@ export type Side = {
   extra_cards?: HandCard[];
   extra_up?: HandCard[];
   notes?: string[];
+  locked?: [number, number][];
 };
 
 export type Prompt = { type: string; player: number } & Record<string, unknown>;

@@ -496,6 +496,27 @@ export const ERA_MATCH = {
   },
 };
 
+const LOCKED = [
+  [
+    [4, 0],
+    [4, 4],
+    [8, 1],
+  ],
+  [
+    [4, 1],
+    [4, 3],
+    [8, 4],
+  ],
+];
+
+export const ERA_LOCKED = {
+  ...ERA_MATCH,
+  view: {
+    ...ERA_MATCH.view,
+    sides: ERA_MATCH.view.sides.map((side, team) => ({ ...side, locked: LOCKED[team] })),
+  },
+};
+
 export const ERA_MATERIALS = {
   ...ERA_MATCH,
   view: {
@@ -619,6 +640,12 @@ export const ERA_STATES: OpenState[] = [
     path: "/duelo/5",
     overrides: { ...ERA_DATA, "/api/matches/5": ERA_MATCH },
     open: (page) => expect(page.locator(".card-scale").first()).toBeVisible(),
+  },
+  {
+    name: "Duelo com zonas travadas",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_LOCKED },
+    open: (page) => expect(page.getByRole("img", { name: "Zona travada" })).toHaveCount(6),
   },
   {
     name: "Duelo com o Extra do oponente aberto",

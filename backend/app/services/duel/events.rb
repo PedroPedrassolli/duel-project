@@ -6,6 +6,8 @@ module Duel
     MOVE = 50
     POS_CHANGE = 53
     SET = 54
+    SWAP = 55
+    FIELD_DISABLED = 56
     SUMMONS = { 60 => "normal", 62 => "special", 64 => "flip" }.freeze
     CHAINING = 70
     CHAIN_SOLVING = 72
@@ -79,6 +81,8 @@ module Duel
 
     def other_event(type, reader, message)
       case type
+      when SWAP then { type: "swap", cards: Array.new(2) { { code: reader.u32, **reader.location } } }
+      when FIELD_DISABLED then { type: "locked_zones", zones: locked_zones(reader.u32) }
       when MessageParser::NEW_TURN then { type: "turn", team: reader.u8 }
       when MessageParser::NEW_PHASE then { type: "phase", phase: reader.u16 }
       when MessageParser::WIN then { type: "win", **MessageParser.win(message) }
@@ -93,6 +97,13 @@ module Duel
       when HAND_RES then hands_event(reader.u8)
       when BECOME_TARGET then { type: "target", cards: reader.list { reader.location } }
       when CARD_SELECTED then { type: "selected", cards: reader.list { reader.location } }
+      end
+    end
+
+    def locked_zones(flag)
+      [ 0, 1 ].product(FIELD, [ *0..4 ]).filter_map do |controller, location, sequence|
+        bit = (16 * controller) + (location == FIELD.last ? 8 : 0) + sequence
+        { controller:, location:, sequence: } if flag[bit] == 1
       end
     end
 
@@ -149,7 +160,7 @@ module Duel
       when "set" then event[:controller] == viewer ? event : event.merge(code: 0)
       when "move" then visible_move?(event, viewer) ? event : event.merge(code: 0)
       when "position" then event[:controller] == viewer || (event[:from] | event[:to]).anybits?(FACE_UP) ? event : event.merge(code: 0)
-      when "target", "selected" then event.merge(cards: event[:cards].map { |card| seen?(card, viewer) ? card : card.merge(code: 0) })
+      when "target", "selected", "swap" then event.merge(cards: event[:cards].map { |card| seen?(card, viewer) ? card : card.merge(code: 0) })
       when "reveal" then shown_reveal(event, viewer)
       when "hint" then seen?(event, viewer) ? event : event.merge(code: 0)
       else event

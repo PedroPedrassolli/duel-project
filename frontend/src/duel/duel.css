@@ -411,6 +411,21 @@ button.pile {
   background: rgb(114 98 226 / 0.28);
 }
 
+.locked-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+
+  svg {
+    width: 55%;
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+}
+
 .zone-pick {
   position: absolute;
   inset: 0;

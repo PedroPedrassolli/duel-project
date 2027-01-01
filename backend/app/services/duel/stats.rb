@@ -87,6 +87,13 @@ module Duel
       count_resolving(owner, from, to, reason) if @state["resolving"]
     end
 
+    def on_swap(event)
+      first, second = event[:cards].map { |place| key(place) }
+      field = @state["field"]
+      field[first], field[second] = field[second], field[first]
+      field.compact!
+    end
+
     def on_selected(event)
       event[:cards].each { |card| @state["scales"] |= [ card[:sequence] ] if scale?(card) }
     end

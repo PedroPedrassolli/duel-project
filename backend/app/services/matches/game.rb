@@ -5,7 +5,7 @@ module Matches
     MAX_EVENTS = 50
     BOT_TRIES = 50
     BOT_ANSWERS = 500
-    UNSEEN_EVENTS = %w[chain_solving note].freeze
+    UNSEEN_EVENTS = %w[chain_solving note locked_zones].freeze
 
     def initialize(match, cache: Duel::Session::CACHE)
       @match = match

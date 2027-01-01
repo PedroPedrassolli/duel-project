@@ -193,4 +193,12 @@ class Duel::ViewTest < ActiveSupport::TestCase
     cards = Duel::View.new(engine, 0).to_h(**state, prompt:)[:prompt][:cards]
     assert_equal [ "\"Grande Coala\" + \"Canguru Des\"", "\"Crass Clown\" + \"Dream Clown\"", nil, nil, nil ], cards.map { |card| card[:materials] }
   end
+
+  it "diz as zonas travadas de cada lado, sem virar aviso da carta (GXP-469)" do
+    hints = [ { controller: 1, location: 4, sequence: 0, kind: "locked" }, { controller: 1, location: 8, sequence: 3, kind: "locked" } ]
+    mine, theirs = Duel::View.new(engine, 0).to_h(**state, prompt: nil, hints:)[:sides]
+
+    assert_not mine.key?(:locked)
+    assert_equal [ [ 4, 0 ], [ 8, 3 ] ], theirs[:locked]
+  end
 end

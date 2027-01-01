@@ -60,9 +60,14 @@ module Duel
         field_spell: field_card(spells[5], mine, [ team, Query::SPELLS, 5 ], monster: false),
         grave: @engine.query_location(team, Query::GRAVE).map { |card| { code: card[:code] } },
         banished: @engine.query_location(team, Query::BANISHED).map { |card| card[:public] || mine ? { code: card[:code] } : { hidden: true } },
-        notes: note_texts([ team, nil, nil ]),
+        notes: note_texts([ team, nil, nil ]), locked: locked_zones(team),
         **extra_deck(team, mine)
       }.compact
+    end
+
+    def locked_zones(team)
+      zones = @hints.to_a.select { |hint| hint[:kind] == "locked" && hint[:controller] == team }
+      zones.map { |hint| hint.values_at(:location, :sequence) }.presence
     end
 
     def extra_deck(team, mine)
@@ -127,7 +132,7 @@ module Duel
     end
 
     def hint_at(spot)
-      notes_at(spot).find { |hint| %w[control note].exclude?(hint[:kind]) }&.slice(:kind, :value)
+      notes_at(spot).find { |hint| %w[control note locked].exclude?(hint[:kind]) }&.slice(:kind, :value)
     end
 
     def with_limit(hint, code)

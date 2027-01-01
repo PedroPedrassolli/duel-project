@@ -75,6 +75,27 @@ test("invocação, carta baixada e carta que muda de lugar", () => {
   assert.equal(move(46986414, at(0, 2, 0, 10), at(0, 4)), null, "a invocação já conta");
 });
 
+test("monstro que muda de zona e monstros que trocam de lugar (GXP-469)", () => {
+  const moved = (code: number, controller: number, sequence: number) =>
+    line({
+      type: "move",
+      code,
+      from: at(controller, 4),
+      to: at(controller, 4, sequence),
+      reason: 0,
+    });
+  assert.equal(
+    moved(46986414, 0, 3),
+    "A carta Mago Negro mudou de zona: sua zona de monstro, 4ª da esquerda.",
+  );
+  assert.equal(
+    moved(0, 1, 3),
+    "Uma carta mudou de zona: zona de monstro do oponente, 2ª da esquerda.",
+  );
+  const swap = { type: "swap", cards: [{ code: 46986414 }, { code: 89631139 }] };
+  assert.equal(line(swap), "Mago Negro e Blue-Eyes White Dragon trocaram de lugar.");
+});
+
 test("carta que muda de lado ou de posição", () => {
   const taken = (code: number) =>
     line({ type: "move", code, from: at(1, 4), to: at(0, 4), reason: 0 });

@@ -10,6 +10,7 @@ import { Portrait } from "./Portrait.tsx";
 import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
 import { LitMark } from "./LitMark.tsx";
+import { LockedMark } from "./LockedMark.tsx";
 import { SideNotes } from "./SideNotes.tsx";
 import { cardKeys } from "./cardKeys.ts";
 
@@ -29,6 +30,7 @@ export function SideArea(
   const aimed = (place: string) => targets.has(`${team}-${place}`) || undefined;
   const free = (place: string) => props.zones?.free.has(`${team}-${place}`) || undefined;
   const suggested = (place: string) => props.zones?.suggested === `${team}-${place}` || undefined;
+  const locked = new Set(side.locked?.map(([location, sequence]) => `${location}-${sequence}`));
   const pick = (place: string) => <ZoneButton {...props} place={`${team}-${place}`} />;
   const links = chainLinksByPlace(props.chain);
   const linkBadge = (place: string) => <ChainBadge links={links.get(`${team}-${place}`)} />;
@@ -70,6 +72,7 @@ export function SideArea(
             {card && (
               <CardView key={card.code} {...props} card={card} place={`${team}-4-${index}`} />
             )}
+            {!card && locked.has(`4-${index}`) && <LockedMark />}
             {pick(`4-${index}`)}
             {linkBadge(`4-${index}`)}
           </li>
@@ -91,6 +94,7 @@ export function SideArea(
             {card && (
               <CardView key={card.code} {...props} card={card} place={`${team}-8-${index}`} />
             )}
+            {!card && locked.has(`8-${index}`) && <LockedMark />}
             {pick(`8-${index}`)}
             {linkBadge(`8-${index}`)}
           </li>

@@ -72,4 +72,26 @@ class Matches::TableMarksTest < ActiveSupport::TestCase
     assert_equal hints, marks({ **turned, from: 0x1, to: 0x4 }, hints:).hints
     assert_empty marks({ **turned, from: 0x1, to: 0x8 }, hints:).hints
   end
+
+  it "o aviso acompanha o monstro que troca de zona do mesmo lado (GXP-469)" do
+    hint = { **place(0, MZONE, 0), kind: "note", value: 7 }
+    declared = { **place(0, MZONE, 0), kind: "race", value: 1 }
+
+    assert_equal [ hint.merge(sequence: 3), declared.merge(sequence: 3) ], marks(move(place(0, MZONE, 0), place(0, MZONE, 3)), hints: [ hint, declared ]).hints
+    assert_equal [ hint.merge(controller: 1) ], marks(move(place(0, MZONE, 0), place(1, MZONE, 0)), hints: [ hint, declared ]).hints
+  end
+
+  it "dois monstros que trocam de lugar trocam também os avisos (GXP-469)" do
+    mine, other, apart = [ place(0, MZONE, 0), place(1, MZONE, 3), place(0, MZONE, 4) ].map { |spot| { **spot, kind: "note", value: 7 } }
+    hints = marks({ type: "swap", cards: [ place(0, MZONE, 0), place(1, MZONE, 3) ] }, hints: [ mine, other, apart ]).hints
+
+    assert_equal [ place(1, MZONE, 3), place(0, MZONE, 0), place(0, MZONE, 4) ], hints.map { |hint| hint.slice(:controller, :location, :sequence) }
+  end
+
+  it "a zona travada fica marcada até a engine soltar, mesmo quando uma carta sai dela (GXP-469)" do
+    locked = marks({ type: "locked_zones", zones: [ place(1, MZONE, 0) ] }, move(place(1, MZONE, 0), place(1, GRAVE, 0)), *turns(4)).hints
+
+    assert_equal [ { **place(1, MZONE, 0), kind: "locked" } ], locked
+    assert_empty marks({ type: "locked_zones", zones: [] }, hints: locked).hints
+  end
 end

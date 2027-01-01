@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { apiError, mockSession } from "./support.ts";
 import { expectWholeText } from "./cardTextCheck.ts";
-import { ERA_DATA, ERA_MATCH, ERA_SEARCH, openPendulumInHand } from "./eraMocks.ts";
+import { ERA_DATA, ERA_LOCKED, ERA_MATCH, ERA_SEARCH, openPendulumInHand } from "./eraMocks.ts";
 import { FINISHED_MATCH, USABLE_PILES, MATCH, mockApi, openGrave } from "./layoutMocks.ts";
 
 async function openDuel(page: Page, match: object, [width, height]: [number, number]) {
@@ -233,3 +233,45 @@ for (const [width, height] of [
     await expect(confirm).toBeInViewport({ ratio: 1 });
   });
 }
+
+test("a zona travada por efeito fica riscada no meio dela, dos dois lados (GXP-469)", async ({
+  page,
+}) => {
+  await openDuel(page, ERA_LOCKED, [320, 568]);
+  const marks = page.getByRole("img", { name: "Zona travada" });
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [768, 1024],
+    [1280, 800],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(marks).toHaveCount(6);
+    const found = await marks.evaluateAll((all) =>
+      all.map((mark) => {
+        const zone = mark.closest<HTMLElement>(".zone");
+        const box = zone?.getBoundingClientRect() ?? new DOMRect();
+        const cross = mark.querySelector("svg")?.getBoundingClientRect() ?? new DOMRect();
+        const x = cross.x + cross.width / 2 - (box.x + box.width / 2);
+        const y = cross.y + cross.height / 2 - (box.y + box.height / 2);
+        return {
+          place: zone?.dataset.place,
+          centered: Math.hypot(x, y) < 1,
+          inside: cross.width > 10 && cross.width < box.width && cross.height < box.height,
+        };
+      }),
+    );
+    expect(
+      found.sort((a, b) => String(a.place).localeCompare(String(b.place))),
+      `${width}x${height}`,
+    ).toEqual(
+      ["0-4-0", "0-4-4", "0-8-1", "1-4-1", "1-4-3", "1-8-4"].map((place) => ({
+        place,
+        centered: true,
+        inside: true,
+      })),
+    );
+  }
+});

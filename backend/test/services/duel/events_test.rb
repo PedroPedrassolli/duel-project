@@ -186,4 +186,19 @@ class Duel::EventsTest < ActiveSupport::TestCase
     assert_equal 7, position.call(8, 1), "virou para cima"
     assert_equal 0, position.call(8, 2), "continua virada"
   end
+
+  it "lê os dois monstros que trocam de lugar, e o virado para baixo só o dono vê qual é (GXP-469)" do
+    events = subject.from([ engine_message(55, [ 7 ].pack("L<") + loc(0, 4, 2, 1) + [ 8 ].pack("L<") + loc(1, 4, 0, 8)) ])
+
+    assert_equal [ { type: "swap", cards: [ { code: 7, **at(0, 4, 2, 1) }, { code: 8, **at(1, 4, 0, 8) } ] } ], events
+    assert_equal [ [ 7, 0 ], [ 7, 8 ] ], [ 0, 1 ].map { |viewer| subject.mask(events.first, viewer)[:cards].pluck(:code) }
+  end
+
+  it "lê as zonas travadas dos dois lados, de monstro e de magia (GXP-469)" do
+    flag = (1 << 2) | (1 << 9) | (1 << 16) | (1 << 28)
+    zones = [ [ 0, 4, 2 ], [ 0, 8, 1 ], [ 1, 4, 0 ], [ 1, 8, 4 ] ].map { |controller, location, sequence| { controller:, location:, sequence: } }
+
+    assert_equal [ { type: "locked_zones", zones: } ], subject.from([ engine_message(56, [ flag ].pack("L<")) ])
+    assert_equal [ { type: "locked_zones", zones: [] } ], subject.from([ engine_message(56, [ 0 ].pack("L<")) ])
+  end
 end

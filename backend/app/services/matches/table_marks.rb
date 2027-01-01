@@ -2,19 +2,23 @@ module Matches
   class TableMarks
     SPOT = %i[controller location sequence].freeze
     KEPT_NOTES = %w[control note].freeze
+    LOCKED = "locked".freeze
     ROUND = 2
 
-    attr_reader :chain, :hints
+    attr_reader :chain
 
     def initialize(chain, hints)
       @chain = chain
-      @hints = hints
+      @locked, @hints = hints.partition { |hint| hint[:kind] == LOCKED }
     end
+
+    def hints = @locked + @hints
 
     def follow(events)
       events.each do |event|
         @source = @chain.find { |link| link[:link] == event[:link] }&.dig(:code) if event[:type] == "chain_solving"
         @source = nil if event[:type] == "chain_end"
+        @locked = event[:zones].map { |zone| { **zone, kind: LOCKED } } if event[:type] == "locked_zones"
         @hints = follow_hints(event) + control_note(event, @source || @chain.last&.dig(:code))
         @chain = follow_chain(event)
       end
@@ -46,6 +50,7 @@ module Matches
       when "hint" then without(event, keep: KEPT_NOTES) + (lasting?(event) ? [ event.slice(*SPOT, :kind, :value) ] : [])
       when "note" then follow_note(event)
       when "move" then moved_notes(event) + without(event[:from])
+      when "swap" then @hints.map { |hint| swapped(hint, *event[:cards]) }
       when "position" then event[:to].anybits?(Duel::Events::FACE_UP) ? @hints : without(event, keep: KEPT_NOTES)
       when "turn" then @hints.filter_map { |hint| hint[:kind] == "turn" ? still_counting(hint) : hint }
       else @hints
@@ -65,10 +70,17 @@ module Matches
       index ? @hints.reject.with_index { |_note, position| position == index } : @hints
     end
 
+    def swapped(hint, first, second)
+      return hint.merge(second.slice(*SPOT)) if same_spot?(hint, first)
+
+      same_spot?(hint, second) ? hint.merge(first.slice(*SPOT)) : hint
+    end
+
     def moved_notes(event)
       return [] unless on_monsters?(event)
 
-      @hints.select { |hint| hint[:kind] == "note" && same_spot?(hint, event[:from]) }.map { |hint| hint.merge(event[:to].slice(*SPOT)) }
+      same_side = event[:from][:controller] == event[:to][:controller]
+      @hints.select { |hint| (same_side || hint[:kind] == "note") && same_spot?(hint, event[:from]) }.map { |hint| hint.merge(event[:to].slice(*SPOT)) }
     end
 
     def control_note(event, source)

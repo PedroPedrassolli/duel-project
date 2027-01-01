@@ -2,6 +2,7 @@ import { displayName, type Language } from "../catalog/cards.ts";
 import type { CardSummary } from "../catalog/api.ts";
 import type { CardHint, ChainLink, DuelEvent, Place } from "./api.ts";
 import { cardHintLabel } from "./cardHints.ts";
+import { placeLabel } from "./zones.ts";
 
 export type Context = {
   you: number;
@@ -77,6 +78,8 @@ function move(event: DuelEvent, ctx: Context) {
         from.controller !== to.controller
       )
         return `${who(to.controller, ctx)} assumiu o controle de ${name ?? "uma carta"}.`;
+      if (from.location === MONSTERS && to.location === MONSTERS)
+        return `${subject} mudou de zona: ${placeLabel(to, ctx.you)}.`;
       return null;
     }
   }
@@ -136,6 +139,10 @@ export function describe(event: DuelEvent, ctx: Context): string | null {
       return `Elo ${Number(event.link)}: ${who(Number(event.controller), ctx, false)} ativou ${cardName(event.code, ctx) ?? "uma carta"}.`;
     case "chain_negated":
       return `O elo ${Number(event.link)} foi negado.`;
+    case "swap": {
+      const swapped = (event.cards as Place[]).map((card) => card.code ?? 0);
+      return `${names(swapped, ctx)} trocaram de lugar.`;
+    }
     case "attack":
       return attack(event, ctx);
     case "battle": {

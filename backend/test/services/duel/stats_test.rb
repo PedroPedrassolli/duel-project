@@ -73,6 +73,13 @@ class Duel::StatsTest < ActiveSupport::TestCase
     assert_equal [ 1, nil, 1, nil ], stats.team(0).values_at("effect_destroyed", "effect_destroyed_monsters", "banished", "returned")
   end
 
+  it "duas cartas que trocam de lugar levam o nome junto (GXP-469)" do
+    stats.apply([ move(TOON, at(0, HAND), at(0, MZONE, 0)), move(MONSTER, at(1, HAND), at(1, MZONE, 1)),
+                  { type: "swap", cards: [ at(0, MZONE, 0), at(1, MZONE, 1) ] }, battle(at(1, MZONE, 1)), damage(0, 8000) ])
+
+    assert_equal TOON, stats.team(1)["finisher"]
+  end
+
   it "todas as zonas de monstro ocupadas e três cartas iguais; ficha não vale" do
     stats.apply([ MONSTER, MONSTER, MONSTER, 51, 52 ].each_with_index.map { |code, zone| move(code, at(1, HAND), at(1, MZONE, zone)) })
     stats.apply(Array.new(3) { |zone| move(TOKEN, at(0, 0), at(0, MZONE, zone)) })

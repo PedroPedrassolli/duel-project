@@ -3128,12 +3128,6 @@ button.pile {
   pointer-events: none;
 }
 
-@media (orientation: landscape) and (height < 30rem) {
-  .card-link {
-    display: none;
-  }
-}
-
 .zone:has(> .link-arrows) > .card-negated {
   top: 45%;
   rotate: none;
@@ -3143,6 +3137,20 @@ button.pile {
   top: 27%;
   right: -0.15rem;
   translate: 0 -50%;
+}
+
+@media (orientation: landscape) and (height < 30rem) {
+  .card-link {
+    display: none;
+  }
+
+  .zone:has(> .link-arrows) > .card-negated {
+    top: 27%;
+  }
+
+  .zone:has(> .link-arrows):has(> :is(.card-negated, .card-counters)) > .card-stats {
+    bottom: -0.3rem;
+  }
 }
 
 .zone[data-ghost] {

@@ -6,6 +6,7 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     def follows(traits) = close.fetch(traits.name, 0)
     def family?(traits) = follows(traits) >= 1
     def ours?(traits) = family?(traits)
+    def asked?(_traits) = false
     def enough? = close.any?
     def of(traits) = strong.fetch(traits.name, 0)
   end
@@ -36,14 +37,29 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     assert_empty plan(xyz("Sete", 7), xyz("Dragões", 4, "2 Level 4 Dragon monsters")).worth
   end
 
-  it "escolhe para o Extra Deck só o que o deck invoca, do mais forte ao mais fraco, sem repetir as escolhidas" do
+  it "escolhe do plano só o que o deck invoca, do mais forte ao mais fraco, sem repetir as escolhidas" do
     two, three, four = [ 2, 3, 4 ].map { |rank| xyz("Xyz #{rank}", rank) }
-    plan = plan(two, three, four, seeds: [ four ], strong: { "Xyz 3" => 2 })
+    plan = plan(two, three, four, seeds: [ four ], close: { "Xyz 2" => 1, "Xyz 3" => 1 }, strong: { "Xyz 3" => 2 })
     deck = monsters.first(3).index_with(9)
 
     assert_equal [ three, two ], plan.picks(deck, 15)
     assert_equal [ three ], plan.picks(deck, 1)
     assert_equal [ two ], plan.picks(deck.except(monsters.second), 15)
+  end
+
+  it "não enche o Extra Deck com monstro de fora só porque o deck consegue invocar" do
+    outsiders = Array.new(15) { |number| xyz("De fora #{number}", 4) }
+
+    assert_empty plan(*outsiders, strong: { "De fora 1" => 5 }).picks(monsters.index_with(9), 15)
+  end
+
+  it "quando o plano tem menos de três, completa até três com os que servem em qualquer deck" do
+    tools = [ "Castel, the Skyblaster Musketeer", "Gagaga Cowboy", "Diamond Dire Wolf", "Abyss Dweller" ].map { |name| xyz(name, 4) }
+    ours = Array.new(4) { |number| xyz("Do tema #{number}", 4) }
+    picks = [ 0, 2, 4 ].map { |amount| plan(*tools, *ours.first(amount), close: ours.to_h { |traits| [ traits.name, 1 ] }).picks(monsters.index_with(9), 15).partition { |traits| ours.include?(traits) } }
+
+    assert_equal [ [ 0, 3 ], [ 2, 1 ], [ 4, 0 ] ], picks.map { |plan| plan.map(&:size) }
+    assert_equal tools.first, picks.second.last.sole
   end
 
   it "se uma carta do deck pede um monstro do Extra Deck, ele vai antes dos mais fortes" do
@@ -65,8 +81,8 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     base, other = xyz("Base", 7), xyz("De fora", 4)
     deck = monsters.index_with(9)
 
-    assert_equal [ other ], plan(base, other).picks(deck, 15)
-    assert_equal [ base, other ], plan(base, other, bases: [ base ]).picks(deck, 15)
+    assert_empty plan(base, other).picks(deck, 15)
+    assert_equal [ base ], plan(base, other, bases: [ base ]).picks(deck, 15)
   end
 
   it "o plano de Pêndulo só existe quando as duas escalas são do tema" do
@@ -88,9 +104,11 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     small = traits("Link 2", types: %w[Link], link: 2, text: "2 monsters")
     deck = monsters.first(3).index_with(9)
 
-    assert_empty plan(equimax, strong: { "Equimax" => 3 }).picks(deck, 15)
-    assert_equal [ equimax, small ], plan(equimax, small, strong: { "Equimax" => 3 }).picks(deck, 15)
-    assert_equal [ small ], plan(equimax, small, strong: { "Equimax" => 3 }).picks(deck, 1)
+    picks = ->(cards, room) { plan(*cards, close: { "Equimax" => 1, "Link 2" => 1 }, strong: { "Equimax" => 3 }).picks(deck, room) }
+
+    assert_empty picks.call([ equimax ], 15)
+    assert_equal [ equimax, small ], picks.call([ equimax, small ], 15)
+    assert_equal [ small ], picks.call([ equimax, small ], 1)
   end
 
   it "o deck de Pêndulo só tem Link se o jogador escolher, porque com Link o Pêndulo do Extra perde as zonas" do
@@ -98,7 +116,7 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
     other = traits("Outro Link 2", types: %w[Link], link: 2, text: "2 monsters")
     scales = [ 1, 1, 8, 8 ].each_with_index.map { |scale, index| traits("Escala #{scale} #{index}", scale:, level: 4) }
     extra = lambda do |seeds, main|
-      stand = Stand.new([ *main, link, strong ], scales.to_h { |traits| [ traits.name, 1 ] }, {})
+      stand = Stand.new([ *main, link, strong ], [ *scales, link, strong ].to_h { |traits| [ traits.name, 1 ] }, {})
       Decks::ExtraPlan.new(seeds, main.index_with(3), stand, stand).picks(main.index_with(3), 15).map(&:name)
     end
 

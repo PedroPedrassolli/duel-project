@@ -202,7 +202,7 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     _(data.keys).must_equal %w[cards matching weak stuck missing]
     _(data["cards"].sum { |card| card["quantity"] }).must_equal 40
-    _(data["cards"].first).must_equal row("Kuriboh").stringify_keys
+    _(data["cards"].first).must_equal row("Kuriboh").merge(destiny: true).stringify_keys
     _(user.decks.count).must_equal 1
   end
 

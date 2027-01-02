@@ -7,7 +7,8 @@
   força das cartas (GXP-374). Em 26/12/2026 a força foi aprendida de novo, com coleções de todo tamanho, e a
   quantidade de cada tipo de carta passou a sair da coleção (GXP-385); no mesmo dia, a escolhida passou a levar o que
   precisa, e o arquétipo, as cartas centrais dele (GXP-390), e uma carta perdida deixou de mandar no deck começado
-  (GXP-393). Em 02/01/2027 a montagem aprendeu o Link (GXP-481). A seção "Decisão" já é essa última versão.
+  (GXP-393). Em 02/01/2027 a montagem aprendeu o Link (GXP-481) e, no mesmo dia, deixou de pôr carta filler e passou a marcar o
+  Destiny Draw (GXP-488). A seção "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -38,13 +39,15 @@ sites de jogadores.
    não é a armadilha "Hole" que os Traptrix pedem.
    - **Deck começado:** cada carta que já está nele conta pelo número de cópias. A que serve em qualquer deck, como
      Dark Hole, Swords of Revealing Light e Polymerization, não diz o plano. A família conta quando tem um quarto
-     das cartas, e o tipo, quando nenhuma família tem isso e a maioria dos monstros é dele. O que é
-     menos de um oitavo das cartas não diz o plano.
+     das cartas. O que é menos de um oitavo das cartas não diz o plano.
+   - **Quem é parente do plano** (`Theme#kinship`): a raça da escolhida, ou a da maioria dos monstros do deck começado
+     (`Decks::Kind`). Quando a escolhida é um Xyz, é quem serve de matéria para ele.
    - **Carta sem família que cita um monstro** pelo nome, como a Spark Blaster, segue a família dele.
    - **O que a carta pede pelo tipo, atributo ou nível** (Trade-In pede nível 8) puxa até uns 12 monstros desses, e
      não o deck inteiro.
    - **Cartas centrais** (`Decks::Archetypes`, `arquetipos.yml`): para 200 arquétipos, as que as listas da época mais
-     repetiam. A central é do plano mesmo sem levar o nome da família, como Stygian Street Patrol nos Infernity.
+     repetiam. A central é do plano mesmo sem levar o nome da família, como Stygian Street Patrol nos Infernity. Um arquétipo
+     pode ser de quem não tem família (`raca`, os Cyberses soltos) e pode dizer o Extra Deck que usa (`extra`).
    - **Carta com poucas ligações** (menos de 15 monstros): a montagem experimenta até 4 grupos
      (`Decks::Groups`), que são os decks prontos com mais cartas em comum e os monstros do mesmo tipo, faz
      um deck com cada um e fica com o de maior total.
@@ -57,7 +60,9 @@ sites de jogadores.
    usa a nota pelo texto (`Decks::Quality`).
 5. **A nota é do deck inteiro** (`Decks::Combination`), e não de cada carta:
    - a carta vale a força dela (`Decks::Points`). A que cita a escolhida pelo nome ganha 2 pontos; a central
-     do arquétipo, 0,7; a do mesmo grupo ou do mesmo tipo, menos de 1;
+     do arquétipo, 0,7; a do mesmo grupo ou do mesmo tipo, menos de 1. O monstro de fora do plano vale no máximo 3, e a carta
+     de fora perde até 2 quando a coleção tem com o que trocar: 20 cópias de monstros do plano, ou 40 de parentes bons.
+     Com metade disso do plano, perde só um quarto (`Theme#richness`). A que serve em qualquer deck não perde nada;
    - o deck perde pontos quando foge da forma ideal (`Decks::Shape`): 22 monstros e 8 magias e armadilhas do
      arquétipo, de 20 a 25 monstros ao todo, poucas armadilhas e poucos monstros que pedem tributo. Cada carta que
      se afasta custa mais do que a anterior. Assim, a primeira carta do arquétipo vale muito, a vigésima vale
@@ -83,6 +88,11 @@ sites de jogadores.
    - Fica de fora a carta que impede a escolhida de entrar em campo, como Numeral Hunter num deck de Number
      39: Utopia, e a que só responde a uma carta certa do rival, como White Hole. O Extra Deck só leva o que o
      Main invoca com frequência (`Decks::ExtraPicks`), com a quantidade, os níveis e a magia certos.
+   - **O Extra Deck não é enchido.** Ele leva as invocações do plano e as que uma carta do deck pede. Com menos de três,
+     completa até três (`Decks::ExtraTools`): as que pedem a raça ou o atributo de metade do plano, e depois as que servem em
+     qualquer deck, como Castel.
+   - Três cartas do Main saem marcadas para o Destiny Draw (`Decks::DestinyMarks`), quando o jogador não marcou nenhuma: as duas
+     magias ou armadilhas que mais salvam um duelo e a mais forte do plano que entra em campo sem tributo.
    - Carta sem função sai, e o lugar dela é completado de novo: a magia, a armadilha ou o monstro que não tem o
      que pede em pelo menos 30% das mãos, e o monstro cujo efeito nunca funciona neste deck. O monstro fica se
      outra carta do deck o pede pelo nome, se é material de uma invocação do Extra Deck ou, quando o efeito dele
@@ -592,6 +602,88 @@ para aprender nem para escolher:
 | deck começado, 1.300 cartas | 73,8% | 82,1% | +8,4 ±3,6 |
 
 Nenhum dos 722 decks tem Link sem matéria, e 2% têm alguma carta sem função, como nas outras épocas.
+
+## Mudança de 02/01/2027: nada de carta filler (GXP-488)
+
+O Pedro perguntou por que a montagem põe "tanta carta filler, principalmente de xyz", e lembrou: "Lembre-se de seguir
+os arquétipos na montagem". Montamos 297 decks com a coleção dele daquele dia (4.848 cartas), e ele tinha razão.
+
+**O que é filler aqui:** a carta que só está no deck porque é forte ou porque dá para invocar. Ela não é do arquétipo,
+não cita nem é citada por ninguém do deck, não é da raça que o deck segue, não é matéria de quem foi escolhido, e
+também não é uma das que servem em qualquer deck (`cartas_coringa.yml`), como Dark Hole e Castel. Exemplos dos decks
+dele:
+
+| Carta | Em quantos dos 297 decks | Por que entrava |
+| --- | --- | --- |
+| Magician of Hope, Tornado Dragon, Cairngorgon, Ghostrick Angel of Mischief, Number 69: Heraldry Crest | em 3 de cada 4 | o Extra Deck era enchido até 15 com tudo o que o deck conseguia invocar |
+| White Knight Lord | 237 | é a carta mais forte da tabela, e a força dela valia inteira em qualquer deck |
+| Twin Pillars of Ice, que só rende com monstro de ÁGUA | 250 | magia forte com os computadores, sem nada a ver com o deck |
+
+Eram 14 cartas no Extra Deck, umas 12 de fora do arquétipo e 10 delas Xyz, quase sempre as mesmas.
+
+**As causas e o que mudou**
+
+- **Extra Deck** (`Decks::ExtraPlan`): entram as invocações do plano e as que uma carta do deck pede. Só quando elas
+  são menos de três, `Decks::ExtraTools` completa até três: primeiro as que pedem a raça ou o atributo de metade do
+  plano, depois as que servem em qualquer deck. Ninguém enche mais as 15 vagas.
+- **Main Deck** (`Decks::Points`): o monstro de fora do plano vale no máximo 3, e a carta de fora perde até 2 pontos
+  conforme o que a coleção tem para pôr no lugar dela (`Theme#richness`). Quem é parente (`Theme#kinship`) perde
+  menos: a da raça do deck não perde nada, e perde metade se for de outro arquétipo ou só aparecer no mesmo deck
+  pronto.
+- **A raça conta também com uma carta só** (`Decks::Kind`). O deck de um monstro completa com os da raça dele, e o de
+  um Xyz, com quem serve de matéria para ele. A magia de um arquétipo segue a raça dos monstros dele: com três
+  Predaplants na coleção, a Predapractice completa com outras Plantas.
+- **Cyberse sem família** (Digitron, Link Spider, Honeybot, Backup Secretary): o deck da Digitron saía sem nenhum
+  outro Cyberse no Main, com 13 na coleção. Agora `arquetipos.yml` aceita `raca`, para o arquétipo que é de quem não
+  tem família, e `extra`, para os monstros do Extra Deck que o arquétipo usa sem serem da família dele, como a Number
+  39: Utopia nos Gagaga.
+- **Palavra que a engine marca e não é arquétipo.** "Number", "Xyz" e "Warrior" deixaram de contar. "Cyber",
+  "Synchro", "Hope" e "Saber" só contam com o resto do código: Cyber Dragon não anda mais com Cyber Harpie Lady, nem
+  Number 39: Utopia com Worm Hope. O aviso "This card is not treated as a "Cyber" card" era lido ao contrário em 30
+  cartas.
+- **Pedido que não é pedido.** "If this card battles a DARK monster" e "do not treat its Attribute as DARK" eram lidos
+  como ajuda a monstro DARK, e "Level 2 or higher", como se a carta pedisse quase todos os monstros do jogo.
+- **Quem pede qualquer Fusão em campo** leva a do arquétipo dela: a Lunalight Serenade Dance trazia o Neos para fazer
+  a Elemental HERO Aqua Neos.
+- **Magia de arquétipo com duas famílias** (Smile Action) segue a família que os monstros dela têm em comum
+  (Performapal).
+
+**Medida.** Cartas e sorteios que não foram usados para escolher a regra, 60 decks por linha (57 na primeira), 12
+duelos cada um, robô simples dos dois lados, as mesmas mãos para as duas versões:
+
+| Coleção e ponto de partida | Antes | Agora | Diferença |
+| --- | --- | --- | --- |
+| Dele, carta de ZEXAL ou Arc-V | 89,0% | 83,3% | -5,7 ±4,2 |
+| Dele, carta de DM, GX ou 5D's | 85,6% | 79,8% | -5,7 ±3,5 |
+| Dele, carta do VRAINS | 87,4% | 80,3% | -7,1 ±3,7 |
+| Dele, carta do Extra Deck | 89,6% | 85,4% | -4,2 ±3,6 |
+| Dele, deck começado | 80,7% | 73,6% | -7,1 ±4,7 |
+| Todas as cartas | 90,4% | 81,1% | -9,3 ±3,8 |
+| Todas as cartas, carta do VRAINS | 90,4% | 82,1% | -8,3 ±3,1 |
+| 1.300 cartas | 85,3% | 80,0% | -5,3 ±3,2 |
+| 600 cartas | 79,2% | 73,8% | -5,4 ±4,9 |
+| 300 e 700 cartas, só do DM | 58,6% | 57,9% | -0,7 ±4,9 |
+
+Nos 177 decks das três primeiras linhas, o Extra Deck caiu de 14 cartas para 3 ou 4, e as Xyz de fora do plano, de 9
+para 2. No Main, as cartas soltas caíram de 7 para 1, e as do plano subiram de 16 para 20. White Knight Lord aparecia
+em 140 deles e agora aparece em 2, com uma cópia: um deck de Guerreiros, que é a raça dele, e o da Metaphys Armed
+Dragon, que quase não tem carta do plano na coleção.
+
+**O preço é das vitórias, e foi de propósito.** O Pedro já tinha decidido que o arquétipo vem antes. Tirar as Xyz de
+fora quase não custa: só com o Extra Deck novo, de -3,0 ±2,5 a +1,0. O resto vem do Main, e boa parte dele é uma carta
+só: a montagem antiga sem o White Knight Lord já perde de 2 a 8 pontos.
+
+**O que não deu certo.** A primeira regra tirava até 6 pontos de toda carta de fora, sem olhar a coleção. Na coleção
+dele custava 8 pontos, mas de 19 a 26 com 600 e 1.300 cartas e no DM: quem tem pouca carta do arquétipo trocava monstro
+forte por monstro fraco da mesma raça. Por isso a perda cresce com a coleção, e quem está começando ainda completa o
+deck com os fortes que tem. Contar pela metade quem tem metade das cartas do plano também custava 4 pontos a mais com
+1.300 cartas, sem mudar nada na coleção dele: a conta é ao quadrado por isso.
+
+**Destiny Draw.** O Pedro viu que deck montado sozinho nunca usava o Destiny Draw, e era isso mesmo: a montagem só
+guardava a marca que o jogador já tivesse posto, e sem carta marcada o duelo não oferece o botão. Agora, quando não há
+marca, `Decks::DestinyMarks` marca três cartas do Main: as duas magias ou armadilhas que mais salvam um duelo perdido,
+e a mais forte do plano que entra em campo sem tributo. Quem já marcou alguma fica com as suas. Com o computador, a
+marca não muda o número de vitórias (de -0,2 a +0,9, ±1,2).
 
 ## Consequências
 

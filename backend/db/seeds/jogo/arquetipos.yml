@@ -1,6 +1,8 @@
 # As cartas centrais de cada arquétipo: as que as listas de torneio, os guias e os jogadores da época mais repetiam.
 # Os códigos são os da família na engine. Sem código, o deck é do arquétipo quando começa por uma das centrais.
 # Com época, só vale para quem tem carta dela, e os decks das outras coleções ficam como eram.
+# Com raça, também é o arquétipo da carta dessa raça que não tem família.
+# Em "extra" ficam os monstros do Extra Deck que esse arquétipo usa sem serem da família dele.
 - nome: "Infernity"
   codigos: [11]
   centrais:
@@ -885,10 +887,17 @@
     - "Photon Thrasher"
     - "Kagetokage"
     - "Goblindbergh"
+    - "Gagaga Magician"
+    - "Gagaga Girl"
+    - "Gogogo Golem"
+    - "Gogogo Giant"
     - "ZW - Lightning Blade"
     - "ZW - Tornado Bringer"
     - "Star Drawing"
     - "Xyz Change Tactics"
+  extra:
+    - "Number 39: Utopia Beyond"
+    - "Number 99: Utopic Dragon"
 - nome: "Duston"
   codigos: [128]
   centrais:
@@ -1091,6 +1100,9 @@
     - "Onomatopaira"
     - "Gagagarevenge"
     - "Gagaga Girl"
+  extra:
+    - "Number 39: Utopia"
+    - "Number S39: Utopia the Lightning"
 - nome: "Photon e Galaxy"
   codigos: [85, 123]
   centrais:
@@ -2152,6 +2164,7 @@
 - nome: "Code Talker"
   epoca: "vrains"
   codigos: [257, 280]
+  raca: "Cyberse"
   centrais:
     - "Micro Coder"
     - "Cynet Codec"
@@ -2163,9 +2176,33 @@
     - "Lady Debug"
     - "ROM Cloudia"
     - "Parallel eXceed"
-- nome: "Ciberso sem família"
+  extra:
+    - "Decode Talker"
+    - "Encode Talker"
+    - "Excode Talker"
+    - "Transcode Talker"
+    - "Powercode Talker"
+    - "Shootingcode Talker"
+    - "Accesscode Talker"
+    - "Code Talker"
+    - "Update Jammer"
+    - "Splash Mage"
+    - "Cyberse Wicckid"
+    - "Cyberse Witch"
+    - "Clock Spartoi"
+    - "Link Disciple"
+    - "Link Devotee"
+    - "Linkuriboh"
+    - "Link Spider"
+    - "Honeybot"
+    - "Flame Administrator"
+    - "Firewall Dragon"
+    - "Security Dragon"
+    - "Restoration Point Guard"
+- nome: "Cynet e Ciberso sem família"
   epoca: "vrains"
-  codigos: []
+  codigos: [280]
+  raca: "Cyberse"
   centrais:
     - "Balancer Lord"
     - "Lady Debug"
@@ -2177,6 +2214,29 @@
     - "Cyberse Gadget"
     - "Parallel eXceed"
     - "Dotscaper"
+  extra:
+    - "Decode Talker"
+    - "Encode Talker"
+    - "Excode Talker"
+    - "Transcode Talker"
+    - "Powercode Talker"
+    - "Shootingcode Talker"
+    - "Accesscode Talker"
+    - "Code Talker"
+    - "Update Jammer"
+    - "Splash Mage"
+    - "Cyberse Wicckid"
+    - "Cyberse Witch"
+    - "Clock Spartoi"
+    - "Link Disciple"
+    - "Link Devotee"
+    - "Linkuriboh"
+    - "Link Spider"
+    - "Honeybot"
+    - "Flame Administrator"
+    - "Firewall Dragon"
+    - "Security Dragon"
+    - "Restoration Point Guard"
 - nome: "Dinowrestler"
   epoca: "vrains"
   codigos: [282]

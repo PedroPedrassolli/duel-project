@@ -29,6 +29,7 @@ module Decks
 
     def total = @main.total
     def cards = @cards ||= @main.deck.merge(extra)
+    def destiny = DestinyMarks.new(@main.deck.keys, @theme, @points).cards
 
     private
 
@@ -75,7 +76,7 @@ module Decks
     end
 
     def astray?(traits) = traits.support? && traits.quoted.any? && !Staples.points.key?(traits.name) && ours.none? { |other| other != traits && traits.mentions?(other) }
-    def outnumbered?(traits) = @main.deck.sum { |other, copies| traits.dies_beside?(other) ? copies : 0 } > @main.deck.sum { |other, copies| other.monster? ? copies : 0 } / 2
+    def outnumbered?(traits, deck = @main.deck) = deck.sum { |other, copies| traits.dies_beside?(other) ? copies : 0 } > deck.sum { |other, copies| other.monster? ? copies : 0 } / 2
     def ours = (@main.deck.keys + invocable).select { |traits| @theme.ours?(traits) }
     def invocable = @invocable ||= @theme.candidates.select(&:extra?)
 
@@ -106,7 +107,7 @@ module Decks
     end
 
     def partners = @partners ||= Partners.new(@seeds.keys + @theme.bases + needed.first(1), allowed, @ready, @points)
-    def allowed = @allowed ||= @theme.candidates.reject { |traits| !@seeds.key?(traits) && (traits.burden? || @seeds.keys.any? { |seed| traits.forbids?(seed) }) }
+    def allowed = @allowed ||= @theme.candidates.reject { |traits| !@seeds.key?(traits) && (traits.burden? || outnumbered?(traits, @seeds) || @seeds.keys.any? { |seed| traits.forbids?(seed) }) }
 
     def copies(cards) = cards.index_with { |traits| @stock.copies(traits) }
     def possible = @possible ||= ExtraPicks.new(copies(allowed.reject(&:extra?)))
@@ -114,7 +115,8 @@ module Decks
 
     def needed
       @needed ||= @seeds.keys.reject(&:extra?).flat_map { |seed| seed.purpose.gates.select { |gate| gate.extra? || gate.exact? } }.flat_map do |gate|
-        @theme.candidates.select { |traits| traits.extra? && gate.met_by?(traits) }.sort_by { |traits| [ -@points.of(traits), traits.name ] }.lazy.select { |traits| possible.possible?(traits) }.first(NEEDED)
+        found = @theme.candidates.select { |traits| traits.extra? && gate.met_by?(traits) }.sort_by { |traits| [ -@points.of(traits), traits.name ] }
+        found.partition { |traits| @theme.ours?(traits) }.lazy.map { |cards| cards.lazy.select { |traits| possible.possible?(traits) }.first(NEEDED) }.find(&:any?).to_a
       end
     end
 

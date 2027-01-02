@@ -1,7 +1,7 @@
 require "test_helper"
 
 class Decks::GroupsTest < ActiveSupport::TestCase
-  Collection = Data.define(:candidates) do
+  Collection = Data.define(:candidates, :leaders) do
     def copies(_traits) = 3
   end
 
@@ -12,7 +12,7 @@ class Decks::GroupsTest < ActiveSupport::TestCase
   def several(name, race: name, **) = Array.new(6) { |number| traits("#{name} #{number}", race:, **) }
 
   def groups(seeds, *others, ready: [ [ "Kuriboh" ] ])
-    collection = Collection.new([ *seeds.keys, *others.flatten ])
+    collection = Collection.new([ *seeds.keys, *others.flatten ], seeds.select { |seed, _copies| seed.monster? })
     Decks::Groups.new(seeds, collection, collection, Decks::ReadyDecks.new(ready)).best(4)
   end
 

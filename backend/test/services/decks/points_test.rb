@@ -1,14 +1,15 @@
 require "test_helper"
 
 class Decks::PointsTest < ActiveSupport::TestCase
-  Plan = Data.define(:shares, :center) do
+  Plan = Data.define(:shares, :center, :outsiders, :richness) do
     def follows(traits) = shares.fetch(traits.name, 0)
     def ours?(traits) = follows(traits) >= 1
     def central?(traits) = center.include?(traits.name)
+    def kinship(traits) = 1 - outsiders.fetch(traits.name, 0)
   end
 
   def traits(name, type: "Monster", attack: 1500) = Decks::Traits.new(Card.new(name:, card_type: type, monster_types: [], attack:, level: 4), [])
-  def points(traits, pendulum: false, center: [], **shares) = Decks::Points.new(Plan.new(shares.transform_keys(&:to_s), center), pendulum:).of(traits)
+  def points(traits, pendulum: false, center: [], outsiders: {}, richness: 1, **shares) = Decks::Points.new(Plan.new(shares.transform_keys(&:to_s), center, outsiders, richness), pendulum:).of(traits)
 
   it "a carta que cita a escolhida e a que ela pede ganham dois pontos, e a do mesmo tipo, menos de um" do
     monster, spell = traits("Desconhecida"), traits("Apoio", type: "Spell")
@@ -29,6 +30,37 @@ class Decks::PointsTest < ActiveSupport::TestCase
     monster = traits("Desconhecida")
 
     assert_in_delta Decks::Strength.of(monster) + 0.7, points(monster, center: [ "Desconhecida" ], Desconhecida: 1)
+  end
+
+  it "a carta de fora do plano perde mais pontos quanto menos ela tem a ver com ele" do
+    monster = traits("Desconhecida")
+
+    assert_in_delta Decks::Strength.of(monster) - Decks::Points::OUTSIDER, points(monster, outsiders: { "Desconhecida" => 1 })
+    assert_in_delta Decks::Strength.of(monster) - (Decks::Points::OUTSIDER / 2.0), points(monster, outsiders: { "Desconhecida" => 0.5 })
+  end
+
+  it "a carta de fora só perde pontos na medida em que a coleção tem cartas do plano para pôr no lugar dela" do
+    monster = traits("Desconhecida")
+    few, none = [ 0.5, 0 ].map { |richness| points(monster, outsiders: { "Desconhecida" => 1 }, richness:) }
+
+    assert_in_delta Decks::Strength.of(monster) - (Decks::Points::OUTSIDER / 2.0), few
+    assert_in_delta Decks::Strength.of(monster), none
+  end
+
+  it "o monstro forte de fora do plano tem um teto de pontos, e o do plano não" do
+    knight = traits("White Knight Lord")
+
+    assert_operator Decks::Strength.of(knight), :>, Decks::Points::BEST_OUTSIDER
+    assert_in_delta Decks::Points::BEST_OUTSIDER, points(knight)
+    assert_in_delta Decks::Strength.of(knight), points(knight, "White Knight Lord": 1)
+  end
+
+  it "a magia que serve em qualquer deck e o monstro do Extra Deck não perdem pontos por serem de fora" do
+    dark_hole = traits("Dark Hole", type: "Spell")
+    extra = Decks::Traits.new(Card.new(name: "Xyz", card_type: "Monster", monster_types: %w[Xyz], level: 4, text: "2 Level 4 monsters"), [])
+
+    assert_in_delta Decks::Strength.of(dark_hole), points(dark_hole, outsiders: { "Dark Hole" => 1 })
+    assert_in_delta Decks::Strength.of(extra), points(extra, outsiders: { "Xyz" => 1 })
   end
 
   it "no deck de Pêndulo, o monstro do plano ganha mais pontos, e o de fora perde" do

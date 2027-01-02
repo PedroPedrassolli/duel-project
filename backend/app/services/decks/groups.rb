@@ -4,7 +4,7 @@ module Decks
     SMALLEST = 6
 
     def initialize(seeds, theme, stock, ready)
-      @seeds = seeds
+      @leaders = theme.leaders
       @chosen = seeds.keys.map(&:name).then { |names| (names - Staples.points.keys).presence || names }
       @stock = stock
       @ready = ready
@@ -17,7 +17,7 @@ module Decks
 
     def all = ready + (monsters? ? races : grouped { |traits| traits.families } + grouped { |traits| [ traits.race ].compact })
 
-    def monsters? = @seeds.keys.any?(&:monster?)
+    def monsters? = @leaders.any?
 
     def ready
       closest = @ready.decks.map { |names| (names & @chosen).size }.max
@@ -28,7 +28,7 @@ module Decks
     end
 
     def races
-      copies = @seeds.select { |seed, _copies| seed.monster? }.group_by { |seed, _copies| seed.race }.transform_values { |seeds| seeds.sum(&:last) }
+      copies = @leaders.group_by { |leader, _copies| leader.race }.transform_values { |leaders| leaders.sum(&:last) }
       copies.map { |race, amount| Group.new(@cards.select { |traits| traits.race == race }, amount / copies.values.sum.to_f) }
     end
 

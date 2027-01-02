@@ -144,6 +144,14 @@ partir do Rails.
     do primeiro efeito que impede. Quem já atacou ou está em defesa não tem carta culpada. Só é perguntado na Fase
     de Batalha, sobre os monstros de quem está jogando, e não muda nada no duelo. O submódulo continua no mesmo
     commit.
+20. **Equipamento que vai no lugar de quem se destrói (GXP-483, 02/01/2027):** o Spirit Reaper se destrói quando
+    vira alvo, e uma União equipada nele é destruída no lugar. No meio dessa troca a engine olhava a mesa de novo,
+    via o Spirit Reaper ainda marcado para se destruir e recomeçava, sem fim, até acabar a memória e o processo
+    cair com todos os duelos. Acontecia com a Torque Tune Gear, a Buster Blaster e, no VRAINS, a Leng Ling, e com
+    os Malefic quando o Campo saía. O nosso `ext/engine/self_destroy.cpp` tira dessa conta o monstro que já tem um
+    equipamento indo no lugar dele. Terminada a troca, a engine confere de novo: o Spirit Reaper fica, e o Malefic
+    sem Campo vai logo depois. Quem achou foi uma noite de robôs com as cartas do VRAINS. O submódulo continua no
+    mesmo commit.
 
 ## Números do GXP-3 (07/11/2026)
 

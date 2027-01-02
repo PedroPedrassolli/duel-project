@@ -149,6 +149,15 @@ describe "dados do jogo de referência" do
     _(codes.tally.select { |_code, times| times > 1 }).must_be_empty
   end
 
+  it "pacote, deck inicial, missão e desafio têm nome em português" do
+    translated = load("nomes_dos_pacotes.yml")
+    packs = (load("novos_pacotes.yml") + shelf).pluck("nome").map { |name| translated.fetch(name, name) }
+    names = packs + translated.values + load("decks_iniciais.yml").pluck("nome") + missions.pluck("nome") +
+            Economy::EraChallenges::LIST.pluck(:label)
+
+    _(names.grep(/\b(the|of|and|with|from|your|pack|cards|duelists?|starter|structure)\b/i)).must_be_empty
+  end
+
   it "guarda a fonte e o preço de todo pacote" do
     _(packs.reject { |pack| pack["fonte"].is_a?(Integer) && pack["preco"].is_a?(Integer) }).must_be_empty
   end

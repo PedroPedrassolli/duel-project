@@ -18,6 +18,10 @@ describe Catalog::PortugueseTerms do
       .must_equal "Ativado pelo oponente. Destrua 1 monstro; Depois, ative-o."
   end
 
+  it "acerta a frase inteira que muda a regra da carta" do
+    _(Catalog::PortugueseTerms.call("Compre1 card e pule o começo da Fase de Batalha.")).must_equal "Compre 1 card e pule para o começo da Fase de Batalha."
+  end
+
   it "não mexe no nome entre aspas nem no pedaço de outra palavra" do
     text = "Escolha 1 \"Cavaleiro Union do adversário\" e monstros."
 
@@ -25,11 +29,11 @@ describe Catalog::PortugueseTerms do
   end
 
   it "nenhum texto oficial entra no banco com termo em inglês, grafia antiga ou palavra errada" do
-    cards = %w[cartas.yml novas_eras.yml].flat_map { |file| YAML.safe_load_file(Rails.root.join("db/seeds/jogo", file)) }
+    cards = [ "cartas.yml", *GameData::Pool::NEW_CARDS ].flat_map { |file| YAML.safe_load_file(Rails.root.join("db/seeds/jogo", file)) }
     texts = cards.flat_map { |card| card.values_at("texto_pt", "texto_pendulo_pt") }.compact.map { |text| Catalog::PortugueseTerms.call(text) }
     wrong = /(?<![[:alpha:]])(activ|actual|adversári|jogador|afect|except)[[:alpha:]]*|\b(Phase|Life Points|Damage Step)\b/i
 
-    _(texts.size).must_be :>, 6_500
+    _(texts.size).must_be :>, 8_500
     _(texts.map { |text| text.gsub(/"[^"]*"/, "") }.grep(wrong)).must_be_empty
   end
 end

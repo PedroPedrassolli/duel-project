@@ -3,6 +3,8 @@ require_relative "pictures"
 
 module GameData
   module Pool
+    NEW_CARDS = %w[novas_eras.yml vrains.yml].freeze
+
     module_function
 
     def exceptions(seeds)
@@ -25,7 +27,7 @@ module GameData
 
     def codes(seeds) = each_code(seeds) { |card, exceptions| engine_code(card, exceptions) } + new_cards(seeds).map { |card| card["passcode"] }
 
-    def new_cards(seeds) = rows(seeds, "novas_eras.yml")
+    def new_cards(seeds) = NEW_CARDS.flat_map { |file| rows(seeds, file) }
     def new_packs(seeds) = rows(seeds, "novos_pacotes.yml")
     def covers(seeds) = rows(seeds, "capas_dos_pacotes.yml").to_h
     def dm_cards(seeds) = rows(seeds, "cartas_do_dm.yml").to_set
@@ -51,14 +53,16 @@ module GameData
     end
 
     def pictures(seeds)
-      each_code(seeds) do |card, exceptions|
+      old = each_code(seeds) do |card, exceptions|
         source = image_source(card, exceptions)
         source && [ Pictures.code(source), Pictures.url(source) ]
       end
+      (old + new_card_pictures(seeds) - new_pictures(seeds)).uniq
     end
 
-    def new_image_code(card) = Pictures::NEW + card["passcode"]
-    def new_pictures(seeds) = new_cards(seeds).map { |card| [ new_image_code(card), Pictures.url(card["passcode"]) ] }
+    def new_image_code(card) = card["era"] == "vrains" ? card["passcode"] : Pictures::NEW + card["passcode"]
+    def new_card_pictures(seeds) = new_cards(seeds).map { |card| [ new_image_code(card), Pictures.url(card["passcode"]) ] }
+    def new_pictures(seeds) = new_card_pictures(seeds).select { |code, _url| code > Pictures::NEW }
 
     def each_code(seeds)
       exceptions = exceptions(seeds)

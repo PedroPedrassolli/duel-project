@@ -5,7 +5,7 @@ module Catalog
     PAGE = "https://yugipedia.com/index.php?curid=%d".freeze
     SORTS = { "name" => :name, "atk" => :atk, "def" => :def, "level" => :level, "type" => :card_type }.freeze
     RARITY_ORDER = %w[ultra_rare super_rare rare common].freeze
-    COLUMNS = %i[id engine_code name name_pt era card_type property card_attribute race monster_types level scale attack defense
+    COLUMNS = %i[id engine_code name name_pt era card_type property card_attribute race monster_types level link arrows scale attack defense
                  image_code passcode name_in_game text text_pt text_pt_unofficial pendulum_text pendulum_text_pt
                  source_revision source_page].freeze
     LOCK = Mutex.new
@@ -92,7 +92,7 @@ module Catalog
       { id: card[:id], code: card[:engine_code], name: card[:name], name_pt: card[:name_pt],
         era: card[:era], card_type: card[:card_type],
         property: card[:property], attribute: card[:card_attribute], race: card[:race], monster_types: card[:monster_types].presence,
-        level: card[:level], scale: card[:scale], atk: card[:attack], def: card[:defense], banlist: @statuses[card[:id]], image: card[:image_code] }.compact
+        level: card[:level], link: card[:link], arrows: card[:arrows], scale: card[:scale], atk: card[:attack], def: card[:defense], banlist: @statuses[card[:id]], image: card[:image_code] }.compact
     end
 
     def extra(card)
@@ -150,7 +150,9 @@ module Catalog
 
     def monster_type_match?(card, wanted) = wanted.blank? || card[:monster_types].to_a.any? { |type| same?(type, wanted) }
 
-    def level_match?(card, wanted) = wanted.blank? || card[:level] == integer(wanted)
+    def level_match?(card, wanted) = wanted.blank? || level(card) == integer(wanted)
+
+    def level(card) = card[:level] || card[:link]
 
     def stats_match?(card, filters)
       within?(card[:atk], filters[:atk_min], filters[:atk_max]) && within?(card[:def], filters[:def_min], filters[:def_max])
@@ -173,8 +175,9 @@ module Catalog
     def sort(rows, field, order)
       key = SORTS.fetch(field.to_s, :name)
       direction = order.to_s == "desc" ? -1 : 1
-      with_value, without = rows.partition { |card| card[key] }
-      with_value.sort { |a, b| ((a[key] <=> b[key]) * direction).nonzero? || a[:name] <=> b[:name] } + without
+      value = key == :level ? method(:level) : ->(card) { card[key] }
+      with_value, without = rows.partition { |card| value.call(card) }
+      with_value.sort { |a, b| ((value.call(a) <=> value.call(b)) * direction).nonzero? || a[:name] <=> b[:name] } + without
     end
   end
 end

@@ -26,6 +26,10 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
   TOY_SOLDIER = 65_504_487
   TOY_EMPEROR = 511_000_006
   SKILL_DRAIN = 82_732_705
+  ALLURE_QUEENS = [ 87_257_460, 23_756_165, 50_140_163 ].freeze
+  EYES_ILLUSIONIST = 89_785_779
+  PLUNDER_BOOTY = 20_426_176
+  CLEAR_PHANTOM = 100_000_161
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
   SZONE = Duel::Query::SPELLS
@@ -166,5 +170,20 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
     play(puzzle, [ [ "activate", CROWNING_OF_THE_EMPEROR, HAND ] ], response: nil, target: [ TOY_SOLDIER, TOY_EMPEROR ])
 
     assert_equal [ TOY_EMPEROR ], puzzle.query_location(0, MZONE).compact.pluck(:code)
+  end
+
+  it "a Millennium-Eyes Illusionist procura quem equipar sem se perder nas Allure Queen do campo" do
+    queens = ALLURE_QUEENS.each_with_index.map { |code, sequence| [ 0, code, MZONE, sequence, UP ] }
+    puzzle = DuelPuzzle.new(in_hand(EYES_ILLUSIONIST) + queens + [ [ 1, PENDULUM_SORCERER, MZONE, 0, UP ] ]).start
+
+    assert_not_includes puzzle.next_prompt[:activatable].pluck(:code), EYES_ILLUSIONIST
+  end
+
+  it "a Plunder Patroll Booty não faz nada se o único monstro do oponente não tem atributo" do
+    puzzle = DuelPuzzle.new([ [ 0, PLUNDER_BOOTY, SZONE, 0, UP ], [ 1, CLEAR_PHANTOM, MZONE, 0, UP ] ]).start
+    _, resolved = play(puzzle, [ [ "activate", PLUNDER_BOOTY, SZONE ] ], response: nil)
+
+    assert_equal 1, resolved
+    assert_equal [ CLEAR_PHANTOM ], puzzle.query_location(1, MZONE).compact.pluck(:code)
   end
 end

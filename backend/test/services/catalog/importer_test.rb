@@ -33,6 +33,20 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     _(card(110).slice(:era, :scale, :source_page).values).must_equal [ "gx", nil, nil ]
   end
 
+  it "grava o número de Link e as setas do jeito que a engine conta" do
+    Dir.mktmpdir do |directory|
+      FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), directory)
+      File.write(File.join(directory, "novas_eras.yml"), [
+        { "nome" => "Decode Talker", "era" => "arcv", "passcode" => 1861629, "tipo" => "Monster", "tipos" => %w[Link Effect], "link" => 3, "setas" => %w[⬆ ↙ ↘], "pagina" => 33 }
+      ].to_yaml)
+      Catalog::Importer.new(directory).run
+    end
+
+    engine = Duel::Engine.cards.find(1861629)
+    _(card(1861629).slice(:link, :arrows, :level).values).must_equal [ engine.level, engine.link_marker, nil ]
+    _(card(110).slice(:link, :arrows).values).must_equal [ nil, nil ]
+  end
+
   it "grava o que o jogador vê de cada carta" do
     importer.run
 

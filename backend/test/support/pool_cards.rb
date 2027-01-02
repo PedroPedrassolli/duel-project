@@ -1,5 +1,5 @@
 module PoolCards
-  FILES = %w[cartas.yml novas_eras.yml].freeze
+  FILES = [ "cartas.yml", *GameData::Pool::NEW_CARDS ].freeze
 
   def self.pool = @pool ||= FILES.flat_map { |file| YAML.safe_load_file(CharacterCards::SEEDS.join(file)) }.index_by { |card| card["nome"] }
 

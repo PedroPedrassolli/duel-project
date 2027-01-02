@@ -13,7 +13,17 @@ namespace :dados do
     directory = Rails.root.join("db/seeds/jogo")
     cards = GameData::NewEras.new(source: GameData::NewEras.read(arguments.fetch(:pasta)), pool: YAML.safe_load_file(directory.join("cartas.yml")),
                                   engine_types: GameData::Coverage.engine_database.reject { |row| row[:unofficial] }.to_h { |row| row.values_at(:id, :type) })
-    File.write(directory.join("novas_eras.yml"), cards.file)
+    File.write(directory.join("novas_eras.yml"), cards.file("novas_eras.yml"))
+    puts cards.summary
+  end
+
+  desc "Monta o vrains.yml com as cartas do yaml-yugi (a pasta data/cards de um clone dele)"
+  task :vrains, [ :pasta ] => :environment do |_task, arguments|
+    directory = Rails.root.join("db/seeds/jogo")
+    pool = %w[cartas.yml novas_eras.yml].flat_map { |file| YAML.safe_load_file(directory.join(file)) }
+    cards = GameData::NewEras.new(source: GameData::NewEras.read(arguments.fetch(:pasta)), pool:,
+                                  engine_types: GameData::Coverage.engine_database.reject { |row| row[:unofficial] }.to_h { |row| row.values_at(:id, :type) })
+    File.write(directory.join("vrains.yml"), cards.file("vrains.yml"))
     puts cards.summary
   end
 

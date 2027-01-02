@@ -4,6 +4,7 @@ module Catalog
                  "ultra_rara" => "ultra_rare" }.freeze
     STATUSES = { "proibida" => "forbidden", "limitada" => "limited",
                  "semi_limitada" => "semi_limited" }.freeze
+    ARROWS = { "↙" => 0x1, "⬇" => 0x2, "↘" => 0x4, "⬅" => 0x8, "➡" => 0x20, "↖" => 0x40, "⬆" => 0x80, "↗" => 0x100 }.freeze
     MIX = 4
     DEFAULT_BANLIST = "Padrão do jogo".freeze
     CARDS_PER_PACK = 5
@@ -63,7 +64,8 @@ module Catalog
     def printed(name, data, text)
       { name_pt: data["nome_pt"] || portuguese_names[name], card_type: data["tipo"], property: data["propriedade"],
         card_attribute: data["atributo"], race: data["raca"], monster_types: data["tipos"] || [],
-        level: data["nivel"], scale: data["escala"], attack: data["atk"], defense: data["def"], text:,
+        level: data["nivel"], link: data["link"], arrows: data["setas"]&.sum { |arrow| ARROWS.fetch(arrow) },
+        scale: data["escala"], attack: data["atk"], defense: data["def"], text:,
         pendulum_text: data["texto_pendulo"], pendulum_text_pt: PortugueseTerms.call(data["texto_pendulo_pt"]),
         **portuguese(name, data, text), source_revision: data["fonte"], source_page: data["pagina"] }
     end

@@ -8,6 +8,8 @@ class Duel::BattleShieldsTest < ActiveSupport::TestCase
   GOGOGO_GOLEM = 62_476_815
   BUBBLE_BARRIER = 79_777_187
   PERFORMAPAL_CORN = 33_103_459
+  MORNING_STAR = 72_006_609
+  ABROLHOS = 31_053_337
   MZONE = Duel::Query::MONSTERS
   UP = DuelPuzzle::FACE_UP_ATTACK
   DOWN = DuelPuzzle::FACE_DOWN_DEFENSE
@@ -79,6 +81,11 @@ class Duel::BattleShieldsTest < ActiveSupport::TestCase
 
     second = attack(puzzle, DARK_MAGICIAN)
     assert_equal [ {} ], shields(puzzle, second)
+  end
+
+  it "a proteção que depende do alvo já vale na hora de escolher, e a Morning Star olha a coluna de quem ataca" do
+    puzzle = battle([ [ BLUE_EYES, UP ] ], [ [ DARK_MAGICIAN, UP ], [ MORNING_STAR, UP ], [ DARK_MAGICIAN, UP ], [ ABROLHOS, UP ], [ MORNING_STAR, UP ] ])
+    assert_equal [ {}, { target_survives: true }, {}, { attacker_survives: true }, {} ], shields(puzzle, attack(puzzle, BLUE_EYES))
   end
 
   it "sem ataque em andamento, ninguém está protegido" do

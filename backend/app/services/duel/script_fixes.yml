@@ -73,3 +73,7 @@ c25964547.lua:
   carta: "Dream Mirror Hypnagogia"
   antes_de: "local tc=cs[p+1]"
   inclui: "if tp==0 then p=1-p end"
+c100005002.lua:
+  carta: "Battle Fusion"
+  antes_de: "if not a:IsControler(tp) then a,d=d,a end"
+  inclui: "if not a then return end"

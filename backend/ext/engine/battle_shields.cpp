@@ -1,3 +1,4 @@
+#include <utility>
 #include "card.h"
 #include "duel.h"
 #include "effect.h"
@@ -43,5 +44,8 @@ extern "C" int battle_shields(void* handle, uint8_t team, uint32_t sequence) {
 	card* target = table->get_field_card(team, LOCATION_MZONE, sequence);
 	if(!attacker || !target)
 		return 0;
-	return (survives(target, attacker) ? TARGET_SURVIVES : 0) | (survives(attacker, target) ? ATTACKER_SURVIVES : 0);
+	card* chosen = std::exchange(table->core.attack_target, target);
+	int shields = (survives(target, attacker) ? TARGET_SURVIVES : 0) | (survives(attacker, target) ? ATTACKER_SURVIVES : 0);
+	table->core.attack_target = chosen;
+	return shields;
 }

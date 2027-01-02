@@ -101,6 +101,24 @@ test("os seis rivais de cada grupo ficam em 3 + 3 no computador e em pares no ce
   }
 });
 
+test("no computador, a foto de quem tem a cabeça no alto da carta mostra a carta desde cima", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, eras: ALL_ERAS });
+  await mockApi(page, 0, VRAINS_DATA);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/personagens?epoca=vrains");
+  await expect(page.locator(".characters > li")).toHaveCount(6);
+  const hidden = await page.locator(".characters > li").evaluateAll((items) =>
+    items.map((item) => {
+      const art = item.querySelector(".character-art")!.getBoundingClientRect();
+      const image = item.querySelector(".character-art img")!.getBoundingClientRect();
+      return Math.round(((art.top - image.top) / art.width) * 100);
+    }),
+  );
+  expect(hidden).toEqual([53, 53, 53, 35, 35, 35]);
+});
+
 test("com letra grande, as abas e as setas continuam inteiras no celular", async ({ page }) => {
   await mockSession(page, { loggedIn: true, eras: ALL_ERAS });
   await mockApi(page, 0, VRAINS_DATA);

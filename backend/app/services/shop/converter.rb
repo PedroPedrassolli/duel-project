@@ -5,7 +5,7 @@ module Shop
     FIRST_GROUP = Card::ERA_GROUPS.keys.first
 
     def self.stock(user)
-      owned = user.collection_cards.pluck(:card_id, :quantity)
+      owned = user.collection_cards.joins(:card).merge(Card.shown_to(user)).pluck(:card_id, :quantity)
       kept = Hash.new(1)
       DeckCard.joins(:deck).where(decks: { user_id: user.id }).group(:deck_id, :card_id).sum(:quantity)
               .each { |(_deck, card_id), quantity| kept[card_id] = [ kept[card_id], quantity ].max }

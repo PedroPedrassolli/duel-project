@@ -8,6 +8,8 @@ module Decks
 
     def self.all = @all ||= YAML.safe_load_file(FILE).map { |data| new(data) }.freeze
 
+    def self.shown_to(user) = all.select { |starter| VrainsEra.eras(user).include?(starter.era) }
+
     def self.find(era) = all.find { |starter| starter.era == era }
 
     def self.give_first(user)
@@ -17,8 +19,9 @@ module Decks
 
     def self.listing(user)
       received = user.starter_deck_receipts.pluck(:era)
-      images = Card.where(name: all.flat_map(&:cover)).pluck(:name, :image_code).to_h
-      all.map { |starter| starter.summary(images).merge(received: received.include?(starter.era)) }
+      starters = shown_to(user)
+      images = Card.where(name: starters.flat_map(&:cover)).pluck(:name, :image_code).to_h
+      starters.map { |starter| starter.summary(images).merge(received: received.include?(starter.era)) }
     end
 
     def initialize(data)

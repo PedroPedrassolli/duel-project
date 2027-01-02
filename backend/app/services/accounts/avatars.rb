@@ -35,7 +35,7 @@ module Accounts
 
     def list
       beaten = @user.character_wins.pluck(:character).to_set
-      roster = Characters::Roster.all
+      roster = Characters::Roster.shown_to(@user)
       images = Card.where(name: roster.map(&:signature)).pluck(:name, :image_code).to_h
       colors = COLORS.map { |key, label| { key:, label:, unlocked: true } }
       colors + roster.map do |character|
@@ -46,7 +46,7 @@ module Accounts
 
     def choose!(key)
       character = self.class.character_for(key)
-      raise Refused, "Escolha um avatar da lista." unless COLORS.key?(key) || character
+      raise Refused, "Escolha um avatar da lista." unless COLORS.key?(key) || Characters::Roster.find_for(@user, character&.id)
       raise Refused, "Vença #{character.name} para usar esta carta." if character && !@user.character_wins.exists?(character: character.id)
 
       @user.update!(avatar: key)

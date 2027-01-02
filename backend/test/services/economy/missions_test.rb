@@ -31,7 +31,7 @@ class Economy::MissionsTest < ActiveSupport::TestCase
   it "toda época tem três campeonatos, e o maior pede menos onde há menos rivais" do
     tournaments = Economy::Missions.all.select { |mission| mission.dig("regra", "da_epoca") }.group_by { |mission| mission["regra"]["da_epoca"] }
 
-    assert_equal Card::ERAS, tournaments.keys
+    assert_equal VrainsEra.eras(nil), tournaments.keys
     assert_equal [ [ 5, 10, 20 ], [ 5, 10, 20 ], [ 5, 10, 15 ], [ 5, 10, 15 ], [ 5, 10, 15 ] ],
                  tournaments.values.map { |list| list.map { |mission| mission["objetivo"]["vitorias_na_regra"] } }
     assert_equal "Torneio Slifer Vermelho", Economy::Missions.name_of("torneio_slifer_red")
@@ -180,8 +180,8 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     end
 
     it "a de qualquer época sorteia entre as Super raras de todas as épocas novas" do
-      codes = Card::ERAS.each_with_index.map { |era, index| Card.create!(engine_code: 95 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
-      prize = Card.create!(engine_code: 100, name: "Utopia", source_revision: 1, era: "zexal")
+      codes = VrainsEra.eras(nil).each_with_index.map { |era, index| Card.create!(engine_code: 95 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
+      prize = Card.create!(engine_code: 110, name: "Utopia", source_revision: 1, era: "zexal")
       new_card.pack_cards.sole.pack.pack_cards.create!(card: prize, rarity: "super_rare")
 
       assert_empty beat("yugi", codes: codes * 4).pluck(:name) & [ "De ponta a ponta" ]

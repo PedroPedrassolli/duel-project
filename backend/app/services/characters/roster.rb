@@ -1,7 +1,7 @@
 module Characters
   module Roster
     FILES = %w[personagens_dm personagens novos_personagens].map { |name| Rails.root.join("db/seeds/jogo/#{name}.yml") }.freeze
-    PRIZES = { "dm" => [ 200, 90 ], "gx" => [ 450, 75 ], "5ds" => [ 750, 180 ], "zexal" => [ 850, 170 ], "arcv" => [ 1_025, 125 ] }.freeze
+    PRIZES = { "dm" => [ 200, 90 ], "gx" => [ 450, 75 ], "5ds" => [ 750, 180 ], "zexal" => [ 850, 170 ], "arcv" => [ 1_025, 125 ], "vrains" => [ 1_150, 115 ] }.freeze
 
     Group = Data.define(:id, :name, :short, :skill, :era, :rehearses)
     Deck = Data.define(:name, :level, :source, :swaps, :main, :extra) do
@@ -15,6 +15,10 @@ module Characters
     module_function
 
     def all = @all ||= load
+
+    def shown_to(user) = all.select { |character| VrainsEra.eras(user).include?(character.era) }
+
+    def find_for(user, id) = shown_to(user).find { |character| character.id == id }
 
     def find(id) = all.find { |character| character.id == id }
 

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api.ts";
 import { useCatalog } from "../catalog/api.ts";
+import { Choices } from "../catalog/Choices.tsx";
 import { LoadError } from "../LoadError.tsx";
 import { PasswordDialog } from "./PasswordDialog.tsx";
 import { AdminNav } from "./AdminNav.tsx";
@@ -26,6 +27,8 @@ const NUMBERS: Record<string, string> = {
   daily_cap: "Teto diário de DP em duelos",
   percent: "Prêmio a mais por época de diferença (%)",
 };
+
+const WHO_SEES: Record<string, string> = { off: "Ninguém", admins: "Admins", everyone: "Todos" };
 
 const SWITCHES = ["shop", "characters", "rooms", "sign_up"];
 
@@ -57,7 +60,7 @@ function GameSettings() {
       <AdminNav />
       <LoadError what="os valores do jogo" query={settings} />
       {settings.data &&
-        ["rarity_weights", "anti_farm", "era_bonus", ...SWITCHES].map((key) => {
+        ["rarity_weights", "anti_farm", "era_bonus", "vrains", ...SWITCHES].map((key) => {
           const item = find(key);
           return (
             item && (
@@ -209,6 +212,23 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
             onChange={(event) => set("message", event.target.value)}
           />
         </div>
+      </>
+    );
+  }
+
+  if (item.key === "vrains") {
+    return (
+      <>
+        <Choices
+          name={item.key}
+          title="Quem vê as cartas, os pacotes e os personagens do VRAINS"
+          value={String(values.access)}
+          options={WHO_SEES}
+          onChange={(access) => set("access", access)}
+        />
+        <p className="hint">
+          Nas salas, as cartas do VRAINS só valem com Todos, porque o outro jogador também as vê.
+        </p>
       </>
     );
   }

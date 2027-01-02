@@ -18,7 +18,7 @@ module Shop
 
     def self.open_packs(user)
       shop = self.for(user)
-      Pack.on_sale.order(:position, :id).select { |pack| shop.of(pack)[:available] }
+      Pack.shown_to(user).on_sale.order(:position, :id).select { |pack| shop.of(pack)[:available] }
     end
 
     def initialize(level:, day:, eras:, packs:, challenges: 0, characters: [], missions: [], codes: [], kept: [])

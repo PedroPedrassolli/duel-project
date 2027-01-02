@@ -9,7 +9,7 @@ class Decks::ReadyDecksTest < ActiveSupport::TestCase
 
   it "junta os decks dos personagens com os que a Konami vendeu" do
     assert_operator Decks::ReadyDecks.official.size, :>, 80
-    assert_operator Decks::ReadyDecks.all.share("Polymerization"), :>, 0.1
-    assert_operator Decks::ReadyDecks.all.share("Junk Synchron"), :>, 0
+    assert_operator Decks::ReadyDecks.for(nil).share("Polymerization"), :>, 0.1
+    assert_operator Decks::ReadyDecks.for(nil).share("Junk Synchron"), :>, 0
   end
 end

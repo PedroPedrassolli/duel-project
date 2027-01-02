@@ -4,12 +4,14 @@ import { expectAccessible, mockCatalog, mockSession, apiError } from "./support.
 const SWITCH = { enabled: true, message: "" };
 const WEIGHTS = { common: 75, rare: 18, super_rare: 5, ultra_rare: 2 };
 const ERA_BONUS = { percent: 50 };
+const VRAINS = { access: "off" };
 const FARM = { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 };
 
 const VALUES: Record<string, object> = {
   rarity_weights: WEIGHTS,
   anti_farm: FARM,
   era_bonus: ERA_BONUS,
+  vrains: VRAINS,
 };
 
 const setting = (key: string, value: object, extra: object = {}) => ({
@@ -26,6 +28,7 @@ const DEFAULTS = [
   setting("rarity_weights", WEIGHTS),
   setting("anti_farm", FARM),
   ...["shop", "characters", "rooms", "sign_up"].map((key) => setting(key, SWITCH)),
+  setting("vrains", VRAINS),
   setting("era_bonus", ERA_BONUS),
 ];
 
@@ -192,6 +195,34 @@ test("o prêmio por época mostra a porcentagem de hoje e manda a nova", async (
     method: "PUT",
     path: "/api/admin/settings/era_bonus",
     body: { value: { percent: 40 }, reason: "Prêmio menor", version: 0 },
+  });
+});
+
+test("a chave do VRAINS nasce desligada, tem três posições e manda a escolhida", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, admin: true });
+  const sent = await mockSettings(page, () => ({
+    list: DEFAULTS.map((item) =>
+      item.key === "vrains" ? setting("vrains", { access: "admins" }, CHANGED) : item,
+    ),
+  }));
+  await page.goto("/admin/jogo");
+
+  const era = page.getByRole("region", { name: "Época VRAINS" });
+  await expect(era.getByRole("radio")).toHaveCount(3);
+  await expect(era.getByRole("radio", { name: "Ninguém" })).toBeChecked();
+  await era.getByRole("radio", { name: "Admins" }).check();
+  await era.getByLabel("Motivo").fill("Ensaio geral");
+  await expectAccessible(page);
+  await era.getByRole("button", { name: "Salvar" }).click();
+
+  await expect(era).toContainText("Mudado por Crowler em");
+  await expect(era.getByRole("radio", { name: "Admins" })).toBeChecked();
+  expect(sent.find((item) => item.method === "PUT")).toEqual({
+    method: "PUT",
+    path: "/api/admin/settings/vrains",
+    body: { value: { access: "admins" }, reason: "Ensaio geral", version: 0 },
   });
 });
 

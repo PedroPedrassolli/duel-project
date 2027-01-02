@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -112,9 +112,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.text "pendulum_text"
     t.text "pendulum_text_pt"
     t.integer "source_page"
+    t.integer "link"
+    t.integer "arrows"
     t.index ["engine_code"], name: "index_cards_on_engine_code", unique: true
     t.index ["name"], name: "index_cards_on_name"
-    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying]::text[])", name: "cards_era_check"
+    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying, 'vrains'::character varying]::text[])", name: "cards_era_check"
   end
 
   create_table "character_unlocks", force: :cascade do |t|
@@ -278,6 +280,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.jsonb "frames", default: [], null: false
     t.jsonb "hints", default: [], null: false
     t.boolean "pendulum", default: false, null: false
+    t.boolean "links", default: false, null: false
     t.index ["room_id"], name: "index_matches_on_room_id"
     t.check_constraint "decision_seconds = ANY (ARRAY[30, 60, 90, 180])", name: "matches_decision_seconds_check"
     t.check_constraint "duel_minutes = ANY (ARRAY[20, 40, 60, 90])", name: "matches_duel_minutes_check"
@@ -331,7 +334,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.integer "cover_code"
     t.jsonb "sources", default: [], null: false
     t.index ["name"], name: "index_packs_on_name", unique: true
-    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying]::text[])", name: "packs_era_check"
+    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying, 'vrains'::character varying]::text[])", name: "packs_era_check"
   end
 
   create_table "player_records", force: :cascade do |t|
@@ -389,7 +392,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.index ["status", "public", "updated_at"], name: "index_rooms_on_status_and_public_and_updated_at"
     t.check_constraint "decision_seconds = ANY (ARRAY[30, 60, 90, 180])", name: "rooms_decision_seconds_check"
     t.check_constraint "duel_minutes = ANY (ARRAY[20, 40, 60, 90])", name: "rooms_duel_minutes_check"
-    t.check_constraint "max_era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying]::text[])", name: "rooms_max_era_check"
+    t.check_constraint "max_era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying, 'vrains'::character varying]::text[])", name: "rooms_max_era_check"
     t.check_constraint "mode::text = '1x1'::text", name: "rooms_mode_check"
     t.check_constraint "status::text = ANY (ARRAY['waiting'::character varying::text, 'dueling'::character varying::text])", name: "rooms_status_check"
   end
@@ -418,7 +421,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.string "era", null: false
     t.datetime "created_at", null: false
     t.index ["user_id", "era"], name: "index_starter_deck_receipts_on_user_id_and_era", unique: true
-    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying]::text[])", name: "starter_deck_receipts_era_check"
+    t.check_constraint "era::text = ANY (ARRAY['dm'::character varying, 'gx'::character varying, '5ds'::character varying, 'zexal'::character varying, 'arcv'::character varying, 'vrains'::character varying]::text[])", name: "starter_deck_receipts_era_check"
   end
 
   create_table "user_challenges", force: :cascade do |t|

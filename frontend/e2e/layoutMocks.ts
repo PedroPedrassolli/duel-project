@@ -383,6 +383,7 @@ export async function mockApi(page: Page, delay = 0, overrides: Record<string, u
         setting("anti_farm", { short_turns: 3, short_minutes: 2, short_dp: 10, daily_cap: 15000 }),
         ...["shop", "characters", "rooms", "sign_up"].map((key) => setting(key, SWITCH)),
         setting("era_bonus", { percent: 50 }),
+        setting("vrains", { access: "off" }),
       ],
       "/api/admin/bug_reports/12": {
         ...REPORT,

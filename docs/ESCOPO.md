@@ -161,7 +161,7 @@
 - Jogadores: busca, detalhe, banimento com motivo e prazo, desbanimento e ajuste de DP, sempre com motivo; as ações pedem a senha de novo depois de 15 minutos de login. Encerrar partida travada, sem prêmio.
 - Histórico do admin: toda ação registrada, sem apagar.
 - Reports de problema (GXP-170, GXP-176 e GXP-177; ADR 0017), no lugar das denúncias enquanto o social não volta: lista com filtros, detalhe com o replay de quem mandou, nota interna e estado na auditoria, e aviso no Slack.
-- Banlists (só leitura) e pesos de raridade; valores do anti-farm e interruptores de loja, personagens, salas e cadastro (GXP-169); quanto a mais se ganha por época de diferença, de 0 a 200% (GXP-396).
+- Banlists (só leitura) e pesos de raridade; valores do anti-farm e interruptores de loja, personagens, salas e cadastro (GXP-169); quanto a mais se ganha por época de diferença, de 0 a 200% (GXP-396); quem vê a época VRAINS: ninguém, só admins ou todos (ADR 0026).
 - Decisões do Pedro em 28/11: o social (amigos, convites, bloqueio, denúncia e perfil público) fica para depois; sem som.
 
 ### 3.10 Duelos contra personagens (F5)

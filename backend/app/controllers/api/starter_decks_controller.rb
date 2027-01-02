@@ -2,7 +2,7 @@ class Api::StarterDecksController < Api::BaseController
   before_action :require_authentication
 
   def create
-    starter = Decks::EraStarter.find(params.expect(:era))
+    starter = Decks::EraStarter.shown_to(current_user).find { |deck| deck.era == params.expect(:era) }
     return not_found unless starter
 
     render json: { data: { deck_id: starter.give_to(current_user)&.id } }

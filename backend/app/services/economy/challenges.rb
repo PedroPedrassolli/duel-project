@@ -136,6 +136,8 @@ module Economy
 
     def all = SHOWN + EraChallenges::LIST
 
+    def shown_to(user, list = all) = list.select { |challenge| VrainsEra.eras(user).include?(challenge.fetch(:era, Card::ERAS.first)) }
+
     def completed(duel, list = LIST)
       list.filter_map do |challenge|
         next if challenge[:check].nil? || (challenge[:scope] == :win && !duel.won)

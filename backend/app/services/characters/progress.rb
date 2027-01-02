@@ -1,6 +1,7 @@
 module Characters
   class Progress
     def initialize(user)
+      @user = user
       @wins = user.character_wins.order(:updated_at).pluck(:character, :wins).to_h
       @kept = user.character_unlocks.pluck(:character).to_set
     end
@@ -13,7 +14,7 @@ module Characters
     end
 
     def suggested
-      open = Roster.all.select { |character| wins(character).zero? && unlocked?(character) }
+      open = Roster.shown_to(@user).select { |character| wins(character).zero? && unlocked?(character) }
       last_era = Roster.find(@wins.keys.last)&.era
       open.find { |character| character.era == last_era } || open.first
     end

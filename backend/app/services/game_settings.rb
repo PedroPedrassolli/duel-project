@@ -8,7 +8,8 @@ module GameSettings
     "rarity_weights" => { "common" => 75, "rare" => 18, "super_rare" => 5, "ultra_rare" => 2 }.freeze,
     "anti_farm" => { "short_turns" => 3, "short_minutes" => 1, "short_dp" => 10, "daily_cap" => 50_000 }.freeze,
     **SWITCHES.index_with(SWITCH_ON),
-    "era_bonus" => { "percent" => 50 }.freeze
+    "era_bonus" => { "percent" => 50 }.freeze,
+    "vrains" => { "access" => "off" }.freeze
   }.freeze
   LIMITS = { "short_turns" => 0..7, "short_minutes" => 0..30, "short_dp" => 0..1000, "daily_cap" => 100..1_000_000 }.freeze
   ERA_BONUS = 0..200
@@ -84,6 +85,7 @@ module GameSettings
     when "rarity_weights" then weights(value)
     when "anti_farm" then LIMITS.to_h { |name, range| [ name, integer(value, name, range) ] }
     when "era_bonus" then { "percent" => integer(value, "percent", ERA_BONUS) }
+    when "vrains" then access(value)
     else switch(value)
     end
   end
@@ -94,6 +96,12 @@ module GameSettings
     raise Invalid, "Alguma raridade além da comum precisa ter peso." if numbers.except("common").values.sum.zero?
 
     numbers
+  end
+
+  def access(value)
+    raise Invalid, "Escolha quem vê o VRAINS." unless VrainsEra::ACCESS.include?(value["access"])
+
+    value.slice("access")
   end
 
   def switch(value)

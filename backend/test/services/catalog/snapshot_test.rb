@@ -61,12 +61,12 @@ class Catalog::SnapshotTest < ActiveSupport::TestCase
 
   it "o aquecimento monta o catálogo antes do primeiro pedido, e um erro só vai para o log" do
     Catalog::Snapshot.warm_up
-    _(Catalog::Snapshot.instance_variable_get(:@current)).must_be_kind_of Catalog::Snapshot
+    _(Catalog::Snapshot.instance_variable_get(:@current).keys).must_equal [ false ]
 
     Catalog::Snapshot.reset!
     Catalog::Snapshot.stubs(:stamp).raises(ActiveRecord::ConnectionNotEstablished, "sem banco")
     Rails.logger.expects(:warn).with("O catálogo não aqueceu: ActiveRecord::ConnectionNotEstablished: sem banco")
     Catalog::Snapshot.warm_up
-    _(Catalog::Snapshot.instance_variable_get(:@current)).must_be_nil
+    _(Catalog::Snapshot.instance_variable_get(:@current)).must_be_empty
   end
 end

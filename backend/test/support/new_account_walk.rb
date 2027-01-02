@@ -70,7 +70,7 @@ class NewAccountWalk
   end
 
   def era_decks(monsters)
-    mixed = monsters.group_by(&:era).values.flat_map { |cards| cards.first(DECK_SIZE / Card::ERA_GROUPS.size) }
+    mixed = monsters.group_by(&:era).values.flat_map { |cards| cards.first(DECK_SIZE / VrainsEra.era_groups(nil).size) }
     @era_decks = [ [ mixed, [] ], *Decks::EraStarter.all.map { |starter| [ copies(starter.main), copies(starter.extra) ] } ]
   end
 

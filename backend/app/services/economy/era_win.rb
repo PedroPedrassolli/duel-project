@@ -3,13 +3,14 @@ module Economy
     attr_reader :deck_era
 
     def self.of(player, eras: Card.eras(player.codes))
-      new(eras: player.codes.filter_map { |code| eras[code] }.tally, rival: player.match.bot&.character, turns: player.match.turn)
+      new(eras: player.codes.filter_map { |code| eras[code] }.tally, rival: player.match.bot&.character, turns: player.match.turn, user: player.user)
     end
 
-    def initialize(eras:, rival:, turns:)
+    def initialize(eras:, rival:, turns:, user: nil)
       @eras = eras
       @character = Characters::Roster.find(rival)
       @turns = turns
+      @user = user
       @deck_era = Decks::Era.of(eras.keys)
     end
 
@@ -22,7 +23,7 @@ module Economy
         when "deck_ate" then Decks::Era.behind(value, @deck_era).zero?
         when "deck_da_era" then @deck_era == value
         when "turnos" then @turns <= value
-        when "cartas_de_cada_era" then Card::ERA_GROUPS.values.all? { |group| @eras.values_at(*group).compact.sum >= value }
+        when "cartas_de_cada_era" then VrainsEra.era_groups(@user).values.all? { |group| @eras.values_at(*group).compact.sum >= value }
         end
       end
     end

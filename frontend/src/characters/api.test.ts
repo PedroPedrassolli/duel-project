@@ -117,6 +117,7 @@ test("a trilha aberta é a pedida, a do próximo desafio ou a primeira; sem pers
     gx: "1 de 1",
     "5ds": "0 de 2",
     zexal: "0 de 0",
+    vrains: "0 de 0",
     arcv: "0 de 0",
   });
 });

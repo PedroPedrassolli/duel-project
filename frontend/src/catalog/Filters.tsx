@@ -3,6 +3,9 @@ import type { Filters } from "./cards.ts";
 import type { Pack } from "./api.ts";
 import { ATTRIBUTES, BANLIST, CARD_TYPES, MONSTER_TYPES, RACES } from "./labels.ts";
 import { EraTabs } from "../eras/EraTabs.tsx";
+import { showsVrains } from "../eras/eras.ts";
+import { useEras } from "../eras/useEras.ts";
+import { ArrowPicker } from "./ArrowPicker.tsx";
 import { Choices } from "./Choices.tsx";
 import { Field } from "../Field.tsx";
 import { PackField } from "./PackField.tsx";
@@ -11,13 +14,13 @@ import { count } from "../format.ts";
 const numbers = (from: number, to: number) =>
   Object.fromEntries(Array.from({ length: to - from + 1 }, (_, i) => [from + i, String(from + i)]));
 
-type TextFilter = Exclude<keyof Filters, "sort" | "order" | "era">;
+type TextFilter = Exclude<keyof Filters, "sort" | "order" | "era" | "arrow">;
 type FilterField = [TextFilter, string, Record<string, string>?, string?];
-const MORE_FILTERS: FilterField[] = [
+const LINK_FILTERS: FilterField[] = [
   ["attribute", "Atributo", ATTRIBUTES],
   ["race", "Tipo de monstro", RACES],
   ["monsterType", "Categoria", MONSTER_TYPES, "Todas"],
-  ["level", "Nível ou Classe", numbers(0, 13)],
+  ["level", "Nível, Classe ou Link", numbers(0, 13)],
   ["scale", "Escala de Pêndulo", numbers(0, 13), "Todas"],
   ["atkMin", "ATK mínimo"],
   ["atkMax", "ATK máximo"],
@@ -25,6 +28,16 @@ const MORE_FILTERS: FilterField[] = [
   ["defMax", "DEF máxima"],
   ["banlist", "Banlist", BANLIST, "Todas"],
 ];
+const without = (options: Record<string, string>, key: string) =>
+  Object.fromEntries(Object.entries(options).filter(([id]) => id !== key));
+
+const BEFORE_LINK: Partial<Record<TextFilter, FilterField>> = {
+  race: ["race", "Tipo de monstro", without(RACES, "Cyberse")],
+  monsterType: ["monsterType", "Categoria", without(MONSTER_TYPES, "Link"), "Todas"],
+  level: ["level", "Nível ou Classe", numbers(0, 13)],
+};
+const MORE_FILTERS = LINK_FILTERS.map((field) => BEFORE_LINK[field[0]] ?? field);
+
 const SORTS: Record<string, string> = {
   "name-asc": "Nome (A a Z)",
   "name-desc": "Nome (Z a A)",
@@ -35,6 +48,11 @@ const SORTS: Record<string, string> = {
   "level-desc": "Maior nível ou Classe",
   "level-asc": "Menor nível ou Classe",
   "type-asc": "Tipo de carta",
+};
+const LINK_SORTS = {
+  ...SORTS,
+  "level-desc": "Maior nível, Classe ou Link",
+  "level-asc": "Menor nível, Classe ou Link",
 };
 type Props = {
   title: string;
@@ -50,7 +68,8 @@ type Props = {
 };
 
 function moreCount(filters: Filters, pack: string) {
-  return MORE_FILTERS.filter(([key]) => filters[key] !== "").length + (pack === "" ? 0 : 1);
+  const used = MORE_FILTERS.filter(([key]) => filters[key] !== "").length;
+  return used + (filters.arrow === "" ? 0 : 1) + (pack === "" ? 0 : 1);
 }
 
 export function CatalogFilters(props: Props) {
@@ -58,6 +77,7 @@ export function CatalogFilters(props: Props) {
   const sheet = useRef<HTMLDialogElement>(null);
   const sheetTitle = useId();
   const active = moreCount(filters, props.pack);
+  const link = showsVrains(useEras());
   return (
     <form
       className="filters"
@@ -120,7 +140,7 @@ export function CatalogFilters(props: Props) {
       <dialog ref={sheet} className="filter-sheet" closedby="any" aria-labelledby={sheetTitle}>
         <h2 id={sheetTitle}>Filtros</h2>
         <div className="more-fields">
-          {MORE_FILTERS.map(([key, title, options, all]) => (
+          {(link ? LINK_FILTERS : MORE_FILTERS).map(([key, title, options, all]) => (
             <Field
               key={key}
               id={key}
@@ -131,6 +151,12 @@ export function CatalogFilters(props: Props) {
               onChange={(value) => onChange({ [key]: value })}
             />
           ))}
+          {link && (
+            <ArrowPicker
+              value={Number(filters.arrow) || 0}
+              onChange={(arrows) => onChange({ arrow: arrows ? String(arrows) : "" })}
+            />
+          )}
           <PackField
             packs={props.packs}
             value={props.pack}
@@ -143,7 +169,7 @@ export function CatalogFilters(props: Props) {
             id="sort"
             title="Ordenar por"
             value={`${filters.sort}-${filters.order}`}
-            options={SORTS}
+            options={link ? LINK_SORTS : SORTS}
             all=""
             onChange={(value) => {
               const [sort, order] = value.split("-") as [Filters["sort"], Filters["order"]];

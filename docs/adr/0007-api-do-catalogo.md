@@ -64,6 +64,8 @@ mesmo domínio e no mesmo repositório.
 
 - Uma importação nova aparece em até 30 s no Rails (GXP-120: uma consulta barata confere se
   o banco mudou, e o catálogo só é remontado quando muda) e em até 5 minutos no navegador.
+  Época que abre ou fecha é a exceção: a sessão diz quais épocas a pessoa vê e, quando a lista
+  muda, o front baixa o catálogo de novo sem usar a cópia do navegador (GXP-476).
 - Cada visitante sem cache baixa a lista inteira (135 KB com gzip em 18/12/2026); depois,
   cada visita confere a versão e recebe 304 sem corpo. O banco é lido de novo só quando o
   catálogo muda. Ao subir, o servidor já monta o catálogo em segundo plano.

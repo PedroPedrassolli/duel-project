@@ -1,12 +1,17 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getSession, request, type Avatar, type User } from "../api.ts";
+import { request, type Avatar, type User } from "../api.ts";
 import { forgetPersonalData } from "../browserData.ts";
 import { forgetHomeSnapshot } from "../homeSnapshot.ts";
 import { isPersonalQuery, queryKeys } from "../queryKeys.ts";
 import type { EraId } from "../eras/eras.ts";
+import { sessionWithEras } from "../eras/session.ts";
 
 export function useSession() {
-  return useQuery({ queryKey: queryKeys.session, queryFn: getSession, staleTime: 5 * 60 * 1000 });
+  return useQuery({
+    queryKey: queryKeys.session,
+    queryFn: sessionWithEras,
+    staleTime: 5 * 60 * 1000,
+  });
 }
 
 function useRefreshSession() {

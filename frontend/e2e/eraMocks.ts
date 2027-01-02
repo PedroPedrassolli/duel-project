@@ -10,7 +10,7 @@ const monster = {
   def: 2000,
 };
 
-const ERA_CARDS: CardSummary[] = [
+export const ERA_CARDS: CardSummary[] = [
   {
     ...monster,
     id: 1,
@@ -67,7 +67,7 @@ const ERA_CARDS: CardSummary[] = [
   },
 ];
 
-const TEXTS = {
+export const TEXTS = {
   text: "This card has a very long monster effect. ".repeat(16),
   text_pt: "Se este card batalhar um monstro do oponente, o dano de batalha é dobrado. ".repeat(10),
   packs: DETAIL.packs,
@@ -87,21 +87,21 @@ const extras = Object.fromEntries(
   ]),
 );
 
-const progress = (id: string, owned: number, cards: number) => ({
+export const progress = (id: string, owned: number, cards: number) => ({
   id,
   owned,
   cards,
   percent: Math.floor((owned * 1000) / cards) / 10,
 });
 
-const row = (card_id: number, section: string, quantity: number) => ({
+export const row = (card_id: number, section: string, quantity: number) => ({
   card_id,
   section,
   quantity,
   destiny: false,
 });
 
-const rival = (id: string, name: string, era: string, position: number, more: object) => ({
+export const rival = (id: string, name: string, era: string, position: number, more: object) => ({
   id,
   position,
   name,
@@ -208,7 +208,13 @@ const ERA_PACKS = PACK_NAMES.map(([name, era, hint], index) => ({
   available: hint === null,
 }));
 
-const mission = (id: string, name: string, goal: string, reward: string, more: object = {}) => ({
+export const mission = (
+  id: string,
+  name: string,
+  goal: string,
+  reward: string,
+  more: object = {},
+) => ({
   id,
   name,
   goal,
@@ -262,7 +268,7 @@ const MISSIONS = [
   ),
 ];
 
-const challenge = (number: number, label: string, done = false) => ({
+export const challenge = (number: number, label: string, done = false) => ({
   number,
   label,
   done,
@@ -283,7 +289,7 @@ const CHALLENGES = {
   },
 };
 
-const starter = (
+export const starter = (
   era: string,
   name: string,
   owner: string,
@@ -592,7 +598,7 @@ export const ERA_SEARCH = {
 export const openPendulumInHand = (page: Page) =>
   page.getByRole("list", { name: "Sua mão" }).getByRole("button").nth(1).click();
 
-const copyDeck = async (page: Page) => {
+export const copyDeck = async (page: Page) => {
   await page.getByRole("button", { name: "Copiar deck de personagem" }).click();
   await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
 };

@@ -1,15 +1,15 @@
 namespace :e2e do
-  desc "Banco de teste para o duelo de ponta a ponta (GXP-57): o catálogo, cinco contas com o deck inicial e um deck do Arc-V para o Syrus"
+  desc "Banco de teste para o duelo de ponta a ponta (GXP-57): o catálogo, cinco contas com o deck inicial, um deck do Arc-V para o Syrus e a conta de admin do Crowler"
   task preparar: :environment do
     abort "Só no banco de teste (RAILS_ENV=test)." unless Rails.env.test?
 
     Catalog::Importer.new.run
-    %w[Jaden Syrus Bastion Chazz Zane].each do |name|
+    %w[Jaden Syrus Bastion Chazz Zane Crowler].each do |name|
       user = User.find_or_initialize_by(email: "#{name.downcase}@example.com")
       next if user.persisted?
 
       user.update!(password: "duelista123", nickname: name, age_group: "18+", terms_accepted_at: Time.current,
-                   email_verified_at: Time.current)
+                   email_verified_at: Time.current, role: name == "Crowler" ? "admin" : "player")
       Decks::EraStarter.give_first(user)
     end
 
@@ -21,6 +21,6 @@ namespace :e2e do
       syrus.collection_cards.create!(card:, quantity: 3, obtained_at: Time.current)
       syrus.decks.create!(name: "Deck do Arc-V").deck_cards.create!(rows)
     end
-    puts "Pronto: jaden@example.com, syrus@example.com, bastion@example.com, chazz@example.com e zane@example.com, senha duelista123."
+    puts "Pronto: jaden@example.com, syrus@example.com, bastion@example.com, chazz@example.com, zane@example.com e crowler@example.com (admin), senha duelista123."
   end
 end

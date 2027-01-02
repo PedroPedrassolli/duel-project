@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router";
 import { isConflict } from "../api.ts";
 import { useSession } from "../account/api.ts";
-import { ERAS, eraLimitText, isEra } from "../eras/eras.ts";
+import { eraLimitText, isEra } from "../eras/eras.ts";
+import { useEras } from "../eras/useEras.ts";
 import { LoadError } from "../LoadError.tsx";
 import { SignInFirst } from "../SignInFirst.tsx";
 import { createRoom, roomAction, useOpenRooms, type RoomFlags, type RoomOptions } from "./api.ts";
@@ -25,6 +26,7 @@ export function RoomsPage() {
   const session = useSession();
   const user = session.data?.user;
   const navigate = useNavigate();
+  const eras = useEras();
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
   const [options, setOptions] = useState<RoomOptions>({
     public: true,
@@ -212,7 +214,7 @@ export function RoomsPage() {
                       })
                     }
                   >
-                    {ERAS.slice(0, -1).map((era) => (
+                    {eras.slice(0, -1).map((era) => (
                       <option key={era.id} value={era.id}>
                         {eraLimitText(era.id)}
                       </option>

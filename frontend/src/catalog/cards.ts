@@ -1,3 +1,4 @@
+import { hasArrows } from "./arrows.ts";
 import type { CardDetail, CardSummary } from "./api.ts";
 import { CARD_TYPES, MONSTER_TYPES, PROPERTIES, RACES, label } from "./labels.ts";
 
@@ -23,6 +24,7 @@ export type Filters = {
   monsterType: string;
   level: string;
   scale: string;
+  arrow: string;
   era: string;
   atkMin: string;
   atkMax: string;
@@ -41,6 +43,7 @@ export const EMPTY_FILTERS: Filters = {
   monsterType: "",
   level: "",
   scale: "",
+  arrow: "",
   era: "",
   atkMin: "",
   atkMax: "",
@@ -114,8 +117,9 @@ export function matches(card: CardSummary, filters: Filters): boolean {
     (filters.attribute === "" || card.attribute === filters.attribute) &&
     (filters.race === "" || card.race === filters.race) &&
     (filters.monsterType === "" || (card.monster_types ?? []).includes(filters.monsterType)) &&
-    (filters.level === "" || card.level === Number(filters.level)) &&
+    (filters.level === "" || (card.link ?? card.level) === Number(filters.level)) &&
     (filters.scale === "" || card.scale === Number(filters.scale)) &&
+    hasArrows(card.arrows, Number(filters.arrow) || 0) &&
     (filters.era === "" || card.era === filters.era) &&
     inRange(card.atk, filters.atkMin, filters.atkMax) &&
     inRange(card.def, filters.defMin, filters.defMax) &&
@@ -129,7 +133,7 @@ const SORT_VALUE: Record<
 > = {
   atk: (card) => card.atk,
   def: (card) => card.def,
-  level: (card) => card.level,
+  level: (card) => card.link ?? card.level,
   type: (card) => card.card_type,
 };
 
@@ -179,7 +183,7 @@ export function frame(card: CardSummary): string {
   if (card.card_type === "Trap") return "trap";
   const types = card.monster_types ?? [];
   return (
-    ["Fusion", "Ritual", "Synchro", "Xyz", "Token", "Normal"]
+    ["Fusion", "Ritual", "Synchro", "Xyz", "Link", "Token", "Normal"]
       .find((type) => types.includes(type))
       ?.toLowerCase() ?? "effect"
   );

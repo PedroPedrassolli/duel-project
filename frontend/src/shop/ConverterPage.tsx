@@ -7,7 +7,8 @@ import { CardTile } from "../catalog/CardTile.tsx";
 import { useCatalog } from "../catalog/api.ts";
 import { useCardLanguage } from "../catalog/language.ts";
 import { EraTabs } from "../eras/EraTabs.tsx";
-import { ERAS, type EraId } from "../eras/eras.ts";
+import type { EraId } from "../eras/eras.ts";
+import { useEras } from "../eras/useEras.ts";
 import { LoadError } from "../LoadError.tsx";
 import { usePage } from "../usePage.ts";
 import { SignInFirst } from "../SignInFirst.tsx";
@@ -25,7 +26,7 @@ const KINDS = [
   ["Trap", "Armadilhas"],
 ] as const;
 
-const PRIZE_ERAS = [{ id: "gx", name: "DM e GX", short: "DM e GX" }, ...ERAS.slice(2)] as const;
+const DM_AND_GX = { id: "gx", name: "DM e GX", short: "DM e GX" } as const;
 
 export function ConverterPage() {
   const session = useSession();
@@ -43,6 +44,7 @@ export function ConverterPage() {
   const [pickNote, setPickNote] = useState("");
   const page = usePage();
   const [era, setEra] = useState<EraId>("gx");
+  const eras = useEras();
   const conversionKey = useRetryKey();
   const convert = useMutation({
     mutationFn: (cards: Record<number, number>) =>
@@ -173,7 +175,7 @@ export function ConverterPage() {
               onChange={(id) => setEra(id || "gx")}
               label="Época da carta que sai"
               all={false}
-              eras={PRIZE_ERAS}
+              eras={[DM_AND_GX, ...eras.slice(2)]}
             />
           </div>
           {ready && <Group amount={total} era={era} language={language} />}

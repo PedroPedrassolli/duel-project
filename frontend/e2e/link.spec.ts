@@ -251,6 +251,35 @@ test("com a corrente cheia, a mesa cabe inteira no celular deitado, sem encostar
   }
 });
 
+test("o marcador e o selo de negada não cobrem o ATK do Link, nem no celular deitado", async ({
+  page,
+}) => {
+  await openTable(page, "selos");
+  const links = page.locator(".zone:has(> .link-arrows):has(> .card-stats)");
+  await expect(links).toHaveCount(3);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [932, 430],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const covered = await links.evaluateAll((zones) =>
+      zones.flatMap((zone) => {
+        const box = (part: Element) => part.getBoundingClientRect();
+        const attack = box(zone.querySelector(":scope > .card-stats")!);
+        return [...zone.querySelectorAll(":scope > :is(.card-counters, .card-negated)")]
+          .filter((seal) => box(seal).bottom - attack.top > 3)
+          .map((seal) => `${seal.textContent} sobre ${attack.height}px de ATK`);
+      }),
+    );
+    expect(covered, `${width}x${height}`).toEqual([]);
+  }
+});
+
 test("duelo sem Link fica com a mesa de sempre, sem as zonas adicionais", async ({ page }) => {
   await mockSession(page, { loggedIn: true });
   await mockApi(page, 0, { "/api/matches/8": TABLES.semLink, "/api/cards": LINK_CARDS });

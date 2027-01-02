@@ -178,3 +178,23 @@ test("coleção, rivais e campeonatos contam o VRAINS", async ({ page }) => {
     .click();
   await expect(page.getByText("Final do LINK VRAINS")).toBeVisible();
 });
+
+test("trocar de época acende a aba na hora, sem esperar a lista de pacotes", async ({ page }) => {
+  for (const [path, list] of [
+    ["/loja", "ul.shelf > li"],
+    ["/colecao/pacotes", "ul.pack-shelf > li"],
+  ] as const) {
+    await open(page, path);
+    await expect(page.locator(list).first()).toBeVisible();
+    const before = await page.locator(list).count();
+    const atOnce = await eraTabs(page)
+      .getByRole("button", { name: /^VRAINS/ })
+      .evaluate(async (tab: HTMLElement, items) => {
+        tab.click();
+        await Promise.resolve();
+        return { pressed: tab.ariaPressed, packs: document.querySelectorAll(items).length };
+      }, list);
+    expect(atOnce, path).toEqual({ pressed: "true", packs: before });
+    await expect.poll(() => page.locator(list).count(), path).toBeLessThan(before);
+  }
+});

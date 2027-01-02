@@ -52,8 +52,9 @@ export function ShopPage() {
   const covers = new Map(packs.data?.map((pack) => [pack.id, pack.cover_image]));
   const positions = new Map(packs.data?.map((pack) => [pack.id, pack.position]));
   const [filters, setFilters] = useState(() => packFilters(currentQuery()));
-  const era = ifShown(filters.era, useEras());
+  const eras = useEras();
   const deferred = useDeferredValue(filters);
+  const era = ifShown(deferred.era, eras);
   useEffect(() => replaceQuery("/loja", packQuery(deferred)), [deferred]);
   const searching = deferred.q.trim().length >= MIN_CARD_SEARCH;
   const catalog = useQuery({ ...catalogQuery, enabled: searching });
@@ -161,7 +162,7 @@ export function ShopPage() {
       )}
       {shop.data && (
         <ShopFilters
-          filters={{ ...filters, era }}
+          filters={{ ...filters, era: ifShown(filters.era, eras) }}
           onChange={changeFilters}
           onReset={resetFilters}
           status={searching && catalog.isPending ? `${count}. Procurando nas cartas…` : count}

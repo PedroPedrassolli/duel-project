@@ -572,8 +572,9 @@ decks tinham algum.
 - **O tempo de montar quase não sobe.** A conferência de "diferentes" só roda quando o texto pede, e os decks prontos são
   lidos como conjuntos. Com a coleção cheia, metade dos decks sai em 1,9 s (era 1,7 s), com quatro montagens na máquina; com
   1.300 cartas, 0,6 s nas duas.
-- **Um deck de cada vez** (`ONE_BUILD_AT_A_TIME`). Com cinco montagens juntas, quem só abria uma tela esperava segundos. Agora
-  quem monta entra numa fila, e os outros seguem. Para a fila não ocupar o servidor inteiro, são 8 threads em vez de 3.
+- **Um deck de cada vez** (`Decks::BuildLine`). Com cinco montagens juntas, quem só abria uma tela esperava segundos. Agora
+  quem monta entra numa fila, e os outros seguem. Para a fila não ocupar o servidor inteiro, são 8 threads em vez de 3, e na
+  fila cabem cinco: o sexto recebe na hora o aviso para tentar de novo em alguns segundos (GXP-485).
 
 Medido com o computador simples dos dois lados, contra 40 personagens do GX ao Arc-V, em cartas e coleções que não serviram
 para aprender nem para escolher:

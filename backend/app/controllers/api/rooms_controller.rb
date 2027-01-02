@@ -51,6 +51,8 @@ class Api::RoomsController < Api::BaseController
     render_room_update
   rescue ActiveRecord::RecordNotUnique
     full_room
+  rescue ActiveRecord::InvalidForeignKey
+    not_found
   end
 
   def leave

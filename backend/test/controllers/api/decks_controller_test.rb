@@ -178,11 +178,22 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
 
   it "monta um deck de cada vez, para a fila de quem monta não prender os outros jogadores" do
     alone = nil
-    Decks::AutoBuild.any_instance.stubs(:call).with { alone = Api::DecksController::ONE_BUILD_AT_A_TIME.owned? }.returns({ cards: [] })
+    Decks::AutoBuild.any_instance.stubs(:call).with { alone = Decks::BuildLine::TURN.owned? }.returns({ cards: [] })
     post build_api_decks_path, params: { cards: [ row("Kuriboh") ] }, as: :json
 
     assert alone
-    refute_predicate Api::DecksController::ONE_BUILD_AT_A_TIME, :locked?
+    refute_predicate Decks::BuildLine::TURN, :locked?
+    assert_empty Decks::BuildLine::WAITING
+  end
+
+  it "com a fila de montagem cheia, responde na hora em vez de prender mais um lugar do servidor" do
+    Decks::BuildLine::PLACES.times { Decks::BuildLine::WAITING.push(true) }
+    post build_api_decks_path, params: { cards: [ row("Kuriboh") ] }, as: :json
+
+    assert_response :service_unavailable
+    assert_equal "Muita gente está montando deck agora. Tente de novo em alguns segundos.", response.parsed_body.dig("error", "message")
+  ensure
+    Decks::BuildLine::WAITING.clear
   end
 
   it "monta um deck em volta de uma carta, sem criar nada" do

@@ -82,6 +82,14 @@ describe Catalog::DefaultBanlist do
     end
   end
 
+  it "os rivais do VRAINS soltam só o Firewall Dragon, na lista de 2020" do
+    list = copies(lists["banlist_vrains.yml"])
+    used = ->(roster) { roster.flat_map { |character| character.deck.main.to_a + character.deck.extra.to_a }.group_by(&:first).transform_values { |rows| rows.map(&:last).max } }
+    newer, older = Characters::Roster.all.partition { |character| character.era == "vrains" }.map(&used)
+
+    _(newer.select { |name, amount| amount > [ list.fetch(name, 3), older[name].to_i ].max }).must_equal({ "Firewall Dragon" => 1 })
+  end
+
   it "os rivais do DM soltam só duas cartas da lista" do
     listed = (file["cartas"] + file["texto_antigo"]).to_h { |card| card.values_at("nome", "status") }
 

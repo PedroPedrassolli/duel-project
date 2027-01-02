@@ -45,7 +45,17 @@ class Api::StarterDecksControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ true ], 5 ], [ starters.pluck("received").uniq, yusei.decks.count ]
   end
 
-  it "recusa época que não existe, pedido sem época e conta com os decks cheios" do
+  it "com o VRAINS aberto, a conta recebe também o Ciclone de Dados" do
+    VrainsEra.stubs(:open?).returns(true)
+    log_in
+    receive("vrains")
+
+    assert_response :success
+    assert_equal [ "Ciclone de Dados", deck_id ], [ yusei.decks.sole.name, yusei.decks.sole.id ]
+    assert_equal %w[dm gx 5ds zexal arcv], starters.reject { |starter| starter["received"] }.pluck("era")
+  end
+
+  it "recusa época que não existe ou que está escondida, pedido sem época e conta com os decks cheios" do
     log_in
     receive("vrains")
     assert_response :not_found

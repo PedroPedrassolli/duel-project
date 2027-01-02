@@ -1,6 +1,6 @@
 module Decks
   class Request
-    TYPES = %w[Tuner Fusion Synchro Xyz Ritual Pendulum Normal Effect Gemini Toon Union Spirit Flip].freeze
+    TYPES = %w[Tuner Fusion Synchro Xyz Link Ritual Pendulum Normal Effect Gemini Toon Union Spirit Flip].freeze
     PROPERTIES = %w[Continuous Field Equip Quick-Play Counter Ritual Normal].freeze
     KINDS = { "Monster" => /monster/i, "Spell" => /\bSpells?\b/, "Trap" => /\bTraps?\b/ }.freeze
     FAMILY = /monster|card|Spell|Trap|#{TYPES.join("|")}/i

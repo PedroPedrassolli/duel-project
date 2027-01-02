@@ -9,11 +9,11 @@ class Decks::EraStarterDuelTest < ActiveSupport::TestCase
 
   def code(name) = PoolCards.pool.fetch(name)["passcode"]
 
-  def table(era, places, pendulum: false)
+  def table(era, places, **rule)
     starter = Decks::EraStarter.find(era)
     cards = places.flat_map { |location, names| names.each_with_index.map { |name, index| [ name, location, index ] } }
     assert_empty cards.map(&:first) - starter.main.keys - starter.extra.keys
-    @duel = DuelPuzzle.new(cards.map { |name, location, index| [ 0, code(name), location, location == FIELD ? index : 0, location == FIELD ? UP : DOWN ] }, pendulum:).start
+    @duel = DuelPuzzle.new(cards.map { |name, location, index| [ 0, code(name), location, location == FIELD ? index : 0, location == FIELD ? UP : DOWN ] }, **rule).start
     @prompt = @duel.next_prompt
   end
 
@@ -73,5 +73,16 @@ class Decks::EraStarterDuelTest < ActiveSupport::TestCase
     act("spsummon", :spsummonable, nil, pick: hand)
 
     assert_equal hand.map { |name| code(name) }.sort, monsters.sort
+  end
+
+  it "VRAINS: dois Cibersos viram um Link 2, e ele com mais um vira o Decodificar Transmissor" do
+    table("vrains", { HAND => [ "Cyberse Wizard", "Backup Secretary" ], FIELD => [ "Leotron" ], EXTRA => [ "Honeybot", "Decode Talker" ] }, links: true)
+    act("summon", :summonable, "Cyberse Wizard")
+    act("spsummon", :spsummonable, "Honeybot", pick: [ "Leotron", "Cyberse Wizard" ])
+    assert_equal [ code("Honeybot") ], monsters
+
+    act("spsummon", :spsummonable, "Backup Secretary")
+    act("spsummon", :spsummonable, "Decode Talker", pick: [ "Honeybot", "Backup Secretary" ])
+    assert_equal [ code("Decode Talker") ], monsters
   end
 end

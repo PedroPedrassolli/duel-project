@@ -45,6 +45,17 @@ class Api::CharactersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Vença Trudge para liberar.", characters.find { |character| character["id"] == "luna" }["unlock_hint"]
   end
 
+  it "com o VRAINS aberto são seis trilhas, e a dele começa no Cavaleiro de Hanoi, já liberado" do
+    VrainsEra.stubs(:open?).returns(true)
+    log_in
+    get api_characters_path
+    characters = response.parsed_body.dig("data", "characters")
+    open = characters.select { |character| character["status"] == "unlocked" }
+
+    assert_equal [ 94, %w[tea chumley trudge bronk gong hanoi], %w[dm gx 5ds zexal arcv vrains] ], [ characters.size, open.pluck("id"), open.pluck("era") ]
+    assert_equal "Vença Cavaleiro de Hanoi para liberar.", characters.find { |character| character["id"] == "akira_zaizen" }["unlock_hint"]
+  end
+
   it "começa o duelo com um deck do jogador e a mesa mostra o personagem" do
     load_starter_deck_cards
     load_character_cards("chumley")

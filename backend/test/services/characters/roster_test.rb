@@ -20,34 +20,34 @@ describe Characters::Roster do
   end
 
   it "o fim da trilha de toda época joga no nível mais forte" do
-    _(VrainsEra.eras(nil).index_with { |era| Characters::Roster.trail(era).last.skill }).must_equal(VrainsEra.eras(nil).index_with { 3 })
+    _(Card::ERAS.index_with { |era| Characters::Roster.trail(era).last.skill }).must_equal(Card::ERAS.index_with { 3 })
   end
 
-  it "todos ensaiam o turno, menos os rivais do DM antes dos finalistas" do
-    _(everyone.reject(&:rehearses).map { |character| character.group.id }.uniq).must_equal %w[amigos reino castelo cidade]
+  it "todos ensaiam o turno, menos os rivais do DM antes dos finalistas e três do VRAINS, duros demais quando ensaiam" do
+    _(everyone.reject(&:rehearses).map { |character| character.era == "dm" ? character.group.id : character.id }.uniq).must_equal %w[amigos reino castelo cidade blue_angel specter varis]
   end
 
-  it "nas épocas novas, o Trudge, a Luna e o Gong, do começo das trilhas, jogam no nível mais fácil" do
+  it "nas épocas novas, o Trudge, a Luna, o Gong e os três primeiros do VRAINS jogam no nível mais fácil" do
     easiest = (everyone - old).select { |character| character.skill == 1 }
 
-    _(easiest.map(&:id)).must_equal %w[trudge luna gong]
-    _((everyone - old - easiest).reject { |character| character.skill == character.group.skill }).must_be_empty
+    _(easiest.map(&:id)).must_equal %w[trudge luna gong hanoi akira_zaizen brave_battler]
+    _((everyone - old - easiest).reject { |character| character.skill == character.group.skill }.map(&:id)).must_equal %w[ai blue_maiden soulburner]
   end
 
   it "tem uma trilha para cada época, cada uma com o próprio começo e fim" do
     trails = everyone.group_by(&:era).transform_values { |list| list.map(&:id) }
 
-    _(trails.transform_values(&:size)).must_equal({ "dm" => 24, "gx" => 26, "5ds" => 10, "zexal" => 10, "arcv" => 12 })
-    _(trails.values.map { |ids| ids.values_at(0, -1) }).must_equal [ %w[tea yugi], %w[chumley jaden], %w[trudge yusei], %w[bronk astral], %w[gong leo_akaba] ]
-    _(everyone.map(&:id).uniq.size).must_equal 82
+    _(trails.transform_values(&:size)).must_equal({ "dm" => 24, "gx" => 26, "5ds" => 10, "zexal" => 10, "arcv" => 12, "vrains" => 12 })
+    _(trails.values.map { |ids| ids.values_at(0, -1) }).must_equal [ %w[tea yugi], %w[chumley jaden], %w[trudge yusei], %w[bronk astral], %w[gong leo_akaba], %w[hanoi playmaker] ]
+    _(everyone.map(&:id).uniq.size).must_equal 94
     trudge, yusei = %w[trudge yusei].map { |id| Characters::Roster.find(id) }
     _([ Characters::Roster.before(trudge), Characters::Roster.after(yusei), Characters::Roster.after(trudge).id ]).must_equal [ nil, nil, "luna" ]
   end
 
   it "o prêmio sobe a cada personagem, e a época mais antiga começa e termina pagando um pouco menos" do
-    prizes = VrainsEra.eras(nil).index_with { |era| Characters::Roster.trail(era).map(&:victory_bonus) }
+    prizes = Card::ERAS.index_with { |era| Characters::Roster.trail(era).map(&:victory_bonus) }
 
-    _(prizes.transform_values(&:minmax)).must_equal({ "dm" => [ 200, 2270 ], "gx" => [ 450, 2325 ], "5ds" => [ 750, 2370 ], "zexal" => [ 850, 2380 ], "arcv" => [ 1025, 2400 ] })
+    _(prizes.transform_values(&:minmax)).must_equal({ "dm" => [ 200, 2270 ], "gx" => [ 450, 2325 ], "5ds" => [ 750, 2370 ], "zexal" => [ 850, 2380 ], "arcv" => [ 1025, 2400 ], "vrains" => [ 1150, 2415 ] })
     _(prizes.values).must_equal prizes.values.map { |trail| trail.uniq.sort }
   end
 
@@ -75,7 +75,7 @@ describe Characters::Roster do
   it "cada degrau da mesma trilha vale o mesmo DP" do
     steps = everyone.group_by(&:era).transform_values { |trail| trail.map(&:victory_bonus).each_cons(2).map { |before, after| after - before }.uniq }
 
-    _(steps).must_equal({ "dm" => [ 90 ], "gx" => [ 75 ], "5ds" => [ 180 ], "zexal" => [ 170 ], "arcv" => [ 125 ] })
+    _(steps).must_equal({ "dm" => [ 90 ], "gx" => [ 75 ], "5ds" => [ 180 ], "zexal" => [ 170 ], "arcv" => [ 125 ], "vrains" => [ 115 ] })
   end
 
   describe "os decks" do
@@ -89,7 +89,7 @@ describe Characters::Roster do
     end
 
     let(:pool) { self.class.pool }
-    let(:extra_types) { %w[Fusion Synchro Xyz] }
+    let(:extra_types) { %w[Fusion Synchro Xyz Link] }
 
     it "têm só cartas do pool, com código na engine" do
       everyone.each do |character|

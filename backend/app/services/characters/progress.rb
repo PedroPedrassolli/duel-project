@@ -16,7 +16,10 @@ module Characters
     def suggested
       open = Roster.shown_to(@user).select { |character| wins(character).zero? && unlocked?(character) }
       last_era = Roster.find(@wins.keys.last)&.era
-      open.find { |character| character.era == last_era } || open.first
+      return open.find { |character| character.era == last_era } || open.first unless VrainsEra.open_to?(@user)
+
+      order = Card::ERAS.rotate(Card::ERAS.index(last_era).to_i)
+      open.min_by { |character| order.index(character.era) }
     end
   end
 end

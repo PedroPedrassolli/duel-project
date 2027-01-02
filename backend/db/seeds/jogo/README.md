@@ -10,7 +10,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `cartas.yml` | 3.499 cartas: nome atual, nome no jogo (quando mudou depois), passcode ou o número interno do jogo (versões do anime), o passcode da impressão posterior das cartas do anime, tipo, atributo, raça, nível, ATK, DEF, o texto em inglês e, quando a carta saiu em português, nome e texto em português, e a fonte | 1 |
 | `pacotes.yml` | 48 pacotes na ordem da loja: preço em DP, cartas por pacote, tamanho e cada carta com a raridade | 2 |
 | `disponibilidade.yml` | como cada pacote fica disponível (escrito à mão) | 2 |
-| `decks_iniciais.yml` | o deck inicial de cada época (DM, GX, 5D's, ZEXAL e Arc-V): as cartas, a capa, as 3 Destiny, o que ele ensina e os três passos da tela de receber (escrito à mão; ADR 0009, item 10) | 4 |
+| `decks_iniciais.yml` | o deck inicial de cada época (DM, GX, 5D's, ZEXAL, Arc-V e, com a época aberta, VRAINS): as cartas, a capa, as 3 Destiny, o que ele ensina e os três passos da tela de receber (escrito à mão; ADR 0009, item 10) | 4 |
 | `conversor.yml` | grupos de 10 a 99 cartas | 5 |
 | `desafios.yml` | os 104 desafios, com o texto original em inglês | 6 |
 | `banlist.yml` | banlist padrão: a oficial do OCG de 1º de janeiro de 2017 e as 14 cartas que jogam com o texto antigo (na importação, cada carta passa a permitir as cópias que o personagem que mais a usa tem no `personagens.yml` ou no `novos_personagens.yml`; escrito à mão, ADR 0029) | 8 |
@@ -18,6 +18,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `extras.yml` | cartas que saem por DLC, num minigame e no reconhecimento de UMD | 1 |
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um (escrito à mão; ADRs 0026 e 0027) | — |
+| `personagens_vrains.yml` | os 12 rivais do VRAINS, na ordem medida em duelos com o deck inicial da época, com o deck e a carta-símbolo de cada um; só aparecem com a época aberta (escrito à mão; ADRs 0026 e 0027) | — |
 | `personagens_dm.yml` | os 20 rivais da era DM; as quatro lendas, que fecham a trilha dela, estão no `personagens.yml` (escrito à mão; ADR 0030) | — |
 | `traducoes.yml` | nossa tradução para o português dos 1.901 textos sem tradução oficial que possa aparecer, com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
 | `nomes_em_portugues.yml` | o nome em português das 914 cartas que os outros arquivos trazem só em inglês: 846 oficiais (yaml-yugi) e 68 nossos (ADR 0014) | — |

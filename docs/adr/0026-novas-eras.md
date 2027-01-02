@@ -61,3 +61,20 @@ A época VRAINS também entra escondida por uma chave no admin, com as três pos
    português e com imagem.
 5. O `vrains_era_test.rb` abre toda página do jogador nas três posições. Rota nova de leitura só passa depois de entrar
    na lista dele.
+
+### Os 12 rivais e o deck inicial do VRAINS (GXP-475)
+
+Os rivais ficam no `personagens_vrains.yml`, em dois grupos de seis, e o sexto deck inicial é o Ciclone de Dados.
+
+- **A ordem foi medida**, e não só seguiu o anime: 4.301 duelos de teste, e todos acabaram (o mais longo teve 51
+  turnos). Com o deck inicial jogado por um computador que erra de propósito, os três primeiros dão 67%, 44% e 40%
+  de vitórias, e do quinto ao décimo fica entre 20% e 34%. Na média são 30%, contra 20% do Arc-V.
+- **A dificuldade se acerta no nível e no ensaio, e não no deck**, para quem copiar receber o deck do personagem. Os
+  três primeiros jogam no nível 1. Blue Angel, Specter e Varis não ensaiam o turno: ensaiando, venciam mais de 90%
+  dos duelos contra o deck inicial.
+- **Nenhum deck tem carta sem função, e todo monstro do Extra Deck tem matéria possível.** O `vrains_roster_test.rb`
+  confere os 12 com a mesma leitura de cartas do deck automático, que passou a entender Ciberso e Link. Link não tem
+  Nível, então não entra mais em "Nível 4 ou menos".
+- **A carta-símbolo do Ai é o Templário Negro**, e não A Chegada Ciberso, que entrou em campo em 2% dos duelos.
+- **O próximo rival segue as épocas.** Com o VRAINS aberto, quem termina uma trilha recebe a sugestão da época
+  seguinte. Com ele escondido, a sugestão é a de antes: a primeira trilha que ainda tem rival.

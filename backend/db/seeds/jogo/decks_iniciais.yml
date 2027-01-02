@@ -249,3 +249,50 @@
     - { nome: "Odd-Eyes Vortex Dragon", quantidade: 1 }
     - { nome: "Dark Rebellion Xyz Dragon", quantidade: 1 }
     - { nome: "Number 39: Utopia", quantidade: 1 }
+- era: "vrains"
+  nome: "Ciclone de Dados"
+  dono: "Playmaker"
+  mecanica: "Mande dois monstros do campo ao Cemitério, e um Link sai do Extra Deck."
+  passos:
+    - "Encha o campo: a Secretária Cópia desce da mão de graça quando você já tem um Ciberso."
+    - "Mande dois Cibersos ao Cemitério e chame o Bot de Mel, um Link 2."
+    - "O Bot de Mel vale por dois: some mais um monstro de efeito e chame o Decodificar Transmissor."
+  capa: ["Backup Secretary", "Decode Talker", "Honeybot"]
+  destiny: ["Cyberse Gadget", "Dark Hole", "Mirror Force"]
+  principal:
+    - { nome: "Cyberse Gadget", quantidade: 2 }
+    - { nome: "Backup Secretary", quantidade: 3 }
+    - { nome: "Lady Debug", quantidade: 2 }
+    - { nome: "Balancer Lord", quantidade: 2 }
+    - { nome: "Boot Staggered", quantidade: 2 }
+    - { nome: "Leotron", quantidade: 2 }
+    - { nome: "Digitron", quantidade: 1 }
+    - { nome: "Draconnet", quantidade: 1 }
+    - { nome: "Cyberse Wizard", quantidade: 2 }
+    - { nome: "Linkslayer", quantidade: 2 }
+    - { nome: "RAM Clouder", quantidade: 1 }
+    - { nome: "ROM Cloudia", quantidade: 2 }
+    - { nome: "Dotscaper", quantidade: 2 }
+    - { nome: "Widget Kid", quantidade: 1 }
+    - { nome: "Monster Reborn", quantidade: 1 }
+    - { nome: "Dark Hole", quantidade: 1 }
+    - { nome: "Mystical Space Typhoon", quantidade: 1 }
+    - { nome: "Fissure", quantidade: 2 }
+    - { nome: "Smashing Ground", quantidade: 1 }
+    - { nome: "One for One", quantidade: 1 }
+    - { nome: "Cynet Universe", quantidade: 1 }
+    - { nome: "Mirror Force", quantidade: 1 }
+    - { nome: "Call of the Haunted", quantidade: 1 }
+    - { nome: "Trap Hole", quantidade: 1 }
+    - { nome: "Bottomless Trap Hole", quantidade: 1 }
+    - { nome: "Magic Cylinder", quantidade: 1 }
+    - { nome: "Cynet Regression", quantidade: 1 }
+    - { nome: "Dimensional Prison", quantidade: 1 }
+  extra:
+    - { nome: "Decode Talker", quantidade: 1 }
+    - { nome: "Encode Talker", quantidade: 1 }
+    - { nome: "Honeybot", quantidade: 1 }
+    - { nome: "Code Talker", quantidade: 1 }
+    - { nome: "Flame Administrator", quantidade: 1 }
+    - { nome: "Link Spider", quantidade: 1 }
+    - { nome: "Linkuriboh", quantidade: 1 }

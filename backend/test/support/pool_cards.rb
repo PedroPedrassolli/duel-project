@@ -8,6 +8,8 @@ module PoolCards
                                    text: card["texto"], pendulum_text: card["texto_pendulo"], era: card.fetch("era", "gx"))
   end
 
+  def self.code(name) = CharacterCards.row(pool.fetch(name))[:engine_code]
+
   def add_cards(names)
     missing = names - Card.where(name: names).pluck(:name)
     Card.insert_all!(missing.map { |name| PoolCards.row(PoolCards.pool.fetch(name)) }) if missing.any?

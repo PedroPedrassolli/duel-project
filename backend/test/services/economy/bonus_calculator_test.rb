@@ -45,6 +45,16 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
     assert_equal 450, dp(character: rival.call("5ds", "gx"))["era"]
   end
 
+  it "a maior vitória do jogo é a do deck do DM contra o último da época mais nova, e não passa de 8.500" do
+    wins = Characters::Roster.all.to_h do |rival|
+      lines = dp(character: { name: rival.name, bonus: rival.victory_bonus, era: rival.era, deck_era: "dm" })
+      [ rival.id, lines.values_at("character", "era").compact.sum ]
+    end
+
+    assert_equal "playmaker", wins.max_by(&:last).first
+    assert_operator wins.values.max, :<=, 8_500
+  end
+
   it "derrota e empate: o próprio bônus e 1 por turno; 2 por desafio concluído" do
     assert_equal({ "level" => 4, "loss" => 10, "turns" => 6 }, dp(result: :loss, level: 2))
     assert_equal({ "level" => 2, "challenges" => 14, "draw" => 50, "turns" => 6 }, dp(result: :draw, challenges: 7))
@@ -90,8 +100,8 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
 
   it "o uso de cartas, só para quem venceu" do
     used = { "spells" => 12, "traps" => 10, "fusion_summons" => 2, "ritual_summons" => 1, "tribute_summons" => 3 }
-    newer = { "synchro_summons" => 2, "xyz_summons" => 3, "pendulum_summons" => 1 }
-    assert_equal({ "synchro" => 8, "xyz" => 12, "pendulum" => 4 }, dp(duel: newer).slice("synchro", "xyz", "pendulum"))
+    newer = { "synchro_summons" => 2, "xyz_summons" => 3, "pendulum_summons" => 1, "link_summons" => 5 }
+    assert_equal({ "synchro" => 8, "xyz" => 12, "pendulum" => 4, "link" => 20 }, dp(duel: newer).slice("synchro", "xyz", "pendulum", "link"))
     assert_includes labels(duel: newer), "Invocações-Pêndulo (1)"
     assert_equal({ "spells" => 24, "traps" => 20, "fusion" => 8, "ritual" => 4, "tribute" => 12 }, dp(duel: used).slice("spells", "traps", "fusion", "ritual", "tribute"))
     assert_equal [ 15, 15, 10 ], dp(duel: { "spells" => 0, "traps" => 0, "special_summons" => 0 }).values_at("no_spells", "no_traps", "no_special")
@@ -104,7 +114,7 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
     winners = PoolCards.pool.keys.to_h { |name| [ name, Duel::Engine.scripts.read("c#{GoalPuzzle.code(name)}.lua").to_s[/WIN_REASON_\w+/] ] }.compact
     missing = winners.reject { |_name, reason| dp(win_reason: reasons.fetch(reason).hex).values.sum > dp.values.sum }
 
-    assert_operator winners.size, :>=, 13
+    assert_operator winners.size, :>=, 16
     assert_empty missing
   end
 
@@ -112,7 +122,7 @@ class Economy::BonusCalculatorTest < ActiveSupport::TestCase
     [ Economy::BonusCalculator::SUMMONED, Economy::BonusCalculator::USED ].each do |list|
       eras = list.keys.map { |name| PoolCards.row(PoolCards.pool.fetch(name))[:era] }
 
-      assert_empty %w[5ds zexal arcv] - eras
+      assert_empty Economy::Missions::NEW_ERAS - eras
     end
   end
 

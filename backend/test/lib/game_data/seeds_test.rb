@@ -42,13 +42,13 @@ describe "dados do jogo de referência" do
 
   it "põe cada carta nova em um pacote só, com quatro raridades, preço da era e um jeito de abrir que existe" do
     shop = load("novos_pacotes.yml")
-    characters = load("novos_personagens.yml")
-    groups = characters["grupos"].to_h { |group| group.values_at("id", "era") }
-    owners = characters["personagens"].to_h { |character| [ character["id"], groups.fetch(character["grupo"]) ] }
+    characters = %w[novos_personagens.yml personagens_vrains.yml].map { |file| load(file) }
+    groups = characters.flat_map { |file| file["grupos"] }.to_h { |group| group.values_at("id", "era") }
+    owners = characters.flat_map { |file| file["personagens"] }.to_h { |character| [ character["id"], groups.fetch(character["grupo"]) ] }
     rules = shop.group_by { |pack| pack.dig("regra", "regra") }
 
-    _(shop.flat_map { |pack| pack["cartas"].pluck("passcode") }.sort).must_equal load("novas_eras.yml").pluck("passcode").sort
-    _(shop.pluck("era").tally).must_equal({ "gx" => 2, "5ds" => 23, "zexal" => 23, "arcv" => 29 })
+    _(shop.flat_map { |pack| pack["cartas"].pluck("passcode") }.sort).must_equal (load("novas_eras.yml") + load("vrains.yml")).pluck("passcode").sort
+    _(shop.pluck("era").tally).must_equal({ "gx" => 2, "5ds" => 23, "zexal" => 23, "arcv" => 29, "vrains" => 34 })
     _((shop + packs).pluck("nome").uniq.size).must_equal shop.size + packs.size
     _(shop.pluck("ordem").uniq.size).must_equal shop.size
     _(shop.reject { |pack| pack["cartas"].pluck("raridade").uniq.size == 4 && pack["cartas"].size.between?(40, 90) }).must_be_empty
@@ -59,11 +59,11 @@ describe "dados do jogo de referência" do
 
   it "toda missão sem prêmio abre pacote, e as outras dão cartas que existem" do
     opened = rules_by_pack.values.flat_map { |rule| Pack.rules(rule) }.filter_map { |rule| rule["missao"] }.uniq
-    names = (load("cartas.yml") + load("novas_eras.yml")).pluck("nome")
+    names = (load("cartas.yml") + load("novas_eras.yml") + load("vrains.yml")).pluck("nome")
     prizes = missions.flat_map { |mission| mission.dig("premio", "carta_da_vez").to_a + mission.dig("premio", "carta_sorteada_entre").to_a }
 
     _(opened.sort).must_equal missions.reject { |mission| mission["premio"] }.pluck("id").sort
-    _(prizes.size).must_equal 30
+    _(prizes.size).must_equal 35
     _(prizes - names).must_be_empty
   end
 

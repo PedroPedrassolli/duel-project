@@ -22,12 +22,15 @@ module Economy
                  "Majestic Star Dragon" => 30, "Number C39: Utopia Ray" => 10, "Neo Galaxy-Eyes Photon Dragon" => 20,
                  "Number 9: Dyson Sphere" => 20, "Number 92: Heart-eartH Dragon" => 20, "Shooting Quasar Dragon" => 30,
                  "Crystal Wing Synchro Dragon" => 10, "Performapal Gatlinghoul" => 10, "Odd-Eyes Raging Dragon" => 20,
-                 "Number 100: Numeron Dragon" => 30, "Supreme King Z-ARC" => 30 }.freeze
+                 "Number 100: Numeron Dragon" => 30, "Supreme King Z-ARC" => 30,
+                 "Decode Talker" => 10, "Borreload Dragon" => 20, "Mekk-Knight Crusadia Avramax" => 20,
+                 "Topologic Zeroboros" => 20, "Accesscode Talker" => 20, "Firewall Dragon Darkfluid" => 30,
+                 "The Arrival Cyberse @Ignister" => 30 }.freeze
     USED = { "Mega Ton Magical Cannon" => 10, "Yu-Jo Friendship" => 5, "Dark Scorpion Combination" => 10, "Ojama Delta Hurricane!!" => 10,
              "Blasting the Ruins" => 5, "The Law of the Normal" => 10, "Inferno Tempest" => 5, "Fuh-Rin-Ka-Zan" => 5,
              "Elemental Burst" => 20, "Dark Scorpion Retreat" => 30, "Illusion Gate" => 10, "Assault Mode Activate" => 10,
              "Starlight Road" => 10, "Rank-Up-Magic Barian's Force" => 10, "Rank-Up-Magic Argent Chaos Force" => 10, "Smile World" => 10,
-             "Hippo Carnival" => 5 }.freeze
+             "Hippo Carnival" => 5, "Cynet Storm" => 10 }.freeze
     SKULL_SERVANT = "Skull Servant"
     SUMMONS = { "fusion_summons" => [ "fusion", "Fusão" ], "ritual_summons" => [ "ritual", "Ritual" ], "tribute_summons" => [ "tribute", "Tributo" ],
                 "synchro_summons" => [ "synchro", "Sincro" ], "xyz_summons" => [ "xyz", "Xyz" ],

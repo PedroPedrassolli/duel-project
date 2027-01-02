@@ -86,7 +86,7 @@ class Duel::StatsTest < ActiveSupport::TestCase
     out = at(0, Duel::Events::EXTRA)
     stats.apply([ move(LINK, out, at(0, MZONE, 5)), move(LINK, out, at(0, MZONE, 0)), turn(1), turn(0), move(LINK, out, at(0, MZONE, 2)) ])
 
-    assert_equal [ 3, 2, 3 ], stats.team(0).values_at("link_summons", "max_turn_links", "extra_summons")
+    assert_equal [ 3, 2, 3, 3 ], stats.team(0).values_at("link_summons", "max_turn_links", "biggest_link", "extra_summons")
     assert_nil stats.team(1)["link_summons"]
   end
 

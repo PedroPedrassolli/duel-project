@@ -31,7 +31,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `pacotes_por_epoca.yml` | os pacotes de cada época na loja: a época, a capa e o preço dos de DM e GX, como abrem os do 5D's em diante que não seguem o `novos_pacotes.yml`, e os pacotes novos com as cartas que mudaram de lugar (escrito à mão; ADRs 0005 e 0030) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
 | `capas_dos_pacotes.yml` | a capa de cada pacote do `novos_pacotes.yml` (escrito à mão) | — |
-| `novos_pacotes.yml` | os 77 pacotes novos, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
+| `novos_pacotes.yml` | os 111 pacotes novos, 34 deles do VRAINS, com o preço, o jeito de abrir e cada carta com a raridade (gerado por `bin/rails dados:novos_pacotes`) | — |
 | `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles o que joga junto com uma carta sem família (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
 | `decks_prontos_vrains.yml` | a mesma lista com os decks vendidos na época VRAINS, 100 ao todo, que vale quando ela abre (gerado por `bin/rails dados:decks_prontos`) | — |
 | `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganhou à mão; entram na conta de `forca_das_cartas.yml` (ADR 0028) | — |

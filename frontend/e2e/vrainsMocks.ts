@@ -144,6 +144,20 @@ const MISSIONS = [
     "Abre Lendas Conectadas na loja",
     { eras: true },
   ),
+  mission(
+    "desconectado",
+    "Desconectado",
+    "Vencer Playmaker com um deck só com cartas de DM e GX",
+    "Dá uma Ultra rara do VRAINS",
+    { eras: true, target: 1 },
+  ),
+  mission(
+    "sinal_do_futuro",
+    "Sinal do futuro",
+    "Vencer um duelista do GX em até 7 turnos com um deck do VRAINS",
+    "Dá uma Super rara do VRAINS",
+    { eras: true, target: 1 },
+  ),
 ];
 
 const details = Object.fromEntries(LINKS.map((card) => [card.id, TEXTS]));

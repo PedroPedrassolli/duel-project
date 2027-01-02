@@ -3,15 +3,17 @@ class NewAccountWalk
   TOP_LEVEL = 99
   FASTEST_WIN = 4
   DECK_SIZE = 40
-  LISTS = Economy::Challenges.all.freeze
   ANY_DECK = [ *1..24, *26..34, *101..104, *201..204, 223 ].freeze
-  RIVALS = Characters::Roster.all.map(&:id).freeze
 
   attr_reader :owned, :challenges
 
   def initialize
-    @cards = Card.all.index_by(&:name)
-    @packs = Pack.on_sale.includes(:pack_cards).to_a
+    @cards = Card.shown_to(nil).index_by(&:name)
+    @packs = Pack.shown_to(nil).on_sale.includes(:pack_cards).to_a
+    @lists = Economy::Challenges.shown_to(nil)
+    @missions = Economy::Missions.shown_to(nil)
+    @starters = Decks::EraStarter.shown_to(nil)
+    @rivals = Characters::Roster.shown_to(nil).map(&:id)
     @by_id = @cards.values.index_by(&:id)
     @owned = Set[*starters, *prizes]
     walk
@@ -19,10 +21,10 @@ class NewAccountWalk
 
   def closed = @packs - open_packs(codes: [])
   def closed_with_codes = @packs - open_packs(codes: Shop::Code.all.map { |code| Shop::Code.unlock_key(code["id"]) })
-  def impossible_challenges = LISTS.pluck(:number) - challenges
+  def impossible_challenges = @lists.pluck(:number) - challenges
 
   def impossible_missions
-    Economy::Missions.all.reject { |mission| rule_fits?(mission["regra"]) && prize_exists?(mission["premio"].to_h) }.pluck("id")
+    @missions.reject { |mission| rule_fits?(mission["regra"]) && prize_exists?(mission["premio"].to_h) }.pluck("id")
   end
 
   private
@@ -37,11 +39,11 @@ class NewAccountWalk
     @challenges = possible_challenges
   end
 
-  def starters = Decks::EraStarter.all.flat_map { |starter| starter.main.keys + starter.extra.keys }
+  def starters = @starters.flat_map { |starter| starter.main.keys + starter.extra.keys }
 
   def prizes
-    listed = Economy::Missions.all.flat_map { |mission| mission["premio"].to_h.values_at("carta_da_vez", "carta_sorteada_entre") }
-    Characters::Roster.all.map(&:signature) + listed.flatten.compact
+    listed = @missions.flat_map { |mission| mission["premio"].to_h.values_at("carta_da_vez", "carta_sorteada_entre") }
+    @rivals.map { |id| Characters::Roster.find(id).signature } + (listed.flatten & @cards.keys)
   end
 
   def names_in(pack) = pack.pack_cards.map { |row| @by_id.fetch(row.card_id).name }
@@ -49,8 +51,8 @@ class NewAccountWalk
   def open_packs(codes:)
     eras = @cards.values.group_by(&:era).transform_values { |cards| progress(cards.map(&:name)) }
     shop = Shop::Availability.new(level: TOP_LEVEL, day: DAY, eras:, packs: @packs.to_h { |pack| [ pack.name, progress(names_in(pack)) ] },
-                                  challenges: challenges.size, characters: RIVALS,
-                                  missions: Economy::Missions.all.pluck("id"), codes:)
+                                  challenges: challenges.size, characters: @rivals,
+                                  missions: @missions.pluck("id"), codes:)
     @packs.select { |pack| shop.of(pack)[:available] }
   end
 
@@ -71,14 +73,14 @@ class NewAccountWalk
 
   def era_decks(monsters)
     mixed = monsters.group_by(&:era).values.flat_map { |cards| cards.first(DECK_SIZE / VrainsEra.era_groups(nil).size) }
-    @era_decks = [ [ mixed, [] ], *Decks::EraStarter.all.map { |starter| [ copies(starter.main), copies(starter.extra) ] } ]
+    @era_decks = [ [ mixed, [] ], *@starters.map { |starter| [ copies(starter.main), copies(starter.extra) ] } ]
   end
 
   def copies(cards) = cards.flat_map { |name, quantity| [ @cards.fetch(name) ] * quantity }
 
   def completed(main, extra)
-    rivals = main.size < DECK_SIZE ? RIVALS.first(1) : RIVALS
-    rivals.flat_map { |rival| Economy::Challenges.completed(facts(main, extra, rival), LISTS) }.uniq
+    rivals = main.size < DECK_SIZE ? @rivals.first(1) : @rivals
+    rivals.flat_map { |rival| Economy::Challenges.completed(facts(main, extra, rival), @lists) }.uniq
   end
 
   def facts(main, extra, rival)
@@ -88,7 +90,7 @@ class NewAccountWalk
   def era_win(deck, rival) = Economy::EraWin.new(eras: deck.map(&:era).tally, rival:, turns: FASTEST_WIN)
 
   def rule_fits?(rule)
-    rule.nil? || @era_decks.any? { |main, extra| RIVALS.any? { |rival| era_win(main + extra, rival).fits?(rule) } }
+    rule.nil? || @era_decks.any? { |main, extra| @rivals.any? { |rival| era_win(main + extra, rival).fits?(rule) } }
   end
 
   def prize_exists?(prize)

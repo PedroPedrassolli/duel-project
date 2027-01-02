@@ -1,19 +1,24 @@
 require "test_helper"
 
 class Economy::EraWinTest < ActiveSupport::TestCase
+  include OpenVrains
+
+  before { open_vrains }
+
   def win(eras = { "gx" => 40 }, character: "yuya", turns: 6) = Economy::EraWin.new(eras:, rival: character, turns:)
 
   it "a regra olha a época e o nome do rival, a época do deck, os turnos e as cartas de cada época" do
-    mixed = { "gx" => 20, "5ds" => 10, "zexal" => 5, "arcv" => 5 }
+    mixed = { "gx" => 20, "5ds" => 10, "zexal" => 5, "arcv" => 5, "vrains" => 5 }
 
     assert win.fits?("contra_era" => "arcv", "deck_ate" => "gx")
     assert_not win.fits?("contra_era" => "5ds")
     assert_not win(mixed).fits?("contra_era" => "arcv", "deck_ate" => "gx")
     assert win({ "gx" => 10, "5ds" => 30 }).fits?("deck_ate" => "zexal")
-    assert win(mixed, character: "yugi", turns: 5).fits?("contra" => "yugi", "deck_da_era" => "arcv", "turnos" => 5)
+    assert win(mixed, character: "yugi", turns: 5).fits?("contra" => "yugi", "deck_da_era" => "vrains", "turnos" => 5)
     assert_not win(mixed, character: "yugi", turns: 6).fits?("contra" => "yugi", "turnos" => 5)
     assert win(mixed).fits?("cartas_de_cada_era" => 5)
     assert_not win(mixed).fits?("cartas_de_cada_era" => 6)
+    assert_not win(mixed.except("vrains")).fits?("cartas_de_cada_era" => 5)
     assert_not win.fits?("cartas_de_cada_era" => 1)
   end
 
@@ -35,12 +40,18 @@ class Economy::EraWinTest < ActiveSupport::TestCase
 
   it "o deck só do DM está atrás do GX, e DM e GX seguem juntos nas outras regras" do
     old = { "dm" => 40 }
-    mixed = { "dm" => 3, "gx" => 2, "5ds" => 5, "zexal" => 5, "arcv" => 5 }
+    mixed = { "dm" => 3, "gx" => 2, "5ds" => 5, "zexal" => 5, "arcv" => 5, "vrains" => 5 }
 
     assert_equal [ "dm", true ], [ win(old).deck_era, win(old, character: "chumley").newer_rival? ]
     assert win(old).fits?("contra_era" => "arcv", "deck_ate" => "gx")
     assert win(mixed).fits?("cartas_de_cada_era" => 5)
     assert_not win(mixed).fits?("cartas_de_cada_era" => 6)
+  end
+
+  it "com o VRAINS fechado, cartas de cada época são as das cinco de hoje" do
+    Current.game_settings = GameSettings::DEFAULTS
+
+    assert win({ "dm" => 3, "gx" => 2, "5ds" => 5, "zexal" => 5, "arcv" => 5 }).fits?("cartas_de_cada_era" => 5)
   end
 
   it "lê o deck da partida, contando as cópias, e o deck sem carta conhecida é do começo" do

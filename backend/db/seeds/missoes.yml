@@ -102,13 +102,31 @@
   objetivo: { vitorias_na_regra: 15 }
   regra: { da_epoca: "arcv" }
 
+- id: copa_do_duelo_rapido
+  nome: "Copa do Duelo Rápido"
+  descricao: "Vencer 5 duelos do VRAINS"
+  objetivo: { vitorias_na_regra: 5 }
+  regra: { da_epoca: "vrains" }
+
+- id: cacada_aos_ignis
+  nome: "Caçada aos Ignis"
+  descricao: "Vencer 10 duelos do VRAINS"
+  objetivo: { vitorias_na_regra: 10 }
+  regra: { da_epoca: "vrains" }
+
+- id: final_do_link_vrains
+  nome: "Final do LINK VRAINS"
+  descricao: "Vencer 15 duelos do VRAINS"
+  objetivo: { vitorias_na_regra: 15 }
+  regra: { da_epoca: "vrains" }
+
 - id: campeonato_de_domingo
   nome: "Campeonato de domingo"
   objetivo: { vitorias_no_mesmo_domingo: 5 }
 
 # No jogo, uma carta nova saía para download a cada semana. Aqui, quem vence 5 duelos na
 # semana ganha a carta da vez: as 13 do jogo, na ordem em que ele lançou, e a partir da oitava
-# também cartas do 5D's, do ZEXAL e do Arc-V.
+# também cartas do 5D's, do ZEXAL e do Arc-V. As do VRAINS fecham a fila.
 - id: carta_da_semana
   nome: "Carta da semana"
   objetivo: { vitorias_na_semana: 5 }
@@ -140,6 +158,11 @@
       - "Shooting Quasar Dragon"
       - "Crystal Wing Synchro Dragon"
       - "Cranium Fish"
+      - "Ghost Belle & Haunted Mansion"
+      - "Knightmare Unicorn"
+      - "Red-Eyes Dark Dragoon"
+      - "Borrelsword Dragon"
+      - "Eldlich the Golden Lord"
 
 # No jogo, cada vez que o jogador chegava ao andar 100 do minigame, ganhava uma destas
 # cartas, sorteada. Aqui, cada sequência de 10 vitórias vale um sorteio.
@@ -187,6 +210,21 @@
   regra: { contra_era: "arcv", deck_ate: "gx" }
   premio: { raridade: "ultra_rara", era: "arcv" }
 
+- id: sem_fio
+  nome: "Sem fio"
+  descricao: "Vencer 3 duelistas do VRAINS com um deck só com cartas de DM e GX"
+  epoca: true
+  objetivo: { vitorias_na_regra: 3 }
+  regra: { contra_era: "vrains", deck_ate: "gx" }
+
+- id: desconectado
+  nome: "Desconectado"
+  descricao: "Vencer Playmaker com um deck só com cartas de DM e GX"
+  epoca: true
+  objetivo: { vitorias_na_regra: 1 }
+  regra: { contra_era: "vrains", contra: "playmaker", deck_ate: "gx" }
+  premio: { raridade: "ultra_rara", era: "vrains" }
+
 - id: varrida
   nome: "Varrida"
   descricao: "Vencer um duelista do DM em até 7 turnos com um deck do Arc-V"
@@ -194,10 +232,19 @@
   objetivo: { vitorias_na_regra: 1 }
   regra: { contra_era: "dm", deck_da_era: "arcv", turnos: 7 }
 
-- id: de_ponta_a_ponta
-  nome: "De ponta a ponta"
-  descricao: "Vencer com 5 cartas de cada época no deck"
+- id: sinal_do_futuro
+  nome: "Sinal do futuro"
+  descricao: "Vencer um duelista do GX em até 7 turnos com um deck do VRAINS"
   epoca: true
   objetivo: { vitorias_na_regra: 1 }
-  regra: { cartas_de_cada_era: 5 }
+  regra: { contra_era: "gx", deck_da_era: "vrains", turnos: 7 }
+  premio: { raridade: "super_rara", era: "vrains" }
+
+- id: de_ponta_a_ponta
+  nome: "De ponta a ponta"
+  descricao: "Vencer com 4 cartas de cada época no deck"
+  epoca: true
+  objetivo: { vitorias_na_regra: 1 }
+  regra: { cartas_de_cada_era: 4 }
+  antes_do_vrains: { descricao: "Vencer com 5 cartas de cada época no deck", regra: { cartas_de_cada_era: 5 } }
   premio: { raridade: "super_rara" }

@@ -1,21 +1,36 @@
 require "test_helper"
 
 class Economy::EraChallengesTest < ActiveSupport::TestCase
+  include OpenVrains
+
   LIST = Economy::EraChallenges::LIST
+
+  before { open_vrains }
 
   def card(era, type: "Monster", kinds: [ "Effect" ], race: "Dragon") = Card.new(card_type: type, era:, monster_types: kinds, race:)
 
   def done(counts: {}, main: [ card("gx") ] * 40, extra: [ card("gx") ], character: "yugi", turns: 11, won: true, summoned: [])
     era_win = Economy::EraWin.new(eras: (main + extra).map(&:era).tally, rival: character, turns:)
     duel = Economy::Challenges::Facts.new(won:, counts:, main:, extra:, era_win:, turns:, summoned:)
-    Economy::Challenges.completed(duel, LIST)
+    Economy::Challenges.completed(duel, Economy::Challenges.shown_to(nil, LIST))
   end
 
-  it "são 26, numerados depois dos do jogo, e o nome sai pelo número" do
-    assert_equal (201..226).to_a, LIST.pluck(:number)
-    assert_equal 26, LIST.pluck(:label).uniq.size
+  it "são 36, numerados depois dos do jogo, e o nome sai pelo número" do
+    assert_equal (201..236).to_a, LIST.pluck(:number)
+    assert_equal 36, LIST.pluck(:label).uniq.size
     assert_equal "Vencer Leo Akaba", Economy::Challenges.label(212)
+    assert_equal "Vencer Playmaker", Economy::Challenges.label(236)
     assert_empty done
+  end
+
+  it "com o VRAINS fechado são os 26 de hoje: nenhum de Link, e o de cada época pede 10 cartas de cinco épocas" do
+    Current.game_settings = GameSettings::DEFAULTS
+    five = Card::ERAS.without("vrains")
+
+    assert_equal (201..226).to_a, Economy::Challenges.shown_to(nil, LIST).pluck(:number)
+    assert_equal "Vencer com 10 cartas de cada época no deck", Economy::Challenges.label(209)
+    assert_equal [ [ 209 ], [] ], [ 10, 9 ].map { |count| done(main: five.flat_map { |era| [ card(era) ] * count }, extra: []) }
+    assert_empty done(counts: { "link_summons" => 5, "biggest_link" => 4 }, summoned: [ "Decode Talker" ], character: "playmaker", main: [ card("vrains") ])
   end
 
   it "conta o que saiu do Extra Deck, mesmo perdendo, menos o de fazer as três Invocações" do
@@ -47,10 +62,26 @@ class Economy::EraChallengesTest < ActiveSupport::TestCase
     assert_empty done(character: "chumley")
   end
 
+  it "os de Link contam mesmo perdendo, menos o de Link 4, e a mesa cheia de setas" do
+    assert_equal [ [ 227 ], [] ], [ 5, 4 ].map { |count| done(counts: { "link_summons" => count }, won: false) }
+    assert_equal [ [ 228 ], [] ], [ 3, 2 ].map { |count| done(counts: { "max_turn_links" => count }, won: false) }
+    assert_equal [ [ 229 ], [] ], [ 2, 1 ].map { |count| done(counts: { "max_pointed_monsters" => count }, won: false) }
+    assert_equal [ [ 230 ], [ 230 ], [] ], [ 5, 4, 3 ].map { |rating| done(counts: { "biggest_link" => rating }) }
+    assert_empty done(counts: { "biggest_link" => 4 }, won: false)
+  end
+
+  it "as cartas do VRAINS: os Transmissores contam por nome, com o Transmissor escrito junto ou separado" do
+    assert_equal [ [ 231 ], [ 232 ] ], [ [ "Decode Talker" ], [ "Borreload Dragon" ] ].map { |names| done(summoned: names) }
+    assert_equal [ 233 ], done(summoned: [ "Encode Talker", "Accesscode Talker", "Code Talker Inverted" ])
+    assert_empty done(summoned: [ "Encode Talker", "Accesscode Talker", "Firewall Dragon" ])
+    assert_equal [ 234 ], done(main: [ card("vrains", race: "Cyberse"), card("vrains", type: "Trap", race: nil) ])
+    assert_equal [ 236 ], done(character: "playmaker", main: [ card("vrains") ])
+  end
+
   it "deck velho contra cada época, sem Extra, só de Pêndulo e os rivais certos" do
     pendulum = card("arcv", kinds: %w[Pendulum Effect])
 
-    assert_equal [ [ 205 ], [ 206 ], [ 207 ] ], %w[trudge bronk yuya].map { |character| done(character:) }
+    assert_equal [ [ 205 ], [ 206 ], [ 207 ], [ 235 ] ], %w[trudge bronk yuya gore].map { |character| done(character:) }
     assert_empty done(character: "yuya", main: [ card("5ds") ])
     assert_equal [ 207, 210 ], done(character: "yuya", extra: [])
     assert_equal [ 208, 211 ], done(main: [ pendulum ], turns: 10)
@@ -58,7 +89,9 @@ class Economy::EraChallengesTest < ActiveSupport::TestCase
     assert_empty done(main: [ pendulum, card("arcv") ], turns: 11)
     assert_equal [ 212 ], done(character: "leo_akaba", main: [ card("arcv") ])
     assert_empty done(main: [ card("gx", type: "Spell") ])
-    assert_equal [ 209 ], done(main: Card::ERAS.flat_map { |era| [ card(era) ] * 10 })
-    assert_equal [ 209 ], done(main: { "dm" => 6, "gx" => 4, "5ds" => 10, "zexal" => 10, "arcv" => 10 }.flat_map { |era, count| [ card(era) ] * count }, extra: [])
+    assert_equal "Vencer com 8 cartas de cada época no deck", Economy::Challenges.label(209)
+    assert_equal [ 209 ], done(main: Card::ERAS.flat_map { |era| [ card(era) ] * 8 })
+    assert_empty done(main: Card::ERAS.without("vrains").flat_map { |era| [ card(era) ] * 8 })
+    assert_equal [ 209 ], done(main: { "dm" => 5, "gx" => 3, "5ds" => 8, "zexal" => 8, "arcv" => 8, "vrains" => 8 }.flat_map { |era, count| [ card(era) ] * count }, extra: [])
   end
 end

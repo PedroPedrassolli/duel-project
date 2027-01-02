@@ -26,7 +26,7 @@ module Economy
     def reward(player, user, opponent)
       stats = stats(player, user, opponent)
       progress = @challenges.complete(player, user, stats)
-      challenges = progress[:new].map { |number| { number:, label: Challenges.label(number) } }
+      challenges = progress[:new].map { |number| { number:, label: Challenges.label(number, user) } }
       lines = BonusCalculator.lines(stats.merge(challenges: progress[:total]))
       farm = AntiFarm.apply(lines.sum { |line| line[:dp] }, short: short? && challenges.empty?, earned_today: earned_today(user))
       missions = missions(player, user, stats[:result])

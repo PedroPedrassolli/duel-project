@@ -136,7 +136,12 @@ module Economy
 
     def all = SHOWN + EraChallenges::LIST
 
-    def shown_to(user, list = all) = list.select { |challenge| VrainsEra.eras(user).include?(challenge.fetch(:era, Card::ERAS.first)) }
+    def shown_to(user, list = all)
+      eras = VrainsEra.eras(user)
+      list.filter_map { |challenge| version(challenge, eras) if eras.include?(challenge.fetch(:era, Card::ERAS.first)) }
+    end
+
+    def version(challenge, eras) = eras.include?(VrainsEra::ID) ? challenge : challenge.merge(challenge.fetch(:before_vrains, {}))
 
     def completed(duel, list = LIST)
       list.filter_map do |challenge|
@@ -146,6 +151,6 @@ module Economy
       end
     end
 
-    def label(number) = all.find { |challenge| challenge[:number] == number }[:label]
+    def label(number, user = nil) = version(all.find { |challenge| challenge[:number] == number }, VrainsEra.eras(user))[:label]
   end
 end

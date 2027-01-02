@@ -31,9 +31,13 @@ const DEFAULTS = [
 
 const CHANGED = { version: 1, changed_by: "Crowler", changed_at: "2026-11-28T15:00:00Z" };
 
-async function mockSettings(page: Page, answer: (method: string, body: unknown) => unknown) {
+async function mockSettings(
+  page: Page,
+  answer: (method: string, body: unknown) => unknown,
+  start: object[] = DEFAULTS,
+) {
   const sent: { method: string; path: string; body: unknown }[] = [];
-  let list: unknown = DEFAULTS;
+  let list: unknown = start;
   await page.route("**/api/admin/settings**", (route) => {
     const request = route.request();
     const body = request.method() === "GET" ? null : request.postDataJSON();
@@ -235,4 +239,35 @@ test("o 503 da API atualiza a sessão e a criação de sala mostra a manutençã
     "Em manutenção. Salas em manutenção até as 20h",
   );
   await expect(create.getByRole("button", { name: "Criar sala" })).toHaveCount(0);
+});
+
+test("a era VRAINS tem três posições, e quem muda passa a ver a época sem recarregar", async ({
+  page,
+}) => {
+  await mockSession(page, { loggedIn: true, admin: true });
+  const sent = await mockSettings(
+    page,
+    () => ({ list: [...DEFAULTS, setting("vrains", { access: "admins" }, CHANGED)] }),
+    [...DEFAULTS, setting("vrains", { access: "off" })],
+  );
+  await page.goto("/admin/jogo");
+
+  const section = page.getByRole("region", { name: "Era VRAINS" });
+  const access = section.getByRole("group", { name: "Quem vê a era VRAINS" });
+  await expect(access.getByRole("button")).toHaveText(["Ninguém", "Só admins", "Todos"]);
+  await expect(access.getByRole("button", { pressed: true })).toHaveText("Ninguém");
+  await access.getByRole("button", { name: "Só admins" }).click();
+  await section.getByLabel("Motivo").fill("Conferir antes de abrir");
+  await expectAccessible(page);
+
+  const sessionAgain = page.waitForRequest("**/api/session");
+  await section.getByRole("button", { name: "Salvar" }).click();
+  await sessionAgain;
+  await expect(section).toContainText("Mudado por Crowler em");
+  await expect(access.getByRole("button", { pressed: true })).toHaveText("Só admins");
+  expect(sent.find(({ method }) => method === "PUT")).toEqual({
+    method: "PUT",
+    path: "/api/admin/settings/vrains",
+    body: { value: { access: "admins" }, reason: "Conferir antes de abrir", version: 0 },
+  });
 });

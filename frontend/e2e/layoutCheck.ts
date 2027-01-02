@@ -180,7 +180,8 @@ function boxProblems(page: Page) {
     };
     const visiblePart = (from: Element | null, box: DOMRect) => {
       let { left, top, right, bottom } = box;
-      for (let node = from; node && node !== document.body; node = node.parentElement) {
+      const edge = from?.closest(":modal")?.parentElement ?? document.body;
+      for (let node = from; node && node !== edge; node = node.parentElement) {
         if (!clipsContent(node)) continue;
         const clip = node.getBoundingClientRect();
         left = Math.max(left, clip.left);

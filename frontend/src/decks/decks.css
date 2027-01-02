@@ -449,6 +449,12 @@
   text-align: center;
 }
 
+@media (width < 22rem) {
+  .deck-grid .tile-marks .badge:not(.qty, .destiny-mark) {
+    font-size: 0.625rem;
+  }
+}
+
 :is(.deck-grid, .chest-grid) .tile-marks .badge.in-deck {
   background: var(--color-primary);
 }

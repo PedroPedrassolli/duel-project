@@ -43,6 +43,7 @@ export const SETTINGS: Record<string, string> = {
   era_bonus: "Prêmio por época",
   new_eras: "Novas eras (até o Arc-V)",
   dm_era: "Era DM",
+  vrains: "Era VRAINS",
 };
 
 export const banText = (until: string | null, timeZone?: string) =>

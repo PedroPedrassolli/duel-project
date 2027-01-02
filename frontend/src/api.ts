@@ -1,3 +1,4 @@
+import type { EraId } from "./eras/eras.ts";
 import { noteFailedRequest } from "./report/journal.ts";
 
 export type Avatar = { key: string; image?: number };
@@ -20,6 +21,7 @@ export type Session = {
   duel?: { match_id: number; room_code: string | null } | null;
   room?: { code: string; owner: boolean; status: "waiting" | "dueling" } | null;
   maintenance?: Partial<Record<Switch, string>>;
+  eras?: EraId[];
 };
 
 export type Switch = "shop" | "characters" | "rooms" | "sign_up";

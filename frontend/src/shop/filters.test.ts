@@ -123,7 +123,7 @@ test("os filtros vão e voltam do endereço, e o que não existe vira o padrão"
     ordem: "caros",
   });
   assert.deepEqual(
-    packFilters(new URLSearchParams("epoca=vrains&situacao=tudo&ordem=nome&faltam=sim")),
+    packFilters(new URLSearchParams("epoca=sevens&situacao=tudo&ordem=nome&faltam=sim")),
     ALL,
   );
   assert.deepEqual(packQuery(ALL), {

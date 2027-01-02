@@ -73,6 +73,20 @@ const RIVALS = [
   "Varis",
   "Playmaker",
 ];
+const RIVAL_IDS = [
+  "hanoi",
+  "akira_zaizen",
+  "brave_battler",
+  "ghost_gal",
+  "gore",
+  "blue_angel",
+  "ai",
+  "blue_maiden",
+  "specter",
+  "soulburner",
+  "varis",
+  "playmaker",
+];
 const GROUPS = [
   { id: "link_vrains", name: "Avatares da LINK VRAINS", short: "LINK VRAINS" },
   { id: "ignis", name: "A caçada aos Ignis", short: "Ignis" },
@@ -80,7 +94,7 @@ const GROUPS = [
 
 const trail = (beaten: number) =>
   RIVALS.map((name, index) =>
-    rival(`vrains-${index}`, name, "vrains", index + 1, {
+    rival(RIVAL_IDS[index]!, name, "vrains", index + 1, {
       group: GROUPS[index < 6 ? 0 : 1],
       signature: LINKS[index % LINKS.length],
       bonus: 1150 + index * 115,
@@ -301,7 +315,7 @@ export const VRAINS_PAGES: [string, string][] = [
   ["/", "Início com a novidade"],
   ["/personagens?epoca=vrains", "Personagens"],
   ["/personagens?epoca=vrains&grupo=ignis", "Personagens do segundo grupo"],
-  ["/personagens?epoca=vrains&duelar=vrains-3", "Personagens com o deck"],
+  ["/personagens?epoca=vrains&duelar=ghost_gal", "Personagens com o deck"],
   ["/jogar", "Jogar"],
   ["/salas", "Salas com limite de época"],
   ["/salas/ABC234", "Sala com limite de época"],

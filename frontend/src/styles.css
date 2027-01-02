@@ -3107,6 +3107,10 @@ dialog {
   @media (width >= 36rem) {
     --art-ratio: 16 / 10;
     --art-top: -52.5%;
+
+    &.head-at-top {
+      --art-top: -34.8%;
+    }
   }
 }
 

@@ -5,6 +5,8 @@ import { formatNumber } from "../format.ts";
 import { LockIcon } from "../LockIcon.tsx";
 import { type Character } from "./api.ts";
 
+const HEAD_AT_TOP = new Set(["ghost_gal", "gore", "blue_angel"]);
+
 export function CharacterItem(props: {
   character: Character;
   next: boolean;
@@ -19,7 +21,9 @@ export function CharacterItem(props: {
   const wins = character.wins === 1 ? "1 vez" : `${character.wins} vezes`;
   return (
     <li className={`character ${character.status}${props.next ? " next" : ""}`}>
-      <span className="character-art card-art">
+      <span
+        className={`character-art card-art${HEAD_AT_TOP.has(character.id) ? " head-at-top" : ""}`}
+      >
         <CardImage
           card={card}
           size="m"

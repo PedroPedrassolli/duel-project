@@ -126,6 +126,8 @@ partir do Rails.
     Plunder Patroll Booty contra um monstro sem atributo (os Clear do anime) não acha alvo e agora só não faz nada.
     A Millennium-Eyes Illusionist, com uma Allure Queen no campo, perguntava a condição dela sem dizer de quem era a
     vez: o conserto fica na função comum (`cards_specific_functions.lua`) e vale para as três Allure Queen.
+    Na varredura final apareceu mais uma: a Predaplant Verte Anaconda copia a Battle Fusion fora da batalha, e a
+    Battle Fusion procurava quem atacou (GXP-486).
 17. **Efeito que acaba e leva outro junto (GXP-372, 25/12/2026):** no fim do turno a engine percorre a lista dos
     efeitos que acabam ali. Quando a saída de um tirava outro da mesma lista, e o outro era o próximo, ela lia
     memória já solta e o processo inteiro caía, com todos os duelos. Acontecia com a Invocação-Pêndulo a mais da
@@ -137,6 +139,9 @@ partir do Rails.
     perguntar. O nosso `ext/engine/battle_shields.cpp` faz só essa pergunta: entre o atacante e o alvo, quem
     não cai. Ele usa a conta da própria engine, inclusive a proteção que vale uma vez por turno, e não muda nada
     no duelo. O submódulo continua no mesmo commit.
+    A pergunta é feita antes de o ataque ter alvo, e seis cartas protegem conforme o alvo (como a Mekk-Knight of the
+    Morning Star, que dava erro). Por isso o alvo perguntado entra no lugar do alvo do ataque só durante a conta
+    (GXP-486).
 19. **Quem impede o ataque (GXP-471, 01/01/2027):** a tela só dizia "Nenhum monstro seu pode atacar agora.", e um
     jogador achou que era defeito quando a Performapal Partnaga dele mesmo segurava os monstros de Nível 5 ou
     menor. A engine diz quem pode atacar, mas não diz o porquê. O nosso `ext/engine/attack_blocker.cpp` faz a

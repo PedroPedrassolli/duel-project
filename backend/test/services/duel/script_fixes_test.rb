@@ -30,6 +30,8 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
   EYES_ILLUSIONIST = 89_785_779
   PLUNDER_BOOTY = 20_426_176
   CLEAR_PHANTOM = 100_000_161
+  VERTE_ANACONDA = 70_369_116
+  BATTLE_FUSION = 100_005_002
   HAND = Duel::Query::HAND
   MZONE = Duel::Query::MONSTERS
   SZONE = Duel::Query::SPELLS
@@ -185,5 +187,12 @@ class Duel::ScriptFixesTest < ActiveSupport::TestCase
 
     assert_equal 1, resolved
     assert_equal [ CLEAR_PHANTOM ], puzzle.query_location(1, MZONE).compact.pluck(:code)
+  end
+  it "a Predaplant Verte Anaconda copia a Battle Fusion fora da batalha sem erro, e nada acontece" do
+    decks = [ [ BATTLE_FUSION ] + ([ DuelPuzzle::FILLER ] * 39), [ DuelPuzzle::FILLER ] * 40 ].map { |main| { main:, extra: [] } }
+    puzzle = DuelPuzzle.new([ [ 0, VERTE_ANACONDA, MZONE, 0, UP ] ], decks:, links: true).start
+    _, resolved = play(puzzle, [ [ "activate", VERTE_ANACONDA, MZONE ] ], response: nil, target: BATTLE_FUSION)
+
+    assert_equal [ 1, [ BATTLE_FUSION ] ], [ resolved, puzzle.query_location(0, GRAVE).pluck(:code) ]
   end
 end

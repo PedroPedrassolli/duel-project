@@ -126,12 +126,12 @@ for (const [name, path, loggedIn, open, fullPage] of all)
         await page.evaluate(async () => {
           for (let y = 0; y < document.body.scrollHeight; y += 600) {
             scrollTo(0, y);
-            await new Promise((resolve) => setTimeout(resolve, 60));
+            await new Promise((resolve) => setTimeout(resolve, 150));
           }
           scrollTo(0, 0);
         });
       }
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(900);
       await page.screenshot({
         path: `fotos/out/${width}-${name.replace(/[^\p{L}\d]+/gu, "-")}.jpg`,
         type: "jpeg",

@@ -1,0 +1,322 @@
+[
+ {
+  "code": 1861629,
+  "name": "Decode Talker",
+  "name_pt": "Decodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 133,
+  "atk": 2300,
+  "text_pt": "2+ Monstros de Efeito\nGanha 500 de ATK para cada monstro para o qual ele apontar. Quando seu oponente ativar um card ou efeito que escolha como alvo um ou mais cards que você controla (Efeito Rápido): você pode oferecer como Tributo 1 monstro para o qual este card apontar; negue a ativação e, se isso acontecer, destrua esse card.",
+  "text": "2+ Effect Monsters\nGains 500 ATK for each monster it points to. When your opponent activates a card or effect that targets a card(s) you control (Quick Effect): You can Tribute 1 monster this card points to; negate the activation, and if you do, destroy that card."
+ },
+ {
+  "code": 11738489,
+  "name": "The Arrival Cyberse @Ignister",
+  "name_pt": "A Chegada Ciberso @Ignister",
+  "race": "Cyberse",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 6,
+  "arrows": 175,
+  "atk": 0,
+  "text_pt": "3+ monstros com Atributos diferentes\nVocê só pode controlar 1 \"A Chegada Ciberso @Ignister\". O ATK original deste card se torna 1000 x o número de Matérias Link usadas para sua Invocação-Link. Não é afetado por outros efeitos de cards. Uma vez por turno: você pode escolher 1 outro monstro no campo; destrua-o e, se isso acontecer, Invoque por Invocação-Especial 1 \"Ficha @Ignister\" (Ciberso/TREVAS/Nível 1/ATK 0/DEF 0) em uma zona sua para a qual este card apontar.",
+  "text": "3+ monsters with different Attributes\nYou can only control 1 \"The Arrival Cyberse @Ignister\". The original ATK of this card becomes 1000 x the number of materials used for its Link Summon. Unaffected by other cards' effects. Once per turn: You can target 1 other monster on the field; destroy it, and if you do, Special Summon 1 \"@Ignister Token\" (Cyberse/DARK/Level 1/ATK 0/DEF 0) to your zone this card points to."
+ },
+ {
+  "code": 98978921,
+  "name": "Link Spider",
+  "name_pt": "Link Aranha",
+  "race": "Cyberse",
+  "attribute": "EARTH",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 1,
+  "arrows": 2,
+  "atk": 1000,
+  "text_pt": "1 Monstro Normal\nUma vez por turno: você pode Invocar por Invocação-Especial 1 Monstro Normal de Nível 4 ou menos da sua mão para uma zona sua para a qual este card apontar.",
+  "text": "1 Normal Monster\nOnce per turn: You can Special Summon 1 Level 4 or lower Normal Monster from your hand to your zone this card points to."
+ },
+ {
+  "code": 5043010,
+  "name": "Firewall Dragon",
+  "name_pt": "Dragão Firewall",
+  "race": "Cyberse",
+  "attribute": "LIGHT",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 4,
+  "arrows": 170,
+  "atk": 2500,
+  "text_pt": "2+ monstros\nUma vez enquanto estiver com a face para cima no campo (Efeito Rápido): você pode escolher monstros no campo e/ou no Cemitério até o número de monstros co-linkados a este card; devolva-os para a mão. Se um monstro para o qual este card apontar for destruído em batalha ou enviado para o Cemitério: você pode Invocar por Invocação-Especial 1 monstro Ciberso da sua mão. Você só pode usar cada efeito de \"Dragão Firewall\" uma vez por turno.",
+  "text": "2+ monsters\nOnce while face-up on the field (Quick Effect): You can target monsters on the field and/or GY up to the number of monsters co-linked to this card; return them to the hand. If a monster this card points to is destroyed by battle or sent to the GY: You can Special Summon 1 Cyberse monster from your hand. You can only use each effect of \"Firewall Dragon\" once per turn."
+ },
+ {
+  "code": 31833038,
+  "name": "Borreload Dragon",
+  "name_pt": "Dragão Callibregado",
+  "race": "Dragon",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 4,
+  "arrows": 45,
+  "atk": 3000,
+  "text_pt": "3+ Monstros de Efeito\nNenhum duelista pode escolher este card como alvo de efeitos de monstro. Uma vez por turno (Efeito Rápido): você pode escolher 1 monstro com a face para cima no campo; ele perde 500 de ATK/DEF. Seu oponente não pode ativar cards ou efeitos em resposta à ativação deste efeito. No começo da Etapa de Dano, se este card atacar um monstro do oponente: você pode colocar esse monstro do oponente em uma zona para a qual este card apontar e tomar o controle dele, mas envie-o para o Cemitério durante a Fase Final do próximo turno.",
+  "text": "3+ Effect Monsters\nNeither player can target this card with monster effects. Once per turn (Quick Effect): You can target 1 face-up monster on the field; it loses 500 ATK/DEF. Your opponent cannot activate cards or effects in response to this effect's activation. At the start of the Damage Step, if this card attacks an opponent's monster: You can place that opponent's monster in a zone this card points to and take control of it, but send it to the GY during the End Phase of the next turn."
+ },
+ {
+  "code": 86066372,
+  "name": "Accesscode Talker",
+  "name_pt": "Acessocodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 4,
+  "arrows": 170,
+  "atk": 2300,
+  "text_pt": "2+ Monstros de Efeito\nSeu oponente não pode ativar cards ou efeitos em resposta às ativações de efeitos deste card. Se este card for Invocado por Invocação-Link: você pode escolher 1 Monstro Link que foi usado como sua Matéria Link; este card ganha ATK igual ao Valor Link desse monstro x 1000. Você pode banir 1 Monstro Link do seu campo ou Cemitério; destrua 1 card que seu oponente controla e, além disso, pelo resto deste turno, você não pode banir monstros com esse mesmo Atributo para ativar este efeito de \"Acessocodificar Transmissor\".",
+  "text": "2+ Effect Monsters\nYour opponent cannot activate cards or effects in response to this card's effect activations. If this card is Link Summoned: You can target 1 Link Monster that was used as its Link Material; this card gains ATK equal to that monster's Link Rating x 1000. You can banish 1 Link Monster from your field or GY; destroy 1 card your opponent controls, also for the rest of this turn, you cannot banish monsters with that same Attribute to activate this effect of \"Accesscode Talker\"."
+ },
+ {
+  "code": 6622715,
+  "name": "Encode Talker",
+  "name_pt": "Encodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "LIGHT",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 134,
+  "atk": 2300,
+  "text_pt": "2+ monstros Ciberso\nUma vez por turno, antes do cálculo de dano, se um monstro seu para o qual este card apontar batalhar um monstro do oponente com um ATK maior que o seu próprio: você pode ativar este efeito; nessa batalha, seu monstro não pode ser destruído em batalha e você não sofre dano de batalha. Depois do cálculo de dano, faça com que este card ou 1 monstro para o qual este card apontar ganhe ATK igual ao ATK desse monstro do oponente na batalha, até o final deste turno.",
+  "text": "2+ Cyberse monsters\nOnce per turn, before damage calculation, if your monster this card points to battles an opponent's monster with higher ATK than it: You can activate this effect; this battle, your monster cannot be destroyed by battle and you take no battle damage. After that damage calculation, have this card or 1 monster it points to gain ATK equal to the ATK of that battled opponent's monster, until the end of this turn."
+ },
+ {
+  "code": 46947713,
+  "name": "Transcode Talker",
+  "name_pt": "Transcodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "EARTH",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 162,
+  "atk": 2300,
+  "text_pt": "2+ Monstros de Efeito\nEnquanto este card estiver co-linkado, ele e seus monstros co-linkados ganham 500 de ATK e, além disso, seu oponente não pode escolher nenhum deles como alvo de efeitos de card. Você pode escolher 1 Monstro Link Ciberso de Link-3 ou menos no seu Cemitério, exceto \"Transcodificar Transmissor\"; Invoque-o por Invocação-Especial em uma zona sua para a qual este card apontar. Você não pode Invocar monstros por Invocação-Especial no turno em que ativar este efeito, exceto monstros Ciberso. Você só pode usar este efeito de \"Transcodificar Transmissor\" uma vez por turno.",
+  "text": "2+ Effect Monsters\nWhile this card is co-linked, it and its co-linked monsters gain 500 ATK, also your opponent cannot target any of them with card effects. You can target 1 Link-3 or lower Cyberse Link Monster in your GY, except \"Transcode Talker\"; Special Summon it to your zone this card points to. You cannot Special Summon monsters the turn you activate this effect, except Cyberse monsters. You can only use this effect of \"Transcode Talker\" once per turn."
+ },
+ {
+  "code": 34472920,
+  "name": "Honeybot",
+  "name_pt": "Bot de Mel",
+  "race": "Cyberse",
+  "attribute": "LIGHT",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 2,
+  "arrows": 40,
+  "atk": 1900,
+  "text_pt": "2 monstros Ciberso\nNenhum duelista pode escolher como alvo de efeitos de card os monstros para os quais este card apontar, e esses monstros não podem ser destruídos em batalha.",
+  "text": "2 Cyberse monsters\nNeither player can target monsters this card points to with card effects, and those monsters cannot be destroyed by battle."
+ },
+ {
+  "code": 41463181,
+  "name": "Salamangreat Heatleo",
+  "name_pt": "Salamagrande Leardor",
+  "race": "Cyberse",
+  "attribute": "FIRE",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 133,
+  "atk": 2300,
+  "text_pt": "2+ Monstros de Efeito de FOGO\nSe este card for Invocado por Invocação-Link: você pode escolher 1 card na Zona de Magias & Armadilhas do seu oponente; embaralhe-o no Deck. Uma vez por turno, durante sua Fase Principal, se este card foi Invocado por Invocação-Link usando \"Salamagrande Leardor\" como matéria: você pode escolher 1 monstro com a face para cima no campo e 1 monstro no seu Cemitério; até o final deste turno, o ATK do primeiro alvo se torna igual ao do outro alvo.",
+  "text": "2+ FIRE Effect Monsters\nIf this card is Link Summoned: You can target 1 card in your opponent's Spell & Trap Zone; shuffle it into the Deck. Once per turn, during your Main Phase, if this card was Link Summoned using \"Salamangreat Heatleo\" as material: You can target 1 face-up monster on the field and 1 monster in your GY; the ATK of the first target becomes equal to the other target's, until the end of this turn."
+ },
+ {
+  "code": 32448765,
+  "name": "Trickstar Holly Angel",
+  "name_pt": "Trapestrela Anjo Azevinho",
+  "race": "Fairy",
+  "attribute": "LIGHT",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 2,
+  "arrows": 5,
+  "atk": 2000,
+  "text_pt": "2 monstros \"Trapestrela\"\nSempre que um ou mais monstros \"Trapestrela\" forem Invocados por Invocação-Normal ou Especial em uma ou mais zonas para as quais este card apontar, cause 200 de dano ao seu oponente. Monstros \"Trapestrela\" para os quais este card apontar não podem ser destruídos em batalha ou por efeitos de card. Se seu oponente sofrer dano pelo efeito de um monstro \"Trapestrela\": até o final deste turno, este card ganha ATK igual ao dano que seu oponente sofreu.",
+  "text": "2 \"Trickstar\" monsters\nEach time a \"Trickstar\" monster(s) is Normal or Special Summoned to a zone(s) this card points to, inflict 200 damage to your opponent. \"Trickstar\" monsters this card points to cannot be destroyed by battle or card effects. If your opponent takes damage by a \"Trickstar\" monster's effect: This card gains ATK equal to the damage they took, until the end of this turn."
+ },
+ {
+  "code": 21200905,
+  "name": "Aromaseraphy Jasmine",
+  "name_pt": "Aromági-serafim Jasmim",
+  "race": "Plant",
+  "attribute": "LIGHT",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 2,
+  "arrows": 5,
+  "atk": 1800,
+  "text_pt": "2 monstros Planta\nSe seus PV forem maiores que os do seu oponente, este card e quaisquer monstros Planta para os quais ele apontar não podem ser destruídos em batalha. Você pode oferecer como Tributo 1 monstro para o qual este card apontar; Invoque por Invocação-Especial 1 monstro Planta do seu Deck em Posição de Defesa. Você só pode usar este efeito de \"Aromági-serafim Jasmim\" uma vez por turno. Uma vez por turno, se você ganhar PV: adicione 1 monstro Planta do seu Deck à sua mão.",
+  "text": "2 Plant monsters\nIf your LP are higher than your opponent's, this card and any Plant monsters it points to cannot be destroyed by battle. You can Tribute 1 monster this card points to; Special Summon 1 Plant monster from your Deck in Defense Position. You can only use this effect of \"Aromaseraphy Jasmine\" once per turn. Once per turn, if you gain LP: Add 1 Plant monster from your Deck to your hand."
+ },
+ {
+  "code": 38342335,
+  "name": "Knightmare Unicorn",
+  "name_pt": "Cavaleiro do Pesadelo Unicórnio",
+  "race": "Fiend",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 42,
+  "atk": 2200,
+  "text_pt": "2+ monstros com nomes diferentes\nSe este card for Invocado por Invocação-Link: você pode descartar 1 card e, depois, escolha 1 card no campo; embaralhe-o no Deck e, depois, se este card estava co-linkado quando este efeito foi ativado, você pode comprar 1 card. Você só pode usar este efeito de \"Cavaleiro do Pesadelo Unicórnio\" uma vez por turno. Enquanto qualquer monstro \"Cavaleiro(a) do Pesadelo\" co-linkado estiver no campo, em sua compra normal na sua Fase de Compra, em vez de comprar apenas 1 card, compre 1 card para cada nome de card diferente entre esses monstros \"Cavaleiro(a) do Pesadelo\" co-linkados.",
+  "text": "2+ monsters with different names\nIf this card is Link Summoned: You can discard 1 card, then target 1 card on the field; shuffle it into the Deck, then, if this card was co-linked when this effect was activated, you can draw 1 card. You can only use this effect of \"Knightmare Unicorn\" once per turn. While any co-linked \"Knightmare\" monsters are on the field, for your normal draw in your Draw Phase, draw 1 card for each different card name among those co-linked \"Knightmare\" monsters, instead of drawing just 1 card."
+ },
+ {
+  "code": 78437364,
+  "name": "Gouki The Great Ogre",
+  "name_pt": "Gouki, O Grande Ogro",
+  "race": "Warrior",
+  "attribute": "EARTH",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 7,
+  "atk": 2600,
+  "text_pt": "2+ monstros \"Gouki\"\nTodos os monstros no campo perdem ATK igual à sua própria DEF original. Se este card seria destruído em batalha ou por um efeito de card, em vez disso, você pode destruir 1 dos seus monstros para o qual este card apontar.",
+  "text": "2+ \"Gouki\" monsters\nAll monsters on the field lose ATK equal to their original DEF. If this card would be destroyed by battle or card effect, you can destroy 1 of your monsters this card points to instead."
+ },
+ {
+  "code": 52698008,
+  "name": "Cyberse Wicckid",
+  "name_pt": "Wiccaroto Ciberso",
+  "race": "Cyberse",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 2,
+  "arrows": 6,
+  "atk": 800,
+  "text_pt": "2 monstros Ciberso\nEste card Invocado por Invocação-Link não pode ser destruído em batalha ou por efeitos de card. Monstros Ciberso para os quais este card apontar não podem ser destruídos por efeitos de card. Se um ou mais monstros forem Invocados por Invocação-Especial em uma ou mais zonas para as quais este card apontar enquanto você controlar este monstro (exceto durante a Etapa de Dano): você pode banir 1 monstro Ciberso do seu Cemitério; adicione 1 Regulador Ciberso do seu Deck à sua mão. Você só pode usar este efeito de \"Wiccaroto Ciberso\" uma vez por turno.",
+  "text": "2 Cyberse monsters\nThis Link Summoned card cannot be destroyed by battle or card effects. Cyberse monsters this card points to cannot be destroyed by card effects. If a monster(s) is Special Summoned to a zone(s) this card points to while you control this monster (except during the Damage Step): You can banish 1 Cyberse monster from your GY; add 1 Cyberse Tuner from your Deck to your hand. You can only use this effect of \"Cyberse Wicckid\" once per turn."
+ },
+ {
+  "code": 41999284,
+  "name": "Linkuriboh",
+  "name_pt": "Linkuriboh",
+  "race": "Cyberse",
+  "attribute": "DARK",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 1,
+  "arrows": 2,
+  "atk": 300,
+  "text_pt": "1 monstro de Nível 1\nQuando um monstro do oponente declarar um ataque: você pode oferecer este card como Tributo; até o final deste turno, mude o ATK desse monstro do oponente para 0. Se este card estiver no seu Cemitério (Efeito Rápido): você pode oferecer como Tributo 1 monstro de Nível 1; Invoque este card por Invocação-Especial. Você só pode usar este efeito de \"Linkuriboh\" uma vez por turno.",
+  "text": "1 Level 1 monster\nWhen an opponent's monster declares an attack: You can Tribute this card; change that opponent's monster's ATK to 0, until the end of this turn. If this card is in your GY (Quick Effect): You can Tribute 1 Level 1 monster; Special Summon this card. You can only use this effect of \"Linkuriboh\" once per turn."
+ },
+ {
+  "code": 40669071,
+  "name": "Excode Talker",
+  "name_pt": "Excodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "WIND",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 168,
+  "atk": 2300,
+  "text_pt": "2+ monstros Ciberso\nQuando este card for Invocado por Invocação-Link: você pode selecionar um número de Zonas de Monstros Principais não utilizadas igual ao número de monstros atualmente nas Zonas de Monstros Adicionais; essas zonas não podem ser usadas enquanto este monstro estiver com a face para cima no campo. Você só pode usar este efeito de \"Excodificar Transmissor\" uma vez por turno. Monstros para os quais este card apontar ganham 500 de ATK e, além disso, eles não podem ser destruídos por efeitos de card.",
+  "text": "2+ Cyberse monsters\nWhen this card is Link Summoned: You can choose unused Main Monster Zones equal to the number of monsters currently in the Extra Monster Zones; those zones cannot be used while this monster is face-up on the field. You can only use this effect of \"Excode Talker\" once per turn. Monsters this card points to gain 500 ATK, also they cannot be destroyed by card effects."
+ },
+ {
+  "code": 15844566,
+  "name": "Powercode Talker",
+  "name_pt": "Podercodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "FIRE",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 41,
+  "atk": 2300,
+  "text_pt": "3 monstros\nUma vez por turno: você pode escolher 1 monstro com a face para cima no campo; até o final deste turno, negue os efeitos do alvo. Uma vez por turno, se este card batalhar um monstro do oponente, durante o cálculo de dano (Efeito Rápido): você pode oferecer como Tributo 1 monstro para o qual este card apontar; o ATK deste card se torna o dobro do seu ATK original apenas durante esse cálculo de dano.",
+  "text": "3 monsters\nOnce per turn: You can target 1 face-up monster on the field; negate that target's effects until the end of this turn. Once per turn, if this card battles an opponent's monster, during damage calculation (Quick Effect): You can Tribute 1 monster this card points to; this card's ATK becomes double its original ATK during that damage calculation only."
+ },
+ {
+  "code": 33897356,
+  "name": "Shootingcode Talker",
+  "name_pt": "Disparocodificar Transmissor",
+  "race": "Cyberse",
+  "attribute": "WATER",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 3,
+  "arrows": 138,
+  "atk": 2300,
+  "text_pt": "2+ monstros Ciberso\nNo começo da sua Fase de Batalha: você pode ativar este efeito; nesta Fase de Batalha, este card pode realizar ataques contra os monstros do seu oponente, até o número de monstros para os quais este card apontar atualmente +1, mas neste turno, quando ele atacar o último monstro do seu oponente, este card perde 400 de ATK apenas durante esse cálculo de dano. No final de cada Fase de Batalha: você pode comprar cards igual ao número de monstros que este card destruiu em batalha neste turno.",
+  "text": "2+ Cyberse monsters\nAt the start of your Battle Phase: You can activate this effect; this Battle Phase, this card can make attacks on your opponent's monsters, up to the number of monsters this card currently points to +1, but this turn, when it attacks your opponent's only monster, this card loses 400 ATK during that damage calculation only. At the end of each Battle Phase: You can draw cards equal to the number of monsters this card destroyed by battle this turn."
+ },
+ {
+  "code": 88093706,
+  "name": "Update Jammer",
+  "name_pt": "Atualizar Bloqueador",
+  "race": "Cyberse",
+  "attribute": "WIND",
+  "monster_types": [
+   "Link",
+   "Effect"
+  ],
+  "link": 2,
+  "arrows": 136,
+  "atk": 2000,
+  "text_pt": "2 monstros Ciberso de Nível 2 ou mais\nUma vez por batalha, durante o cálculo de dano, se um monstro Ciberso seu batalhar (Efeito Rápido): você pode ativar este efeito; até o final da Etapa de Dano, negue todos os outros efeitos de card no campo, o cálculo de dano desta batalha usa o ATK/DEF originais de cada monstro e, além disso, se um monstro do oponente for destruído por esta batalha e enviado para o Cemitério, cause 1000 de dano ao seu oponente. Se este card for enviado para o Cemitério como Matéria Link: esse Monstro Link pode realizar um segundo ataque durante cada Fase de Batalha neste turno.",
+  "text": "2 Level 2 or higher Cyberse monsters\nOnce per battle, during damage calculation, if your Cyberse monster battles (Quick Effect): You can activate this effect; negate all other card effects on the field until the end of the Damage Step, damage calculation for this battle uses each monster's original ATK/DEF, also if an opponent's monster is destroyed by this battle and sent to the GY, inflict 1000 damage to your opponent. If this card is sent to the GY as Link Material: That Link Monster can make a second attack during each Battle Phase this turn."
+ }
+]

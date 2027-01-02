@@ -1,0 +1,448 @@
+{
+ "packs": [
+  {
+   "name": "Rede Cibersa 1",
+   "cards": 53,
+   "price": 175,
+   "hint": null,
+   "cover": 35595518,
+   "coverName": "Linkslayer"
+  },
+  {
+   "name": "Rede Cibersa 2",
+   "cards": 53,
+   "price": 175,
+   "hint": null,
+   "cover": 21830679,
+   "coverName": "Clock Wyvern"
+  },
+  {
+   "name": "Avatares da Rede",
+   "cards": 60,
+   "price": 175,
+   "hint": null,
+   "cover": 65741786,
+   "coverName": "I:P Masquerena"
+  },
+  {
+   "name": "Magias da Rede 1",
+   "cards": 57,
+   "price": 175,
+   "hint": null,
+   "cover": 24224830,
+   "coverName": "Called by the Grave"
+  },
+  {
+   "name": "Magias da Rede 2",
+   "cards": 57,
+   "price": 175,
+   "hint": null,
+   "cover": 49238328,
+   "coverName": "Pot of Extravagance"
+  },
+  {
+   "name": "Magias da Rede 3",
+   "cards": 56,
+   "price": 175,
+   "hint": null,
+   "cover": 14532163,
+   "coverName": "Lightning Storm"
+  },
+  {
+   "name": "Armadilhas da Rede 1",
+   "cards": 61,
+   "price": 175,
+   "hint": null,
+   "cover": 10045474,
+   "coverName": "Infinite Impermanence"
+  },
+  {
+   "name": "Armadilhas da Rede 2",
+   "cards": 60,
+   "price": 175,
+   "hint": null,
+   "cover": 80101899,
+   "coverName": "Trap Trick"
+  },
+  {
+   "name": "Heróis Renascidos",
+   "cards": 55,
+   "price": 225,
+   "hint": "50% de Avatares da Rede.",
+   "cover": 40080312,
+   "coverName": "Elemental HERO Nebula Neos"
+  },
+  {
+   "name": "Contos de Bruxas",
+   "cards": 42,
+   "price": 225,
+   "hint": "50% de Magias da Rede 1.",
+   "cover": 21522601,
+   "coverName": "Witchcrafter Madame Verre"
+  },
+  {
+   "name": "Noite sem Fim",
+   "cards": 47,
+   "price": 225,
+   "hint": "50% de Armadilhas da Rede 1.",
+   "cover": 39185163,
+   "coverName": "Doomking Balerdroch"
+  },
+  {
+   "name": "Ases do Céu",
+   "cards": 78,
+   "price": 225,
+   "hint": "50% de Rede Cibersa 2.",
+   "cover": 63288573,
+   "coverName": "Sky Striker Ace - Kagari"
+  },
+  {
+   "name": "Cruzada e Sinfonia",
+   "cards": 54,
+   "price": 225,
+   "hint": "50% de Legado do Mundo ou nível 10.",
+   "cover": 21887175,
+   "coverName": "Mekk-Knight Crusadia Avramax"
+  },
+  {
+   "name": "Legado do Mundo",
+   "cards": 62,
+   "price": 225,
+   "hint": "50% de Rede Cibersa 1.",
+   "cover": 4709881,
+   "coverName": "Auram the World Chalice Blademaster"
+  },
+  {
+   "name": "Estante de Feitiços",
+   "cards": 53,
+   "price": 225,
+   "hint": "50% de Magias da Rede 2.",
+   "cover": 3611830,
+   "coverName": "Endymion, the Mighty Master of Magic"
+  },
+  {
+   "name": "Espelho dos Sonhos",
+   "cards": 83,
+   "price": 225,
+   "hint": "50% de Magias da Rede 3.",
+   "cover": 75888208,
+   "coverName": "Ikelos, the Dream Mirror Mara"
+  },
+  {
+   "name": "Feras à Solta",
+   "cards": 79,
+   "price": 225,
+   "hint": "50% de Armadilhas da Rede 2.",
+   "cover": 43316238,
+   "coverName": "Danger! Bigfoot!"
+  },
+  {
+   "name": "Arena das Engrenagens",
+   "cards": 73,
+   "price": 225,
+   "hint": "50% de Noite sem Fim.",
+   "cover": 37663536,
+   "coverName": "Ancient Gear Megaton Golem"
+  },
+  {
+   "name": "Rodovia das Estrelas",
+   "cards": 64,
+   "price": 225,
+   "hint": "50% de Heróis Renascidos.",
+   "cover": 63180841,
+   "coverName": "Shooting Star Dragon T.G. EX"
+  },
+  {
+   "name": "Números Reencontrados",
+   "cards": 73,
+   "price": 225,
+   "hint": "50% de Rodovia das Estrelas ou nível 15.",
+   "cover": 8165596,
+   "coverName": "Number 90: Galaxy-Eyes Photon Lord"
+  },
+  {
+   "name": "Dimensões Reunidas",
+   "cards": 83,
+   "price": 225,
+   "hint": "50% de Arena das Engrenagens ou nível 18.",
+   "cover": 98452268,
+   "coverName": "Odd-Eyes Rebellion Dragon Overlord"
+  },
+  {
+   "name": "Trilhas Antigas",
+   "cards": 72,
+   "price": 225,
+   "hint": "50% de Contos de Bruxas.",
+   "cover": 50907446,
+   "coverName": "El Shaddoll Apkallone"
+  },
+  {
+   "name": "Alta Velocidade",
+   "cards": 56,
+   "price": 225,
+   "hint": "Missão Copa do Duelo Rápido.",
+   "cover": 33158448,
+   "coverName": "F.A. Dawn Dragster"
+  },
+  {
+   "name": "Salões de Rocha",
+   "cards": 69,
+   "price": 225,
+   "hint": "Missão Caçada aos Ignis.",
+   "cover": 9464441,
+   "coverName": "Adamancipator Risen - Dragite"
+  },
+  {
+   "name": "Casa dos Dragões",
+   "cards": 69,
+   "price": 225,
+   "hint": "Missão Final do LINK VRAINS ou nível 35.",
+   "cover": 41232647,
+   "coverName": "House Dragonmaid"
+  },
+  {
+   "name": "Olhar Maligno",
+   "cards": 56,
+   "price": 225,
+   "hint": "Missão Campeonato de domingo ou 15 desafios.",
+   "cover": 17739335,
+   "coverName": "Zerrziel, Ruler of the Evil Eyed"
+  },
+  {
+   "name": "Lendas Conectadas",
+   "cards": 80,
+   "price": 225,
+   "hint": "Missão Sem fio.",
+   "cover": 37818794,
+   "coverName": "Red-Eyes Dark Dragoon"
+  },
+  {
+   "name": "Códigos do Playmaker",
+   "cards": 41,
+   "price": 250,
+   "hint": "Vencer Playmaker ou nível 45.",
+   "cover": 1861629,
+   "coverName": "Decode Talker"
+  },
+  {
+   "name": "Torre de Hanoi",
+   "cards": 72,
+   "price": 250,
+   "hint": "Vencer Varis ou nível 40.",
+   "cover": 31833038,
+   "coverName": "Borreload Dragon"
+  },
+  {
+   "name": "Fogo Compartilhado",
+   "cards": 52,
+   "price": 250,
+   "hint": "Vencer Soulburner ou nível 36.",
+   "cover": 41463181,
+   "coverName": "Salamangreat Heatleo"
+  },
+  {
+   "name": "Anjo e Donzela",
+   "cards": 45,
+   "price": 250,
+   "hint": "Vencer Blue Maiden ou nível 32.",
+   "cover": 32448765,
+   "coverName": "Trickstar Holly Angel"
+  },
+  {
+   "name": "Ringue do Gore",
+   "cards": 48,
+   "price": 250,
+   "hint": "Vencer The Gore ou nível 24.",
+   "cover": 78437364,
+   "coverName": "Gouki The Great Ogre"
+  },
+  {
+   "name": "Arquivos Roubados",
+   "cards": 40,
+   "price": 250,
+   "hint": "Vencer Ghost Gal ou nível 20.",
+   "cover": 1508649,
+   "coverName": "Altergeist Hexstia"
+  },
+  {
+   "name": "Inteligência Acesa",
+   "cards": 45,
+   "price": 250,
+   "hint": "Vencer Ai ou nível 28.",
+   "cover": 11738489,
+   "coverName": "The Arrival Cyberse @Ignister"
+  },
+  {
+   "name": "Bandeira da Rede",
+   "cards": 2048,
+   "price": 250,
+   "hint": "60% da época ou 40 desafios ou nível 50.",
+   "cover": 5043010,
+   "coverName": "Firewall Dragon"
+  }
+ ],
+ "rivals": [
+  {
+   "id": "hanoi",
+   "name": "Cavaleiro de Hanoi",
+   "group": "link_vrains",
+   "description": "Um dragão que corta o ATK de cada monstro que você invoca.",
+   "symbol": "Cracking Dragon",
+   "code": 60349525,
+   "pt": "Dragão Crack",
+   "deck": "Dragão Crack",
+   "level": 5,
+   "main": 40
+  },
+  {
+   "id": "akira_zaizen",
+   "name": "Akira Zaizen",
+   "group": "link_vrains",
+   "description": "Monstros virados para baixo, à espera de um cão de três cabeças.",
+   "symbol": "Tindangle Acute Cerberus",
+   "code": 75119040,
+   "pt": "Cérbero Aguçado Tindângulo",
+   "deck": "Tindângulo",
+   "level": 6,
+   "main": 40
+  },
+  {
+   "id": "brave_battler",
+   "name": "Brave Battler",
+   "group": "link_vrains",
+   "description": "Babuínos que voltam ao campo sempre que uma fera cai.",
+   "symbol": "Green Baboon, Defender of the Forest",
+   "code": 46668237,
+   "pt": "Babuíno Verde, o Defensor da Floresta",
+   "deck": "Babuínos da Floresta",
+   "level": 6,
+   "main": 40
+  },
+  {
+   "id": "ghost_gal",
+   "name": "Ghost Gal",
+   "group": "link_vrains",
+   "description": "Fantasmas digitais que jogam com armadilhas no seu turno.",
+   "symbol": "Altergeist Primebanshee",
+   "code": 93503294,
+   "pt": "Altergeist Pribanshee",
+   "deck": "Fantasmas Altergeist",
+   "level": 7,
+   "main": 40
+  },
+  {
+   "id": "gore",
+   "name": "The Gore",
+   "group": "link_vrains",
+   "description": "Lutadores que caem e já chamam o próximo para o ringue.",
+   "symbol": "Gouki The Great Ogre",
+   "code": 78437364,
+   "pt": "Gouki, O Grande Ogro",
+   "deck": "Ringue dos Gouki",
+   "level": 7,
+   "main": 40
+  },
+  {
+   "id": "blue_angel",
+   "name": "Blue Angel",
+   "group": "link_vrains",
+   "description": "Fadas que tiram um pouco dos seus PV a cada passo.",
+   "symbol": "Trickstar Holly Angel",
+   "code": 32448765,
+   "pt": "Trapestrela Anjo Azevinho",
+   "deck": "Trapestrela",
+   "level": 7,
+   "main": 40
+  },
+  {
+   "id": "ai",
+   "name": "Ai",
+   "group": "ignis",
+   "description": "Seis atributos e um jeito de invocar para cada um deles.",
+   "symbol": "Dark Templar @Ignister",
+   "code": 97383507,
+   "pt": "Templário Negro @Ignister",
+   "deck": "Seis @Ignister",
+   "level": 8,
+   "main": 40
+  },
+  {
+   "id": "blue_maiden",
+   "name": "Blue Maiden",
+   "group": "ignis",
+   "description": "Criaturas do mar que voltam do Cemitério para o próximo Link.",
+   "symbol": "Marincess Marbled Rock",
+   "code": 5524387,
+   "pt": "Marincesa Pedra Marmoreada",
+   "deck": "Marincesa",
+   "level": 8,
+   "main": 40
+  },
+  {
+   "id": "specter",
+   "name": "Specter",
+   "group": "ignis",
+   "description": "Plantas que ficam mais fortes enquanto têm mais PV que você.",
+   "symbol": "Aromaseraphy Jasmine",
+   "code": 21200905,
+   "pt": "Aromági-serafim Jasmim",
+   "deck": "Aromágico",
+   "level": 8,
+   "main": 40
+  },
+  {
+   "id": "soulburner",
+   "name": "Soulburner",
+   "group": "ignis",
+   "description": "Feras de fogo que renascem mais fortes do próprio Link.",
+   "symbol": "Salamangreat Heatleo",
+   "code": 41463181,
+   "pt": "Salamagrande Leardor",
+   "deck": "Salamagrande",
+   "level": 9,
+   "main": 40
+  },
+  {
+   "id": "varis",
+   "name": "Varis",
+   "group": "ignis",
+   "description": "Projéteis que explodem e dragões que recarregam na hora.",
+   "symbol": "Borreload Dragon",
+   "code": 31833038,
+   "pt": "Dragão Callibregado",
+   "deck": "Foguette e Callibre",
+   "level": 9,
+   "main": 40
+  },
+  {
+   "id": "playmaker",
+   "name": "Playmaker",
+   "group": "ignis",
+   "description": "Um Link puxa o outro até o ataque que decide.",
+   "symbol": "Decode Talker",
+   "code": 1861629,
+   "pt": "Decodificar Transmissor",
+   "deck": "Transmissores",
+   "level": 10,
+   "main": 40
+  }
+ ],
+ "groups": [
+  {
+   "id": "link_vrains",
+   "nome": "Avatares da LINK VRAINS",
+   "curto": "LINK VRAINS",
+   "computador": 2,
+   "era": "vrains",
+   "ensaia": true
+  },
+  {
+   "id": "ignis",
+   "nome": "A caçada aos Ignis",
+   "curto": "Ignis",
+   "computador": 3,
+   "era": "vrains",
+   "ensaia": true
+  }
+ ]
+}

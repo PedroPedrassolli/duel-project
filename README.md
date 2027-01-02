@@ -2,9 +2,10 @@
 
 Duelos de cartas online, no navegador do computador ou do celular: 1x1 com amigos, em salas
 públicas ou com código, ou contra os personagens do anime, que o computador controla. São mais de
-8 mil cartas, do primeiro anime até o Arc-V, que se misturam no mesmo deck. As regras (Master
-Rule 1, com o Pêndulo nas pontas) e a economia (DP por duelo, pacotes e desafios) seguem um jogo
-portátil de 2008, com algumas mudanças. Até 23/12/2026 ele se chamava GX Project.
+10 mil cartas, do primeiro anime até o VRAINS, que se misturam no mesmo deck. As regras (Master
+Rule 1, com o Pêndulo nas pontas e as zonas do Link só quando um dos decks tem Link) e a economia
+(DP por duelo, pacotes e desafios) seguem um jogo portátil de 2008, com algumas mudanças. Até
+23/12/2026 ele se chamava GX Project.
 
 > **Projeto de fã, sem fins lucrativos.** Yu-Gi-Oh! é marca registrada da Konami. Este
 > projeto não tem ligação com a Konami nem é aprovado por ela. Das cartas, usamos só as imagens
@@ -17,8 +18,8 @@ prontas (F0 a F7). O que entra agora são ajustes pedidos depois dos testes com 
 
 - **Duelar com amigos:** sala pública ou privada (código de 6 caracteres), em tempo real, com
   tempo por turno, reconexão, revanche com um clique e as opções de banlist e Destiny Draw.
-- **Duelar contra os personagens:** 82 personagens do anime em cinco trilhas (DM, GX, 5D's, ZEXAL
-  e Arc-V), cada um com o deck dele e numa ordem para liberar. Vencer com um deck de uma época mais
+- **Duelar contra os personagens:** 94 personagens do anime em seis trilhas (DM, GX, 5D's, ZEXAL,
+  Arc-V e VRAINS), cada um com o deck dele e numa ordem para liberar. Vencer com um deck de uma época mais
   antiga paga mais. O computador joga pela mesma engine e só vê o que um jogador veria. A primeira
   vitória contra cada um dá a carta-símbolo dele.
 - **Montar a coleção:** DP a cada duelo, com cada bônus na tela do resultado, nível, missões
@@ -122,7 +123,7 @@ pg_restore --clean --if-exists --no-owner --dbname=gx_restaurado banco.dump
   personagens, textos em português, front, admin, reports de problema, perfil, instalar na
   tela inicial, infraestrutura, código sem comentários, as convenções de código, o Web Vitals
   em campo, os servidores (Oracle e Cloud Run), as épocas novas e a do DM, como o computador
-  joga, o deck automático e a banlist.
+  joga, o deck automático, a banlist e a regra do Link.
 - [Segredos](docs/SEGREDOS.md): onde cada um fica, como trocar e o que fazer se vazar.
 - [Segurança](SECURITY.md): como avisar de uma falha.
 

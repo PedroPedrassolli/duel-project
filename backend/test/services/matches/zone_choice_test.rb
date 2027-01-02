@@ -15,7 +15,7 @@ class Matches::ZoneChoiceTest < ActiveSupport::TestCase
   POLYMERIZATION = 24_094_653
   LINK_SPIDER = 98_978_921
   PROXY_DRAGON = 22_862_454
-  LANPHORHYNCHUS = 77_637_979
+  SHIZUKU = 90_673_288
   DECODE_TALKER = 1_861_629
   CASPAR = 32_841_045
   BLUE_SKY = 20_537_097
@@ -44,17 +44,16 @@ class Matches::ZoneChoiceTest < ActiveSupport::TestCase
     end
 
     it "pergunta quando um Link aponta para parte das zonas, e sugere a que o seu aponta" do
-      prompt = summon(start(hand(GEMINI_ELF) + [ [ 0, LANPHORHYNCHUS, MZONE, 5, UP ] ]))
+      prompt = summon(start(hand(GEMINI_ELF) + [ [ 0, LINK_SPIDER, MZONE, 6, UP ] ]))
 
-      assert_equal [ GEMINI_ELF, [ 0, MZONE, 2 ] ], prompt.values_at(:placing, :suggested)
+      assert_equal [ GEMINI_ELF, [ 0, MZONE, 3 ] ], prompt.values_at(:placing, :suggested)
     end
 
     it "foge da zona que o Link do rival aponta" do
-      prompt = summon(start(hand(GEMINI_ELF) + [ [ 1, 53_413_628, MZONE, 5, UP ] ]))
-      zones = Duel::LinkArrows.zones(1, 5, 0x82)
+      prompt = summon(start(hand(GEMINI_ELF) + [ [ 1, SHIZUKU, MZONE, 5, UP ] ]))
 
-      assert_includes zones, [ 0, 3 ]
-      assert_equal [ 0, MZONE, 2 ], asked(prompt)
+      assert_equal [ [ 0, 2 ] ], Duel::LinkArrows.zones(1, 5, 0x100)
+      assert_equal [ 0, MZONE, 1 ], asked(prompt)
     end
 
     it "pergunta sempre para o Link, e sugere a zona de onde ele aponta para mais zonas vazias" do
@@ -100,9 +99,9 @@ class Matches::ZoneChoiceTest < ActiveSupport::TestCase
 
   it "o computador põe na zona sugerida sem perguntar" do
     robots = { 0 => Matches::ChainRules::Seat.new(chain_mode: "auto", bot: true), 1 => GamePuzzle::HUMAN }
-    puzzle = start(hand(GEMINI_ELF) + [ [ 0, LANPHORHYNCHUS, MZONE, 6, UP ] ], seats: robots)
+    puzzle = start(hand(GEMINI_ELF) + [ [ 0, LINK_SPIDER, MZONE, 6, UP ] ], seats: robots)
     summon(puzzle)
 
-    assert_equal GEMINI_ELF, puzzle.query_location(0, MZONE)[2][:code]
+    assert_equal GEMINI_ELF, puzzle.query_location(0, MZONE)[3][:code]
   end
 end

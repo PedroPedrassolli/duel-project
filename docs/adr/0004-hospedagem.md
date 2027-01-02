@@ -64,6 +64,7 @@ Descartados na conferência:
    `duel-project-imagens`, na mesma conta grátis (GXP-336): o mesmo workflow o publica quando
    roda com `cartas: novas`. O número da imagem dessas cartas é o passcode mais 1 bilhão, no banco
    e no nome do arquivo, e é só por ele que o front sabe em qual site a imagem está.
+   As do VRAINS cabem no primeiro (17.267 arquivos; o segundo tem 14.763), e um teste avisa antes dos 20 mil.
    As imagens não entram no repositório (ADR 0003). O Vercel Blob não serve aqui: 2 mil
    uploads por mês não sobem 3 tamanhos de milhares de cartas, e 10 GB de transferência
    acabariam rápido.

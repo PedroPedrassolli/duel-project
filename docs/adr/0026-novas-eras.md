@@ -1,8 +1,8 @@
-# ADR 0026: Novas eras (até o Arc-V)
+# ADR 0026: Novas eras
 
 - **Data:** 22/12/2026
 - **Situação:** aceita (GXP-327). A demo das telas está no GXP-326. As eras abriram para todos em 23/12/2026,
-  e a chave que as escondia saiu do código em 26/12/2026 (GXP-396).
+  e a chave que as escondia saiu do código em 26/12/2026 (GXP-396). A época VRAINS abriu em 02/01/2027.
 
 ## Contexto
 
@@ -15,7 +15,7 @@ fim, e o jogo continua no ar enquanto isso.
 1. **Durante a construção, tudo entrou na `main` atrás de uma chave no admin**, com três posições:
    ninguém, admins e todos. Quem escondia era a API, e um teste abria todas as rotas de leitura para
    nada escapar. Abrir foi um clique, e a chave ficou três dias a mais para dar para voltar atrás.
-2. **Hoje o código não sabe o que é uma era nova.** São cinco épocas iguais (`Card::ERAS`): o catálogo é
+2. **Hoje o código não sabe o que é uma era nova.** São seis épocas iguais (`Card::ERAS`): o catálogo é
    um só, público, e o mesmo para todo jogador e toda sala.
 3. **As cartas novas ficam num arquivo só delas** (`novas_eras.yml`), gerado do yaml-yugi, com a era
    de cada uma. O pacote que abre com uma parte da coleção conta só as cartas da época dele (ADR 0005).

@@ -44,7 +44,8 @@ mesmo domínio e no mesmo repositório.
    Com as cinco épocas são 8.408 cartas: os textos passam de 385 KB para 1.082 KB com
    gzip, e por isso saem por época (`?era=arcv`). O front adianta só os de DM e GX (406 KB); os
    das outras épocas chegam quando a primeira carta delas é aberta, e o texto dessa carta vem
-   sozinho enquanto isso (GXP-335).
+   sozinho enquanto isso (GXP-335). Com o VRAINS são 10.456 cartas: a lista foi de 319 para 401 KB com gzip, e os textos da
+   época, 355 KB, que só descem quando alguém abre uma carta dela.
 5. **Cache:** `Cache-Control: public, max-age=300` e ETag pela versão dos dados (um resumo
    do conteúdo) junto com os parâmetros. Pedido com `If-None-Match` igual recebe 304.
    No Cloud Run não há CDN na frente (ADR 0025): o cabeçalho chega inteiro ao navegador.

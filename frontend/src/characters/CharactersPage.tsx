@@ -10,7 +10,8 @@ import { MaintenanceNotice } from "../Maintenance.tsx";
 import { useMaintenance } from "../useMaintenance.ts";
 import { LeaveRoomDialog } from "../rooms/LeaveRoomDialog.tsx";
 import { EraTabs } from "../eras/EraTabs.tsx";
-import { FIRST_ERA } from "../eras/eras.ts";
+import { FIRST_ERA, showsVrains } from "../eras/eras.ts";
+import { useEras } from "../eras/useEras.ts";
 import {
   beatenByEra,
   byGroup,
@@ -35,6 +36,7 @@ export function CharactersPage() {
   const [params, setParams] = useSearchParams();
   const [recipeFor, setRecipeFor] = useState<Character | null>(null);
   const [replace, setReplace] = useState(false);
+  const byThree = showsVrains(useEras());
   const charactersOff = useMaintenance("characters");
   const client = useQueryClient();
   const listed = characters.isSuccess;
@@ -116,7 +118,10 @@ export function CharactersPage() {
           />
           <section aria-labelledby={`grupo-${shown.id}`}>
             <h2 id={`grupo-${shown.id}`}>{shown.name}</h2>
-            <ol className="characters" start={shown.characters[0]?.position}>
+            <ol
+              className={byThree ? "characters by-three" : "characters"}
+              start={shown.characters[0]?.position}
+            >
               {shown.characters.map((character) => (
                 <CharacterItem
                   key={character.id}

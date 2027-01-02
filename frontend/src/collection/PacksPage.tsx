@@ -4,6 +4,8 @@ import { useSession } from "../account/api.ts";
 import { useCatalog } from "../catalog/api.ts";
 import { currentQuery, replaceQuery } from "../catalog/query.ts";
 import { EraTabs } from "../eras/EraTabs.tsx";
+import { ifShown } from "../eras/eras.ts";
+import { useEras } from "../eras/useEras.ts";
 import { formatNumber } from "../format.ts";
 import { LoadError } from "../LoadError.tsx";
 import { PackCover } from "../shop/PackCover.tsx";
@@ -36,6 +38,7 @@ export function PacksPage() {
   const catalog = useCatalog({ prefetchDetails: false });
   const collection = useCollection(Boolean(user));
   const [filters, setFilters] = useState(() => shelfFilters(currentQuery()));
+  const era = ifShown(filters.era, useEras());
   const deferred = useDeferredValue(filters);
   useEffect(() => replaceQuery("/colecao/pacotes", shelfQuery(deferred)), [deferred]);
 
@@ -46,7 +49,8 @@ export function PacksPage() {
   if (user && collection.isPending) return <CollectionLoading />;
 
   const meta = collection.data?.meta;
-  const shown = catalog.data && meta ? shelf(catalog.data.packs, meta.packs, deferred) : undefined;
+  const shown =
+    catalog.data && meta ? shelf(catalog.data.packs, meta.packs, { ...deferred, era }) : undefined;
   const change = (part: Partial<ShelfFilters>) => setFilters((old) => ({ ...old, ...part }));
   const notes = Object.fromEntries([
     ["", percentText(meta?.total.percent ?? 0)],
@@ -64,7 +68,7 @@ export function PacksPage() {
         aria-label="Filtrar pacotes"
         onSubmit={(event) => event.preventDefault()}
       >
-        <EraTabs all value={filters.era} notes={notes} onChange={(era) => change({ era })} />
+        <EraTabs all value={era} notes={notes} onChange={(value) => change({ era: value })} />
         <PackSearch
           label="Buscar pacote"
           placeholder="Buscar pacote"

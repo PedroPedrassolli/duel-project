@@ -1,4 +1,6 @@
-import { ERAS, type Era, type EraId } from "./eras.ts";
+import type { CSSProperties } from "react";
+import { fullRows, showsVrains, type Era, type EraId } from "./eras.ts";
+import { useEras } from "./useEras.ts";
 
 const ALL = { id: "", name: "Todas", short: "Todas" } as const;
 
@@ -12,14 +14,20 @@ type Props = {
 };
 
 export function EraTabs(props: Props) {
-  const { value, onChange, notes, label = "Época", all = !notes, eras = ERAS } = props;
+  const { value, onChange, notes, label = "Época", all = !notes } = props;
+  const shown = useEras();
+  const eras = props.eras ?? shown;
+  const tabs = all ? [ALL, ...eras] : eras;
+  const { columns, first } = fullRows(tabs.length);
   return (
     <div
+      data-rows={showsVrains(eras) ? (tabs.length > 5 ? "many" : "few") : undefined}
+      style={{ "--columns": columns, "--first": first } as CSSProperties}
       className={notes ? "segmented era-tabs with-notes" : "segmented era-tabs"}
       role="group"
       aria-label={label}
     >
-      {(all ? [ALL, ...eras] : eras).map((era) => (
+      {tabs.map((era) => (
         <button
           key={era.id}
           type="button"

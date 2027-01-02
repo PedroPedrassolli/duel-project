@@ -93,6 +93,7 @@ function SettingForm(props: {
       kind === "save" ? saveSetting(item, values, reason) : resetSetting(item, reason),
     onSuccess: (list) => {
       props.onNotice("");
+      if (item.key === "vrains") void client.invalidateQueries({ queryKey: queryKeys.session });
       client.setQueryData(queryKeys.admin.settings, list);
     },
     onError: (error, kind) => {

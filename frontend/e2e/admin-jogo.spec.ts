@@ -215,7 +215,9 @@ test("a chave do VRAINS nasce desligada, tem três posições e manda a escolhid
   await era.getByRole("radio", { name: "Admins" }).check();
   await era.getByLabel("Motivo").fill("Ensaio geral");
   await expectAccessible(page);
+  const sessionAgain = page.waitForRequest("**/api/session");
   await era.getByRole("button", { name: "Salvar" }).click();
+  await sessionAgain;
 
   await expect(era).toContainText("Mudado por Crowler em");
   await expect(era.getByRole("radio", { name: "Admins" })).toBeChecked();

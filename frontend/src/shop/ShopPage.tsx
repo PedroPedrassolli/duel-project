@@ -26,7 +26,8 @@ import {
 } from "./filters.ts";
 import { currentQuery, replaceQuery } from "../catalog/query.ts";
 import { useCardLanguage } from "../catalog/language.ts";
-import { eraName } from "../eras/eras.ts";
+import { eraName, ifShown } from "../eras/eras.ts";
+import { useEras } from "../eras/useEras.ts";
 import { formatNumber } from "../format.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
@@ -51,6 +52,7 @@ export function ShopPage() {
   const covers = new Map(packs.data?.map((pack) => [pack.id, pack.cover_image]));
   const positions = new Map(packs.data?.map((pack) => [pack.id, pack.position]));
   const [filters, setFilters] = useState(() => packFilters(currentQuery()));
+  const era = ifShown(filters.era, useEras());
   const deferred = useDeferredValue(filters);
   useEffect(() => replaceQuery("/loja", packQuery(deferred)), [deferred]);
   const searching = deferred.q.trim().length >= MIN_CARD_SEARCH;
@@ -60,7 +62,9 @@ export function ShopPage() {
     searching && catalog.data && packs.data
       ? cardsByPack(deferred.q, catalog.data.cards, packs.data, language)
       : NO_MATCHES;
-  const shown = shop.data ? shownPacks(shop.data.packs, deferred, shop.data.balance, byCard) : [];
+  const shown = shop.data
+    ? shownPacks(shop.data.packs, { ...deferred, era }, shop.data.balance, byCard)
+    : [];
   const changeFilters = (change: Partial<PackFilters>) =>
     setFilters((old) => ({ ...old, ...change }));
   const resetFilters = () => setFilters(NO_PACK_FILTERS);
@@ -157,7 +161,7 @@ export function ShopPage() {
       )}
       {shop.data && (
         <ShopFilters
-          filters={filters}
+          filters={{ ...filters, era }}
           onChange={changeFilters}
           onReset={resetFilters}
           status={searching && catalog.isPending ? `${count}. Procurando nas cartas…` : count}
@@ -195,7 +199,7 @@ export function ShopPage() {
                 />
               </div>
               <div className="pack-info">
-                {filters.era === "" && <p className="pack-era">{eraName(pack.era)}</p>}
+                {era === "" && <p className="pack-era">{eraName(pack.era)}</p>}
                 <h2>{pack.name}</h2>
                 <p className="pack-price">
                   {formatNumber(pack.price)} DP · {pack.cards_per_pack} cartas

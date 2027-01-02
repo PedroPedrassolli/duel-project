@@ -1,15 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  cardRange,
   deckEra,
   eraBonus,
   eraLimitProblem,
   eraLimitText,
   erasBehind,
   fitsEraLimit,
+  fullRows,
   groupByEra,
+  ifShown,
   isEra,
+  lastEra,
   newestEra,
+  shownEras,
+  showsVrains,
   type EraId,
 } from "./eras.ts";
 
@@ -55,7 +61,39 @@ test("a sala diz o limite, e o deck que passa dele diz por quê", () => {
 });
 
 test("só reconhece as épocas que existem", () => {
-  assert.deepEqual(["dm", "gx", "vrains", null].map(isEra), [true, true, false, false]);
+  assert.deepEqual(["dm", "vrains", "sevens", null].map(isEra), [true, true, false, false]);
+});
+
+const ids = (eras: readonly { id: string }[]) => eras.map(({ id }) => id);
+const TODAY: EraId[] = ["dm", "gx", "5ds", "zexal", "arcv"];
+
+test("sem a lista da sessão, ou com a época fechada, valem as cinco de sempre", () => {
+  assert.deepEqual(ids(shownEras(undefined)), TODAY);
+  assert.deepEqual(ids(shownEras(TODAY)), TODAY);
+  assert.equal(showsVrains(shownEras(undefined)), false);
+  assert.equal(cardRange(shownEras(undefined)), "do primeiro anime até o Arc-V");
+  assert.equal(ifShown("vrains", shownEras(undefined)), "");
+  assert.equal(ifShown("dm", shownEras(undefined)), "dm");
+});
+
+test("com a época aberta, ela é a última, e a frase das cartas vai até ela", () => {
+  const eras = shownEras(["vrains", ...TODAY]);
+  assert.deepEqual(ids(eras), [...TODAY, "vrains"]);
+  assert.equal(showsVrains(eras), true);
+  assert.equal(lastEra(eras).id, "vrains");
+  assert.equal(cardRange(eras), "do primeiro anime até o VRAINS");
+  assert.equal(ifShown("vrains", eras), "vrains");
+});
+
+test("as abas em duas linhas nunca deixam buraco, nem com mais uma época", () => {
+  assert.deepEqual(fullRows(5), { columns: 3, first: 2 });
+  assert.deepEqual(fullRows(6), { columns: 3, first: 1 });
+  assert.deepEqual(fullRows(7), { columns: 4, first: 2 });
+  assert.deepEqual(fullRows(8), { columns: 4, first: 1 });
+  for (let count = 5; count <= 12; count += 1) {
+    const { columns, first } = fullRows(count);
+    assert.equal((count - 1 + first) % columns, 0, `${count} abas`);
+  }
 });
 
 test("o deck ainda sem cartas conta como da primeira época", () => {

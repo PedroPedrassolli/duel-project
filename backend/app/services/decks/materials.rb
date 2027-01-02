@@ -22,10 +22,12 @@ module Decks
 
     def initialize(target)
       @target = target
-      @parts = self.class.parts(target.materials)
+      @link = LinkMaterials.new(target.materials, target.link) if target.link
+      @parts = @link ? @link.parts : self.class.parts(target.materials)
     end
 
-    def choices = @choices ||= all_choices
+    def choices = @choices ||= @link ? @link.choices : all_choices
+    def helper = @link&.helper
     def without_spell = choices.map { |requests| requests.grep(Request) }
     def fused_by?(spell) = key.any? { |request| request.met_by?(spell) }
     def in?(monsters) = @parts.any? && @parts.all? { |part| monsters.any? { |traits| material?(part, traits) } }

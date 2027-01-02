@@ -28,6 +28,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   def starter = WARRIORS.index_with(2)
   def row(name, quantity = 1, section: "main", destiny: false) = { card_id: Card.find_by!(name:).id, section:, quantity:, destiny: }
   def build(*rows) = Decks::AutoBuild.new(user, rows).call
+  def open_vrains = Current.game_settings = GameSettings::DEFAULTS.merge("vrains" => { "access" => "everyone" })
   def names(ids) = Card.where(id: ids).order(:name).pluck(:name)
 
   def copies(built, section = "main")
@@ -58,6 +59,24 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal({ "Elemental HERO Flame Wingman" => 1 }, copies(built, "extra"))
     assert_empty [ "Elemental HERO Avian", "Elemental HERO Burstinatrix", "Polymerization" ] - copies(built).keys
     assert_empty built[:stuck]
+  end
+
+  it "o Link leva as matérias dele, e só entra no Extra Deck o Link que o deck consegue fazer" do
+    open_vrains
+    cyberses = [ "Backup Secretary", "Balancer Lord", "ROM Cloudia", "Widget Kid", "Cyberse Gadget" ]
+    own(user, starter.merge(cyberses.index_with(3), "Honeybot" => 1, "Decode Talker" => 1, "Trickstar Holly Angel" => 1, "Linkross" => 1))
+    built = build(row("Honeybot", section: "extra"))
+
+    assert_equal [ "Decode Talker", "Honeybot" ], copies(built, "extra").keys.sort
+    assert_operator copies(built).slice(*cyberses).values.sum, :>=, 6
+    assert_empty built[:stuck]
+  end
+
+  it "o Link que fica sem matéria aparece no aviso" do
+    open_vrains
+    own(user, starter.merge("Trickstar Holly Angel" => 1))
+
+    assert_equal [ Card.find_by!(name: "Trickstar Holly Angel").id ], build(row("Trickstar Holly Angel", section: "extra"))[:stuck]
   end
 
   it "com uma cópia só da melhor magia de Fusão, completa com outra que também serve" do
@@ -203,7 +222,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   end
 
   it "das cartas do arquétipo, prefere as centrais dele" do
-    center = Decks::Archetypes.center([], [ 0x33 ])
+    center = Decks::Archetypes.center([], [ 0x33 ], [])
     blackwings = PoolCards.pool.keys.grep(/\ABlackwing - /) | center.to_a
     own(user, starter.merge((STRONG + blackwings).index_with(3)))
     deck = copies(build(row("Blackwing - Bora the Spear", 3)))

@@ -28,4 +28,10 @@ class Decks::StrengthTest < ActiveSupport::TestCase
   it "toda carta coringa tem medida" do
     assert_empty Decks::Staples.points.keys - Decks::Strength.measured.keys
   end
+
+  it "toda carta das épocas novas tem medida" do
+    new_cards = GameData::Pool.new_cards(Rails.root.join("db/seeds/jogo")).pluck("nome")
+
+    assert_empty new_cards - Decks::Strength.measured.keys
+  end
 end

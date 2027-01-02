@@ -35,7 +35,7 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `decks_prontos.yml` | 91 decks que a Konami vendeu, com as cartas do nosso pool; a montagem automática lê deles o que joga junto com uma carta sem família (ADR 0028; gerado por `bin/rails dados:decks_prontos`) | — |
 | `decks_prontos_vrains.yml` | a mesma lista com os decks vendidos na época VRAINS, 100 ao todo, que vale quando ela abre (gerado por `bin/rails dados:decks_prontos`) | — |
 | `cartas_coringa.yml` | cartas que servem em quase qualquer deck, com os pontos que cada uma ganhou à mão; entram na conta de `forca_das_cartas.yml` (ADR 0028) | — |
-| `arquetipos.yml` | as cartas centrais de 200 arquétipos, tiradas de 384 listas de torneio, de guias e de jogadores da época; a montagem automática prefere elas (escrito à mão; ADR 0028) | — |
+| `arquetipos.yml` | as cartas centrais de 253 arquétipos, tiradas de listas de torneio, de guias e de jogadores da época; a montagem automática prefere elas. Os que têm `epoca` só valem para quem tem carta dela (escrito à mão; ADR 0028) | — |
 | `forca_das_cartas.yml` | quanto cada carta ajuda um deck a vencer, em pontos percentuais por cópia (aprendido em duelos entre computadores com coleções de todo tamanho; ADR 0028) | — |
 | `forca_no_pendulo.yml` | a mesma conta, medida dentro de decks de Pêndulo e usada só neles, porque ali um monstro forte de Nível 5 a 7 entra sem tributo (ADR 0028) | — |
 | `cobertura.yml` | o pool cruzado com a engine e as imagens: as exceções à regra geral, com a decisão de cada carta (gerado por `bin/rails dados:cobertura`) | GXP-7 |

@@ -16,6 +16,8 @@ module Decks
     CLAUSE = /[;:,]| then | and /
     AGAINST = /opponent|destroy(?!ed)|cannot|negate|lose/i
     YOURS = /\byou control\b/
+    UNLIKE = /non-(?:#{(CardFilter::RACES + CardFilter::ATTRIBUTES).join("|")})/
+    FROM_YOUR = /from your/
 
     module_function
 
@@ -23,6 +25,7 @@ module Decks
 
     def in(sentence)
       plain = sentence.gsub(NAMED, "¤").split(CLAUSE).reject { |clause| clause.match?(AGAINST) && !clause.match?(YOURS) }.flat_map { |clause| phrases(PLAIN, clause) }
+      plain = plain.grep_v(UNLIKE) unless sentence.match?(FROM_YOUR)
       (phrases(NAMED, sentence) + plain).uniq.map { |phrase| Request.new(phrase) }
     end
   end

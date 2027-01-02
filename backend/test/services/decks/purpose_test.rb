@@ -33,6 +33,11 @@ class Decks::PurposeTest < ActiveSupport::TestCase
     assert_equal [ [ "1 \"Fluffal\" monster" ], [ "\"Frightfur\" Fusion Monster", "1 Fusion Monster" ] ], uses("Fluffal Penguin")
   end
 
+  it "o monstro que não é do atributo só é pedido quando sai do próprio deck, da mão ou do Cemitério" do
+    assert_equal [ "WATER monsters", "\"Aquaactress\" monsters" ], uses("Aquarium Stage").first(2).flatten
+    assert_includes uses("Mariamne, the True Dracophoenix").flatten, "1 non-WIND Wyrm monster"
+  end
+
   it "nome de carta com Card, Monster ou Counter no meio continua sendo nome" do
     assert_equal [ "\"The Fang of Critias\"", "\"Crush Card Virus\"" ], gates("Doom Virus Dragon")
   end
@@ -69,5 +74,10 @@ class Decks::PurposeTest < ActiveSupport::TestCase
 
   it "monstro sem efeito não pede nada, e o do Extra Deck não conta os materiais" do
     assert_equal [ [ [] ], [ [] ] ], [ "Elemental HERO Sparkman", "Elemental HERO Flame Wingman" ].map { |name| purpose(name).choices }
+  end
+
+  it "quem ajuda uma Invocação-Link pede um Link, e a carta com aspas no nome não pede a si mesma" do
+    assert_includes uses("Micro Coder").flatten, "1 Link Monster"
+    assert_empty gates("World Legacy - \"World Chalice\"")
   end
 end

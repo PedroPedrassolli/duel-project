@@ -51,4 +51,13 @@ class Decks::RequestTest < ActiveSupport::TestCase
     assert_equal [ 1, 2 ], [ level_four.amount, request.amount ]
     assert_equal [ [ "2 Dragon monsters", 4 ], [ "2 Dragon monsters", nil ] ], [ level_four.key, request.key ]
   end
+
+  it "Link é um tipo de monstro do Extra Deck, e o não de um atributo vale" do
+    talker, fire = traits("Decode Talker", types: %w[Link Effect], link: 3, card_attribute: "DARK"), traits("Fogo", card_attribute: "FIRE")
+
+    assert_equal [ "Decode Talker" ], met("1 Link Monster", talker, fire)
+    assert_equal [ "Fogo" ], met("1 non-Link Monster", talker, fire)
+    assert_equal [ "Decode Talker" ], met("1 non-FIRE monster", talker, fire)
+    assert Decks::Request.new("1 Link Monster").extra?
+  end
 end

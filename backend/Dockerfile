@@ -37,6 +37,7 @@ ENV RAILS_ENV=production \
     BOOTSNAP_READONLY=true \
     LD_PRELOAD=/usr/local/lib/libjemalloc.so \
     RUBY_THREAD_TIMESLICE=10 \
+    RAILS_MAX_THREADS=8 \
     PORT=80
 WORKDIR /app
 COPY --from=build /usr/local/bundle /usr/local/bundle

@@ -55,7 +55,7 @@ module Decks
     def asked?(traits) = @seeds.keys.any? { |seed| seed.scale.nil? && seed.wants?(traits) } || (traits.monster? && traits.race == tribe)
     def matches?(traits) = !@seeds.key?(traits) && (follows(traits).positive? || asked?(traits))
     def bases = @bases ||= candidates.select { |extra| extra.extra? && @seeds.keys.any? { |seed| !seed.extra? && seed.needs_all? && seed.names?(extra) } }
-    def central?(traits) = (@center ||= Archetypes.center(@seeds.keys.map(&:name), families)).include?(traits.name)
+    def central?(traits) = (@center ||= Archetypes.center(@seeds.keys.map(&:name), families, candidates.map { |card| card.card.era }.uniq)).include?(traits.name)
     def pull(traits) = [ follows(traits), asked?(traits) ? ASKED : 0 ].max
 
     private

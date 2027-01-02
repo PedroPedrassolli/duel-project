@@ -176,6 +176,15 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
     _(user.decks.count).must_equal 1
   end
 
+  it "monta um deck de cada vez, para a fila de quem monta não prender os outros jogadores" do
+    alone = nil
+    Decks::AutoBuild.any_instance.stubs(:call).with { alone = Api::DecksController::ONE_BUILD_AT_A_TIME.owned? }.returns({ cards: [] })
+    post build_api_decks_path, params: { cards: [ row("Kuriboh") ] }, as: :json
+
+    assert alone
+    refute_predicate Api::DecksController::ONE_BUILD_AT_A_TIME, :locked?
+  end
+
   it "monta um deck em volta de uma carta, sem criar nada" do
     post build_api_decks_path, params: { cards: [ row("Kuriboh") ] }, as: :json
 

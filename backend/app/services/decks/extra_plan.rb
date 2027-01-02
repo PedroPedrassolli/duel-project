@@ -18,7 +18,7 @@ module Decks
     def picks(deck, room)
       main = ExtraPicks.new(deck)
       ready = groups.select { |cards| main.likely?(cards.first) }.flatten.without(*@seeds).sort_by { |traits| rank(traits) }.reverse
-      (@theme.bases | deck.keys.flat_map { |traits| asked_by(traits, ready) } | ready).first(room)
+      best(@theme.bases | deck.keys.flat_map { |traits| asked_by(traits, ready) } | ready, room)
     end
 
     def pendulum
@@ -37,7 +37,20 @@ module Decks
     def pendulum_plan(scales, **) = PendulumPlan.new(scales, finders: allies, stock: @stock, points: @points, seeds: @mains, **)
     def chosen_scale? = @mains.any?(&:scale)
 
-    def groups = @groups ||= ExtraPicks.new(@stock).then { |all| @cards.group_by(&:summoning).values.select { |cards| all.possible?(cards.first) } }
+    def invocable = pendulum&.enough? && @seeds.none?(&:link) ? @cards.reject(&:link) : @cards
+    def groups = @groups ||= ExtraPicks.new(@stock).then { |all| invocable.group_by(&:summoning).values.select { |cards| all.possible?(cards.first) } }
+
+    def best(cards, room)
+      picked = cards.first(room)
+      lonely = picked.select { |traits| lonely?(traits, picked) }
+      lonely.empty? ? picked : best(cards - lonely, room)
+    end
+
+    def lonely?(traits, picked)
+      helper = traits.parts.helper
+      helper && (picked | @seeds).none? { |other| other != traits && helper.met_by?(other) }
+    end
+
     def asked_by(traits, ready)
       helped = traits.fusion_spell? ? ready.select { |extra| extra.parts.fused_by?(traits) } : ready
       traits.purpose.requests.select { |request| request.extra? || request.specific? }.filter_map { |request| helped.find { |extra| request.met_by?(extra) } }

@@ -12,7 +12,7 @@ module Decks
     attr_reader :decks
 
     def initialize(decks)
-      @decks = decks
+      @decks = decks.map(&:to_set)
     end
 
     def share(name) = @decks.count { |names| names.include?(name) } / @decks.size.to_f

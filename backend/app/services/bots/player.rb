@@ -10,6 +10,7 @@ module Bots
     MONSTER = 0x1
     TRAP = 0x4
     QUICKPLAY = 0x10000
+    LINK = 0x4000000
     EQUIP = 0x40000
     COUNTER = 0x100000
     ATTACK = 0x1
@@ -63,6 +64,15 @@ module Bots
     TOON_CANNON_SOLDIER = 79_875_176
     AMAZONESS_ARCHER = 91_869_203
     GEAR_GOLEM = 30_190_809
+    TRADING_PLACES = 63_875_853
+    OOPS = 55_573_346
+    EXTRA_FOOLISH_BURIAL = 57_995_165
+    PINPOINT_DASH = 94_431_029
+    OJAMA_DUO = 14_470_845
+    OBSESSIVE_UVUALOOP = 98_806_751
+    DD_SEEKER = 89_015_998
+    PERFORMAPAL_POPPERUP = 11_481_610
+    CONTACT_C = 87_170_768
     CAREFUL = {
       DARK_HOLE => :behind_in_monsters,
       HEAVY_STORM => :behind_in_spells,
@@ -89,7 +99,16 @@ module Bots
       CANNON_SOLDIER => :almost_won,
       TOON_CANNON_SOLDIER => :almost_won,
       AMAZONESS_ARCHER => :almost_won,
-      GEAR_GOLEM => :almost_won
+      GEAR_GOLEM => :almost_won,
+      TRADING_PLACES => :never,
+      OOPS => :never,
+      EXTRA_FOOLISH_BURIAL => :never,
+      PINPOINT_DASH => :never,
+      OJAMA_DUO => :never,
+      OBSESSIVE_UVUALOOP => :never,
+      DD_SEEKER => :never,
+      PERFORMAPAL_POPPERUP => :never,
+      CONTACT_C => :never
     }.freeze
     ALMOST_WON = 1000
 
@@ -144,9 +163,13 @@ module Bots
     end
 
     def special_summon(prompt)
-      index = best_index(prompt[:spsummonable]) { |card| attack_of(card[:code]) }
+      cards = prompt[:spsummonable]
+      strongest = monsters(mine).map { |card| card[:atk].to_i }.max.to_i
+      index = cards.each_index.reject { |i| weak_link?(cards[i][:code], strongest) }.max_by { |i| attack_of(cards[i][:code]) }
       { command: "spsummon", index: } if index
     end
+
+    def weak_link?(code, strongest) = type?(code, LINK) && attack_of(code) < strongest
 
     def activate(prompt)
       cards = prompt[:activatable]
@@ -173,6 +196,7 @@ module Bots
       when :their_cards then monsters(theirs).any? || spells(theirs).any?
       when :under_attack then under_attack?
       when :almost_won then theirs[:lp] <= ALMOST_WON
+      when :never then false
       else true
       end
     end
@@ -385,10 +409,6 @@ module Bots
     def spells(side) = [ *side[:spells], side[:field_spell] ].compact
 
     def threat = monsters(theirs).reject { |card| card[:face_down] }.map { |card| card[:atk].to_i }.max.to_i
-
-    def best_index(cards, &)
-      cards.each_index.max_by { |i| yield cards[i] }
-    end
 
     def card(code) = Duel::Engine.cards.find(code)
 

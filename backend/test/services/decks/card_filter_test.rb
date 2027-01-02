@@ -50,4 +50,16 @@ class Decks::CardFilterTest < ActiveSupport::TestCase
     refute accepts?("1 Warrior monster", spell)
     assert accepts?("\"Magia\"", spell)
   end
+
+  it "Ciberso é um tipo, e Link não tem nível" do
+    assert accepts?("1 Cyberse monster", monster(race: "Cyberse"))
+    refute accepts?("1 Cyberse monster", monster)
+    refute accepts?("1 Level 4 or lower monster", Decks::Traits.new(Card.new(name: "Decode Talker", card_type: "Monster", monster_types: %w[Link Effect], link: 3), []))
+  end
+
+  it "conhece todo tipo de monstro das épocas novas, menos o Illusion, que só nasceu depois delas" do
+    races = GameData::Pool.new_cards(Rails.root.join("db/seeds/jogo")).select { |card| card["tipo"] == "Monster" }.pluck("raca").uniq
+
+    assert_equal %w[Illusion], races - Decks::CardFilter::RACES
+  end
 end

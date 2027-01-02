@@ -10,8 +10,15 @@ class Decks::ArchetypesTest < ActiveSupport::TestCase
   end
 
   it "acha o arquétipo pela família da escolhida, ou pela própria carta quando ele não tem família" do
-    assert_includes Decks::Archetypes.center([ "Blackwing - Bora the Spear" ], [ 0x33 ]), "Black Whirlwind"
-    assert_includes Decks::Archetypes.center([ "Pyramid Turtle" ], []), "Book of Life"
-    assert_empty Decks::Archetypes.center([ "Archfiend Soldier" ], [])
+    assert_includes Decks::Archetypes.center([ "Blackwing - Bora the Spear" ], [ 0x33 ], []), "Black Whirlwind"
+    assert_includes Decks::Archetypes.center([ "Pyramid Turtle" ], [], []), "Book of Life"
+    assert_empty Decks::Archetypes.center([ "Archfiend Soldier" ], [], [])
+  end
+
+  it "o arquétipo de uma época só vale para quem tem carta dela" do
+    closed, open = [ %w[gx], %w[gx vrains] ].map { |eras| Decks::Archetypes.center([ "Thunder Dragon" ], [ 0x11c ], eras) }
+
+    assert_empty closed
+    assert_includes open, "Gold Sarcophagus"
   end
 end

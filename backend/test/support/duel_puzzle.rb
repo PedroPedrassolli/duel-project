@@ -28,6 +28,12 @@ class DuelPuzzle < Duel::Engine
     respond(Duel::ResponseEncoder.encode(prompt[:type], choice))
   end
 
+  def linked_zones(team)
+    as_current { load_script("error(Duel.GetLinkedZone(#{Integer(team)}))", "linked_zones.lua") }
+  rescue Duel::Engine::Error
+    errors.last[/\d+\z/].to_i
+  end
+
   private
 
   def add_cards

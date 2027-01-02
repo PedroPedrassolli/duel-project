@@ -22,7 +22,7 @@ module Duel
     def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [], hints: [])
       @hints = hints
       @attackers = prompt[:attackable]&.pluck(:sequence) if prompt && prompt_team == @viewer
-      view = { you: @viewer, pendulum: (true if @engine.pendulum?), turn:, turn_team:, phase: View.phase_name(phase), sides:, waiting_for: prompt_team,
+      view = { you: @viewer, pendulum: (true if @engine.pendulum?), links: (true if @engine.links?), turn:, turn_team:, phase: View.phase_name(phase), sides:, waiting_for: prompt_team,
                prompt: (mask(prompt) if prompt && prompt_team == @viewer),
                events: events.map { |event| Events.mask(event, @viewer) }, chain: chain.map { |link| with_text(link) } }.compact
       cards = engine_cards(view)
@@ -56,7 +56,7 @@ module Duel
       {
         team:, lp: counts[:lp], deck: counts[:deck], deck_top: deck_top(team), extra: counts[:extra],
         hand: @engine.query_location(team, Query::HAND).map { |card| hand_card(card, mine) },
-        monsters: field_row(@engine.query_location(team, Query::MONSTERS).first(5), mine, [ team, Query::MONSTERS ]),
+        monsters: field_row(monsters(team), mine, [ team, Query::MONSTERS ]),
         spells: field_row(spells.first(5), mine, [ team, Query::SPELLS ], monster: false),
         field_spell: field_card(spells[5], mine, [ team, Query::SPELLS, 5 ], monster: false),
         grave: @engine.query_location(team, Query::GRAVE).map { |card| { code: card[:code] } },
@@ -70,6 +70,8 @@ module Duel
       zones = @hints.to_a.select { |hint| hint[:kind] == "locked" && hint[:controller] == team }
       zones.map { |hint| hint.values_at(:location, :sequence) }.presence
     end
+
+    def monsters(team) = @engine.query_location(team, Query::MONSTERS).first(@engine.monster_zones)
 
     def extra_deck(team, mine)
       cards = @engine.query_location(team, Query::EXTRA)
@@ -96,7 +98,7 @@ module Duel
       shown = { face_down:, defense: monster && card[:position].anybits?(DEFENSE) }
       return shown if face_down && !mine
 
-      shown = shown.merge(code: card[:code], atk: card[:atk], def: card[:def], **details(card, spot.first, monster))
+      shown = shown.merge(code: card[:code], atk: card[:atk], **defense(card), **details(card, spot.first, monster))
       hint = hint_at(spot)
       shown = shown.merge(hint: with_limit(hint, card[:code])) if hint
       notes = note_texts(spot)
@@ -113,11 +115,15 @@ module Duel
       @engine.attack_blocker(team, sequence)
     end
 
+    def defense(card) = link?(card) ? {} : { def: card[:def] }
+
+    def link?(card) = card[:type].to_i.anybits?(CardDatabase::TYPE_LINK)
+
     def details(card, team, monster)
       {
         level: (card[:level] if monster && changed_level?(card)),
         base_atk: (card[:base_atk] if monster && card[:base_atk] != card[:atk]),
-        base_def: (card[:base_def] if monster && card[:base_def] != card[:def]),
+        base_def: (card[:base_def] if monster && !link?(card) && card[:base_def] != card[:def]),
         overlay: card[:overlay].presence,
         scale: (card[:scale] if !monster && card[:type].to_i.anybits?(PENDULUM)),
         counters: (card[:counters] if card[:counters].to_i.positive?),

@@ -4,6 +4,9 @@ require "open3"
 class Duel::ConstantsTest < ActiveSupport::TestCase
   EXPECTED = {
     "DUEL_MODE_MR1" => Duel::Engine::MODE_MR1,
+    "DUEL_PZONE" => Duel::Engine::PENDULUM_CORNERS,
+    "DUEL_EMZONE" => Duel::Engine::EXTRA_ZONES,
+    "DUEL_FSX_MMZONE" => Duel::Engine::FREE_EXTRA_DECK,
     "OCG_DUEL_STATUS_END" => Duel::Engine::STATUS_END,
     "OCG_DUEL_STATUS_CONTINUE" => Duel::Engine::STATUS_CONTINUE,
     "OCG_LOG_TYPE_ERROR" => Duel::Engine::LOG_ERROR,
@@ -12,6 +15,7 @@ class Duel::ConstantsTest < ActiveSupport::TestCase
     "POS_FACEDOWN_DEFENSE" => Duel::Engine::POS_FACEDOWN_DEFENSE,
     "TYPE_LINK" => Duel::CardDatabase::TYPE_LINK,
     "MSG_RETRY" => Duel::MessageParser::RETRY,
+    "MSG_SWAP" => Duel::Events::SWAP,
     "MSG_WIN" => Duel::MessageParser::WIN,
     "MSG_NEW_TURN" => Duel::MessageParser::NEW_TURN
   }.merge(Duel::MessageParser::PROMPTS.to_h { |value, name| [ "MSG_#{name.upcase}", value ] }).freeze

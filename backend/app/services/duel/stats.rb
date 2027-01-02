@@ -21,6 +21,7 @@ module Duel
     RITUAL = 0x80
     SYNCHRO = 0x2000
     XYZ = 0x800000
+    LINK = 0x4000000
     UNION = 0x400
     TOKEN = 0x4000
     QUICK_PLAY = 0x10000
@@ -39,10 +40,12 @@ module Duel
     PENDULUM_CORNERS = [ 0, 4 ].freeze
     YATA_GARASU = 3_078_576
 
-    def initialize(data = nil, starting_lp: 8000, types: ->(code) { Engine.cards.find(code)&.type.to_i })
+    def initialize(data = nil, starting_lp: 8000, types: ->(code) { Engine.cards.find(code)&.type.to_i },
+                   arrows: ->(code) { Engine.cards.find(code)&.link_marker.to_i })
       @data = data.presence || { "teams" => [ {}, {} ], "state" => {} }
       @state = @data["state"] = blank_state(starting_lp).merge(@data["state"])
       @types = types
+      @arrows = arrows
     end
 
     def to_h = @data
@@ -69,7 +72,7 @@ module Duel
     def on_turn(event)
       add(@state["yata"], "yata_turns") if @state["yata"]
       @state.merge!("turn_team" => event[:team], "turn_lp" => @state["lp"].dup, "turn_damage" => [ 0, 0 ], "hitting" => false, "yata" => nil,
-                    "scales" => [])
+                    "scales" => [], "turn_links" => [ 0, 0 ])
     end
 
     def on_phase(_event) = @state["hitting"] = false
@@ -194,7 +197,7 @@ module Duel
       { "lp" => [ lp, lp ], "turn_lp" => [ lp, lp ], "turn_team" => 0, "turn_damage" => [ 0, 0 ], "links" => {}, "resolving" => nil,
         "battle" => nil, "hitting" => false, "field" => {}, "revealed" => nil, "tributed" => [ false, false ],
         "fused" => [ false, false ], "ritual" => [ false, false ], "coins" => [ 0, 0 ], "coin_call" => [ nil, nil ],
-        "last_hit" => nil, "scales" => [] }
+        "last_hit" => nil, "scales" => [], "turn_links" => [ 0, 0 ] }
     end
 
     def extra_event(message)
@@ -294,6 +297,13 @@ module Duel
       add(team, "extra_summons")
       add(team, "synchro_summons") if type.anybits?(SYNCHRO)
       add(team, "xyz_summons") if type.anybits?(XYZ)
+      count_link_summon(team) if type.anybits?(LINK)
+    end
+
+    def count_link_summon(team)
+      add(team, "link_summons")
+      @state["turn_links"][team] += 1
+      max(team, "max_turn_links", @state["turn_links"][team])
     end
 
     def count_pendulum_summon(team)
@@ -341,8 +351,17 @@ module Duel
 
     def look_at_field(team)
       mine = @state["field"].select { |place, _code| place.start_with?("#{team}:") }
-      @data["teams"][team]["full_field"] = true if mine.keys.count { |place| place.start_with?("#{team}:#{MONSTER_ZONE}:") } >= MONSTER_ZONES
+      monsters = mine.select { |place, _code| place.start_with?("#{team}:#{MONSTER_ZONE}:") }.transform_keys { |place| place.split(":").last.to_i }
+      @data["teams"][team]["full_field"] = true if monsters.keys.count { |sequence| sequence < MONSTER_ZONES } == MONSTER_ZONES
+      monsters.each { |sequence, code| look_at_arrows(team, sequence, code) }
       @data["teams"][team]["same_three"] = true if mine.values.tally.any? { |code, count| count >= 3 && @types.call(code).nobits?(TOKEN) }
     end
+
+    def look_at_arrows(team, sequence, code)
+      zones = LinkArrows.zones(team, sequence, @arrows.call(code))
+      max(team, "max_pointed_monsters", zones.size) if zones.any? && zones.all? { |zone| monster_at?(zone) || monster_at?(LinkArrows.same_place(zone)) }
+    end
+
+    def monster_at?(zone) = zone && @state["field"].key?([ zone.first, MONSTER_ZONE, zone.last ].join(":"))
   end
 end

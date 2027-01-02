@@ -8,6 +8,7 @@ class Duel::AttackBlockerTest < ActiveSupport::TestCase
   GEMINI_ELF = 69_140_098
   MARAUDING_CAPTAIN = 2_460_565
   ZOMBYRA = 88_472_456
+  LINK_SPIDER = 98_978_921
   GRAVITY_BIND = 85_742_772
   MZONE = Duel::Query::MONSTERS
   SZONE = Duel::Query::SPELLS
@@ -16,11 +17,12 @@ class Duel::AttackBlockerTest < ActiveSupport::TestCase
 
   before { Duel::Engine.any_instance.expects(:record_error).never }
 
-  def battle(attackers, targets: [], spells: [])
+  def battle(attackers, targets: [], spells: [], extra: nil)
     monsters = [ [ 1, attackers ], [ 0, targets ] ].flat_map do |team, cards|
       cards.each_with_index.map { |(code, position), zone| [ team, code, MZONE, zone, position || UP ] }
     end
-    puzzle = DuelPuzzle.new(monsters + spells.map { |team, code| [ team, code, SZONE, 0, UP ] }).start
+    monsters << [ 1, extra, MZONE, 5, UP ] if extra
+    puzzle = DuelPuzzle.new(monsters + spells.map { |team, code| [ team, code, SZONE, 0, UP ] }, links: extra.present?).start
     puzzle.choose(puzzle.next_prompt, command: "end")
     puzzle.choose(puzzle.next_prompt, command: "battle")
     puzzle
@@ -50,6 +52,13 @@ class Duel::AttackBlockerTest < ActiveSupport::TestCase
 
     assert_equal [ MARAUDING_CAPTAIN ], blockers(view(battle([ [ BLUE_EYES ] ], targets: captains)))
     assert_equal [ ZOMBYRA, nil ], blockers(view(battle([ [ ZOMBYRA ], [ BLUE_EYES ] ])))
+  end
+
+  it "vale também para o Link na Zona de Monstros Adicional" do
+    table = view(battle([ [ BLUE_EYES ] ], targets: [ [ MARAUDING_CAPTAIN ], [ MARAUDING_CAPTAIN ] ], extra: LINK_SPIDER))
+
+    assert_equal [ MARAUDING_CAPTAIN ] * 2, blockers(table)
+    assert_equal MARAUDING_CAPTAIN, table[:sides][1][:monsters][5][:cannot_attack]
   end
 
   it "não culpa carta nenhuma quando o monstro já atacou" do

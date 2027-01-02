@@ -40,8 +40,8 @@ module Bots
 
     def next_question
       until over?
-        prompt = Duel::MessageParser.prompt(@messages.last)
-        automatic = AUTOMATIC.answer(prompt)
+        prompt = Matches::ZoneChoice.advise(@engine, Duel::MessageParser.prompt(@messages.last), @messages)
+        automatic = prompt[:suggested]&.pack("C*") || AUTOMATIC.answer(prompt)
         return prompt.merge(hint: Duel::MessageParser.select_hint(@messages, prompt)) unless automatic
 
         respond(automatic)

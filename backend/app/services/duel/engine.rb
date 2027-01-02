@@ -3,6 +3,9 @@ module Duel
     class Error < StandardError; end
     MODE_MR1 = 853_760
     PENDULUM_CORNERS = 0x800
+    EXTRA_ZONES = 0x2000
+    FREE_EXTRA_DECK = 0x4000
+    LINKS = EXTRA_ZONES | FREE_EXTRA_DECK
     STATUS_END = 0
     STATUS_CONTINUE = 2
     LOCATION_DECK = 0x01
@@ -26,7 +29,10 @@ module Duel
         codes.reject { |code| scripts.read("c#{code}.lua") || cards.find(code)&.type.to_i.anybits?(CardDatabase::TYPE_NORMAL) }
       end
 
-      def pendulum?(codes) = codes.uniq.any? { |code| cards.find(code)&.type.to_i.anybits?(CardDatabase::TYPE_PENDULUM) }
+      def pendulum?(codes) = type?(codes, CardDatabase::TYPE_PENDULUM)
+      def links?(codes) = type?(codes, CardDatabase::TYPE_LINK)
+
+      def type?(codes, type) = codes.uniq.any? { |code| cards.find(code)&.type.to_i.anybits?(type) }
 
       def load_errors(codes)
         half = codes.size / 2
@@ -62,12 +68,13 @@ module Duel
 
     attr_reader :status, :errors, :deck_reversed
 
-    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false)
+    def initialize(seed:, decks:, starting_lp: 8000, destiny_draw: true, pendulum: false, links: false)
       raise ArgumentError, "são 2 decks (1x1) ou 4 (Tag), não #{decks.size}" unless [ 2, 4 ].include?(decks.size)
 
       @seed = seed
       @decks = decks
       @flags = pendulum ? MODE_MR1 | PENDULUM_CORNERS : MODE_MR1
+      @flags |= LINKS if links
       @starting_lp = starting_lp
       @destiny_draw = destiny_draw
       @errors = []
@@ -75,6 +82,8 @@ module Duel
     end
 
     def pendulum? = @flags.anybits?(PENDULUM_CORNERS)
+    def monster_zones = links? ? Stats::MONSTER_ZONES + 2 : Stats::MONSTER_ZONES
+    def links? = @flags.anybits?(EXTRA_ZONES)
 
     def start
       handle = FFI::MemoryPointer.new(:pointer)

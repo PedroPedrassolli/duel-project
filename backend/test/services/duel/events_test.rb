@@ -194,9 +194,9 @@ class Duel::EventsTest < ActiveSupport::TestCase
     assert_equal [ [ 7, 0 ], [ 7, 8 ] ], [ 0, 1 ].map { |viewer| subject.mask(events.first, viewer)[:cards].pluck(:code) }
   end
 
-  it "lê as zonas travadas dos dois lados, de monstro e de magia (GXP-469)" do
-    flag = (1 << 2) | (1 << 9) | (1 << 16) | (1 << 28)
-    zones = [ [ 0, 4, 2 ], [ 0, 8, 1 ], [ 1, 4, 0 ], [ 1, 8, 4 ] ].map { |controller, location, sequence| { controller:, location:, sequence: } }
+  it "lê as zonas travadas dos dois lados, de monstro, extra e de magia (GXP-469)" do
+    flag = (1 << 2) | (1 << 5) | (1 << 9) | (1 << 16) | (1 << 28)
+    zones = [ [ 0, 4, 2 ], [ 0, 4, 5 ], [ 0, 8, 1 ], [ 1, 4, 0 ], [ 1, 8, 4 ] ].map { |controller, location, sequence| { controller:, location:, sequence: } }
 
     assert_equal [ { type: "locked_zones", zones: } ], subject.from([ engine_message(56, [ flag ].pack("L<")) ])
     assert_equal [ { type: "locked_zones", zones: [] } ], subject.from([ engine_message(56, [ 0 ].pack("L<")) ])

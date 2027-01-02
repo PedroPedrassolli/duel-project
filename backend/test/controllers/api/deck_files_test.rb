@@ -31,7 +31,8 @@ class Api::DeckFilesTest < ActionDispatch::IntegrationTest
 
   describe "Main ou Extra" do
     let(:extra) do
-      { "Herói Alado" => %w[Fusion], "Dragão Estelar" => %w[Synchro Effect], "Utopia" => %w[Xyz Effect], "Dragão Rúnico" => %w[Fusion Pendulum Effect] }
+      { "Herói Alado" => %w[Fusion], "Dragão Estelar" => %w[Synchro Effect], "Utopia" => %w[Xyz Effect], "Dragão Rúnico" => %w[Fusion Pendulum Effect],
+        "Transmissor" => %w[Link Effect] }
         .each_with_index.map { |(name, monster_types), index| Card.create!(name:, passcode: 700_000_001 + index, engine_code: 700_000_001 + index, card_type: "Monster", monster_types:) }
     end
     let(:pendulum) { Card.create!(name: "Mago do Pêndulo", passcode: 700_000_010, engine_code: 700_000_010, card_type: "Monster", monster_types: %w[Pendulum Effect]) }

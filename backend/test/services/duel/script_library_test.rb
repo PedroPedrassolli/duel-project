@@ -23,7 +23,7 @@ class Duel::ScriptLibraryTest < ActiveSupport::TestCase
 
     let(:replaced) { Duel::ScriptLibrary::FIXES.select { |_file, fix| fix["troca"] } }
 
-    def original(file) = Dir[Rails.root.join("vendor/engine/CardScripts/*/#{file}")].map { |path| File.binread(path) }.first
+    def original(file) = Dir[Rails.root.join("vendor/engine/CardScripts/{,*/}#{file}")].map { |path| File.binread(path) }.first
 
     Duel::ScriptLibrary::FIXES.select { |_file, fix| fix["antes_de"] }.each do |file, fix|
       it "corrige o script da carta #{fix["carta"]} num lugar só" do

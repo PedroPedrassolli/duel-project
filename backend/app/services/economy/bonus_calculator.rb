@@ -11,7 +11,9 @@ module Economy
                      0x19 => [ "jackpot_7", "Vitória com Sorte Grande 7", 100 ], 0x1a => [ "relay_soul", "Vitória com Permutar Alma", 50 ],
                      0x1b => [ "ghostrick", "Vitória com o Anjo Travesso Fantardil", 100 ],
                      0x1c => [ "phantasm_spiral", "Vitória com Ataque Fantasma Espiral", 100 ],
-                     0x1e => [ "flying_elephant", "Vitória com o Elefante Voador", 50 ] }.freeze
+                     0x1d => [ "fa_winners", "Vitória com F.A. Vencedores", 100 ], 0x1e => [ "flying_elephant", "Vitória com o Elefante Voador", 50 ],
+                     0x1f => [ "exodia_defender", "Vitória com Exodia, o Defensor Lendário", 100 ],
+                     0x21 => [ "true_exodia", "Vitória com o Verdadeiro Exodia", 100 ] }.freeze
     SUMMONED = { "Perfectly Ultimate Great Moth" => 30, "Wall Shadow" => 10, "Gate Guardian" => 30, "Blue-Eyes Ultimate Dragon" => 20,
                  "Metalzoa" => 10, "Red-Eyes Black Metal Dragon" => 10, "Valkyrion the Magna Warrior" => 30, "Dark Sage" => 30,
                  "XYZ-Dragon Cannon" => 20, "Exodia Necross" => 30, "Ojama King" => 20, "Mokey Mokey King" => 10,
@@ -29,7 +31,7 @@ module Economy
     SKULL_SERVANT = "Skull Servant"
     SUMMONS = { "fusion_summons" => [ "fusion", "Fusão" ], "ritual_summons" => [ "ritual", "Ritual" ], "tribute_summons" => [ "tribute", "Tributo" ],
                 "synchro_summons" => [ "synchro", "Sincro" ], "xyz_summons" => [ "xyz", "Xyz" ],
-                "pendulum_summons" => [ "pendulum", "Pêndulo" ] }.freeze
+                "pendulum_summons" => [ "pendulum", "Pêndulo" ], "link_summons" => [ "link", "Link" ] }.freeze
     TEN_OR_MORE = { "battle_destroyed" => "cartas destruídas em batalha", "effect_destroyed" => "cartas destruídas por efeito",
                     "banished" => "cartas do oponente removidas do jogo", "hand_discards" => "cartas descartadas da mão do oponente",
                     "deck_discards" => "cartas descartadas do deck do oponente", "returned" => "cartas devolvidas para a mão" }.freeze

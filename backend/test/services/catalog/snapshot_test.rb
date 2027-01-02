@@ -36,6 +36,15 @@ class Catalog::SnapshotTest < ActiveSupport::TestCase
     _(Catalog::Snapshot.stamp).must_be :>, before
   end
 
+  it "filtra e ordena por Nível contando o número de Link, que não é Nível" do
+    Card.find_by!(engine_code: 500).update!(level: nil, link: 4, arrows: 0x1ef)
+    Catalog::Snapshot.reset!
+    snapshot = Catalog::Snapshot.current
+
+    _(snapshot.search(level: "4").map { |card| card.slice(:name, :level, :link, :arrows) }).must_equal [ { name: "Ancient Gear", link: 4, arrows: 0x1ef }, { name: "Cyril", level: 4 } ]
+    _(snapshot.search(sort: "level", order: "asc").pluck(:name).first(3)).must_equal [ "Night Assailant", "Ancient Gear", "Cyril" ]
+  end
+
   it "a versão é a mesma em todo servidor: não depende da ordem em que o banco guardou as linhas" do
     version = Catalog::Snapshot.current.version
     [ PackCard, BanlistEntry ].each { |rows| rows.order(id: :desc).each(&:touch) }

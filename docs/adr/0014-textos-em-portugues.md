@@ -48,3 +48,6 @@ oficial quebrado (frases sem sentido).
     ("mostro", "truno") de uns 260 textos, pela lista de `correcoes_do_portugues.yml`;
   - a busca, a importação de deck e o "declare o nome de uma carta" aceitam os dois idiomas;
   - testes falham se uma frase, uma ficha, um nome ou um texto ficar sem português.
+- **Época VRAINS (31/12/2026):** 1.400 frases de efeito, 37 fichas, 6 nomes e 6 textos novos, com os termos de
+  Link usados nas cartas oficiais: Zona de Monstros Adicional, Valor Link, Marcador de Link e co-linkado. Os 2.042
+  textos oficiais da época passaram pela mesma conferência de números e de grafia.

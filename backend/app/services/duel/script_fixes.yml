@@ -61,3 +61,11 @@ c511000007.lua:
   carta: "Crowning of the Emperor"
   troca: "511000005"
   por: "65504487"
+cards_specific_functions.lua:
+  carta: "Allure Queen LV3, LV5 e LV7"
+  antes_de: "local finalprop=EFFECT_FLAG_CANNOT_DISABLE"
+  inclui: "local original=con if con then con=function(e,tp,...) return original(e,tp or e:GetHandlerPlayer(),...) end end"
+c20426176.lua:
+  carta: "Plunder Patroll Booty"
+  antes_de: "if not (tc:IsRelateToEffect(e)"
+  inclui: "if not tc then return end"

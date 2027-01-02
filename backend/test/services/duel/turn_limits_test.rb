@@ -5,10 +5,11 @@ class Duel::TurnLimitsTest < ActiveSupport::TestCase
   DARK_MAGICIAN = 46_986_414
   WITHOUT_TOTAL = {
     never_ends: [ "Wave-Motion Cannon", "Cocoon of Evolution" ],
+    never_counts: [ "Ledger of Legerdemain" ],
     counts_attacks: [ "Phantasm Spiral Assault" ],
     counts_on_another_card: [ "Paradox Fusion", "U.A. Penalty Box", "Time Magic Hammer" ],
     counts_off_the_field: [ "Crush Card Virus", "Last Machine Acid Virus", "Planet Pollutant Virus", "Full Force Virus", "Doom Virus Dragon",
-                            "Spell Gear", "Number 62: Galaxy-Eyes Prime Photon Dragon" ]
+                            "Spell Gear", "Grinning Grave Virus", "Number 62: Galaxy-Eyes Prime Photon Dragon" ]
   }.freeze
 
   it "cada carta da tabela conta turnos no script e chega no total da tabela" do

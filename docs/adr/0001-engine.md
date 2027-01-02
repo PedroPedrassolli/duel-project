@@ -122,6 +122,10 @@ partir do Rails.
     Três cartas do anime procuravam a versão do anime de outra carta, que o jogo tem com o número oficial, e não
     faziam nada: Infinite Fiend Mirror, Defense Maiden e Crowning of the Emperor (GXP-456, 28/12). Nelas o
     conserto é uma troca de número (`troca` e `por`), e um teste acusa outra carta que caia no mesmo caso.
+    Nas cartas do VRAINS, 2.048 postas em jogo com cenas montadas para cada efeito, só duas davam erro. A
+    Plunder Patroll Booty contra um monstro sem atributo (os Clear do anime) não acha alvo e agora só não faz nada.
+    A Millennium-Eyes Illusionist, com uma Allure Queen no campo, perguntava a condição dela sem dizer de quem era a
+    vez: o conserto fica na função comum (`cards_specific_functions.lua`) e vale para as três Allure Queen.
 17. **Efeito que acaba e leva outro junto (GXP-372, 25/12/2026):** no fim do turno a engine percorre a lista dos
     efeitos que acabam ali. Quando a saída de um tirava outro da mesma lista, e o outro era o próximo, ela lia
     memória já solta e o processo inteiro caía, com todos os duelos. Acontecia com a Invocação-Pêndulo a mais da

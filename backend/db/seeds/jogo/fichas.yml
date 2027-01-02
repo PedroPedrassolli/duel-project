@@ -372,3 +372,140 @@
 10000070:
   nome: "Dragão Lendário Hermos"
   texto: "Um dos três Dragões Lendários."
+# Era VRAINS
+11738490:
+  nome: "Ficha @Ignister"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"A Chegada Ciberso @Ignister\"."
+  arte: "IgnisterToken-MADU-EN-VG-artwork.png"
+34767866:
+  nome: "Ficha Cinet"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cinet Ritual\"."
+  arte: "CynetToken-MADU-EN-VG-artwork.png"
+28053764:
+  nome: "Ficha Dragonoide"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Gerador Dragonoide\"."
+22953212:
+  nome: "Ficha Gatosino"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Caça Gatosino\"."
+  arte: "BellcatToken-MADU-EN-VG-artwork.png"
+48068379:
+  nome: "Ficha Link"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Link Devoto\"."
+  arte: "LinkToken-MADU-EN-VG-artwork.png"
+13935002:
+  nome: "Ficha Luzlunar"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dança da Serenata Luzlunar\"."
+  arte: "LunalightToken-MADU-EN-VG-artwork.png"
+26326542:
+  nome: "Ficha Shiranui"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Shiranui Espadasaga\"."
+  arte: "ShiranuiToken-MADU-EN-VG-artwork.png"
+74627017:
+  nome: "Ficha T.G."
+  texto: "Invocada por Invocação-Especial pelo efeito de \"T.G. Larva Tanque\"."
+  arte: "TGToken-MADU-EN-VG-artwork.png"
+75119041:
+  nome: "Ficha Tindângulo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Cérbero Aguçado Tindângulo\"."
+51208047:
+  nome: "Ficha Trapestrela"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Apresentação ao Vivo Trapestrela\"."
+  arte: "TrickstarToken-MADU-EN-VG-artwork.png"
+30650148:
+  nome: "Ficha Vendorror"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Reorigem Vendorror\". Enquanto esta Ficha estiver no campo, quem a invocou não pode invocar monstros por Invocação-Normal nem por Invocação-Especial, exceto monstros \"Vendorror\"."
+  arte: "VendreadToken-MADU-EN-VG-artwork.png"
+76589547:
+  nome: "Ficha de Abundância"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dragão da Abundância\"."
+  arte: "OverflowToken-MADU-EN-VG-artwork.png"
+44097051:
+  nome: "Ficha de Besta Fantasma Mecha"
+  texto: "Invocada por Invocação-Especial pelo efeito de cartas \"Besta Fantasma Mecha\"."
+  imagem: "MechaPhantomBeastToken-DULI-EN-VG.png"
+2625940:
+  nome: "Ficha de Carretel"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Código Carretel\". Não pode ser oferecida como Tributo para uma Invocação-Tributo."
+  arte: "SpoolToken-MADU-EN-VG-artwork.png"
+21830680:
+  nome: "Ficha de Clock"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Wivern Clock\"."
+  arte: "ClockToken-MADU-EN-VG-artwork.png"
+94703022:
+  nome: "Ficha de Congestor"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Congestor Aglomerado\"."
+  arte: "CongesterToken-MADU-EN-VG-artwork.png"
+23331401:
+  nome: "Ficha de Data"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Link Streamer\"."
+84816245:
+  nome: "Ficha de Data Bolota"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Bolodata\"."
+645088:
+  nome: "Ficha de Dispositivo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dispositivo Ciberso\"."
+  arte: "GadgetToken-MADU-EN-VG-artwork.png"
+89907228:
+  nome: "Ficha de Dragão Divino"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Bihamut de Aura Branca\"."
+60025884:
+  nome: "Ficha de Dragão de Duelo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dragão Duel Link, o Dragão de Duelo\"."
+  arte: "DuelDragonToken-MADU-EN-VG-artwork.png"
+38030233:
+  nome: "Ficha de Espírito Tenyi"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Espírito Tenyi - Sahasrara\". Quando é invocada, o seu ATK vira igual ao ATK original do monstro escolhido como alvo."
+  arte: "TenyiSpiritToken-MADU-EN-VG-artwork.png"
+7610395:
+  nome: "Ficha de Familiar do Olho Maligno"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Reemergência do Olho Maligno\"."
+  arte: "FamiliaroftheEvilEyeToken-MADU-EN-VG-artwork.png"
+52340445:
+  nome: "Ficha de Força Celeste - Ás"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Força Celeste - Mecha - Drones Zangões\". Não pode ser oferecida como Tributo."
+38053382:
+  nome: "Ficha de Generaidor"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Estágio do Chefe Generaidor\". É destruída durante a Fase Final."
+  arte: "GeneraiderToken-MADU-EN-VG-artwork.png"
+44586427:
+  nome: "Ficha de Homem-Bateria"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Homem-Bateria Solar\"."
+46647145:
+  nome: "Ficha de Legado Mundial"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Legado Mundial - \"Lança Mundial\"\"."
+1799465:
+  nome: "Ficha de Muda"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Transcigarra\". Enquanto esta Ficha estiver no campo, quem a invocou não pode invocar monstros do Deck Adicional por Invocação-Especial, exceto monstros Inseto."
+  arte: "MoultToken-MADU-EN-VG-artwork.png"
+88923964:
+  nome: "Ficha de Nobre Cavaleiro"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Nobre Cavaleiro Iyvanne\"."
+  arte: "NobleKnightToken-MADU-EN-VG-artwork.png"
+14470846:
+  nome: "Ficha de Ojama"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Dupla Ojama\". Não pode ser oferecida como Tributo para uma Invocação-Tributo. Quando é destruída, quem a controla recebe 300 de dano."
+93104633:
+  nome: "Ficha de Segurança"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Senha Única\"."
+27204312:
+  nome: "Ficha de Ser Primitivo"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Nibiru, o Ser Primitivo\". Quando é invocada, o seu ATK/DEF vira a soma do ATK/DEF original dos monstros oferecidos como Tributo."
+  arte: "PrimalBeingToken-MADU-EN-VG-artwork.png"
+65500516:
+  nome: "Ficha de Tinta de Lula"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Esguicho de Lula\". Quando é invocada, o seu ATK vira igual ao ATK atual do monstro atacante."
+  arte: "SquidInkToken-MADU-EN-VG-artwork.png"
+59160189:
+  nome: "Ficha de Tormento"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Covil das Trevas\"."
+43664495:
+  nome: "Ficha de Travesso-Guris"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Travessuras dos Travesso-Guris\". Não pode ser oferecida como Tributo."
+  arte: "PrankKidsToken-MADU-EN-VG-artwork.png"
+13536607:
+  nome: "Ficha de V-LAN"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Hidra V-LAN\"."
+70950699:
+  nome: "Ficha de Veado"
+  texto: "Invocada por Invocação-Especial pelo efeito de \"Boot Veassutado\"."
+  arte: "StagToken-MADU-EN-VG-artwork.png"

@@ -18,12 +18,13 @@ Yugipedia em 07/11/2026 (atualizados em 14/12/2026) pelo `bin/rails dados:jogo`.
 | `personagens.yml` | os personagens da F5 na ordem, com o deck de cada um, as trocas e a carta-símbolo (escrito à mão, a partir das listas da Yugipedia; ADR 0013) | — |
 | `novos_personagens.yml` | os 32 personagens do 5D's, do ZEXAL e do Arc-V, uma trilha por época, com o deck, o prêmio e a carta-símbolo de cada um (escrito à mão; ADRs 0026 e 0027) | — |
 | `personagens_dm.yml` | os 20 rivais da era DM; as quatro lendas, que fecham a trilha dela, estão no `personagens.yml` (escrito à mão; ADR 0030) | — |
-| `traducoes.yml` | nossa tradução para o português dos 1.880 textos sem tradução oficial que possa aparecer (1.010 do jogo e 870 das novas eras), com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
-| `nomes_em_portugues.yml` | o nome em português das 908 cartas que os outros arquivos trazem só em inglês: 846 oficiais (yaml-yugi) e 62 nossos (ADR 0014) | — |
-| `frases_dos_efeitos.yml` | as 3.115 frases de efeito em português, com um resumo do inglês como chave (escrito à mão; ADR 0014) | — |
-| `fichas.yml` | nome e texto das 115 fichas que as cartas criam e, em 18 delas, a imagem ou o desenho que substitui a do YGOPRODeck (escrito à mão; ADRs 0006 e 0014) | — |
+| `traducoes.yml` | nossa tradução para o português dos 1.901 textos sem tradução oficial que possa aparecer, com o inglês traduzido ao lado (escrito à mão; ADR 0014) | 1 |
+| `nomes_em_portugues.yml` | o nome em português das 914 cartas que os outros arquivos trazem só em inglês: 846 oficiais (yaml-yugi) e 68 nossos (ADR 0014) | — |
+| `frases_dos_efeitos.yml` | as 4.524 frases de efeito em português, com um resumo do inglês como chave (escrito à mão; ADR 0014) | — |
+| `fichas.yml` | nome e texto das 152 fichas que as cartas criam e, em 44 delas, a imagem ou o desenho que substitui a do YGOPRODeck (escrito à mão; ADRs 0006 e 0014) | — |
 | `nomes_dos_pacotes.yml` | o nome em português dos 48 pacotes do jogo de referência (escrito à mão; ADR 0014) | — |
 | `novas_eras.yml` | 4.921 cartas que vêm depois do jogo, até o fim do Arc-V (ADR 0026): 110 que faltavam até julho de 2008, 1.452 do 5D's, 1.593 do ZEXAL e 1.766 do Arc-V (gerado por `bin/rails dados:novas_eras`) | — |
+| `vrains.yml` | 2.048 cartas da época VRAINS, até março de 2020, com o número de Link e as setas dos 291 monstros Link (gerado por `bin/rails dados:vrains`) | — |
 | `cartas_do_dm.yml` | as 2.072 cartas da era DM, pelo nome: as que a Konami numerou até o fim de 2004. As outras antigas são do GX (ADR 0030; gerado por `bin/rails dados:cartas_do_dm`) | — |
 | `pacotes_por_epoca.yml` | os pacotes de cada época na loja: a época, a capa e o preço dos de DM e GX, como abrem os do 5D's em diante que não seguem o `novos_pacotes.yml`, e os pacotes novos com as cartas que mudaram de lugar (escrito à mão; ADRs 0005 e 0030) | — |
 | `temas_dos_pacotes.yml` | os temas dos pacotes novos: a época, a faixa, as famílias de cartas de cada um e o personagem que abre os do topo (escrito à mão) | — |
@@ -78,6 +79,20 @@ não estão no ar, das cartas do pool e das fichas que elas criam.
 - 868 nunca tiveram texto em português: são tradução nossa, no `traducoes.yml`. O
   `translations_test.rb` não deixa nenhuma carta ficar sem texto e compara os números de cada
   tradução com os do inglês.
+
+## Época nova: a ordem dos arquivos
+
+Cada passo lê o que o anterior gravou. `PASTA` é a pasta `data/cards` do yaml-yugi.
+
+1. As cartas: `bin/rails "dados:vrains[PASTA]"`. O arquivo entra na lista `NEW_CARDS` do `lib/game_data/pool.rb`,
+   e daí os outros comandos, as imagens e os testes já contam com ele.
+2. O português: `bin/rails catalogo:importar` e depois `bin/rails dados:portugues`, que mostra as frases e as fichas
+   que faltam. Os nomes e os textos que faltam aparecem no `translations_test.rb`.
+3. A cobertura: `bin/rails dados:cobertura`, que confere os scripts e as imagens.
+4. Os decks prontos: `bin/rails "dados:decks_prontos[PASTA]"`.
+5. Os pacotes: os temas no `temas_dos_pacotes.yml` e `bin/rails "dados:novos_pacotes[PASTA]"`.
+6. As imagens: o workflow *Imagens das cartas*, opção `jogo` para o VRAINS e as fichas, e `novas` para do 5D's ao
+   Arc-V. Cada site do Cloudflare Pages aceita 20 mil arquivos, e um teste avisa antes de passar.
 
 ## Conferências (14/12/2026)
 

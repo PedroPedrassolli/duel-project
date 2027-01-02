@@ -16,6 +16,13 @@ describe Duel::CardSummary do
     _(Duel::CardSummary.call(10000).values_at(:atk, :def)).must_equal [ nil, nil ]
   end
 
+  it "mostra no monstro Link o número e as setas, sem Nível nem DEF, e o Tipo Ciberso" do
+    decode_talker = Duel::CardSummary.call(1861629)
+
+    _(decode_talker.slice(:race, :monster_types, :link, :arrows, :atk)).must_equal({ race: "Cyberse", monster_types: %w[Link Effect], link: 3, arrows: 0x1 | 0x4 | 0x80, atk: 2300 })
+    _(decode_talker.keys & %i[level def]).must_be_empty
+  end
+
   it "dá a propriedade da magia e da armadilha" do
     _(Duel::CardSummary.call(46173679)[:property]).must_equal "Quick-Play"
     _(Duel::CardSummary.call(4931121).values_at(:card_type, :property)).must_equal [ "Trap", "Normal" ]

@@ -16,7 +16,7 @@ module Matches
     def answer(prompt)
       case prompt&.fetch(:type)
       when :select_chain then chain_answer(prompt)
-      when :select_place then AutoPlace.pick(prompt)
+      when :select_place then place_answer(prompt)
       when :sort_chain then ENGINE_ORDER unless seat(prompt[:player]).choose_order
       end
     end
@@ -24,6 +24,12 @@ module Matches
     private
 
     def seat(team) = @seats.fetch(team) { Seat.new }
+
+    def place_answer(prompt)
+      return AutoPlace.pick(prompt) unless prompt[:suggested]
+
+      prompt[:suggested].pack("C*") if seat(prompt[:player]).bot
+    end
 
     def chain_answer(prompt)
       if prompt[:forced]

@@ -7,7 +7,7 @@ module Duel
       return unless card
 
       line = (card.text_pt.presence || card.text).to_s.lines.first.to_s.strip
-      line if line.include?("+") || card.monster_types.include?("Xyz")
+      line if line.include?("+") || card.monster_types.intersect?(%w[Xyz Link])
     end
   end
 end

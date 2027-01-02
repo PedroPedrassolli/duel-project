@@ -12,7 +12,7 @@ module Matches
       @answers = []
       decks = match.players.map { |player| player.deck.deep_symbolize_keys }
       @session = Duel::Session.new(id: "match-#{match.id}", seed: match.seed, decks:, cache:,
-                                   responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw, pendulum: match.pendulum)
+                                   responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw, pendulum: match.pendulum, links: match.links)
     end
 
     def start!
@@ -172,6 +172,7 @@ module Matches
     end
 
     def with_context(prompt, messages)
+      prompt = @session.with_engine { |engine| ZoneChoice.advise(engine, prompt, messages) }
       hint = Duel::MessageParser.select_hint(messages, prompt)
       revealed = Duel::Events.revealed(messages, prompt[:player])
       prompt = prompt.merge(hint:) if hint

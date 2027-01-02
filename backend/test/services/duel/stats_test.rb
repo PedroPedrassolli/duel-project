@@ -15,10 +15,11 @@ class Duel::StatsTest < ActiveSupport::TestCase
   MONSTER = 50
   SYNCHRO = 60
   SCALE = 70
+  LINK = 80
   TYPES = { TOON => 0x1 | Duel::Stats::TOON, TOKEN => 0x1 | Duel::Stats::TOKEN, SYNCHRO => 0x1 | Duel::Stats::SYNCHRO, UNION => 0x1 | Duel::Stats::UNION,
-            QUICK_SPELL => Duel::Stats::SPELL | Duel::Stats::QUICK_PLAY, SCALE => 0x1 | Duel::Stats::PENDULUM }.freeze
+            LINK => 0x1 | Duel::Stats::LINK, QUICK_SPELL => Duel::Stats::SPELL | Duel::Stats::QUICK_PLAY, SCALE => 0x1 | Duel::Stats::PENDULUM }.freeze
 
-  let(:stats) { Duel::Stats.new(types: ->(code) { TYPES.fetch(code, 0x1) }) }
+  let(:stats) { Duel::Stats.new(types: ->(code) { TYPES.fetch(code, 0x1) }, arrows: ->(code) { code == LINK ? 0x85 : 0 }) }
 
   def at(team, location, sequence = 0, position = 0x1) = { controller: team, location:, sequence:, position: }
   def move(code, from, to, reason = 0) = { type: "move", code:, from:, to:, reason: }
@@ -71,6 +72,30 @@ class Duel::StatsTest < ActiveSupport::TestCase
                   move(3, at(1, GRAVE), at(1, HAND), EFFECT) ])
 
     assert_equal [ 1, nil, 1, nil ], stats.team(0).values_at("effect_destroyed", "effect_destroyed_monsters", "banished", "returned")
+  end
+
+  it "com zona adicional, só as cinco comuns enchem o campo" do
+    stats.apply([ 0, 1, 2, 3, 5, 6 ].map { |zone| move(MONSTER, at(0, HAND), at(0, MZONE, zone)) })
+    assert_nil stats.team(0)["full_field"]
+
+    stats.apply([ move(MONSTER, at(0, HAND), at(0, MZONE, 4)) ])
+    assert stats.team(0)["full_field"]
+  end
+
+  it "conta as Invocações-Link do duelo e o maior número delas num turno" do
+    out = at(0, Duel::Events::EXTRA)
+    stats.apply([ move(LINK, out, at(0, MZONE, 5)), move(LINK, out, at(0, MZONE, 0)), turn(1), turn(0), move(LINK, out, at(0, MZONE, 2)) ])
+
+    assert_equal [ 3, 2, 3 ], stats.team(0).values_at("link_summons", "max_turn_links", "extra_summons")
+    assert_nil stats.team(1)["link_summons"]
+  end
+
+  it "todas as zonas apontadas com monstro contam, dos dois lados da mesa e na zona adicional do rival" do
+    stats.apply([ move(LINK, at(0, HAND), at(0, MZONE, 5)), move(MONSTER, at(0, HAND), at(0, MZONE, 0)), move(MONSTER, at(0, HAND), at(0, MZONE, 2)) ])
+    assert_nil stats.team(0)["max_pointed_monsters"]
+
+    stats.apply([ move(MONSTER, at(1, HAND), at(1, MZONE, 3)) ])
+    assert_equal [ 3, nil ], [ 0, 1 ].map { |team| stats.team(team)["max_pointed_monsters"] }
   end
 
   it "duas cartas que trocam de lugar levam o nome junto (GXP-469)" do

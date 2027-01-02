@@ -17,6 +17,7 @@ class GamePuzzle < DuelPuzzle
       @messages.concat(batch)
       Duel::Events.from(batch).each { |event| follow(event) }
       prompt = batch.filter_map { |message| Duel::MessageParser.prompt(message) }.last
+      prompt = Matches::ZoneChoice.advise(self, prompt, batch)
       automatic = Matches::ChainRules.new(@seats, @links).answer(prompt)
       return prompt unless automatic
 

@@ -3,7 +3,7 @@ module Matches
     MZONE = 0x04
     SZONE = 0x08
     ORDER = [ 2, 1, 3, 0, 4 ].freeze
-    ZONES = [ [ MZONE, 0, ORDER ], [ SZONE, 8, ORDER + [ 5 ] ] ].freeze
+    ZONES = [ [ MZONE, 0, ORDER + [ 5, 6 ] ], [ SZONE, 8, ORDER + [ 5 ] ] ].freeze
 
     module_function
 

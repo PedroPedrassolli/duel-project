@@ -69,3 +69,7 @@ c20426176.lua:
   carta: "Plunder Patroll Booty"
   antes_de: "if not (tc:IsRelateToEffect(e)"
   inclui: "if not tc then return end"
+c25964547.lua:
+  carta: "Dream Mirror Hypnagogia"
+  antes_de: "local tc=cs[p+1]"
+  inclui: "if tp==0 then p=1-p end"

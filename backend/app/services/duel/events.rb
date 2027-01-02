@@ -101,7 +101,7 @@ module Duel
     end
 
     def locked_zones(flag)
-      [ 0, 1 ].product(FIELD, [ *0..4 ]).filter_map do |controller, location, sequence|
+      [ 0, 1 ].product(FIELD, [ *0..6 ]).filter_map do |controller, location, sequence|
         bit = (16 * controller) + (location == FIELD.last ? 8 : 0) + sequence
         { controller:, location:, sequence: } if flag[bit] == 1
       end

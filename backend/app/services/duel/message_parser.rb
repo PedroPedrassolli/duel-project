@@ -49,8 +49,10 @@ module Duel
     end
 
     def select_hint(messages, prompt)
-      return unless HINTED.include?(prompt[:type])
+      last_hint(messages, prompt) if HINTED.include?(prompt[:type])
+    end
 
+    def last_hint(messages, prompt)
       hints = messages.filter_map { |message| message.payload.unpack("CCQ<") if message.type == HINT }
       _type, _player, data = hints.reverse.find { |type, player, _| type == SELECT_HINT && player == prompt[:player] }
       data if data.to_i.positive?

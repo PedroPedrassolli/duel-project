@@ -4,7 +4,7 @@
 - **Situação:** aceita (GXP-331). Os itens 1 a 3 mudaram em 24/12/2026 (GXP-364), no fim deste ADR.
   As regras simples mudaram em 26/12/2026 (GXP-378 e GXP-386), e todos passaram a ensaiar (GXP-388).
   Os chefes do GX foram para o nível 3 em 28/12/2026 (GXP-463), e o robô deixou de anular o próprio
-  ataque em 01/01/2027 (GXP-470).
+  ataque em 01/01/2027 (GXP-470). Em 02/01/2027 ele aprendeu quando vale a pena fazer Link (GXP-481).
 
 ## Contexto
 
@@ -256,3 +256,24 @@ nível ou acima, 205 duelos de cada lado:
 
 Numa rodada maior, de 530 duelos, sem o item da corrente, as vitórias ficaram iguais (52%): a
 jogada estranha some, e a força do robô não muda de forma que dê para medir.
+
+## Mudança de 02/01/2027: o Link e as cartas do VRAINS (GXP-481)
+
+Medido numa cópia com as 2.048 cartas do VRAINS, no robô que não ensaia e no que ensaia o turno.
+
+- **Não trocar um monstro forte por um Link mais fraco.** O robô invocava todo Link que podia, e gastava um monstro de 3000
+  de ATK num Link 1. Agora só invoca o Link que não perde em ATK para o melhor monstro dele. Nos 12 rivais do VRAINS e no
+  deck inicial, as vitórias contra 40 personagens das outras épocas vão de 42% para 65% (1.945 duelos por versão). Nunca
+  invocar Link dá 59%; regras mais finas, com o valor do efeito ou o número da seta, empatam.
+- **A zona do Link não é regra do robô.** Quem escolhe é a mesma sugestão que o jogador recebe (`Matches::ZoneChoice`,
+  ADR 0031), no duelo e no ensaio. Nas vitórias ela empata com a zona sorteada.
+- **Nove cartas novas que o robô não usa sozinho** (`:never` em `Bots::Player::CAREFUL`), porque só pioram a mesa dele:
+  Trading Places, Oops!, Extra-Foolish Burial, Pinpoint Dash, Ojama Duo, Obsessive Uvualoop, D.D. Seeker, Performapal
+  Popperup e Contact "C". A busca passou por 1.299 cartas novas ativadas em 15 mil duelos. Nos decks que levam alguma delas,
+  parar de usar vale 2,7 pontos (±1,0). Outras seis pareciam ruins, não mudaram nada na prova e ficaram de fora.
+- **Os rivais 7 a 11 mais leves.** No nível 3, ensaiando, os últimos do VRAINS eram bem mais duros que os do Arc-V: com todas
+  as cartas o jogador vencia 41%, contra 64%. Ai, Blue Maiden e Soulburner vão para o nível 2; Specter e Varis ficam no 3 e
+  deixam de ensaiar. O Playmaker segue no mais forte, como o fim das outras trilhas. Agora são 63%, e com 1.300 cartas 43%
+  contra 47% no Arc-V (432 duelos por número). Os decks não mudaram.
+
+Os robôs da noite já sorteiam as cartas e os rivais novos, porque leem o pool e a lista de personagens.

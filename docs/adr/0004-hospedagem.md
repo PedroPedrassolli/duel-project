@@ -99,6 +99,11 @@ Descartados na conferência:
    os outros pela vez inteira a cada consulta que eles fazem. Medido em modo produção, com 1 CPU
    e 3 threads: durante uma montagem de deck, o `/api/session` de outro jogador caiu de 1.021
    para 102 ms (6 ms sem ninguém montando), e a montagem foi de 1,11 para 1,21 s.
+
+   **São 8 threads, e um deck automático de cada vez** (GXP-481). Com 3, cinco pessoas montando ao
+   mesmo tempo ocupavam o servidor inteiro: quem só abria uma tela esperava 3,8 s na metade dos
+   pedidos. Agora quem monta entra numa fila, e os outros esperam 0,1 s (pior caso, 0,3 s). A memória
+   não muda (465 MB no pico), e o pooler do Supabase atende essas conexões no modo de transação.
 10. **Cuidados do container** (antes em comentários; ADR 0021): o Puma não levanta exceção
     no SIGTERM (`raise_exception_on_sigterm false`), porque a Vercel desliga assim o container
     ocioso e registraria cada desligamento normal como erro. O `/up` fica fora do

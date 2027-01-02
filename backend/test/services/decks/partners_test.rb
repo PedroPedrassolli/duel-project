@@ -70,4 +70,14 @@ class Decks::PartnersTest < ActiveSupport::TestCase
 
     assert_equal [ "Gem-Knight Fusion", "Polymerization" ], names(partners(fusion, polymerization, dark, field, own).fusion_spells([ fusion ]))
   end
+
+  it "o Link leva um monstro para cada número dele, os melhores primeiro" do
+    talker = traits("Decode Talker", types: %w[Link Effect], link: 3, text: "2+ Effect Monsters")
+    honeybot = traits("Honeybot", types: %w[Link], link: 2, text: "2 Cyberse monsters")
+    cyberses = [ 1000, 1800, 1500 ].map { |attack| traits("Ciberso #{attack}", race: "Cyberse", level: 4, attack:) }
+    warrior = traits("Guerreiro", race: "Warrior", level: 4, attack: 2000)
+
+    assert_equal [ "Ciberso 1800", "Ciberso 1500" ], names(partners(honeybot, warrior, *cyberses).to_a)
+    assert_equal [ "Guerreiro", "Ciberso 1800", "Ciberso 1500" ], names(partners(talker, warrior, *cyberses).to_a)
+  end
 end

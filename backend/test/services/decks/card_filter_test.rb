@@ -15,6 +15,13 @@ class Decks::CardFilterTest < ActiveSupport::TestCase
     assert_equal [ true, false ], [ 4, 5 ].map { |level| accepts?("2 Level 4 monsters", monster(level:)) }
   end
 
+  it "conhece o Tipo de todos os monstros do jogo, fora o Ilusão, que só tem uma carta" do
+    seeds = Rails.root.join("db/seeds/jogo")
+    races = [ "cartas.yml", *GameData::Pool::NEW_CARDS ].flat_map { |file| YAML.safe_load_file(seeds.join(file)).pluck("raca") }.compact.uniq
+
+    assert_equal [ "Illusion" ], races - Decks::CardFilter::RACES
+  end
+
   it "a família é a do código da carta, e não um pedaço do nome" do
     refute accepts?("1 \"Scrap\" monster", monster("Scrap-Iron Golem"))
     assert accepts?("1 \"Scrap\" monster", monster("Scrap Beast", codes: [ 0x24 ]))
@@ -42,5 +49,17 @@ class Decks::CardFilterTest < ActiveSupport::TestCase
 
     refute accepts?("1 Warrior monster", spell)
     assert accepts?("\"Magia\"", spell)
+  end
+
+  it "Ciberso é um tipo, e Link não tem nível" do
+    assert accepts?("1 Cyberse monster", monster(race: "Cyberse"))
+    refute accepts?("1 Cyberse monster", monster)
+    refute accepts?("1 Level 4 or lower monster", Decks::Traits.new(Card.new(name: "Decode Talker", card_type: "Monster", monster_types: %w[Link Effect], link: 3), []))
+  end
+
+  it "conhece todo tipo de monstro das épocas novas, menos o Illusion, que só nasceu depois delas" do
+    races = GameData::Pool.new_cards(Rails.root.join("db/seeds/jogo")).select { |card| card["tipo"] == "Monster" }.pluck("raca").uniq
+
+    assert_equal %w[Illusion], races - Decks::CardFilter::RACES
   end
 end

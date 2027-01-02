@@ -19,7 +19,7 @@ module Decks
       @kinds = KINDS.select { |_kind, pattern| around.match?(pattern) }.keys
       @types, @properties = (@kinds - [ "Monster" ]).any? ? [ [], PROPERTIES & words ] : [ TYPES & words, [] ]
       @others = around.scan(OTHERS).flatten.map(&:singularize)
-      @filter = CardFilter.new(around)
+      @filter = CardFilter.new(around.gsub(OTHERS, ""))
       @force = around.match(FORCE)&.captures
     end
 
@@ -53,7 +53,7 @@ module Decks
     end
 
     def fits?(traits)
-      (@kinds.empty? || @kinds.include?(traits.kind)) && (@types - traits.types).empty? && !@others.intersect?(traits.types) &&
+      (@kinds.empty? || @kinds.include?(traits.kind)) && (@types - traits.types).empty? && (@others.empty? || !@others.intersect?([ *traits.types, traits.race, traits.card.card_attribute ])) &&
         (@properties.empty? || @properties.include?(traits.property))
     end
   end

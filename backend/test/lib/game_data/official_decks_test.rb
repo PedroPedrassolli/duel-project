@@ -28,6 +28,15 @@ describe GameData::OfficialDecks do
     _(official(source).decks.pluck(:nome)).must_equal [ "Structure Deck: Warrior's Triumph Special Edition" ]
   end
 
+  it "o arquivo do jogo tem decks de cada época que veio depois do GX" do
+    seeds = Rails.root.join("db/seeds/jogo")
+    eras = GameData::Pool.new_cards(seeds).to_h { |card| card.values_at("nome", "era") }
+    ready = YAML.safe_load_file(seeds.join("decks_prontos_vrains.yml")).pluck("cartas")
+    with_era = (eras.values.uniq - [ "gx" ]).index_with { |era| ready.count { |names| names.count { |name| eras[name] == era } >= 10 } }
+
+    _(with_era.select { |_era, decks| decks < 8 }).must_be_empty
+  end
+
   it "o arquivo gerado volta igual ao ser lido, mesmo com aspas no nome" do
     source = cards("Spirit Message \"I\"", 20, "Starter Deck: Yugi")
 

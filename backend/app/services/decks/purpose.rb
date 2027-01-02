@@ -15,7 +15,7 @@ module Decks
     SAID_ANOTHER_WAY = {
       /2 Tributes for the Tribute Summon of an? / => "a Level 7 or higher ",
       /any 1 (?:other )?Fusion[- ]Material(?: Monster)?/ => "1 Fusion Monster",
-      /(?:as (?:an? )?|for an? )(Fusion|Synchro|Xyz)[- ](?:Summon|Material)(?: Monster)?s?\b/ => "for 1 \\1 Monster"
+      /(?:as (?:an? )?|for an? )(Fusion|Synchro|Xyz|Link)[- ](?:Summon|Material)(?: Monster)?s?\b/ => "for 1 \\1 Monster"
     }.freeze
     CHOICES = /(?:following|these) effects/
     OPENS = /\A(?:●|You can (?!only)|Once|If |When|During |While |Each |Every |The first time|As long as|At the |All |Any |Neither |Your opponent|After |Before |FLIP)/
@@ -40,7 +40,7 @@ module Decks
     def sentences(card)
       return [] if @monster && !card.monster_types.intersect?([ "Effect", *Validator::EXTRA_DECK_TYPES ])
 
-      text = card.text.to_s.gsub(CardFilter::QUOTED) { |name| name.match?(NOT_A_NAME) ? "" : name }.gsub(ASIDE, "").gsub(UP_TO, "1")
+      text = Traits.without_own_name(card).gsub(CardFilter::QUOTED) { |name| name.match?(NOT_A_NAME) ? "" : name }.gsub(ASIDE, "").gsub(UP_TO, "1")
       text = SAID_ANOTHER_WAY.reduce(text) { |said, (pattern, plain)| said.gsub(pattern, plain) }
       text = text.lines.drop(1).join if card.extra_deck? && text.match?(MATERIALS)
       text.gsub(/"#{Regexp.escape(card.name)}"/i, "").split(SENTENCES).map(&:strip).reject(&:empty?)

@@ -31,6 +31,9 @@ class Bots::PlayerTest < ActiveSupport::TestCase
   WABOKU = 12607053
   CANNON_SOLDIER = 11384280
   UTOPIA = 84013237
+  LINK_SPIDER = 98978921
+  TRADING_PLACES = 63875853
+  DECODE_TALKER = 1861629
 
   def bot(skill: 3, random: FixedRandom.new(0.99)) = Bots::Player.new(team: 0, skill:, random:, codes: [ DARK_MAGICIAN ])
 
@@ -60,6 +63,17 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(prompt))).must_equal({ command: "spsummon", index: 0 })
     end
 
+    it "não troca um monstro de 3000 de ATK por um Link 1, mas faz o Link que não perde para ele" do
+      strong = side(0, monsters: [ monster(BLUE_EYES, atk: 3000) ])
+      small = side(0, monsters: [ monster(MYSTIC_TOMATO, atk: 1400) ])
+      weak, both = idle(spsummonable: [ card(LINK_SPIDER) ]), idle(spsummonable: [ card(LINK_SPIDER), card(DECODE_TALKER) ])
+
+      _(bot.choose(table(weak, mine: strong))[:command]).wont_equal "spsummon"
+      _(bot.choose(table(both, mine: small))).must_equal({ command: "spsummon", index: 1 })
+      _(bot.choose(table(weak))).must_equal({ command: "spsummon", index: 0 })
+      _(bot.choose(table(idle(spsummonable: [ card(CYBER_DRAGON) ]), mine: strong))).must_equal({ command: "spsummon", index: 0 })
+    end
+
     it "ativa magia, mas guarda a armadilha para o turno do oponente" do
       _(bot.choose(table(idle(activatable: [ card(MIRROR_FORCE, location: 0x08), card(POT_OF_GREED) ])))).must_equal({ command: "activate", index: 1 })
       _(bot.choose(table(idle(activatable: [ card(MIRROR_FORCE, location: 0x08) ])))).must_equal({ command: "end" })
@@ -77,6 +91,14 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(idle(activatable: [ card(HEAVY_STORM) ]), theirs: side(1, field_spell: { face_down: false, defense: false })))[:command]).must_equal "activate"
       _(bot.choose(table(idle(activatable: [ card(AXE) ])))[:command]).must_equal "end"
       _(bot.choose(table(idle(activatable: [ card(AXE) ]), mine:))[:command]).must_equal "activate"
+    end
+
+    it "nunca usa a carta que só piora a própria mesa" do
+      field, rival = side(0, monsters: [ monster(BLUE_EYES, atk: 3000) ]), side(1, monsters: [ monster(GEMINI_ELF, atk: 1900) ])
+      never = Bots::Player::CAREFUL.select { |_code, rule| rule == :never }.keys
+
+      _(never).must_include TRADING_PLACES
+      never.each { |code| _(bot.choose(table(idle(activatable: [ card(code) ]), mine: field, theirs: rival))[:command]).wont_equal "activate" }
     end
 
     it "só troca os próprios monstros por dano quando falta pouco para vencer" do

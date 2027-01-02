@@ -82,4 +82,28 @@ class Decks::ExtraPlanTest < ActiveSupport::TestCase
 
     assert_equal([ true, true, false ], [ seed, free, bound ].map { |card| pendulum.scale?(card) })
   end
+
+  it "o Link que gasta outro Link só entra junto de um que sirva" do
+    equimax = traits("Equimax", types: %w[Link Effect], link: 3, text: "2+ Effect Monsters, including a Link Monster")
+    small = traits("Link 2", types: %w[Link], link: 2, text: "2 monsters")
+    deck = monsters.first(3).index_with(9)
+
+    assert_empty plan(equimax, strong: { "Equimax" => 3 }).picks(deck, 15)
+    assert_equal [ equimax, small ], plan(equimax, small, strong: { "Equimax" => 3 }).picks(deck, 15)
+    assert_equal [ small ], plan(equimax, small, strong: { "Equimax" => 3 }).picks(deck, 1)
+  end
+
+  it "o deck de Pêndulo só tem Link se o jogador escolher, porque com Link o Pêndulo do Extra perde as zonas" do
+    link, strong = traits("Link 2", types: %w[Link], link: 2, text: "2 monsters"), xyz("Xyz 4", 4)
+    other = traits("Outro Link 2", types: %w[Link], link: 2, text: "2 monsters")
+    scales = [ 1, 1, 8, 8 ].each_with_index.map { |scale, index| traits("Escala #{scale} #{index}", scale:, level: 4) }
+    extra = lambda do |seeds, main|
+      stand = Stand.new([ *main, link, strong ], scales.to_h { |traits| [ traits.name, 1 ] }, {})
+      Decks::ExtraPlan.new(seeds, main.index_with(3), stand, stand).picks(main.index_with(3), 15).map(&:name)
+    end
+
+    assert_equal [ "Xyz 4" ], extra.call([ scales.first ], scales + monsters)
+    assert_includes extra.call([ scales.first, other ], scales + monsters), "Link 2"
+    assert_includes extra.call([ monsters.third ], monsters), "Link 2"
+  end
 end

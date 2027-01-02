@@ -2,7 +2,7 @@ module Decks
   class Traits
     QUOTED = CardFilter::QUOTED
     MATERIALS = /\A(?:(?=[\d"]).*|.*\s\+\s.*|Must be Fusion Summoned using any [^.]*)/
-    KIND = /(?: (?:Normal|Continuous|Counter|Quick-Play|Field|Equip|Ritual|Fusion|Synchro|Xyz|Pendulum|Effect|Tuner))* (monster|Spell|Trap)s?\b(?!\/)/i
+    KIND = /(?: (?:Normal|Continuous|Counter|Quick-Play|Field|Equip|Ritual|Fusion|Synchro|Xyz|Link|Pendulum|Effect|Tuner))* (monster|Spell|Trap)s?\b(?!\/)/i
     TOKEN = /tokens?\z/i
     WINS = /\A[^.;]*win the Duel/i
     TOKENS = /\([^)]*ATK[^)]*\)/
@@ -14,7 +14,7 @@ module Decks
     SUMMONED_BY = /Must (?:first )?be Special Summoned (?:with|by) "([^"]+)"/
     SPECIAL_ONLY = /cannot be Normal Summoned/i
     AGAINST = /opponent|destroy|cannot|negate|except|lose/i
-    INVOKES_EXTRA = /Fusion|Synchro|Xyz/
+    INVOKES_EXTRA = /Fusion|Synchro|Xyz|Link/
     SUMMONS = /Special Summon ([^.;]*?"[^"]+"[^.;]*?) (?:monsters? )?(?:from your (?:hand|Deck)|, from)/
     FORBIDS = /(?:Neither player can|You cannot) (?:Normal or )?Special Summon ([^.]*)/
     SENTENCE = /(?<=[.;:])\s|, also /
@@ -36,7 +36,9 @@ module Decks
 
     attr_reader :card, :name, :kind, :types, :level, :property, :quoted, :codes, :families, :materials, :from_deck
 
-    def self.quoted(text) = text.scan(QUOTED).flatten.uniq.map { |name| name.gsub(/\bHero\b/, "HERO") }
+    def self.quoted(text) = text.scan(QUOTED).flatten.map { |name| name.gsub(/\bHero\b/, "HERO").delete_suffix("(s)").sub("(s) ", " ") }.uniq
+
+    def self.without_own_name(card) = card.name.to_s.include?("\"") ? card.text.to_s.gsub("\"#{card.name}\"", "") : card.text.to_s
 
     def self.of(cards)
       database = Duel::Engine.cards
@@ -51,7 +53,7 @@ module Decks
       @codes = setcodes.reject { |code| JUST_A_WORD.include?(code & FAMILY) }
       @codes -= JAPANESE_WORD if codes.many?
       @families = codes.map { |code| code & FAMILY }.uniq
-      text = card.text.to_s.gsub(WITHOUT_FUSION_SPELL, "").sub(ALSO_CALLED, "").gsub(TOKENS, "")
+      text = self.class.without_own_name(card).gsub(WITHOUT_FUSION_SPELL, "").sub(ALSO_CALLED, "").gsub(TOKENS, "")
       @quoted = self.class.quoted(text).reject { |term| term == card.name || term.match?(TOKEN) }
       helped = text.gsub(QUOTED, "").split(SENTENCE).grep_v(AGAINST).join(" ")
       @invokes_extra = helped.match?(INVOKES_EXTRA)
@@ -98,7 +100,8 @@ module Decks
     def fuses?(fusion) = fuser? && fuses.accepts?(fusion)
 
     def needs_fusion_spell? = type?("Fusion") && summoned_by.nil? && !card.text.to_s.match?(WITHOUT_FUSION_SPELL)
-    def summoning = [ types & Validator::EXTRA_DECK_TYPES, (level unless type?("Fusion")), materials, summoned_by, (name if needs_fusion_spell? || materials.empty?) ]
+    def link = card.link
+    def summoning = [ types & Validator::EXTRA_DECK_TYPES, (level || link unless type?("Fusion")), materials, summoned_by, (name if needs_fusion_spell? || materials.empty?) ]
     def summoned_by = card.text.to_s[SUMMONED_BY, 1]
 
     def ritual? = type?("Ritual") || property == "Ritual"

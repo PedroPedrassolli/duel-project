@@ -8,8 +8,18 @@ class Decks::ReadyDecksTest < ActiveSupport::TestCase
   end
 
   it "junta os decks dos personagens com os que a Konami vendeu" do
-    assert_operator Decks::ReadyDecks.official.size, :>, 80
+    assert_equal [ 91, 100 ], [ false, true ].map { |vrains| Decks::ReadyDecks.official(vrains).size }
     assert_operator Decks::ReadyDecks.for(nil).share("Polymerization"), :>, 0.1
     assert_operator Decks::ReadyDecks.for(nil).share("Junk Synchron"), :>, 0
+  end
+
+  it "os decks com cartas do VRAINS só contam para quem vê a época" do
+    shares = [ false, true ].map do |open|
+      VrainsEra.stubs(:open?).returns(open)
+      Decks::ReadyDecks.for(nil).share("Backup Secretary")
+    end
+
+    assert_equal 0, shares.first
+    assert_operator shares.last, :>, 0
   end
 end

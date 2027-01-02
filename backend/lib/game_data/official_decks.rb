@@ -1,7 +1,7 @@
 module GameData
   class OfficialDecks
     LINES = /Structure Deck|Starter Deck|Duelist Entry/
-    OTHER_GAMES = /Starter Box|EX-R|Speed Duel|Enhancement|Pegasus|Powercode|Cyberse Link|Link Strike|Codebreaker|Starter Deck 201[789]/
+    OTHER_GAMES = /Starter Box|EX-R|Speed Duel|Enhancement|Pegasus/
     REGIONS = %w[en ja ko na ae].freeze
     ENOUGH = 20
     SAME = 0.7

@@ -12,7 +12,7 @@ module Decks
       @points = points
     end
 
-    def to_a = (summoners + demands + fusion_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
+    def to_a = (summoners + demands + listed_materials + rituals + winning_set + synchro_pieces + xyz_materials + scales).uniq
 
     def fusion_spells(fusions)
       useful = @main.select { |spell| spell.fusion_spell? && spell.card.text.match?(Materials::FROM_HAND) && fusions.any? { |fusion| spell.fuses?(fusion) } }
@@ -44,8 +44,8 @@ module Decks
 
     def rituals = @seeds.select(&:ritual?).flat_map { |seed| best(@main.select { |other| seed.partner?(other) }).first(RITUALS) }
 
-    def fusion_materials
-      recipes = extra_seeds("Fusion").map(&:parts).select { |materials| materials.in?(monsters) }
+    def listed_materials
+      recipes = (extra_seeds("Fusion") + extra_seeds("Link")).map(&:parts).select { |materials| materials.in?(monsters) }
       recipes.flat_map { |materials| materials.pieces(monsters).flat_map { |amount, choices| best(choices).first(amount) } }
     end
 

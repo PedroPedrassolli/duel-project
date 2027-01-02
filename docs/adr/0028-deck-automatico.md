@@ -7,7 +7,7 @@
   força das cartas (GXP-374). Em 26/12/2026 a força foi aprendida de novo, com coleções de todo tamanho, e a
   quantidade de cada tipo de carta passou a sair da coleção (GXP-385); no mesmo dia, a escolhida passou a levar o que
   precisa, e o arquétipo, as cartas centrais dele (GXP-390), e uma carta perdida deixou de mandar no deck começado
-  (GXP-393). A seção "Decisão" já é essa última versão.
+  (GXP-393). Em 02/01/2027 a montagem aprendeu o Link (GXP-481). A seção "Decisão" já é essa última versão.
 
 ## Contexto
 
@@ -546,6 +546,51 @@ empatou com a atual em 13 situações, no DM também (+0,1 ±0,8 ponto em 11 mil
 Nas mesmas mãos, com 600 e com 1.300 cartas a montagem empata com ele. Com todas as cartas ele vence 3,5 pontos a mais
 (±2,0), e na coleção de um jogador, 3,1 (±3,3): é o preço de levar três cartas a mais do arquétipo, que é o que o jogador
 pediu.
+
+## Mudança de 02/01/2027: o Link do VRAINS (GXP-481)
+
+O Link não tem nível, e a matéria dele é um número com condições: "2+ Effect Monsters", "including a Cyberse", "except
+Tokens", "with different names". Sem ler isso, a montagem punha Link que o deck não conseguia invocar: de 75% a 100% dos
+decks tinham algum.
+
+- **As matérias viram pedido, como nas outras invocações** (`LinkMaterials`). O deck lê 280 dos 291 Links. Os outros 11 pedem
+  coisa que o deck não garante (ficha, monstro vindo do Extra, na Zona de Monstro Extra) e só entram se o jogador escolher, com
+  o aviso de sempre.
+- **Link que gasta outro monstro do Extra só entra junto de um que sirva.** "Com nomes diferentes" e parecidos contam os
+  valores diferentes que o deck tem.
+- **A carta escolhida leva as matérias do Link dela**, como já levava as da Fusão.
+- **Deck de Pêndulo não ganha Link**, a não ser que o jogador escolha um. Com Link no duelo, o Pêndulo do Extra perde as zonas
+  livres (ADR 0031). Sem ele, os decks de Pêndulo vencem 1,7 ponto a mais (±1,2). Nos outros decks das épocas antigas o Link
+  entra, e com as cartas do VRAINS à mão eles vão de 88% para 92%.
+- **53 arquétipos com as cartas centrais**, e Nephthys e Simorgh ganham as cartas novas deles. 13 cartas novas que servem em
+  qualquer deck. Os arquétipos levam `epoca: "vrains"` e só valem para quem tem carta da época.
+- **Com a época fechada, nenhum deck muda.** 510 decks de cartas antigas, montados com o código de antes e com este, saem
+  iguais, carta por carta: coleção cheia, 600 e 1.300 cartas, deck começado, Pêndulo e DM.
+- **A força das 2.048 cartas** foi aprendida em 123 mil duelos, na mesma conta das outras. Entre prévia e versão final a
+  ordem quase não muda (0,96 de correlação). 96 cartas nunca apareceram num deck montado, quase todas Rituais e Fusões
+  difíceis, e ficaram com a nota de partida.
+- **O tempo de montar quase não sobe.** A conferência de "diferentes" só roda quando o texto pede, e os decks prontos são
+  lidos como conjuntos. Com a coleção cheia, metade dos decks sai em 1,9 s (era 1,7 s), com quatro montagens na máquina; com
+  1.300 cartas, 0,6 s nas duas.
+- **Um deck de cada vez** (`ONE_BUILD_AT_A_TIME`). Com cinco montagens juntas, quem só abria uma tela esperava segundos. Agora
+  quem monta entra numa fila, e os outros seguem. Para a fila não ocupar o servidor inteiro, são 8 threads em vez de 3.
+
+Medido com o computador simples dos dois lados, contra 40 personagens do GX ao Arc-V, em cartas e coleções que não serviram
+para aprender nem para escolher:
+
+| Situação | Sem a mudança | Com ela | Diferença |
+| --- | --- | --- | --- |
+| um monstro de cada família do VRAINS, coleção cheia | 86,3% | 91,3% | +5,1 ±3,1 |
+| um Link, coleção cheia | 92,0% | 93,9% | +1,9 ±2,1 |
+| uma carta qualquer do VRAINS, coleção cheia | 89,4% | 91,8% | +2,4 ±2,9 |
+| uma carta, coleção de um jogador com pacotes do VRAINS | 87,3% | 88,7% | +1,4 ±3,1 |
+| uma carta, 1.300 cartas | 76,9% | 81,5% | +4,6 ±2,7 |
+| uma carta, 600 cartas | 66,8% | 75,3% | +8,5 ±4,2 |
+| deck começado, coleção cheia | 84,4% | 87,0% | +2,6 ±3,5 |
+| deck começado, coleção de um jogador | 83,4% | 87,7% | +4,3 ±3,8 |
+| deck começado, 1.300 cartas | 73,8% | 82,1% | +8,4 ±3,6 |
+
+Nenhum dos 722 decks tem Link sem matéria, e 2% têm alguma carta sem função, como nas outras épocas.
 
 ## Consequências
 

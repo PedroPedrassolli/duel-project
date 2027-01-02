@@ -171,4 +171,12 @@ class Decks::TraitsTest < ActiveSupport::TestCase
   it "sabe qual carta trava as invocações dos dois lados" do
     assert_equal([ true, true, false ], [ "Archlord Kristya", "Call of the Grave", "Gemini Elf" ].map { |name| traits(name).burden? })
   end
+
+  it "o plural no meio do nome citado e as aspas do nome da própria carta não atrapalham" do
+    endymion = Decks::Traits.new(Card.new(name: "Aliado", card_type: "Monster", monster_types: %w[Effect], text: "Add 1 \"Magister(s) of Endymion\" to your hand."), [])
+    chalice = Decks::Traits.new(Card.new(name: "World Legacy - \"World Chalice\"", card_type: "Monster", monster_types: %w[Effect], text: "You can only control 1 \"World Legacy - \"World Chalice\"\". Add 1 \"World Legacy\" Spell."), [])
+
+    assert_equal [ "Magister of Endymion" ], endymion.quoted
+    assert_equal [ "World Legacy" ], chalice.quoted
+  end
 end

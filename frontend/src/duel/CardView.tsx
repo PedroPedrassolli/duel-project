@@ -5,7 +5,7 @@ import type { Props } from "./boardTypes.ts";
 import { cardHintLabel, cardHintValue } from "./cardHints.ts";
 import { useLongPress } from "./useLongPress.ts";
 import { controlLabel, controlWhen } from "./controlNote.ts";
-import { levelLabel, materialCount, materialLabel } from "./overlay.ts";
+import { levelLabel, materialCount, materialLabel, materialNames } from "./overlay.ts";
 
 export function CardView(props: Props & { card: FieldCard | HandCard; place: string }) {
   const { card } = props;
@@ -69,6 +69,8 @@ export function CardView(props: Props & { card: FieldCard | HandCard; place: str
     owner && `carta de ${owner}`,
     owner && field.control && controlLabel(field.control, owner, props),
     field.disabled && "efeito negado",
+    field.cannot_attack &&
+      `não pode atacar: efeito de ${materialNames([field.cannot_attack], props)}`,
     hint && cardHintLabel(hint, props),
     chosen && "escolhida",
   ];

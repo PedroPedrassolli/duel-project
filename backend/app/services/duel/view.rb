@@ -6,7 +6,7 @@ module Duel
     BATTLE = 0x08 | 0x10 | 0x20 | 0x40 | 0x80
     PROMPT_LISTS = %i[summonable spsummonable repositionable msetable ssetable activatable attackable
                       cards must selectable unselectable chains].freeze
-    CODE_KEYS = %i[code codes deck_top overlay].freeze
+    CODE_KEYS = %i[code codes deck_top overlay cannot_attack].freeze
     PENDULUM = 0x1000000
     ATTACK_TARGET_HINT = 549
     ZONES = { Query::MONSTERS => "monsters", Query::SPELLS => "spells" }.freeze
@@ -21,6 +21,7 @@ module Duel
 
     def to_h(turn:, turn_team:, phase:, prompt:, prompt_team:, events: [], chain: [], hints: [])
       @hints = hints
+      @attackers = prompt[:attackable]&.pluck(:sequence) if prompt && prompt_team == @viewer
       view = { you: @viewer, pendulum: (true if @engine.pendulum?), turn:, turn_team:, phase: View.phase_name(phase), sides:, waiting_for: prompt_team,
                prompt: (mask(prompt) if prompt && prompt_team == @viewer),
                events: events.map { |event| Events.mask(event, @viewer) }, chain: chain.map { |link| with_text(link) } }.compact
@@ -100,8 +101,16 @@ module Duel
       shown = shown.merge(hint: with_limit(hint, card[:code])) if hint
       notes = note_texts(spot)
       shown = shown.merge(notes:) if notes
+      cannot_attack = attack_blocker(*spot)
+      shown = shown.merge(cannot_attack:) if cannot_attack
       control = control_at(spot) if card[:owner] && card[:owner] != spot.first
       control ? shown.merge(control:) : shown
+    end
+
+    def attack_blocker(team, location, sequence)
+      return if @attackers.nil? || team != @viewer || location != Query::MONSTERS || @attackers.include?(sequence)
+
+      @engine.attack_blocker(team, sequence)
     end
 
     def details(card, team, monster)

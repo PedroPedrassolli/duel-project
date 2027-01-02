@@ -275,9 +275,20 @@ const vrainsRecipes = {
   ),
 };
 
+const beatenEras = { dm: 24, gx: 26, "5ds": 10, zexal: 10, arcv: 12 };
+
 const fullAvatars = [
   ...PROFILE.avatars,
-  ...[...characters.characters, ...trail(3)].map(({ id, name, era, status, signature }) => ({
+  ...Object.entries(beatenEras).flatMap(([era, count]) =>
+    Array.from({ length: count }, (_, index) => ({
+      key: `character:${era}-${index}`,
+      label: `Rival ${index + 1}`,
+      era,
+      image: 46986414,
+      unlocked: true,
+    })),
+  ),
+  ...trail(3).map(({ id, name, era, status, signature }) => ({
     key: `character:${id}`,
     label: name,
     era,

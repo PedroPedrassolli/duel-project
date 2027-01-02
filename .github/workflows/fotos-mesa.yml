@@ -1,0 +1,51 @@
+name: Fotos da mesa com Link
+
+on:
+  push:
+    branches: [fotos-vrains-mesa]
+
+permissions: {}
+
+concurrency:
+  group: fotos-vrains-mesa
+  cancel-in-progress: true
+
+jobs:
+  fotos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - uses: ./.github/actions/playwright
+
+      - name: Fotos
+        run: npx playwright test -c fotos/mesa.config.ts
+
+      - name: Guardar na branch fotos-vrains-mesa-resultado
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd fotos/out
+          git init -q -b fotos-vrains-mesa-resultado
+          git config user.name Pedrassolli
+          git config user.email pedropedrassolli@outlook.com
+          git add .
+          git commit -q -m "Fotos da mesa com Link"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fotos-vrains-mesa-resultado

@@ -1,0 +1,39 @@
+name: Artes dos rivais do VRAINS
+
+on:
+  push:
+    branches: [fotos-vrains-rivais]
+
+permissions: {}
+
+jobs:
+  artes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Baixar as artes
+        run: |
+          mkdir out
+          agent="duel-project-imagens/1.0 (https://github.com/PedroPedrassolli/duel-project)"
+          while read -r code; do
+            curl -fsS --retry 2 -A "$agent" -o "out/$code.jpg" "https://images.ygoprodeck.com/images/cards/$code.jpg" || echo "$code" >> out/falhas.txt
+            sleep 0.2
+          done < codigos.txt
+
+      - name: Guardar na branch fotos-vrains-rivais-resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b fotos-vrains-rivais-resultado
+          git config user.name Pedrassolli
+          git config user.email pedropedrassolli@outlook.com
+          git add .
+          git commit -q -m "Artes dos rivais do VRAINS"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" fotos-vrains-rivais-resultado

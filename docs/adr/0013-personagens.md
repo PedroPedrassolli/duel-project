@@ -107,17 +107,19 @@ aqui deve ser possível vencer."
     (`GET /api/characters/recipes`, só com os vencidos; `Decks::RecipeStock`) e usa a mesma
     janela e os mesmos cartões da escolha de deck do duelo e da sala: `PickerDialog` e
     `OptionCard` (GXP-354, GXP-357).
-11. **A jogada do computador aparece um passo por vez** (GXP-156). O `settle` guarda, depois de
-    cada resposta dele que mudou a mesa (mais que fase e turno), a mesa vista pelo jogador com
-    os eventos do passo (`Matches::Frames`, o mesmo quadro do replay) em `matches.frames`. A
-    lista troca a cada resposta do jogador e tem no máximo 60 quadros: passado isso, os passos
-    entram no último. A mesa e a resposta da jogada trazem os quadros; o front toca um por vez
-    (1 s nas animações normais, 0,5 s nas rápidas, tudo de uma vez com elas desligadas),
-    com "Pular", e a pergunta do jogador só abre no fim. O navegador guarda o último passo visto
-    na aba (`sessionStorage`): recarregar mostra o fim, sem repetir. Medido em três duelos
-    contra personagens: 4,2 quadros por jogada em média (12 no máximo), uns 2 KB por quadro e
-    31 KB na maior jogada, gravados na mesma escrita da partida. Contra o computador a mesa não
-    consulta o servidor sozinha: nada muda sem uma jogada do jogador.
+11. **A jogada do computador aparece um passo por vez** (GXP-156). O `settle` guarda, depois de cada
+    resposta dele que mudou a mesa (mais que fase, turno e o fim de uma corrente), a mesa vista pelo
+    jogador com os eventos do passo (`Matches::Frames`, o mesmo quadro do replay) em
+    `matches.frames`. A lista troca a cada resposta do jogador e tem no máximo 60 quadros: passado
+    isso, os passos entram no último. A mesa e a resposta da jogada trazem os quadros; o front toca
+    um por vez (1 s nas animações normais, 0,5 s nas rápidas, tudo de uma vez com elas desligadas),
+    com "Pular". Desde o GXP-472, a partir do sétimo passo o ritmo aperta: a jogada inteira fica em uns
+    6 s, cada passo nunca em menos de 0,4 s, e o ataque espera a seta acabar. A jogada de 20 passos
+    do report 23 caiu de 20 s para 7,3 s. A pergunta do jogador só abre no fim. O navegador guarda o
+    último passo visto na aba (`sessionStorage`): recarregar mostra o fim, sem repetir. Medido em
+    três duelos contra personagens: 4,2 quadros por jogada em média (12 no máximo), uns 2 KB por
+    quadro e 31 KB na maior jogada, gravados na mesma escrita da partida. Contra o computador a mesa
+    não consulta o servidor sozinha: nada muda sem uma jogada do jogador.
 
 12. **Os 16 personagens de 13/12/2026 (GXP-226).** Das 282 páginas de personagem lidas na
     Yugipedia, 121 têm decks no jogo de referência (446 decks; 428 cabem inteiros no pool) e 43

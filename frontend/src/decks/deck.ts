@@ -11,7 +11,7 @@ export const SECTIONS: Record<Section, { title: string; min: number; max: number
 };
 const MAX_COPIES = 3;
 const BANLIST_COPIES = { forbidden: 0, limited: 1, semi_limited: 2 };
-const EXTRA_DECK_TYPES = ["Fusion", "Synchro", "Xyz"];
+const EXTRA_DECK_TYPES = ["Fusion", "Synchro", "Xyz", "Link"];
 
 export function goesToExtra(card: CardSummary) {
   return (card.monster_types ?? []).some((type) => EXTRA_DECK_TYPES.includes(type));
@@ -103,6 +103,7 @@ const EXTRA_GROUPS = [
   { type: "Fusion", title: "Fusão", frame: "fusion" },
   { type: "Synchro", title: "Sincro", frame: "synchro" },
   { type: "Xyz", title: "Xyz", frame: "xyz" },
+  { type: "Link", title: "Link", frame: "link" },
 ];
 
 export function extraGroups(list: DeckRow[], cards: Map<number, CardSummary>): DeckGroup[] {
@@ -140,9 +141,11 @@ export function cardFacts(card: CardSummary): string {
   const stat = (value: number | undefined) => (value === undefined ? "?" : String(value));
   return [
     card.attribute && capitalized(label(ATTRIBUTES, card.attribute)),
-    levelText(card),
+    card.link === undefined ? levelText(card) : `Link ${card.link}`,
     card.scale !== undefined && `Escala ${card.scale}`,
-    `ATK ${stat(card.atk)} / DEF ${stat(card.def)}`,
+    card.link === undefined
+      ? `ATK ${stat(card.atk)} / DEF ${stat(card.def)}`
+      : `ATK ${stat(card.atk)}`,
   ]
     .filter(Boolean)
     .join(" · ");

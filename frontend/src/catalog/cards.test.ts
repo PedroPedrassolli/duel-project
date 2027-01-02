@@ -287,3 +287,50 @@ test("o texto do Pêndulo segue o idioma, e sem tradução fica o inglês", () =
   assert.equal(pendulumText(detail, "en"), "Scale");
   assert.equal(pendulumText({ ...oddEyes, pendulum_text: "Scale" }, "pt"), "Scale");
 });
+
+const decodeTalker: CardSummary = {
+  id: 11,
+  name: "Decode Talker",
+  card_type: "Monster",
+  attribute: "DARK",
+  race: "Cyberse",
+  monster_types: ["Link", "Effect"],
+  link: 3,
+  arrows: 0x85,
+  atk: 2300,
+  era: "vrains",
+};
+
+test("Link conta no filtro de nível e sai em português, com a moldura dele", () => {
+  assert.equal(matches(decodeTalker, { ...EMPTY_FILTERS, level: "3" }), true);
+  assert.equal(matches(decodeTalker, { ...EMPTY_FILTERS, level: "4" }), false);
+  assert.equal(matches(decodeTalker, { ...EMPTY_FILTERS, monsterType: "Link" }), true);
+  assert.equal(typeLine(decodeTalker), "Ciberso / Link / Efeito");
+  assert.equal(levelText(decodeTalker), undefined);
+  assert.equal(frame(decodeTalker), "link");
+});
+
+test("o filtro de setas acha quem tem todas as marcadas, e fica no endereço", () => {
+  const filters = { ...EMPTY_FILTERS, arrow: String(0x81) };
+  assert.equal(matches(decodeTalker, filters), true);
+  assert.equal(matches(decodeTalker, { ...EMPTY_FILTERS, arrow: String(0x82) }), false);
+  assert.equal(matches(oddEyes, filters), false);
+  assert.equal(filtersQuery(filters).seta, "129");
+  assert.deepEqual(filtersFromQuery(new URLSearchParams("seta=129")), filters);
+  assert.equal(filtersChanged(filters, ""), true);
+  assert.equal(matches(oddEyes, { ...EMPTY_FILTERS, arrow: "cima" }), true);
+});
+
+test("a ordem por nível conta o número do Link, e a por DEF deixa o Link no fim", () => {
+  const list = [oddEyes, decodeTalker, utopia].map((card) => ({ def: 2000, ...card }));
+  const order = (sort: "level" | "def", direction: "asc" | "desc") =>
+    sortCards(
+      list.map((card) => (card.link ? { ...card, def: undefined } : card)),
+      { ...EMPTY_FILTERS, sort, order: direction },
+      "pt",
+    ).map((card) => card.id);
+  assert.deepEqual(order("level", "asc"), [11, 10, 9]);
+  assert.equal(order("def", "desc").at(-1), 11);
+  assert.equal(order("def", "asc").at(-1), 11);
+  assert.equal(matches(decodeTalker, { ...EMPTY_FILTERS, defMin: "0" }), false);
+});

@@ -1,7 +1,9 @@
 import { Link } from "react-router";
 import { useSession } from "../account/api.ts";
 import { useCharacters } from "../characters/api.ts";
+import { lastEra } from "../eras/eras.ts";
 import { ERA_ICONS } from "../eras/icons.ts";
+import { useEras } from "../eras/useEras.ts";
 import { useOpenRooms } from "../rooms/api.ts";
 import { RoomCard } from "../rooms/RoomCard.tsx";
 import { ChallengerHero } from "./ChallengerHero.tsx";
@@ -12,6 +14,7 @@ export function PlayPage() {
   const characters = useCharacters(Boolean(user));
   const rooms = useOpenRooms(Boolean(user));
   const open = rooms.data?.open ?? [];
+  const eras = useEras();
 
   if (user && (characters.isPending || rooms.isPending)) {
     return (
@@ -58,7 +61,7 @@ export function PlayPage() {
             text="Reveja seus duelos lance por lance, contra jogadores e personagens."
             to="/replays"
             action="Ver replays"
-            art={ERA_ICONS.arcv.image}
+            art={ERA_ICONS[lastEra(eras).id].image}
           />
         </li>
       </ul>

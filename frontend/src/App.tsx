@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { User } from "./api.ts";
 import { useSession } from "./account/api.ts";
-import { BRAND, CARD_RANGE } from "./brand.ts";
+import { BRAND } from "./brand.ts";
 import { CardImage } from "./catalog/CardImage.tsx";
 import { useCharacters } from "./characters/api.ts";
 import { ChallengerHero } from "./play/ChallengerHero.tsx";
 import { useCollection } from "./collection/api.ts";
 import { useShop, type Shop } from "./shop/api.ts";
 import { EraNews } from "./eras/EraNews.tsx";
-import { ERAS } from "./eras/eras.ts";
+import { cardRange, showsVrains } from "./eras/eras.ts";
+import { useEras } from "./eras/useEras.ts";
 import { ERA_ICONS } from "./eras/icons.ts";
 import { InstallApp } from "./install/InstallApp.tsx";
 import { useChallenges } from "./challenges/api.ts";
@@ -71,6 +72,7 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
   const progress = challenges.data ?? snapshot?.challenges;
   const wallet = walletOf(shop.data) ?? snapshot?.shop;
   const newPacks = wallet?.newPacks ?? 0;
+  const decksArt = showsVrains(useEras()) ? LINK_ART : SPELL_ART;
   useEffect(() => {
     if (!user || !live) return;
     saveHomeSnapshot({
@@ -149,7 +151,7 @@ function PlayerHome({ nickname, user, duel, snapshot }: PlayerHomeProps) {
       </div>
 
       <nav className="home-shortcuts" aria-label="Seções do jogo">
-        {SHORTCUTS.map((shortcut) => (
+        {shortcuts(decksArt).map((shortcut) => (
           <Link
             key={shortcut.to}
             to={shortcut.to}
@@ -206,7 +208,10 @@ function DuelHero({ matchId, room }: { matchId: number; room: boolean }) {
   );
 }
 
-const SHORTCUTS = [
+const SPELL_ART = { frame: "spell", card: { image: 24094653 } };
+const LINK_ART = { frame: "link", card: ERA_ICONS.vrains };
+
+const shortcuts = (decksArt: typeof SPELL_ART) => [
   {
     to: "/jogar",
     title: "Jogar",
@@ -218,8 +223,7 @@ const SHORTCUTS = [
     to: "/decks",
     title: "Decks",
     text: "Monte e ajuste",
-    frame: "spell",
-    card: { image: 24094653 },
+    ...decksArt,
   },
   {
     to: "/colecao",
@@ -238,12 +242,13 @@ const SHORTCUTS = [
 ];
 
 function VisitorHome() {
+  const eras = useEras();
   return (
     <main className="page home">
       <section className="home-welcome" aria-labelledby="welcome-title">
         <h1 id="welcome-title">{BRAND}</h1>
         <p className="lead">
-          Monte seu deck com as cartas {CARD_RANGE} e duele online com os amigos ou contra os
+          Monte seu deck com as cartas {cardRange(eras)} e duele online com os amigos ou contra os
           personagens do anime.
         </p>
         <p className="actions">
@@ -257,9 +262,15 @@ function VisitorHome() {
             Ver as cartas
           </Link>
         </p>
-        <div className="showcase" aria-hidden="true">
-          {ERAS.map(({ id }) => (
-            <CardImage key={id} card={ERA_ICONS[id]} size="m" width={268} height={391} />
+        <div
+          className="showcase"
+          style={{ "--cards": eras.length } as CSSProperties}
+          aria-hidden="true"
+        >
+          {eras.map(({ id }, index) => (
+            <span key={id} style={{ "--turn": index - (eras.length - 1) / 2 } as CSSProperties}>
+              <CardImage card={ERA_ICONS[id]} size="m" width={268} height={391} />
+            </span>
           ))}
         </div>
       </section>

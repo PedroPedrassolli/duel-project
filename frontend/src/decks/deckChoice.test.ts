@@ -52,6 +52,7 @@ test("as abas contam os decks de cada época, e o deck ainda sem cartas conta na
     "5ds": "0 decks",
     zexal: "0 decks",
     arcv: "1 deck",
+    vrains: "0 decks",
   });
 });
 

@@ -6,12 +6,27 @@ export const ERAS = [
   { id: "5ds", name: "5D's", short: "5D's" },
   { id: "zexal", name: "ZEXAL", short: "ZEXAL" },
   { id: "arcv", name: "Arc-V", short: "Arc-V" },
+  { id: "vrains", name: "VRAINS", short: "VRAINS" },
 ] as const;
 
 export type EraId = (typeof ERAS)[number]["id"];
 export type Era = { id: EraId; name: string; short: string };
 
 export const FIRST_ERA = ERAS[0].id;
+
+const BEFORE_VRAINS = ERAS.filter(({ id }) => id !== "vrains");
+
+export const shownEras = (ids: readonly EraId[] | undefined): readonly Era[] =>
+  ids ? ERAS.filter(({ id }) => ids.includes(id)) : BEFORE_VRAINS;
+
+export const showsVrains = (eras: readonly Era[]) => eras.some(({ id }) => id === "vrains");
+
+export const lastEra = (eras: readonly Era[]): Era => eras.at(-1) ?? ERAS[0];
+
+export const cardRange = (eras: readonly Era[]) => `do primeiro anime até o ${lastEra(eras).name}`;
+
+export const ifShown = (era: EraId | "", eras: readonly Era[]) =>
+  eras.some(({ id }) => id === era) ? era : "";
 
 export const isEra = (value: string | null | undefined): value is EraId =>
   ERAS.some((era) => era.id === value);
@@ -61,3 +76,8 @@ export const eraBonus = (bonus: number, behind: number, percent: number) =>
 
 export const newestEra = (cards: (CardSummary | undefined)[]) =>
   ERAS.findLast((era) => cards.some((card) => card?.era === era.id))?.id;
+
+export function fullRows(count: number) {
+  const columns = count > 6 ? 4 : 3;
+  return { columns, first: ((columns - (count % columns)) % columns) + 1 };
+}

@@ -1,3 +1,4 @@
+import type { EraId } from "./eras/eras.ts";
 import { noteFailedRequest } from "./report/journal.ts";
 
 export type Avatar = { key: string; image?: number };
@@ -20,6 +21,7 @@ export type Session = {
   duel?: { match_id: number; room_code: string | null } | null;
   room?: { code: string; owner: boolean; status: "waiting" | "dueling" } | null;
   maintenance?: Partial<Record<Switch, string>>;
+  eras?: EraId[];
 };
 
 export type Switch = "shop" | "characters" | "rooms" | "sign_up";
@@ -70,7 +72,11 @@ export async function request<T>(
   method: string,
   path: string,
   body?: unknown,
-  { retry = true, priority }: { retry?: boolean; priority?: RequestPriority } = {},
+  {
+    retry = true,
+    priority,
+    cache,
+  }: { retry?: boolean; priority?: RequestPriority; cache?: RequestCache } = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -87,6 +93,7 @@ export async function request<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       priority,
+      cache,
     });
   } catch (error) {
     const message = error instanceof Error ? error.name : String(error);
@@ -96,7 +103,7 @@ export async function request<T>(
 
   if (response.status === 403 && method !== "GET" && retry) {
     forgetCsrfToken();
-    return request<T>(method, path, body, { retry: false, priority });
+    return request<T>(method, path, body, { retry: false, priority, cache });
   }
 
   const text = await response.text();

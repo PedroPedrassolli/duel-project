@@ -11,7 +11,7 @@ module Bots
     def choose(view)
       prompt = view[:prompt]
       type = prompt[:type]
-      return @rules.choose(view) if type == :select_battlecmd || @random.rand >= @daring
+      return @rules.choose(view) if type == :select_battlecmd || @random.rand >= @daring || @rules.may_stop_own_attack?(view)
 
       public_send(type, prompt)
     end

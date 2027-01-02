@@ -7,7 +7,7 @@ module Bots
 
     def self.question(prompt, team)
       cards = LISTS.map { |key| prompt[key]&.map { |card| card[:controller] == team ? card[:code] : card.values_at(:controller, :location, :sequence) } }
-      [ prompt[:type].to_sym, cards, prompt[:options] ]
+      [ prompt[:type].to_sym, cards, prompt[:options], prompt[:code] ]
     end
 
     attr_reader :team, :random, :codes

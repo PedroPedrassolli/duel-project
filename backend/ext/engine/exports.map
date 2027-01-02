@@ -1,4 +1,4 @@
 {
-  global: OCG_*; arena_*; battle_shields;
+  global: OCG_*; arena_*; battle_shields; attack_blocker;
   local: *;
 };

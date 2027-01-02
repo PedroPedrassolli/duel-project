@@ -43,6 +43,7 @@ import { useMotion, useShortcuts } from "./motionSetting.ts";
 import { DuelShortcuts } from "./DuelShortcuts.tsx";
 import { promptTitle } from "./PromptPanel.tsx";
 import { DuelSettings } from "./DuelSettings.tsx";
+import { attackNote } from "./attackNote.ts";
 import { TurnActions } from "./TurnActions.tsx";
 import { TurnBar } from "./TurnBar.tsx";
 import { DuelMenu } from "./DuelMenu.tsx";
@@ -201,8 +202,10 @@ export function DuelPage() {
     </>
   );
   const question = prompt && !commandPrompt ? promptTitle(prompt, common) : undefined;
+  const blocked = commandPrompt ? attackNote(state.view, { cards, language }) : undefined;
   const bar = turnBar(state, names, {
     title: question,
+    attackNote: blocked,
     offline: Boolean(match.error),
     playback: Boolean(playback.frame),
   });
@@ -286,6 +289,7 @@ export function DuelPage() {
         onResult={showResult}
         onSkip={playback.frame ? skip : undefined}
         title={question}
+        attackNote={blocked}
       />
     ),
   };

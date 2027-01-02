@@ -1,7 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible, mockSession } from "./support.ts";
 import { mockApi } from "./layoutMocks.ts";
-import { ERA_DATA, ERA_MATCH, ERA_MATERIALS, RECIPES, openPendulumInHand } from "./eraMocks.ts";
+import {
+  ERA_DATA,
+  ERA_BLOCKED,
+  ERA_MATCH,
+  ERA_MATERIALS,
+  RECIPES,
+  openPendulumInHand,
+} from "./eraMocks.ts";
 
 test("as abas de época separam as cartas, e os filtros ganham Classe, escala e os tipos novos", async ({
   page,
@@ -244,6 +251,29 @@ test("na mesa, as escalas, as matérias do Xyz e o Extra à vista aparecem para 
   await pile.getByRole("button", { name: "Você" }).click();
   await expect(page.getByRole("heading", { name: "Seu Extra (2)" })).toBeAttached();
 });
+
+for (const width of [390, 1280]) {
+  test(`em ${width}px, a batalha diz qual carta impede o ataque, no aviso e em cada monstro (GXP-471)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await mockSession(page, { loggedIn: true });
+    await mockApi(page, 0, { ...ERA_DATA, "/api/matches/5": ERA_BLOCKED });
+    await page.goto("/duelo/5");
+
+    await expect(
+      page.getByText("Ataque impedido por Dragão da Poeira Estelar e Número 39: Utopia."),
+    ).toBeVisible();
+    await expectAccessible(page);
+    await page
+      .getByRole("button", { name: /^Número 39.*não pode atacar: efeito de Número 39: Utopia$/ })
+      .click();
+    await expect(
+      page.getByText("Não pode atacar agora: efeito de Número 39: Utopia"),
+    ).toBeVisible();
+    await expectAccessible(page);
+  });
+}
 
 for (const width of [360, 1280]) {
   test(`em ${width}px, a mesa mostra o nível mudado e o que está em vigor sem um selo cobrir o outro`, async ({

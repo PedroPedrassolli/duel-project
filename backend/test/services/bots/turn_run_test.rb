@@ -6,6 +6,8 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
   POLYMERIZATION = 24_094_653
   DIVINE_WRATH = 49_010_598
   MIRROR_FORCE = 44_095_762
+  BLUE_EYES = 89_631_139
+  UTOPIA = 84_013_237
   COUNTS_TURNS = { "Zone Eater" => 86_100_785, "Swordsman from a Distant Land" => 85_255_550, "Steel Scorpion" => 13_599_884 }.freeze
   SPELLS = Duel::Query::SPELLS
   HAND = Duel::Query::HAND
@@ -13,6 +15,15 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
   UP = DuelPuzzle::FACE_UP_ATTACK
   DOWN = DuelPuzzle::FACE_DOWN_DEFENSE
   WIN = Bots::TurnRun::WIN
+
+  class Watcher < Bots::Player
+    def seen = @seen ||= []
+
+    def select_chain(prompt)
+      seen << @view[:events].pluck(:type)
+      super
+    end
+  end
 
   let(:useless) { Array.new(2) { { main: [ POLYMERIZATION ] * 40, extra: [] } } }
 
@@ -60,6 +71,14 @@ class Bots::TurnRunTest < ActiveSupport::TestCase
     run_turn([ [ 0, GEMINI_ELF, MZONE, 0, UP ], [ 1, MIRROR_FORCE, SPELLS, 0, DOWN ] ]) do |_result, engine|
       assert_includes engine.query_location(0, Duel::Query::GRAVE).pluck(:code), GEMINI_ELF
     end
+  end
+
+  it "a corrente do oponente no meio do ataque não esconde de quem é o ataque (GXP-470)" do
+    cards = [ [ 1, BLUE_EYES, MZONE, 0, UP ], [ 1, DIVINE_WRATH, SPELLS, 0, DOWN ], [ 1, POLYMERIZATION, HAND, 0, DOWN ], [ 0, UTOPIA, MZONE, 0, UP ] ]
+    watcher = Watcher.new(team: 1, skill: 3, random: Random.new(1), codes: [])
+    Bots::Rehearsal.any_instance.stubs(:rules).returns(watcher)
+
+    run_turn(cards) { |_result, _engine| assert_equal [ %w[attack chain] ], watcher.seen }
   end
 
   it "vencer vale mais que qualquer mesa, quanto antes melhor, e perder vale menos que qualquer uma" do

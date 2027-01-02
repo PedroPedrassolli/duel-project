@@ -133,6 +133,13 @@ partir do Rails.
     perguntar. O nosso `ext/engine/battle_shields.cpp` faz só essa pergunta: entre o atacante e o alvo, quem
     não cai. Ele usa a conta da própria engine, inclusive a proteção que vale uma vez por turno, e não muda nada
     no duelo. O submódulo continua no mesmo commit.
+19. **Quem impede o ataque (GXP-471, 01/01/2027):** a tela só dizia "Nenhum monstro seu pode atacar agora.", e um
+    jogador achou que era defeito quando a Performapal Partnaga dele mesmo segurava os monstros de Nível 5 ou
+    menor. A engine diz quem pode atacar, mas não diz o porquê. O nosso `ext/engine/attack_blocker.cpp` faz a
+    pergunta na ordem da própria engine (o monstro, o jogador, os alvos e o ataque direto) e devolve a carta dona
+    do primeiro efeito que impede. Quem já atacou ou está em defesa não tem carta culpada. Só é perguntado na Fase
+    de Batalha, sobre os monstros de quem está jogando, e não muda nada no duelo. O submódulo continua no mesmo
+    commit.
 
 ## Números do GXP-3 (07/11/2026)
 

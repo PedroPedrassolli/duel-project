@@ -5465,3 +5465,2289 @@
     - { nome: "Double Resonator", passcode: 60832978, raridade: "comum" }
     - { nome: "Rank-Up-Magic Cipher Ascension", passcode: 47882565, raridade: "comum" }
     - { nome: "Synchro Cracker", passcode: 41097056, raridade: "comum" }
+- nome: "Rede Cibersa 1"
+  ordem: 178
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Cyberse Accelerator", passcode: 89238128, raridade: "ultra_rara" }
+    - { nome: "Cyberse Converter", passcode: 14505685, raridade: "ultra_rara" }
+    - { nome: "Doublebyte Dragon", passcode: 23971061, raridade: "ultra_rara" }
+    - { nome: "Formud Skipper", passcode: 50366775, raridade: "ultra_rara" }
+    - { nome: "Interrupt Resistor", passcode: 2414168, raridade: "ultra_rara" }
+    - { nome: "Link Bumper", passcode: 67231737, raridade: "super_rara" }
+    - { nome: "Link Disciple", passcode: 32995276, raridade: "super_rara" }
+    - { nome: "Linkslayer", passcode: 35595518, raridade: "super_rara" }
+    - { nome: "Proxy Dragon", passcode: 22862454, raridade: "super_rara" }
+    - { nome: "Salvagent Driver", passcode: 62306203, raridade: "super_rara" }
+    - { nome: "Security Dragon", passcode: 99111753, raridade: "super_rara" }
+    - { nome: "Segmental Dragon", passcode: 15066114, raridade: "super_rara" }
+    - { nome: "Tri-Gate Wizard", passcode: 32617464, raridade: "rara" }
+    - { nome: "Underclock Taker", passcode: 77058170, raridade: "rara" }
+    - { nome: "V-LAN Hydra", passcode: 13536606, raridade: "rara" }
+    - { nome: "Lady Debug", passcode: 16188701, raridade: "rara" }
+    - { nome: "Link Spider", passcode: 98978921, raridade: "rara" }
+    - { nome: "Binary Sorceress", passcode: 79016563, raridade: "rara" }
+    - { nome: "Dual Assembwurm", passcode: 7445307, raridade: "rara" }
+    - { nome: "Flame Bufferlo", passcode: 80794697, raridade: "rara" }
+    - { nome: "Honeybot", passcode: 34472920, raridade: "rara" }
+    - { nome: "RAM Clouder", passcode: 9190563, raridade: "rara" }
+    - { nome: "Sea Archiver", passcode: 53309998, raridade: "comum" }
+    - { nome: "Secure Gardna", passcode: 2220237, raridade: "comum" }
+    - { nome: "Cyberse Beacon", passcode: 91269402, raridade: "comum" }
+    - { nome: "Lockout Gardna", passcode: 37310367, raridade: "comum" }
+    - { nome: "Flame Administrator", passcode: 49847524, raridade: "comum" }
+    - { nome: "Flick Clown", passcode: 209710, raridade: "comum" }
+    - { nome: "Link Infra-Flier", passcode: 65100616, raridade: "comum" }
+    - { nome: "Recovery Sorcerer", passcode: 76232522, raridade: "comum" }
+    - { nome: "Dotscaper", passcode: 18789533, raridade: "comum" }
+    - { nome: "LANphorhynchus", passcode: 77637979, raridade: "comum" }
+    - { nome: "Stack Reviver", passcode: 9523599, raridade: "comum" }
+    - { nome: "Balancer Lord", passcode: 8567955, raridade: "comum" }
+    - { nome: "Boot Staggered", passcode: 70950698, raridade: "comum" }
+    - { nome: "Antialian", passcode: 43583400, raridade: "comum" }
+    - { nome: "Backlinker", passcode: 71172240, raridade: "comum" }
+    - { nome: "Bitron", passcode: 36211150, raridade: "comum" }
+    - { nome: "Bitrooper", passcode: 36694815, raridade: "comum" }
+    - { nome: "Capacitor Stalker", passcode: 29716911, raridade: "comum" }
+    - { nome: "Cliant", passcode: 45778242, raridade: "comum" }
+    - { nome: "Datacorn", passcode: 84816244, raridade: "comum" }
+    - { nome: "Defect Compiler", passcode: 92327802, raridade: "comum" }
+    - { nome: "Digitron", passcode: 32295838, raridade: "comum" }
+    - { nome: "Draconnet", passcode: 62706865, raridade: "comum" }
+    - { nome: "Garbage Collector", passcode: 11801343, raridade: "comum" }
+    - { nome: "Launcher Commander", passcode: 35911108, raridade: "comum" }
+    - { nome: "Link Streamer", passcode: 23331400, raridade: "comum" }
+    - { nome: "Prompthorn", passcode: 50548657, raridade: "comum" }
+    - { nome: "Protron", passcode: 24154052, raridade: "comum" }
+    - { nome: "ROM Cloudia", passcode: 44956694, raridade: "comum" }
+    - { nome: "Striping Partner", passcode: 74715061, raridade: "comum" }
+    - { nome: "Traffic Ghost", passcode: 41248270, raridade: "comum" }
+- nome: "Rede Cibersa 2"
+  ordem: 179
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Armored Bitron", passcode: 29374928, raridade: "ultra_rara" }
+    - { nome: "Binary Blader", passcode: 80088625, raridade: "ultra_rara" }
+    - { nome: "Brute Enforcer", passcode: 63503850, raridade: "ultra_rara" }
+    - { nome: "Code Exporter", passcode: 37119142, raridade: "ultra_rara" }
+    - { nome: "Code Generator", passcode: 30114823, raridade: "ultra_rara" }
+    - { nome: "Cyberse Enchanter", passcode: 60279710, raridade: "super_rara" }
+    - { nome: "Cyberse White Hat", passcode: 46104361, raridade: "super_rara" }
+    - { nome: "Cyberse Witch", passcode: 11674673, raridade: "super_rara" }
+    - { nome: "Degrade Buster", passcode: 50426119, raridade: "super_rara" }
+    - { nome: "Lib the World Key Blademaster", passcode: 39752820, raridade: "super_rara" }
+    - { nome: "Micro Coder", passcode: 2347477, raridade: "super_rara" }
+    - { nome: "Threshold Borg", passcode: 31944175, raridade: "super_rara" }
+    - { nome: "World Gears of Theurlogical Demiurgy", passcode: 57282724, raridade: "rara" }
+    - { nome: "Code Radiator", passcode: 75130221, raridade: "rara" }
+    - { nome: "Rebuildeer", passcode: 4550066, raridade: "rara" }
+    - { nome: "Trackblack", passcode: 66226132, raridade: "rara" }
+    - { nome: "Pentestag", passcode: 72336818, raridade: "rara" }
+    - { nome: "Widget Kid", passcode: 10705656, raridade: "rara" }
+    - { nome: "Splash Mage", passcode: 59859086, raridade: "rara" }
+    - { nome: "Clock Wyvern", passcode: 21830679, raridade: "rara" }
+    - { nome: "Cross Debug", passcode: 9097866, raridade: "rara" }
+    - { nome: "SIMM Tablir", passcode: 67218327, raridade: "rara" }
+    - { nome: "Cyberse Wicckid", passcode: 52698008, raridade: "comum" }
+    - { nome: "Linguriboh", passcode: 24842059, raridade: "comum" }
+    - { nome: "Linkross", passcode: 85243784, raridade: "comum" }
+    - { nome: "Parallel eXceed", passcode: 71278040, raridade: "comum" }
+    - { nome: "Proxy F Magician", passcode: 12450071, raridade: "comum" }
+    - { nome: "Update Jammer", passcode: 88093706, raridade: "comum" }
+    - { nome: "Defcon Bird", passcode: 76353872, raridade: "comum" }
+    - { nome: "Elphase", passcode: 60292055, raridade: "comum" }
+    - { nome: "Grid Sweeper", passcode: 13090893, raridade: "comum" }
+    - { nome: "Latency", passcode: 3560069, raridade: "comum" }
+    - { nome: "Link Apple", passcode: 7925734, raridade: "comum" }
+    - { nome: "Progleo", passcode: 52615248, raridade: "comum" }
+    - { nome: "Prohibit Snake", passcode: 39732186, raridade: "comum" }
+    - { nome: "Rasterliger", passcode: 88000953, raridade: "comum" }
+    - { nome: "Swap Cleric", passcode: 30968774, raridade: "comum" }
+    - { nome: "Talkback Lancer", passcode: 96380700, raridade: "comum" }
+    - { nome: "Detonate Deleter", passcode: 24487411, raridade: "comum" }
+    - { nome: "Space Insulator", passcode: 4914353, raridade: "comum" }
+    - { nome: "Bravedrive", passcode: 78161361, raridade: "comum" }
+    - { nome: "Catche Eve L2", passcode: 50690129, raridade: "comum" }
+    - { nome: "Clock Lizard", passcode: 51476410, raridade: "comum" }
+    - { nome: "Cluster Congester", passcode: 94703021, raridade: "comum" }
+    - { nome: "Cyberse Integrator", passcode: 25200959, raridade: "comum" }
+    - { nome: "Cyberse Reminder", passcode: 56337500, raridade: "comum" }
+    - { nome: "Diplexer Chimera", passcode: 78084378, raridade: "comum" }
+    - { nome: "Leotron", passcode: 47226949, raridade: "comum" }
+    - { nome: "Link Devotee", passcode: 48068378, raridade: "comum" }
+    - { nome: "Protocol Gardna", passcode: 5329790, raridade: "comum" }
+    - { nome: "Rescue Interlacer", passcode: 63009228, raridade: "comum" }
+    - { nome: "Restoration Point Guard", passcode: 74163487, raridade: "comum" }
+    - { nome: "Suppression Collider", passcode: 92176681, raridade: "comum" }
+- nome: "Avatares da Rede"
+  ordem: 180
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Armed Dragon Catapult Cannon", passcode: 75906310, raridade: "ultra_rara" }
+    - { nome: "Avida, Rebuilder of Worlds", passcode: 17469113, raridade: "ultra_rara" }
+    - { nome: "B.E.S. Blaster Cannon Core", passcode: 84257883, raridade: "ultra_rara" }
+    - { nome: "Beat Cop from the Underworld", passcode: 99011763, raridade: "ultra_rara" }
+    - { nome: "Bloom Harmonist the Melodious Composer", passcode: 34974462, raridade: "ultra_rara" }
+    - { nome: "Bujinki Ahashima", passcode: 71095768, raridade: "ultra_rara" }
+    - { nome: "Chimeratech Megafleet Dragon", passcode: 87116928, raridade: "super_rara" }
+    - { nome: "Crystron Halqifibrax", passcode: 50588353, raridade: "super_rara" }
+    - { nome: "Diviner of the Herald", passcode: 92919429, raridade: "super_rara" }
+    - { nome: "Edge Imp Cotton Eater", passcode: 73240432, raridade: "super_rara" }
+    - { nome: "Elemental Grace Doriado", passcode: 32965616, raridade: "super_rara" }
+    - { nome: "Fluffal Angel", passcode: 45215225, raridade: "super_rara" }
+    - { nome: "Herald of Mirage Lights", passcode: 46935289, raridade: "super_rara" }
+    - { nome: "I:P Masquerena", passcode: 65741786, raridade: "super_rara" }
+    - { nome: "Lilith, Lady of Lament", passcode: 23898021, raridade: "rara" }
+    - { nome: "Morph King Stygi-Gel", passcode: 85457355, raridade: "rara" }
+    - { nome: "Palladium Oracle Mana", passcode: 42006475, raridade: "rara" }
+    - { nome: "Protector Whelp of the Destruction Swordsman", passcode: 47158777, raridade: "rara" }
+    - { nome: "Satellite Warrior", passcode: 84664085, raridade: "rara" }
+    - { nome: "Scrap Wyvern", passcode: 47363932, raridade: "rara" }
+    - { nome: "Signal Warrior", passcode: 9634146, raridade: "rara" }
+    - { nome: "Test Panther", passcode: 66863374, raridade: "rara" }
+    - { nome: "Aleister the Invoker of Madness", passcode: 97973962, raridade: "rara" }
+    - { nome: "Desperado Barrel Dragon", passcode: 76728962, raridade: "rara" }
+    - { nome: "Heavymetalfoes Electrumite", passcode: 24094258, raridade: "rara" }
+    - { nome: "Qliphort Genius", passcode: 22423493, raridade: "comum" }
+    - { nome: "Ritual Beast Ulti-Kimunfalcos", passcode: 58811192, raridade: "comum" }
+    - { nome: "Inzektor Picofalena", passcode: 97273514, raridade: "comum" }
+    - { nome: "Metamorphosed Insect Queen", passcode: 41456841, raridade: "comum" }
+    - { nome: "Steelswarm Origin", passcode: 61888819, raridade: "comum" }
+    - { nome: "Invoked Augoeides", passcode: 97300502, raridade: "comum" }
+    - { nome: "King Beast Barbaros", passcode: 63972571, raridade: "comum" }
+    - { nome: "Rescue Ferret", passcode: 56343672, raridade: "comum" }
+    - { nome: "Super Anti-Kaiju War Machine Mecha-Thunder-King", passcode: 29913783, raridade: "comum" }
+    - { nome: "Vic Viper T301", passcode: 10642488, raridade: "comum" }
+    - { nome: "Wind-Up Zenmaintenance", passcode: 1735088, raridade: "comum" }
+    - { nome: "Clock Spartoi", passcode: 4478086, raridade: "comum" }
+    - { nome: "Motivating Captain", passcode: 18837926, raridade: "comum" }
+    - { nome: "Paladin of Storm Dragon", passcode: 86401517, raridade: "comum" }
+    - { nome: "Fire King Avatar Arvata", passcode: 18621798, raridade: "comum" }
+    - { nome: "Malice, Lady of Lament", passcode: 25643346, raridade: "comum" }
+    - { nome: "Muddy Mudragon", passcode: 84040113, raridade: "comum" }
+    - { nome: "Mudragon of the Swamp", passcode: 54757758, raridade: "comum" }
+    - { nome: "Batteryman Solar", passcode: 44586426, raridade: "comum" }
+    - { nome: "Nimble Beaver", passcode: 68353324, raridade: "comum" }
+    - { nome: "Centerfrog", passcode: 47346782, raridade: "comum" }
+    - { nome: "Emperor Maju Garzett", passcode: 33022867, raridade: "comum" }
+    - { nome: "Cataclysmic Circumpolar Chilblainia", passcode: 62850093, raridade: "comum" }
+    - { nome: "Cataclysmic Crusted Calcifida", passcode: 9028399, raridade: "comum" }
+    - { nome: "Cataclysmic Cryonic Coldo", passcode: 19420830, raridade: "comum" }
+    - { nome: "Cataclysmic Scorching Sunburner", passcode: 39505816, raridade: "comum" }
+    - { nome: "Chronomaly Tuspa Rocket", passcode: 2089016, raridade: "comum" }
+    - { nome: "Evoltile Megachirella", passcode: 13046291, raridade: "comum" }
+    - { nome: "Hack Worm", passcode: 97466712, raridade: "comum" }
+    - { nome: "Kai-Den Kendo Spirit", passcode: 71614230, raridade: "comum" }
+    - { nome: "Kuro-Obi Karate Spirit", passcode: 77511331, raridade: "comum" }
+    - { nome: "Neo Flamvell Lady", passcode: 816427, raridade: "comum" }
+    - { nome: "Storm Cipher", passcode: 89571015, raridade: "comum" }
+    - { nome: "Texchanger", passcode: 74210057, raridade: "comum" }
+    - { nome: "Yoko-Zuna Sumo Spirit", passcode: 40516623, raridade: "comum" }
+- nome: "Magias da Rede 1"
+  ordem: 181
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Action Magic - Double Banking", passcode: 35498188, raridade: "ultra_rara" }
+    - { nome: "Action Magic - Full Turn", passcode: 99004583, raridade: "ultra_rara" }
+    - { nome: "Castle Link", passcode: 22198672, raridade: "ultra_rara" }
+    - { nome: "Celestial Observatory", passcode: 67378104, raridade: "ultra_rara" }
+    - { nome: "Cross Breed", passcode: 20862918, raridade: "ultra_rara" }
+    - { nome: "Hey, Trunade!", passcode: 64697431, raridade: "ultra_rara" }
+    - { nome: "Link Bound", passcode: 51335426, raridade: "super_rara" }
+    - { nome: "Magicalized Fusion", passcode: 11827244, raridade: "super_rara" }
+    - { nome: "Overdone Burial", passcode: 65993085, raridade: "super_rara" }
+    - { nome: "Quick Launch", passcode: 31443476, raridade: "super_rara" }
+    - { nome: "Dragon Revival Rhapsody", passcode: 71867500, raridade: "super_rara" }
+    - { nome: "Lair of Darkness", passcode: 59160188, raridade: "super_rara" }
+    - { nome: "Boot Sector Launch", passcode: 36668118, raridade: "super_rara" }
+    - { nome: "Cocoon of Ultra Evolution", passcode: 77840540, raridade: "rara" }
+    - { nome: "Heavy Metal Raiders", passcode: 3113667, raridade: "rara" }
+    - { nome: "March of the Dark Brigade", passcode: 24037702, raridade: "rara" }
+    - { nome: "Mythical Bestiary", passcode: 38325384, raridade: "rara" }
+    - { nome: "Squib Draw", passcode: 54458867, raridade: "rara" }
+    - { nome: "Boogie Trap", passcode: 96704974, raridade: "rara" }
+    - { nome: "Emerging Emergency Rescute Rescue", passcode: 97926515, raridade: "rara" }
+    - { nome: "Backup Squad", passcode: 28486799, raridade: "rara" }
+    - { nome: "Dragonoid Generator", passcode: 28053763, raridade: "rara" }
+    - { nome: "One-Time Passcode", passcode: 93104632, raridade: "rara" }
+    - { nome: "Arrivalrivals", passcode: 29508346, raridade: "comum" }
+    - { nome: "Called by the Grave", passcode: 24224830, raridade: "comum" }
+    - { nome: "Ledger of Legerdemain", passcode: 56256517, raridade: "comum" }
+    - { nome: "Monster Reborn Reborn", passcode: 50213848, raridade: "comum" }
+    - { nome: "Rage of Kairyu-Shin", passcode: 82685480, raridade: "comum" }
+    - { nome: "Rainbow Bridge", passcode: 63945693, raridade: "comum" }
+    - { nome: "Sekka's Light", passcode: 24940422, raridade: "comum" }
+    - { nome: "Spacetime Transcendence", passcode: 39041729, raridade: "comum" }
+    - { nome: "Downbeat", passcode: 96540, raridade: "comum" }
+    - { nome: "Fandora, the Flying Furtress", passcode: 64400161, raridade: "comum" }
+    - { nome: "Power of the Guardians", passcode: 1118137, raridade: "comum" }
+    - { nome: "Quiet Life", passcode: 31980955, raridade: "comum" }
+    - { nome: "Bonding - D2O", passcode: 79402185, raridade: "comum" }
+    - { nome: "Security Block", passcode: 91665064, raridade: "comum" }
+    - { nome: "Staring Contest", passcode: 97729135, raridade: "comum" }
+    - { nome: "Air Cracking Storm", passcode: 98864751, raridade: "comum" }
+    - { nome: "Beast Magic Attack", passcode: 21984400, raridade: "comum" }
+    - { nome: "Breaking of the World", passcode: 69217334, raridade: "comum" }
+    - { nome: "Burning Bamboo Sword", passcode: 55870497, raridade: "comum" }
+    - { nome: "Column Switch", passcode: 37480144, raridade: "comum" }
+    - { nome: "Cycle of the World", passcode: 32828635, raridade: "comum" }
+    - { nome: "Defense Zone", passcode: 59687381, raridade: "comum" }
+    - { nome: "Euler's Circuit", passcode: 9547962, raridade: "comum" }
+    - { nome: "Fire Prison", passcode: 269510, raridade: "comum" }
+    - { nome: "Gravity Lash", passcode: 69319869, raridade: "comum" }
+    - { nome: "Link Hole", passcode: 73275815, raridade: "comum" }
+    - { nome: "Mythical Institution", passcode: 94599451, raridade: "comum" }
+    - { nome: "Nagel's Protection", passcode: 63053267, raridade: "comum" }
+    - { nome: "Solitary Sword of Poison", passcode: 93377803, raridade: "comum" }
+    - { nome: "Temple of the Mind's Eye", passcode: 92481084, raridade: "comum" }
+    - { nome: "Trading Places", passcode: 63875853, raridade: "comum" }
+    - { nome: "Turning of the World", passcode: 95612049, raridade: "comum" }
+    - { nome: "Twilight Twin Dragons", passcode: 60431417, raridade: "comum" }
+    - { nome: "Zero Extra Link", passcode: 60162470, raridade: "comum" }
+- nome: "Magias da Rede 2"
+  ordem: 182
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Card of Fate", passcode: 74191528, raridade: "ultra_rara" }
+    - { nome: "Dark Magic Twin Burst", passcode: 70168345, raridade: "ultra_rara" }
+    - { nome: "Decode Destruction", passcode: 33062423, raridade: "ultra_rara" }
+    - { nome: "Double Hero Attack", passcode: 73239437, raridade: "ultra_rara" }
+    - { nome: "Draw of Fate", passcode: 856784, raridade: "ultra_rara" }
+    - { nome: "Extra-Foolish Burial", passcode: 57995165, raridade: "ultra_rara" }
+    - { nome: "Herald of the Abyss", passcode: 94016752, raridade: "super_rara" }
+    - { nome: "Magic Gate of Miracles", passcode: 49941059, raridade: "super_rara" }
+    - { nome: "Memories of Hope", passcode: 84731222, raridade: "super_rara" }
+    - { nome: "Mystic Mine", passcode: 76375976, raridade: "super_rara" }
+    - { nome: "Pot of Extravagance", passcode: 49238328, raridade: "super_rara" }
+    - { nome: "Shining Draw", passcode: 35906693, raridade: "super_rara" }
+    - { nome: "Bingo Machine, Go!!!", passcode: 93437091, raridade: "super_rara" }
+    - { nome: "Mischief of the Time Goddess", passcode: 92182447, raridade: "rara" }
+    - { nome: "Witchcrafter Creation", passcode: 57916305, raridade: "rara" }
+    - { nome: "Abyss Playhouse - Fantastic Theater", passcode: 77297908, raridade: "rara" }
+    - { nome: "Dwimmered Path", passcode: 24721709, raridade: "rara" }
+    - { nome: "Spell Power Mastery", passcode: 38943357, raridade: "rara" }
+    - { nome: "Alluring Mirror Split", passcode: 92881099, raridade: "rara" }
+    - { nome: "Final Light", passcode: 17956906, raridade: "rara" }
+    - { nome: "Fusion Destiny", passcode: 52947044, raridade: "rara" }
+    - { nome: "Heritage of the Chalice", passcode: 51412776, raridade: "rara" }
+    - { nome: "Iron Draw", passcode: 34559295, raridade: "rara" }
+    - { nome: "Living Fossil", passcode: 34959756, raridade: "comum" }
+    - { nome: "Pinpoint Landing", passcode: 17322533, raridade: "comum" }
+    - { nome: "Rage with Eyes of Blue", passcode: 29432790, raridade: "comum" }
+    - { nome: "Glowing Crossbow", passcode: 53860621, raridade: "comum" }
+    - { nome: "Soul Unseal", passcode: 90506641, raridade: "comum" }
+    - { nome: "Super Strident Blaze", passcode: 81193865, raridade: "comum" }
+    - { nome: "Contact Gate", passcode: 41933425, raridade: "comum" }
+    - { nome: "Dirge of the Lost Dragon", passcode: 40971261, raridade: "comum" }
+    - { nome: "Litmus Doom Ritual", passcode: 8955148, raridade: "comum" }
+    - { nome: "Outrigger Extension", passcode: 96462121, raridade: "comum" }
+    - { nome: "Summon Dice", passcode: 41139112, raridade: "comum" }
+    - { nome: "Goddess Skuld's Oracle", passcode: 38576155, raridade: "comum" }
+    - { nome: "Goddess Urd's Verdict", passcode: 91969909, raridade: "comum" }
+    - { nome: "Goddess Verdande's Guidance", passcode: 64961254, raridade: "comum" }
+    - { nome: "Spool Code", passcode: 2625939, raridade: "comum" }
+    - { nome: "Assault Mode Zero", passcode: 88332693, raridade: "comum" }
+    - { nome: "Child's Play", passcode: 12021072, raridade: "comum" }
+    - { nome: "Cloudian Aerosol", passcode: 88210105, raridade: "comum" }
+    - { nome: "Concentrating Current", passcode: 20501450, raridade: "comum" }
+    - { nome: "Edge of the Ring", passcode: 85636437, raridade: "comum" }
+    - { nome: "Giant Ballpark", passcode: 58012707, raridade: "comum" }
+    - { nome: "Grid Rod", passcode: 30552375, raridade: "comum" }
+    - { nome: "Link Back", passcode: 3567660, raridade: "comum" }
+    - { nome: "Link Party", passcode: 68957925, raridade: "comum" }
+    - { nome: "Mordschlag", passcode: 12760674, raridade: "comum" }
+    - { nome: "Packet Swap", passcode: 75153328, raridade: "comum" }
+    - { nome: "Parallel Panzer", passcode: 93394164, raridade: "comum" }
+    - { nome: "Stand In", passcode: 49154689, raridade: "comum" }
+    - { nome: "Summon Over", passcode: 48015771, raridade: "comum" }
+    - { nome: "Tyrant Dino Fusion", passcode: 15543940, raridade: "comum" }
+    - { nome: "Uni-Song Tuning", passcode: 12743620, raridade: "comum" }
+    - { nome: "World Dino Wrestling", passcode: 90173539, raridade: "comum" }
+    - { nome: "Zombie Necronize", passcode: 38363525, raridade: "comum" }
+    - { nome: "Zombie Power Struggle", passcode: 65357623, raridade: "comum" }
+- nome: "Magias da Rede 3"
+  ordem: 183
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Bayonet Punisher", passcode: 36092504, raridade: "ultra_rara" }
+    - { nome: "Bownty", passcode: 55351724, raridade: "ultra_rara" }
+    - { nome: "Burning Soul", passcode: 10723472, raridade: "ultra_rara" }
+    - { nome: "Crossout Designator", passcode: 65681983, raridade: "ultra_rara" }
+    - { nome: "Dark Ruler No More", passcode: 54693926, raridade: "ultra_rara" }
+    - { nome: "Dimension Fusion Destruction", passcode: 89190953, raridade: "ultra_rara" }
+    - { nome: "Dowsing Fusion", passcode: 72490637, raridade: "super_rara" }
+    - { nome: "Fusion Deployment", passcode: 6498706, raridade: "super_rara" }
+    - { nome: "Hidden Fangs of Revenge", passcode: 47128571, raridade: "super_rara" }
+    - { nome: "Hypernova Burst", passcode: 90384300, raridade: "super_rara" }
+    - { nome: "Kuji-Kiri Curse", passcode: 78543464, raridade: "super_rara" }
+    - { nome: "Lightning Storm", passcode: 14532163, raridade: "super_rara" }
+    - { nome: "Cursed Eldland", passcode: 31434645, raridade: "super_rara" }
+    - { nome: "Dark Spirit's Mastery", passcode: 14386013, raridade: "rara" }
+    - { nome: "Soul Servant", passcode: 23020408, raridade: "rara" }
+    - { nome: "Cerulean Skyfire", passcode: 54828837, raridade: "rara" }
+    - { nome: "Cross Over", passcode: 53241226, raridade: "rara" }
+    - { nome: "Generation Next", passcode: 85787173, raridade: "rara" }
+    - { nome: "Unauthorized Reactivation", passcode: 12524259, raridade: "rara" }
+    - { nome: "Yaminabe Party", passcode: 24181936, raridade: "rara" }
+    - { nome: "Abomination's Prison", passcode: 27412542, raridade: "rara" }
+    - { nome: "Favorite Hero", passcode: 11881272, raridade: "rara" }
+    - { nome: "Lucky Loan", passcode: 67955331, raridade: "rara" }
+    - { nome: "Revival Swarm", passcode: 89226534, raridade: "comum" }
+    - { nome: "Secrets of Dark Magic", passcode: 59514116, raridade: "comum" }
+    - { nome: "Vessel for the Dragon Cycle", passcode: 65124425, raridade: "comum" }
+    - { nome: "Void Apocalypse", passcode: 7337976, raridade: "comum" }
+    - { nome: "Evil Mind", passcode: 18438874, raridade: "comum" }
+    - { nome: "Fortune Vision", passcode: 91407982, raridade: "comum" }
+    - { nome: "Future Drive", passcode: 12508268, raridade: "comum" }
+    - { nome: "Supreme King's Castle", passcode: 72043279, raridade: "comum" }
+    - { nome: "Double-Edged Sword", passcode: 41927278, raridade: "comum" }
+    - { nome: "Heavy Forward", passcode: 34721681, raridade: "comum" }
+    - { nome: "Miracle Stone", passcode: 31461282, raridade: "comum" }
+    - { nome: "Opening of the Spirit Gates", passcode: 80312545, raridade: "comum" }
+    - { nome: "Summoning Swarm", passcode: 52838896, raridade: "comum" }
+    - { nome: "Supermagic Sword of Raptinus", passcode: 53363708, raridade: "comum" }
+    - { nome: "Unacceptable Result", passcode: 4072687, raridade: "comum" }
+    - { nome: "Gearbreed", passcode: 27979109, raridade: "comum" }
+    - { nome: "Spiritual Entanglement", passcode: 28234578, raridade: "comum" }
+    - { nome: "Star Power!!", passcode: 76500786, raridade: "comum" }
+    - { nome: "Tyrant Farm", passcode: 90814668, raridade: "comum" }
+    - { nome: "Blockout Curtain", passcode: 53167658, raridade: "comum" }
+    - { nome: "Cauldron of the Old Man", passcode: 91740879, raridade: "comum" }
+    - { nome: "Disposable Learner Device", passcode: 42149850, raridade: "comum" }
+    - { nome: "Execution of the Contract", passcode: 55976207, raridade: "comum" }
+    - { nome: "Flourishing Frolic", passcode: 32887445, raridade: "comum" }
+    - { nome: "Link Burst", passcode: 73287067, raridade: "comum" }
+    - { nome: "Old Mind", passcode: 54239282, raridade: "comum" }
+    - { nome: "Pegasus Wing", passcode: 72083436, raridade: "comum" }
+    - { nome: "Psychic Fervor", passcode: 26773909, raridade: "comum" }
+    - { nome: "Rapid Trigger", passcode: 67526112, raridade: "comum" }
+    - { nome: "Sextet Summon", passcode: 99162753, raridade: "comum" }
+    - { nome: "Stairs of Mail", passcode: 19671102, raridade: "comum" }
+    - { nome: "Torpedo Takedown", passcode: 45943123, raridade: "comum" }
+    - { nome: "Two Toads with One Sting", passcode: 6203182, raridade: "comum" }
+- nome: "Armadilhas da Rede 1"
+  ordem: 184
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Break Off Trap Hole", passcode: 56526564, raridade: "ultra_rara" }
+    - { nome: "Evenly Matched", passcode: 15693423, raridade: "ultra_rara" }
+    - { nome: "Infinite Impermanence", passcode: 10045474, raridade: "ultra_rara" }
+    - { nome: "Mirror Force Launcher", passcode: 29649320, raridade: "ultra_rara" }
+    - { nome: "Network Trap Hole", passcode: 84640866, raridade: "ultra_rara" }
+    - { nome: "Tactical Exchanger", passcode: 58421530, raridade: "ultra_rara" }
+    - { nome: "There Can Be Only One", passcode: 24207889, raridade: "super_rara" }
+    - { nome: "Grinning Grave Virus", passcode: 85555787, raridade: "super_rara" }
+    - { nome: "Broken Line", passcode: 88086137, raridade: "super_rara" }
+    - { nome: "Heavy Storm Duster", passcode: 23924608, raridade: "super_rara" }
+    - { nome: "Metaverse", passcode: 89208725, raridade: "super_rara" }
+    - { nome: "The Ultimate Creature of Destruction", passcode: 56920308, raridade: "super_rara" }
+    - { nome: "Cross-Dimensional Duel", passcode: 56889, raridade: "super_rara" }
+    - { nome: "Necro Fusion", passcode: 81223446, raridade: "super_rara" }
+    - { nome: "Invincibility Barrier", passcode: 17722185, raridade: "rara" }
+    - { nome: "Mythical Bestiamorph", passcode: 24429467, raridade: "rara" }
+    - { nome: "Recall", passcode: 96404912, raridade: "rara" }
+    - { nome: "Renewal of the World", passcode: 81306186, raridade: "rara" }
+    - { nome: "Sea Stealth Attack", passcode: 19089195, raridade: "rara" }
+    - { nome: "The Deep Grave", passcode: 17688543, raridade: "rara" }
+    - { nome: "Elemental Training", passcode: 11167052, raridade: "rara" }
+    - { nome: "Empty Machine", passcode: 9409625, raridade: "rara" }
+    - { nome: "Fuse Line", passcode: 51091138, raridade: "rara" }
+    - { nome: "Infinite Light", passcode: 72883039, raridade: "rara" }
+    - { nome: "Infinite Machine", passcode: 36894320, raridade: "rara" }
+    - { nome: "Loop of Destruction", passcode: 7852509, raridade: "comum" }
+    - { nome: "Red Reboot", passcode: 23002292, raridade: "comum" }
+    - { nome: "Super Team Buddy Force Unite!", passcode: 8608979, raridade: "comum" }
+    - { nome: "Back to the Front", passcode: 59919307, raridade: "comum" }
+    - { nome: "Parallel Port Armor", passcode: 879958, raridade: "comum" }
+    - { nome: "Personal Spoofing", passcode: 53936268, raridade: "comum" }
+    - { nome: "Proton Blast", passcode: 49511705, raridade: "comum" }
+    - { nome: "Recoded Alive", passcode: 70238111, raridade: "comum" }
+    - { nome: "The Six Shinobi", passcode: 6357341, raridade: "comum" }
+    - { nome: "Universal Adapter", passcode: 53077251, raridade: "comum" }
+    - { nome: "Waking the Dragon", passcode: 10813327, raridade: "comum" }
+    - { nome: "Blind Obliteration", passcode: 22802010, raridade: "comum" }
+    - { nome: "Bonding - DHO", passcode: 6890729, raridade: "comum" }
+    - { nome: "Corrosive Scales", passcode: 13235258, raridade: "comum" }
+    - { nome: "Heartless Drop Off", passcode: 47439573, raridade: "comum" }
+    - { nome: "Toll Hike", passcode: 44716890, raridade: "comum" }
+    - { nome: "Twilight Eraser", passcode: 57348141, raridade: "comum" }
+    - { nome: "Ballista Squad", passcode: 80584548, raridade: "comum" }
+    - { nome: "Dai Dance", passcode: 50696588, raridade: "comum" }
+    - { nome: "Dealer's Choice", passcode: 89462956, raridade: "comum" }
+    - { nome: "Gergonne's End", passcode: 59490397, raridade: "comum" }
+    - { nome: "Limit Code", passcode: 86607583, raridade: "comum" }
+    - { nome: "Link Restart", passcode: 27664101, raridade: "comum" }
+    - { nome: "Link Turret", passcode: 55034079, raridade: "comum" }
+    - { nome: "Mamemaki", passcode: 83828288, raridade: "comum" }
+    - { nome: "Matching Outfits", passcode: 94446564, raridade: "comum" }
+    - { nome: "Oops!", passcode: 55573346, raridade: "comum" }
+    - { nome: "Packet Link", passcode: 78859567, raridade: "comum" }
+    - { nome: "Parthian Shot", passcode: 29185231, raridade: "comum" }
+    - { nome: "Pulse Mines", passcode: 58464739, raridade: "comum" }
+    - { nome: "Remote Rebirth", passcode: 54658815, raridade: "comum" }
+    - { nome: "Shield Handler", passcode: 93655221, raridade: "comum" }
+    - { nome: "Showdown of the Secret Sense Scroll Techniques", passcode: 92080692, raridade: "comum" }
+    - { nome: "Three Strikes Barrier", passcode: 95081386, raridade: "comum" }
+    - { nome: "Transmission Gear", passcode: 58297729, raridade: "comum" }
+    - { nome: "Twilight Cloth", passcode: 83747250, raridade: "comum" }
+- nome: "Armadilhas da Rede 2"
+  ordem: 185
+  era: "vrains"
+  preco: 175
+  cartas_por_pacote: 5
+  regra: { regra: "sempre" }
+  cartas:
+    - { nome: "Bye Bye Damage", passcode: 20735371, raridade: "ultra_rara" }
+    - { nome: "Chain Hole", passcode: 9581215, raridade: "ultra_rara" }
+    - { nome: "Dark Sacrifice", passcode: 76045757, raridade: "ultra_rara" }
+    - { nome: "Eternal Bond", passcode: 45283341, raridade: "ultra_rara" }
+    - { nome: "Peaceful Burial", passcode: 14055212, raridade: "ultra_rara" }
+    - { nome: "Sales Pitch", passcode: 2971446, raridade: "ultra_rara" }
+    - { nome: "Storm Dragon's Return", passcode: 83195035, raridade: "super_rara" }
+    - { nome: "Trap Trick", passcode: 80101899, raridade: "super_rara" }
+    - { nome: "Kingyo Sukui", passcode: 9251497, raridade: "super_rara" }
+    - { nome: "Gemini Ablation", passcode: 80758812, raridade: "super_rara" }
+    - { nome: "Hyper Blaze", passcode: 16317140, raridade: "super_rara" }
+    - { nome: "Revenge Rally", passcode: 51686645, raridade: "super_rara" }
+    - { nome: "Zero-Day Blaster", passcode: 93014827, raridade: "super_rara" }
+    - { nome: "Blessed Winds", passcode: 15177750, raridade: "super_rara" }
+    - { nome: "Crackdown", passcode: 36975314, raridade: "rara" }
+    - { nome: "Get Out!", passcode: 22373487, raridade: "rara" }
+    - { nome: "Gravedigger's Trap Hole", passcode: 31548215, raridade: "rara" }
+    - { nome: "Magicians' Combination", passcode: 86509711, raridade: "rara" }
+    - { nome: "Sonic Stun", passcode: 93138457, raridade: "rara" }
+    - { nome: "Titanocider", passcode: 67037924, raridade: "rara" }
+    - { nome: "Armory Call", passcode: 38960450, raridade: "rara" }
+    - { nome: "Magistery Alchemist", passcode: 58270977, raridade: "rara" }
+    - { nome: "Sentence of Doom", passcode: 40771118, raridade: "rara" }
+    - { nome: "Assault Reboot", passcode: 74431740, raridade: "rara" }
+    - { nome: "D - Tactics", passcode: 48032131, raridade: "rara" }
+    - { nome: "Dark Factory of More Production", passcode: 9064354, raridade: "comum" }
+    - { nome: "Farm Delivery", passcode: 27001740, raridade: "comum" }
+    - { nome: "Scrap-Iron Signal", passcode: 50947142, raridade: "comum" }
+    - { nome: "The Return to the Normal", passcode: 56001930, raridade: "comum" }
+    - { nome: "World Reassembly", passcode: 42172465, raridade: "comum" }
+    - { nome: "El Dorado Adelantado", passcode: 92379223, raridade: "comum" }
+    - { nome: "Spin Turn", passcode: 22866836, raridade: "comum" }
+    - { nome: "Witch's Strike", passcode: 36458063, raridade: "comum" }
+    - { nome: "Dances with Beasts", passcode: 33298291, raridade: "comum" }
+    - { nome: "Fateful Hour", passcode: 786906, raridade: "comum" }
+    - { nome: "Fiendish Portrait", passcode: 1759808, raridade: "comum" }
+    - { nome: "Loge's Flame", passcode: 18478530, raridade: "comum" }
+    - { nome: "Red Reign", passcode: 5376159, raridade: "comum" }
+    - { nome: "Apple of Enlightenment", passcode: 43341600, raridade: "comum" }
+    - { nome: "Brutal Beast Battle", passcode: 36809777, raridade: "comum" }
+    - { nome: "Consolation Prize", passcode: 63413494, raridade: "comum" }
+    - { nome: "Jelly Cannon", passcode: 41440817, raridade: "comum" }
+    - { nome: "Boompoline!!", passcode: 14839621, raridade: "comum" }
+    - { nome: "Crusher Run", passcode: 88667504, raridade: "comum" }
+    - { nome: "Dice It", passcode: 8868767, raridade: "comum" }
+    - { nome: "Draw Discharge", passcode: 26557451, raridade: "comum" }
+    - { nome: "Execute Protocols", passcode: 20419926, raridade: "comum" }
+    - { nome: "Fighting Dirty", passcode: 85862791, raridade: "comum" }
+    - { nome: "Fuhma Wave", passcode: 2994495, raridade: "comum" }
+    - { nome: "Head Judging", passcode: 38143903, raridade: "comum" }
+    - { nome: "Loss Time", passcode: 72453068, raridade: "comum" }
+    - { nome: "Mutually Affured Destruction", passcode: 75364199, raridade: "comum" }
+    - { nome: "Pinpoint Dash", passcode: 94431029, raridade: "comum" }
+    - { nome: "Return of the Zombies", passcode: 91742238, raridade: "comum" }
+    - { nome: "Saryuja's Shackles", passcode: 11434258, raridade: "comum" }
+    - { nome: "Setuppercut", passcode: 19590644, raridade: "comum" }
+    - { nome: "Snowman Effect", passcode: 62370023, raridade: "comum" }
+    - { nome: "Soul Levy", passcode: 87844926, raridade: "comum" }
+    - { nome: "Subsurface Stage Divers", passcode: 43994202, raridade: "comum" }
+    - { nome: "The Revenge of the Normal", passcode: 17509503, raridade: "comum" }
+- nome: "Heróis Renascidos"
+  ordem: 186
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Rede Cibersa 1", porcentagem: 50 }
+  cartas:
+    - { nome: "Crystal Beast Rainbow Dragon", passcode: 36795102, raridade: "ultra_rara" }
+    - { nome: "Cyber Angel Izana", passcode: 91668401, raridade: "ultra_rara" }
+    - { nome: "Cyber Dragon Herz", passcode: 56364287, raridade: "ultra_rara" }
+    - { nome: "Cyber Dragon Nachster", passcode: 1142880, raridade: "ultra_rara" }
+    - { nome: "Cyber Dragon Sieger", passcode: 46724542, raridade: "ultra_rara" }
+    - { nome: "Cyber Eternity Dragon", passcode: 82315403, raridade: "ultra_rara" }
+    - { nome: "Cyberdarkness Dragon", passcode: 18967507, raridade: "super_rara" }
+    - { nome: "Destiny HERO - Dominance", passcode: 69394324, raridade: "super_rara" }
+    - { nome: "Elemental HERO Cosmo Neos", passcode: 90050480, raridade: "super_rara" }
+    - { nome: "Elemental HERO Grandmerge", passcode: 36841733, raridade: "super_rara" }
+    - { nome: "Elemental HERO Nebula Neos", passcode: 40080312, raridade: "super_rara" }
+    - { nome: "Elemental HERO Neos Kluger", passcode: 90307498, raridade: "super_rara" }
+    - { nome: "Elemental HERO Solid Soldier", passcode: 45195443, raridade: "super_rara" }
+    - { nome: "Elemental HERO Sunrise", passcode: 22908820, raridade: "rara" }
+    - { nome: "Evil HERO Malicious Bane", passcode: 86165817, raridade: "rara" }
+    - { nome: "Neos Fusion", passcode: 14088859, raridade: "rara" }
+    - { nome: "Ojama Emperor", passcode: 34031284, raridade: "rara" }
+    - { nome: "Rainbow Overdragon", passcode: 37440988, raridade: "rara" }
+    - { nome: "Xtra HERO Cross Crusader", passcode: 58004362, raridade: "rara" }
+    - { nome: "Xtra HERO Dread Decimator", passcode: 63813056, raridade: "rara" }
+    - { nome: "Xtra HERO Infernal Devicer", passcode: 19324993, raridade: "rara" }
+    - { nome: "Xtra HERO Wonder Driver", passcode: 1948619, raridade: "rara" }
+    - { nome: "Crystal Bond", passcode: 9334391, raridade: "rara" }
+    - { nome: "Cyberload Fusion", passcode: 55704856, raridade: "comum" }
+    - { nome: "Elemental HERO Liquid Soldier", passcode: 59392529, raridade: "comum" }
+    - { nome: "Evil HERO Adusted Gold", passcode: 13650422, raridade: "comum" }
+    - { nome: "Evil HERO Sinister Necrom", passcode: 45659520, raridade: "comum" }
+    - { nome: "Ultimate Crystal Magic", passcode: 36328300, raridade: "comum" }
+    - { nome: "Cyberdark Inferno", passcode: 44352516, raridade: "comum" }
+    - { nome: "Cybernetic Revolution", passcode: 18597560, raridade: "comum" }
+    - { nome: "Megaroid City", passcode: 44139064, raridade: "comum" }
+    - { nome: "Merciful Machine Angel", passcode: 64442155, raridade: "comum" }
+    - { nome: "Super Vehicroid - Mobile Base", passcode: 17745969, raridade: "comum" }
+    - { nome: "Cyber Revsystem", passcode: 33041277, raridade: "comum" }
+    - { nome: "Destiny HERO - Dusktopia", passcode: 93657021, raridade: "comum" }
+    - { nome: "Elemental HERO Brave Neos", passcode: 64655485, raridade: "comum" }
+    - { nome: "Cyber Egg Angel", passcode: 28053106, raridade: "comum" }
+    - { nome: "Cyber Pharos", passcode: 29719112, raridade: "comum" }
+    - { nome: "Cyberdark Cannon", passcode: 45078193, raridade: "comum" }
+    - { nome: "Cyberdark Claw", passcode: 82562802, raridade: "comum" }
+    - { nome: "Incarnated Machine Angel", passcode: 91946859, raridade: "comum" }
+    - { nome: "Magnificent Machine Angel", passcode: 27331568, raridade: "comum" }
+    - { nome: "Mixeroid", passcode: 71340250, raridade: "comum" }
+    - { nome: "Ojamassimilation", passcode: 2390019, raridade: "comum" }
+    - { nome: "Cybernetic Overflow", passcode: 82428674, raridade: "comum" }
+    - { nome: "Destiny HERO - Dreamer", passcode: 66262416, raridade: "comum" }
+    - { nome: "Emergeroid Call", passcode: 70628672, raridade: "comum" }
+    - { nome: "NEXT", passcode: 74414885, raridade: "comum" }
+    - { nome: "Neo Space Connector", passcode: 85840608, raridade: "comum" }
+    - { nome: "Ojama Pajama", passcode: 75884822, raridade: "comum" }
+    - { nome: "Ojamatch", passcode: 38395123, raridade: "comum" }
+    - { nome: "Cyber Dragon Vier", passcode: 29975188, raridade: "comum" }
+    - { nome: "Cybersal Cyclone", passcode: 37007105, raridade: "comum" }
+    - { nome: "Destiny HERO - Drawhand", passcode: 48150362, raridade: "comum" }
+    - { nome: "Ojama Duo", passcode: 14470845, raridade: "comum" }
+- nome: "Contos de Bruxas"
+  ordem: 187
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Rede Cibersa 2", porcentagem: 50 }
+  cartas:
+    - { nome: "Prank-Kids Battle Butler", passcode: 81997228, raridade: "ultra_rara" }
+    - { nome: "Witchcrafter Golem Aruru", passcode: 71074418, raridade: "ultra_rara" }
+    - { nome: "Witchcrafter Madame Verre", passcode: 21522601, raridade: "ultra_rara" }
+    - { nome: "Golden Castle of Stromberg", passcode: 72283691, raridade: "ultra_rara" }
+    - { nome: "Prank-Kids Place", passcode: 16269385, raridade: "super_rara" }
+    - { nome: "Prank-Kids Rip-Roarin-Roaster", passcode: 70875686, raridade: "super_rara" }
+    - { nome: "Witchcrafter Edel", passcode: 58139997, raridade: "super_rara" }
+    - { nome: "Witchcrafter Haine", passcode: 84523092, raridade: "super_rara" }
+    - { nome: "Witchcrafter Potterie", passcode: 59851535, raridade: "super_rara" }
+    - { nome: "Prank-Kids Rocket Ride", passcode: 18514525, raridade: "rara" }
+    - { nome: "Iron Hans", passcode: 41916534, raridade: "rara" }
+    - { nome: "Prinzessin", passcode: 78527720, raridade: "rara" }
+    - { nome: "Water of Life", passcode: 7133305, raridade: "rara" }
+    - { nome: "Witchcrafter Genni", passcode: 64756282, raridade: "rara" }
+    - { nome: "Witchcrafter Patronus", passcode: 94553671, raridade: "rara" }
+    - { nome: "Gingerbread House", passcode: 79922118, raridade: "rara" }
+    - { nome: "Glass Slippers", passcode: 9677699, raridade: "rara" }
+    - { nome: "Glife the Phantom Bird", passcode: 899287, raridade: "comum" }
+    - { nome: "Gold Moon Coin", passcode: 43528009, raridade: "comum" }
+    - { nome: "Hexe Trude", passcode: 46294982, raridade: "comum" }
+    - { nome: "Iron Cage", passcode: 45072394, raridade: "comum" }
+    - { nome: "Iron Knight", passcode: 73405179, raridade: "comum" }
+    - { nome: "Prank-Kids Dodo-Doodle-Doo", passcode: 17382973, raridade: "comum" }
+    - { nome: "Pumpkin Carriage", passcode: 14512825, raridade: "comum" }
+    - { nome: "Witchcrafter Bystreet", passcode: 83289866, raridade: "comum" }
+    - { nome: "Witchcrafter Holiday", passcode: 83301414, raridade: "comum" }
+    - { nome: "Witchcrafter Masterpiece", passcode: 55072170, raridade: "comum" }
+    - { nome: "Witchcrafter Pittore", passcode: 95245544, raridade: "comum" }
+    - { nome: "Witchcrafter Schmietta", passcode: 21744288, raridade: "comum" }
+    - { nome: "Witchcrafter Scroll", passcode: 19673561, raridade: "comum" }
+    - { nome: "Witchcrafter Unveiling", passcode: 70226289, raridade: "comum" }
+    - { nome: "Prank-Kids Bow-Wow-Bark", passcode: 43886072, raridade: "comum" }
+    - { nome: "Prank-Kids Dropsies", passcode: 55725117, raridade: "comum" }
+    - { nome: "Prank-Kids Fansies", passcode: 81119816, raridade: "comum" }
+    - { nome: "Prank-Kids Lampsies", passcode: 18236002, raridade: "comum" }
+    - { nome: "Prank-Kids Pandemonium", passcode: 79059098, raridade: "comum" }
+    - { nome: "Prank-Kids Plan", passcode: 15447747, raridade: "comum" }
+    - { nome: "Prank-Kids Pranks", passcode: 43664494, raridade: "comum" }
+    - { nome: "Prank-Kids Rocksies", passcode: 31440046, raridade: "comum" }
+    - { nome: "Prank-Kids Weather Washer", passcode: 44509529, raridade: "comum" }
+    - { nome: "Witchcrafter Collaboration", passcode: 10805153, raridade: "comum" }
+    - { nome: "Witchcrafter Draping", passcode: 56894757, raridade: "comum" }
+- nome: "Noite sem Fim"
+  ordem: 188
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Avatares da Rede", porcentagem: 50 }
+  cartas:
+    - { nome: "Avendread Savior", passcode: 91420202, raridade: "ultra_rara" }
+    - { nome: "Doomking Balerdroch", passcode: 39185163, raridade: "ultra_rara" }
+    - { nome: "Jack-o-Bolan", passcode: 36016907, raridade: "ultra_rara" }
+    - { nome: "Revendread Executor", passcode: 34093683, raridade: "ultra_rara" }
+    - { nome: "Revendread Slayer", passcode: 4388680, raridade: "ultra_rara" }
+    - { nome: "Shinobi Necro", passcode: 90020780, raridade: "super_rara" }
+    - { nome: "Yoko, the Graceful Mayakashi", passcode: 3486020, raridade: "super_rara" }
+    - { nome: "Yuki-Onna, the Absolute Zero Mayakashi", passcode: 2645637, raridade: "super_rara" }
+    - { nome: "Dakki, the Graceful Mayakashi", passcode: 42542842, raridade: "super_rara" }
+    - { nome: "Gashadokuro, the Skeletal Mayakashi", passcode: 39475024, raridade: "super_rara" }
+    - { nome: "Hajun, the Winged Mayakashi", passcode: 41729254, raridade: "super_rara" }
+    - { nome: "Mayakashi Return", passcode: 2364438, raridade: "rara" }
+    - { nome: "Necroworld Banshee", passcode: 66570171, raridade: "rara" }
+    - { nome: "Yuki-Onna, the Ice Mayakashi", passcode: 66870733, raridade: "rara" }
+    - { nome: "Vendread Battlelord", passcode: 3909436, raridade: "rara" }
+    - { nome: "Yuki-Musume, the Ice Mayakashi", passcode: 72700231, raridade: "rara" }
+    - { nome: "Mayakashi Winter", passcode: 51225407, raridade: "rara" }
+    - { nome: "Vendread Core", passcode: 49394035, raridade: "rara" }
+    - { nome: "Vendread Nights", passcode: 76871889, raridade: "rara" }
+    - { nome: "Nine-Lives Cat", passcode: 28981598, raridade: "comum" }
+    - { nome: "Revendread Origin", passcode: 94666032, raridade: "comum" }
+    - { nome: "Vendread Charge", passcode: 76798740, raridade: "comum" }
+    - { nome: "Ghost Meets Girl - A Mayakashi's Manuscript", passcode: 83266006, raridade: "comum" }
+    - { nome: "Oboro-Guruma, the Wheeled Mayakashi", passcode: 30607616, raridade: "comum" }
+    - { nome: "Shafu, the Wheeled Mayakashi", passcode: 78936551, raridade: "comum" }
+    - { nome: "Tengu, the Winged Mayakashi", passcode: 4103668, raridade: "comum" }
+    - { nome: "Tsuchigumo, the Poisonous Mayakashi", passcode: 77092311, raridade: "comum" }
+    - { nome: "Vendread Chimera", passcode: 13482075, raridade: "comum" }
+    - { nome: "Vendread Houndhorde", passcode: 67267333, raridade: "comum" }
+    - { nome: "Vendread Reorigin", passcode: 30650147, raridade: "comum" }
+    - { nome: "Astra Ghouls", passcode: 69170403, raridade: "comum" }
+    - { nome: "Mayakashi Metamorphosis", passcode: 39753577, raridade: "comum" }
+    - { nome: "Tsukahagi, the Poisonous Mayakashi", passcode: 5325155, raridade: "comum" }
+    - { nome: "Vendread Revolution", passcode: 2287848, raridade: "comum" }
+    - { nome: "Yasha, the Skeletal Mayakashi", passcode: 77714963, raridade: "comum" }
+    - { nome: "Zombina", passcode: 81616639, raridade: "comum" }
+    - { nome: "Vendread Anima", passcode: 70491682, raridade: "comum" }
+    - { nome: "Vendread Reunion", passcode: 2266498, raridade: "comum" }
+    - { nome: "Bayonater, the Baneful Barrel", passcode: 47474172, raridade: "comum" }
+    - { nome: "Guard Ghost", passcode: 56198785, raridade: "comum" }
+    - { nome: "Revendread Evolution", passcode: 7986397, raridade: "comum" }
+    - { nome: "Samurai Skull", passcode: 68989981, raridade: "comum" }
+    - { nome: "Vendread Daybreak", passcode: 60375194, raridade: "comum" }
+    - { nome: "Vendread Nightmare", passcode: 33971095, raridade: "comum" }
+    - { nome: "Vendread Revenants", passcode: 31772684, raridade: "comum" }
+    - { nome: "Vendread Striges", passcode: 49477180, raridade: "comum" }
+    - { nome: "Zombino", passcode: 14575467, raridade: "comum" }
+- nome: "Ases do Céu"
+  ordem: 189
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Magias da Rede 1", porcentagem: 50 }
+  cartas:
+    - { nome: "Arcana Extra Joker", passcode: 64454614, raridade: "ultra_rara" }
+    - { nome: "Evocator Eveque", passcode: 16146511, raridade: "ultra_rara" }
+    - { nome: "Ferocious Flame Swordsman", passcode: 98642179, raridade: "ultra_rara" }
+    - { nome: "Folgo, Justice Fur Hire", passcode: 66023650, raridade: "ultra_rara" }
+    - { nome: "Gizmek Kaku, the Supreme Shining Sky Stag", passcode: 63633694, raridade: "ultra_rara" }
+    - { nome: "Gizmek Orochi, the Serpentron Sky Slasher", passcode: 71197066, raridade: "ultra_rara" }
+    - { nome: "Gizmek Uka, the Festive Fox of Fecundity", passcode: 90361289, raridade: "ultra_rara" }
+    - { nome: "Gizmek Yata, the Gleaming Vanguard", passcode: 13224603, raridade: "ultra_rara" }
+    - { nome: "Magical Musket Mastermind Zakiel", passcode: 30907810, raridade: "super_rara" }
+    - { nome: "Magical Musketeer Max", passcode: 71791814, raridade: "super_rara" }
+    - { nome: "Metaphys Executor", passcode: 45148985, raridade: "super_rara" }
+    - { nome: "Metaphys Ragnarok", passcode: 19476824, raridade: "super_rara" }
+    - { nome: "Orgoth the Relentless", passcode: 15744417, raridade: "super_rara" }
+    - { nome: "Rafale, Champion Fur Hire", passcode: 38916526, raridade: "super_rara" }
+    - { nome: "Sky Striker Ace - Kagari", passcode: 63288573, raridade: "super_rara" }
+    - { nome: "Sky Striker Ace - Kaina", passcode: 12421694, raridade: "super_rara" }
+    - { nome: "Sky Striker Ace - Roze", passcode: 37351133, raridade: "super_rara" }
+    - { nome: "Sky Striker Ace - Zeke", passcode: 75147529, raridade: "super_rara" }
+    - { nome: "Sky Striker Maneuver - Vector Blast", passcode: 21623008, raridade: "rara" }
+    - { nome: "Beat, Bladesman Fur Hire", passcode: 93850652, raridade: "rara" }
+    - { nome: "Magical Musket - Cross-Domination", passcode: 93356623, raridade: "rara" }
+    - { nome: "Magical Musket - Last Stand", passcode: 29628180, raridade: "rara" }
+    - { nome: "Magical Musketeer Caspar", passcode: 32841045, raridade: "rara" }
+    - { nome: "Magical Musketeer Starfire", passcode: 31629407, raridade: "rara" }
+    - { nome: "Mayhem Fur Hire", passcode: 91405870, raridade: "rara" }
+    - { nome: "Sagitta, Maverick Fur Hire", passcode: 93738004, raridade: "rara" }
+    - { nome: "Sky Striker Ace - Shizuku", passcode: 90673288, raridade: "rara" }
+    - { nome: "Sky Striker Maneuver - Afterburners!", passcode: 99550630, raridade: "rara" }
+    - { nome: "Sky Striker Mecha - Widow Anchor", passcode: 98338152, raridade: "rara" }
+    - { nome: "Sky Striker Mecha Modules - Multirole", passcode: 24010609, raridade: "rara" }
+    - { nome: "Sky Striker Mobilize - Engage!", passcode: 63166095, raridade: "rara" }
+    - { nome: "Training Fur Hire, Fur All Your Training Needs", passcode: 37890974, raridade: "rara" }
+    - { nome: "Seal, Strategist Fur Hire", passcode: 20345391, raridade: "comum" }
+    - { nome: "Sublimation Knight", passcode: 54485355, raridade: "comum" }
+    - { nome: "Litmus Doom Swordsman", passcode: 72566043, raridade: "comum" }
+    - { nome: "Sky Striker Ace - Hayate", passcode: 8491308, raridade: "comum" }
+    - { nome: "The Legendary Fisherman II", passcode: 19801646, raridade: "comum" }
+    - { nome: "Filo, Messenger Fur Hire", passcode: 36205132, raridade: "comum" }
+    - { nome: "Metaphys Daedalus", passcode: 45960523, raridade: "comum" }
+    - { nome: "Asymmetaphys", passcode: 66719533, raridade: "comum" }
+    - { nome: "Donpa, Marksman Fur Hire", passcode: 94073244, raridade: "comum" }
+    - { nome: "Dyna, Hero Fur Hire", passcode: 25123713, raridade: "comum" }
+    - { nome: "Magical Musket - Dancing Needle", passcode: 66149377, raridade: "comum" }
+    - { nome: "Magical Musket - Desperado", passcode: 20745268, raridade: "comum" }
+    - { nome: "Magical Musket - Steady Hands", passcode: 67901914, raridade: "comum" }
+    - { nome: "Magical Musketeer Calamity", passcode: 68024506, raridade: "comum" }
+    - { nome: "Magical Musketeer Kidbrave", passcode: 5230799, raridade: "comum" }
+    - { nome: "Sky Striker Ace - Raye", passcode: 26077387, raridade: "comum" }
+    - { nome: "Sky Striker Airspace - Area Zero", passcode: 50005218, raridade: "comum" }
+    - { nome: "Sky Striker Maneuver - Jamming Waves!", passcode: 25955749, raridade: "comum" }
+    - { nome: "Sky Striker Maneuver - Scissors Cross", passcode: 46271408, raridade: "comum" }
+    - { nome: "Sky Striker Mecha - Eagle Booster", passcode: 25733157, raridade: "comum" }
+    - { nome: "Sky Striker Mecha - Hornet Drones", passcode: 52340444, raridade: "comum" }
+    - { nome: "Sky Striker Mecha - Shark Cannon", passcode: 51227866, raridade: "comum" }
+    - { nome: "Sky Striker Mecharmory - Hercules Base", passcode: 97616504, raridade: "comum" }
+    - { nome: "Wiz, Sage Fur Hire", passcode: 1527418, raridade: "comum" }
+    - { nome: "Bravo, Fighter Fur Hire", passcode: 66740005, raridade: "comum" }
+    - { nome: "Helmer, Helmsman Fur Hire", passcode: 67466547, raridade: "comum" }
+    - { nome: "Magical Musket - Fiendish Deal", passcode: 92534075, raridade: "comum" }
+    - { nome: "Magical Musketeer Doc", passcode: 68246154, raridade: "comum" }
+    - { nome: "Magical Musketeer Wild", passcode: 94418111, raridade: "comum" }
+    - { nome: "Metaphys Nephthys", passcode: 72355272, raridade: "comum" }
+    - { nome: "Recon, Scout Fur Hire", passcode: 31467949, raridade: "comum" }
+    - { nome: "Metaphys Dimension", passcode: 52714670, raridade: "comum" }
+    - { nome: "Metaphys Tyrant Dragon", passcode: 18743376, raridade: "comum" }
+    - { nome: "Battle Survivor", passcode: 64178868, raridade: "comum" }
+    - { nome: "Daruma Dropper", passcode: 35394356, raridade: "comum" }
+    - { nome: "Defender of the Labyrinth", passcode: 31897444, raridade: "comum" }
+    - { nome: "Extraceratops", passcode: 38383368, raridade: "comum" }
+    - { nome: "Grappler Angler", passcode: 16632144, raridade: "comum" }
+    - { nome: "Magical Musket - Crooked Crown", passcode: 47810543, raridade: "comum" }
+    - { nome: "Metaphys Ascension", passcode: 54199839, raridade: "comum" }
+    - { nome: "Metaphys Decoy Dragon", passcode: 12196873, raridade: "comum" }
+    - { nome: "Metaphys Factor", passcode: 20720928, raridade: "comum" }
+    - { nome: "Muscle Medic", passcode: 4848423, raridade: "comum" }
+    - { nome: "Parry Knights", passcode: 17988746, raridade: "comum" }
+    - { nome: "Squeaknight", passcode: 38783169, raridade: "comum" }
+    - { nome: "Two-for-One Team", passcode: 89928517, raridade: "comum" }
+- nome: "Cruzada e Sinfonia"
+  ordem: 190
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Magias da Rede 2", porcentagem: 50 }
+  cartas:
+    - { nome: "Crusadia Equimax", passcode: 45002991, raridade: "ultra_rara" }
+    - { nome: "Crusadia Magius", passcode: 72228247, raridade: "ultra_rara" }
+    - { nome: "Dingirsu, the Orcust of the Evening Star", passcode: 93854893, raridade: "ultra_rara" }
+    - { nome: "Guardragon Agarpain", passcode: 59537380, raridade: "ultra_rara" }
+    - { nome: "Guardragon Elpy", passcode: 86148577, raridade: "ultra_rara" }
+    - { nome: "Guardragon Pisty", passcode: 13143275, raridade: "super_rara" }
+    - { nome: "Knightmare Corruptor Iblee", passcode: 10158145, raridade: "super_rara" }
+    - { nome: "Knightmare Goblin", passcode: 39064822, raridade: "super_rara" }
+    - { nome: "Knightmare Gryphon", passcode: 65330383, raridade: "super_rara" }
+    - { nome: "Knightmare Incarnation Idlee", passcode: 9794980, raridade: "super_rara" }
+    - { nome: "Knightmare Unicorn", passcode: 38342335, raridade: "super_rara" }
+    - { nome: "Longirsu, the Orcust Orchestrator", passcode: 76145142, raridade: "super_rara" }
+    - { nome: "Mekk-Knight Crusadia Avramax", passcode: 21887175, raridade: "rara" }
+    - { nome: "Orcustrion", passcode: 3134857, raridade: "rara" }
+    - { nome: "Crusadia Maximus", passcode: 81524756, raridade: "rara" }
+    - { nome: "Galatea, the Orcust Automaton", passcode: 30741503, raridade: "rara" }
+    - { nome: "Girsu, the Orcust Mekk-Knight", passcode: 69811710, raridade: "rara" }
+    - { nome: "Knightmare Cerberus", passcode: 75452921, raridade: "rara" }
+    - { nome: "Knightmare Mermaid", passcode: 3679218, raridade: "rara" }
+    - { nome: "Knightmare Phoenix", passcode: 2857636, raridade: "rara" }
+    - { nome: "Orcust Crescendo", passcode: 703897, raridade: "rara" }
+    - { nome: "Orcust Knightmare", passcode: 4055337, raridade: "rara" }
+    - { nome: "Orcustrated Babel", passcode: 90351981, raridade: "comum" }
+    - { nome: "Orcustrated Return", passcode: 26845680, raridade: "comum" }
+    - { nome: "World Chalice Guardragon Almarduke", passcode: 95793022, raridade: "comum" }
+    - { nome: "World Legacy Guardragon", passcode: 87571563, raridade: "comum" }
+    - { nome: "World Legacy Guardragon Mardark", passcode: 35183584, raridade: "comum" }
+    - { nome: "Guardragon Andrake", passcode: 6990577, raridade: "comum" }
+    - { nome: "Crusadia Reclusia", passcode: 55241609, raridade: "comum" }
+    - { nome: "Orcust Brass Bombard", passcode: 94046012, raridade: "comum" }
+    - { nome: "Orcust Cymbal Skeleton", passcode: 21441617, raridade: "comum" }
+    - { nome: "Orcust Harp Horror", passcode: 57835716, raridade: "comum" }
+    - { nome: "World Chalice Guardragon", passcode: 84899094, raridade: "comum" }
+    - { nome: "Crusadia Arboria", passcode: 91646304, raridade: "comum" }
+    - { nome: "Crusadia Draco", passcode: 54525057, raridade: "comum" }
+    - { nome: "Crusadia Leonis", passcode: 28031913, raridade: "comum" }
+    - { nome: "Crusadia Revival", passcode: 69039982, raridade: "comum" }
+    - { nome: "Crusadia Testament", passcode: 87497553, raridade: "comum" }
+    - { nome: "Guardragon Cataclysm", passcode: 47393199, raridade: "comum" }
+    - { nome: "Guardragon Shield", passcode: 50186558, raridade: "comum" }
+    - { nome: "Crusadia Krawler", passcode: 55838342, raridade: "comum" }
+    - { nome: "Crusadia Power", passcode: 96434581, raridade: "comum" }
+    - { nome: "Crusadia Regulex", passcode: 9617996, raridade: "comum" }
+    - { nome: "Crusadia Spatha", passcode: 39528955, raridade: "comum" }
+    - { nome: "Crusadia Vanguard", passcode: 55312487, raridade: "comum" }
+    - { nome: "Guardragon Corewakening", passcode: 11908584, raridade: "comum" }
+    - { nome: "Guardragon Garmides", passcode: 43411769, raridade: "comum" }
+    - { nome: "Guardragon Justicia", passcode: 11012154, raridade: "comum" }
+    - { nome: "Guardragon Promineses", passcode: 79905468, raridade: "comum" }
+    - { nome: "Guardragon Reincarnation", passcode: 40003819, raridade: "comum" }
+    - { nome: "Orcustrated Attack", passcode: 29666221, raridade: "comum" }
+    - { nome: "Orcustrated Core", passcode: 55051920, raridade: "comum" }
+    - { nome: "Orcustrated Einsatz", passcode: 62834295, raridade: "comum" }
+    - { nome: "Orcustrated Release", passcode: 47171541, raridade: "comum" }
+- nome: "Legado do Mundo"
+  ordem: 191
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Magias da Rede 3", porcentagem: 50 }
+  cartas:
+    - { nome: "Auram the World Chalice Blademaster", passcode: 4709881, raridade: "ultra_rara" }
+    - { nome: "Ib the World Chalice Justiciar", passcode: 94677445, raridade: "ultra_rara" }
+    - { nome: "Mekk-Knight Blue Sky", passcode: 20537097, raridade: "ultra_rara" }
+    - { nome: "Mekk-Knight Purple Nightfall", passcode: 28692962, raridade: "ultra_rara" }
+    - { nome: "Mekk-Knight Spectrum Supreme", passcode: 38502358, raridade: "ultra_rara" }
+    - { nome: "Ningirsu the World Chalice Warrior", passcode: 30194529, raridade: "ultra_rara" }
+    - { nome: "X-Krawler Qualiark", passcode: 92781606, raridade: "super_rara" }
+    - { nome: "Lee the World Chalice Fairy", passcode: 21893603, raridade: "super_rara" }
+    - { nome: "Mekk-Knight of the Morning Star", passcode: 72006609, raridade: "super_rara" }
+    - { nome: "World Legacy - \"World Crown\"", passcode: 27918365, raridade: "super_rara" }
+    - { nome: "World Legacy - \"World Wand\"", passcode: 93920420, raridade: "super_rara" }
+    - { nome: "World Legacy Succession", passcode: 99674361, raridade: "super_rara" }
+    - { nome: "World Legacy's Secret", passcode: 98935722, raridade: "super_rara" }
+    - { nome: "Ib the World Chalice Priestess", passcode: 77610772, raridade: "super_rara" }
+    - { nome: "Mekk-Knight Indigo Eclipse", passcode: 92204263, raridade: "rara" }
+    - { nome: "World Legacy - \"World Chalice\"", passcode: 57288708, raridade: "rara" }
+    - { nome: "World Legacy - \"World Lance\"", passcode: 46647144, raridade: "rara" }
+    - { nome: "World Legacy's Sorrow", passcode: 85763457, raridade: "rara" }
+    - { nome: "World Legacy - \"World Ark\"", passcode: 42388271, raridade: "rara" }
+    - { nome: "World Legacy - \"World Armor\"", passcode: 83477829, raridade: "rara" }
+    - { nome: "World Legacy - \"World Key\"", passcode: 40441990, raridade: "rara" }
+    - { nome: "World Legacy - \"World Shield\"", passcode: 55787576, raridade: "rara" }
+    - { nome: "X-Krawler Neurogos", passcode: 66393507, raridade: "rara" }
+    - { nome: "X-Krawler Synaphysis", passcode: 39998992, raridade: "rara" }
+    - { nome: "Imduk the World Chalice Dragon", passcode: 31226177, raridade: "rara" }
+    - { nome: "World Legacy Discovery", passcode: 61654098, raridade: "comum" }
+    - { nome: "World Legacy Monstrosity", passcode: 14604710, raridade: "comum" }
+    - { nome: "World Legacy Scars", passcode: 35546670, raridade: "comum" }
+    - { nome: "World Legacy's Heart", passcode: 97648103, raridade: "comum" }
+    - { nome: "Mekk-Knight Avram", passcode: 84754430, raridade: "comum" }
+    - { nome: "World Legacy Survivor", passcode: 31706048, raridade: "comum" }
+    - { nome: "World Legacy Trap Globe", passcode: 16329071, raridade: "comum" }
+    - { nome: "World Legacy's Memory", passcode: 68191756, raridade: "comum" }
+    - { nome: "Mekk-Knight Red Moon", passcode: 56809158, raridade: "comum" }
+    - { nome: "Mekk-Knight Yellow Star", passcode: 29415459, raridade: "comum" }
+    - { nome: "World Legacy Awakens", passcode: 12989604, raridade: "comum" }
+    - { nome: "World Legacy Key", passcode: 2930675, raridade: "comum" }
+    - { nome: "World Legacy Struggle", passcode: 58374719, raridade: "comum" }
+    - { nome: "World Legacy Whispers", passcode: 62530723, raridade: "comum" }
+    - { nome: "Beckoned by the World Chalice", passcode: 58400390, raridade: "comum" }
+    - { nome: "Chosen by the World Chalice", passcode: 22916281, raridade: "comum" }
+    - { nome: "Crowned by the World Chalice", passcode: 95511642, raridade: "comum" }
+    - { nome: "Deus X-Krawler", passcode: 62587693, raridade: "comum" }
+    - { nome: "Krawler Axon", passcode: 15710054, raridade: "comum" }
+    - { nome: "Krawler Dendrite", passcode: 46083111, raridade: "comum" }
+    - { nome: "Krawler Glial", passcode: 51205763, raridade: "comum" }
+    - { nome: "Krawler Ranvier", passcode: 10698416, raridade: "comum" }
+    - { nome: "Krawler Receptor", passcode: 83293307, raridade: "comum" }
+    - { nome: "Krawler Spine", passcode: 88316955, raridade: "comum" }
+    - { nome: "Mekk-Knight Green Horizon", passcode: 66022706, raridade: "comum" }
+    - { nome: "Mekk-Knight Orange Sunset", passcode: 93020401, raridade: "comum" }
+    - { nome: "The World Legacy", passcode: 92562411, raridade: "comum" }
+    - { nome: "World Legacy Bestowal", passcode: 59778096, raridade: "comum" }
+    - { nome: "World Legacy Clash", passcode: 93236220, raridade: "comum" }
+    - { nome: "World Legacy Cliffhanger", passcode: 73192600, raridade: "comum" }
+    - { nome: "World Legacy Collapse", passcode: 36197902, raridade: "comum" }
+    - { nome: "World Legacy Landmark", passcode: 21254443, raridade: "comum" }
+    - { nome: "World Legacy Pawns", passcode: 89320376, raridade: "comum" }
+    - { nome: "World Legacy in Shadow", passcode: 67831115, raridade: "comum" }
+    - { nome: "World Legacy's Corruption", passcode: 62279666, raridade: "comum" }
+    - { nome: "World Legacy's Mind Meld", passcode: 27705190, raridade: "comum" }
+    - { nome: "World Legacy's Nightmare", passcode: 25163979, raridade: "comum" }
+- nome: "Estante de Feitiços"
+  ordem: 192
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Armadilhas da Rede 1", porcentagem: 50 }
+  cartas:
+    - { nome: "Akashic Magician", passcode: 28776350, raridade: "ultra_rara" }
+    - { nome: "Clara \u0026 Rushka, the Ventriloduo", passcode: 1482001, raridade: "ultra_rara" }
+    - { nome: "Dark Cavalry", passcode: 73452089, raridade: "ultra_rara" }
+    - { nome: "Dimension Shifter", passcode: 91800273, raridade: "ultra_rara" }
+    - { nome: "Endymion, the Mighty Master of Magic", passcode: 3611830, raridade: "ultra_rara" }
+    - { nome: "Mystrick Hulder", passcode: 81263643, raridade: "super_rara" }
+    - { nome: "Mythical Beast Jackal King", passcode: 27354732, raridade: "super_rara" }
+    - { nome: "Mythical Beast Master Cerberus", passcode: 53842431, raridade: "super_rara" }
+    - { nome: "Quintet Magician", passcode: 84433295, raridade: "super_rara" }
+    - { nome: "Rogue of Endymion", passcode: 44640691, raridade: "super_rara" }
+    - { nome: "Selene, Queen of the Master Magicians", passcode: 45819647, raridade: "super_rara" }
+    - { nome: "Summon Sorceress", passcode: 61665245, raridade: "super_rara" }
+    - { nome: "Teardrop the Rikka Queen", passcode: 33779875, raridade: "rara" }
+    - { nome: "Angraecum Umbrella", passcode: 73979030, raridade: "rara" }
+    - { nome: "Magicians' Souls", passcode: 97631303, raridade: "rara" }
+    - { nome: "Mudan the Rikka Fairy", passcode: 71002019, raridade: "rara" }
+    - { nome: "Rikka Glamour", passcode: 69164989, raridade: "rara" }
+    - { nome: "The King of D.", passcode: 8978197, raridade: "rara" }
+    - { nome: "Kanzashi the Rikka Queen", passcode: 6284176, raridade: "rara" }
+    - { nome: "Reflection of Endymion", passcode: 39000945, raridade: "rara" }
+    - { nome: "Snowdrop the Rikka Fairy", passcode: 33491462, raridade: "rara" }
+    - { nome: "Impcantation Candoll", passcode: 53303460, raridade: "rara" }
+    - { nome: "Impcantation Talismandra", passcode: 80701178, raridade: "comum" }
+    - { nome: "Morgan, the Enchantress of Avalon", passcode: 24027078, raridade: "comum" }
+    - { nome: "Impcantation Chalislime", passcode: 65877963, raridade: "comum" }
+    - { nome: "Mythical Beast Jackal", passcode: 91182675, raridade: "comum" }
+    - { nome: "Potato \u0026 Chips", passcode: 54112932, raridade: "comum" }
+    - { nome: "Mythical Beast Garuda", passcode: 28570310, raridade: "comum" }
+    - { nome: "Primula the Rikka Fairy", passcode: 8129306, raridade: "comum" }
+    - { nome: "Rikka Flurries", passcode: 96162588, raridade: "comum" }
+    - { nome: "Rikka Sheet", passcode: 68941332, raridade: "comum" }
+    - { nome: "Cyclamen the Rikka Fairy", passcode: 34614910, raridade: "comum" }
+    - { nome: "Erica the Rikka Fairy", passcode: 7407724, raridade: "comum" }
+    - { nome: "Hellebore the Rikka Fairy", passcode: 60880471, raridade: "comum" }
+    - { nome: "Impcantation Bookstone", passcode: 18474999, raridade: "comum" }
+    - { nome: "Impcantation Penciplume", passcode: 82085295, raridade: "comum" }
+    - { nome: "Mythical Beast Medusa", passcode: 54965929, raridade: "comum" }
+    - { nome: "Rikka Petal", passcode: 71734607, raridade: "comum" }
+    - { nome: "Rikka Tranquility", passcode: 32557233, raridade: "comum" }
+    - { nome: "Servant of Endymion", passcode: 92559258, raridade: "comum" }
+    - { nome: "Ibicella Lutea", passcode: 62411042, raridade: "comum" }
+    - { nome: "Illusionist Faceless Magician", passcode: 15173384, raridade: "comum" }
+    - { nome: "Mythical Beast Bashilisk", passcode: 80959027, raridade: "comum" }
+    - { nome: "Boycotton", passcode: 45025640, raridade: "comum" }
+    - { nome: "Cosmo Brain", passcode: 85679527, raridade: "comum" }
+    - { nome: "Crealtar, the Impcantation Originator", passcode: 96915510, raridade: "comum" }
+    - { nome: "Endymion's Lab", passcode: 65342096, raridade: "comum" }
+    - { nome: "Impcantation Inception", passcode: 86758915, raridade: "comum" }
+    - { nome: "Impcantation Thanatosis", passcode: 13482262, raridade: "comum" }
+    - { nome: "Magicalibra", passcode: 43857222, raridade: "comum" }
+    - { nome: "Magister of Endymion", passcode: 66104644, raridade: "comum" }
+    - { nome: "Megistric Maginician", passcode: 83035296, raridade: "comum" }
+    - { nome: "Puzzlomino, the Drop-n-Deleter", passcode: 84271823, raridade: "comum" }
+- nome: "Espelho dos Sonhos"
+  ordem: 193
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Armadilhas da Rede 2", porcentagem: 50 }
+  cartas:
+    - { nome: "Apollousa, Bow of the Goddess", passcode: 4280258, raridade: "ultra_rara" }
+    - { nome: "Celestial Knightlord Parshath", passcode: 48589580, raridade: "ultra_rara" }
+    - { nome: "Condemned Witch", passcode: 44656450, raridade: "ultra_rara" }
+    - { nome: "Dream Mirror of Joy", passcode: 74665651, raridade: "ultra_rara" }
+    - { nome: "Dream Mirror of Terror", passcode: 1050355, raridade: "ultra_rara" }
+    - { nome: "Elementsaber Lapauila Mana", passcode: 71797713, raridade: "ultra_rara" }
+    - { nome: "Eva", passcode: 40177746, raridade: "ultra_rara" }
+    - { nome: "Ikelos, the Dream Mirror Mara", passcode: 75888208, raridade: "ultra_rara" }
+    - { nome: "Ikelos, the Dream Mirror Sprite", passcode: 49389190, raridade: "super_rara" }
+    - { nome: "Oneiros, the Dream Mirror Erlking", passcode: 35187185, raridade: "super_rara" }
+    - { nome: "Phosphorage the Elemental Lord", passcode: 8192327, raridade: "super_rara" }
+    - { nome: "Ruin, Supreme Queen of Oblivion", passcode: 13518809, raridade: "super_rara" }
+    - { nome: "Sacred Arch-Airknight Parshath", passcode: 16261341, raridade: "super_rara" }
+    - { nome: "Spirit Sculptor", passcode: 19307353, raridade: "super_rara" }
+    - { nome: "The Weather Painter Rainbow", passcode: 54178659, raridade: "super_rara" }
+    - { nome: "Umbramirage the Elemental Lord", passcode: 59281822, raridade: "super_rara" }
+    - { nome: "Fortune Fairy Hikari", passcode: 6311717, raridade: "super_rara" }
+    - { nome: "The Sanctum of Parshath", passcode: 15449853, raridade: "super_rara" }
+    - { nome: "The Weather Painter Aurora", passcode: 27784944, raridade: "super_rara" }
+    - { nome: "The Weather Painter Snow", passcode: 65017789, raridade: "rara" }
+    - { nome: "The Weather Thundery Canvas", passcode: 16849715, raridade: "rara" }
+    - { nome: "Time Maiden", passcode: 27107590, raridade: "rara" }
+    - { nome: "Rebirth of Parshath", passcode: 42444868, raridade: "rara" }
+    - { nome: "Ret-time Reviver Emit-ter", passcode: 55702233, raridade: "rara" }
+    - { nome: "Elementsaber Makani", passcode: 19036557, raridade: "rara" }
+    - { nome: "Gnomaterial", passcode: 58655504, raridade: "rara" }
+    - { nome: "Goddess of Sweet Revenge", passcode: 72589042, raridade: "rara" }
+    - { nome: "Ipiria", passcode: 70744296, raridade: "rara" }
+    - { nome: "Morpheus, the Dream Mirror Black Knight", passcode: 38267552, raridade: "rara" }
+    - { nome: "Palace of the Elemental Lords", passcode: 61557074, raridade: "rara" }
+    - { nome: "Shura the Combat Star", passcode: 32615065, raridade: "rara" }
+    - { nome: "Trias Hierarchia", passcode: 26866984, raridade: "rara" }
+    - { nome: "Dream Mirror Phantasms", passcode: 62171834, raridade: "rara" }
+    - { nome: "Duelittle Chimera", passcode: 37880706, raridade: "rara" }
+    - { nome: "Greatfly", passcode: 90512490, raridade: "comum" }
+    - { nome: "Hip Hoshiningen", passcode: 7778726, raridade: "comum" }
+    - { nome: "Missus Radiant", passcode: 3987233, raridade: "comum" }
+    - { nome: "Mistar Boy", passcode: 65170459, raridade: "comum" }
+    - { nome: "Wee Witch's Apprentice", passcode: 71384012, raridade: "comum" }
+    - { nome: "Dark Angel", passcode: 28593329, raridade: "comum" }
+    - { nome: "Light Bringer Lucifer", passcode: 21251800, raridade: "comum" }
+    - { nome: "The Weather Rainbowed Canvas", passcode: 74218258, raridade: "comum" }
+    - { nome: "Elementsaber Molehu", passcode: 45702014, raridade: "comum" }
+    - { nome: "Fortune Fairy Ann", passcode: 31683874, raridade: "comum" }
+    - { nome: "Fortune Fairy Chee", passcode: 68078978, raridade: "comum" }
+    - { nome: "Fortune Fairy En", passcode: 32305461, raridade: "comum" }
+    - { nome: "Fortune Fairy Hu", passcode: 79890560, raridade: "comum" }
+    - { nome: "Fortune Fairy Swee", passcode: 5298175, raridade: "comum" }
+    - { nome: "Hayate the Earth Star", passcode: 7443908, raridade: "comum" }
+    - { nome: "Idaten the Conqueror Star", passcode: 96220350, raridade: "comum" }
+    - { nome: "Kaiki the Unity Star", passcode: 60822251, raridade: "comum" }
+    - { nome: "Tenma the Sky Star", passcode: 33837653, raridade: "comum" }
+    - { nome: "The Weather Painter Cloud", passcode: 28806532, raridade: "comum" }
+    - { nome: "The Weather Painter Sun", passcode: 54895237, raridade: "comum" }
+    - { nome: "The Weather Painter Thunder", passcode: 91299846, raridade: "comum" }
+    - { nome: "Dream Mirror Hypnagogia", passcode: 25964547, raridade: "comum" }
+    - { nome: "Elementsaber Lapauila", passcode: 18214905, raridade: "comum" }
+    - { nome: "Elementsaber Nalu", passcode: 46425662, raridade: "comum" }
+    - { nome: "Morpheus, the Dream Mirror White Knight", passcode: 1872843, raridade: "comum" }
+    - { nome: "Phantasos, the Dream Mirror Foe", passcode: 99792080, raridade: "comum" }
+    - { nome: "Phantasos, the Dream Mirror Friend", passcode: 62393472, raridade: "comum" }
+    - { nome: "The Weather Auroral Canvas", passcode: 52834429, raridade: "comum" }
+    - { nome: "The Weather Cloudy Canvas", passcode: 53956001, raridade: "comum" }
+    - { nome: "The Weather Painter Rain", passcode: 92411493, raridade: "comum" }
+    - { nome: "The Weather Rainy Canvas", passcode: 27561302, raridade: "comum" }
+    - { nome: "The Weather Snowy Canvas", passcode: 80577258, raridade: "comum" }
+    - { nome: "The Weather Sunny Canvas", passcode: 89355716, raridade: "comum" }
+    - { nome: "Dream Mirror Oneiromancy", passcode: 61459246, raridade: "comum" }
+    - { nome: "Bonze Alone", passcode: 263926, raridade: "comum" }
+    - { nome: "Cupid Dunk", passcode: 69526976, raridade: "comum" }
+    - { nome: "Cupid Serve", passcode: 1566817, raridade: "comum" }
+    - { nome: "Cupid Volley", passcode: 11851647, raridade: "comum" }
+    - { nome: "Diana the Light Spirit", passcode: 17257342, raridade: "comum" }
+    - { nome: "Dream Mirror Fantasy", passcode: 37444964, raridade: "comum" }
+    - { nome: "Dream Mirror of Chaos", passcode: 98570539, raridade: "comum" }
+    - { nome: "Elementsaber Aina", passcode: 83032858, raridade: "comum" }
+    - { nome: "Elementsaber Malo", passcode: 72819261, raridade: "comum" }
+    - { nome: "Linkerbell", passcode: 54635100, raridade: "comum" }
+    - { nome: "Loud Cloud the Storm Serpent", passcode: 61465001, raridade: "comum" }
+    - { nome: "Luna the Dark Spirit", passcode: 48596760, raridade: "comum" }
+    - { nome: "Rain Bozu", passcode: 95568112, raridade: "comum" }
+    - { nome: "Ruin, Angel of Oblivion", passcode: 50139096, raridade: "comum" }
+    - { nome: "Yajiro Invader", passcode: 10852583, raridade: "comum" }
+- nome: "Feras à Solta"
+  ordem: 194
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Heróis Renascidos", porcentagem: 50 }
+  cartas:
+    - { nome: "Battlewasp - Hama the Conquering Bow", passcode: 80949182, raridade: "ultra_rara" }
+    - { nome: "Blackbeard, the Plunder Patroll Captain", passcode: 67647362, raridade: "ultra_rara" }
+    - { nome: "Danger! Bigfoot!", passcode: 43316238, raridade: "ultra_rara" }
+    - { nome: "Danger! Disturbance! Disorder!", passcode: 23213239, raridade: "ultra_rara" }
+    - { nome: "Danger!? Jackalope?", passcode: 43694650, raridade: "ultra_rara" }
+    - { nome: "Shiny Black \"C\" Squadder", passcode: 4148264, raridade: "ultra_rara" }
+    - { nome: "Simorgh of Darkness", passcode: 22586618, raridade: "ultra_rara" }
+    - { nome: "Simorgh, Bird of Sovereignty", passcode: 72330894, raridade: "ultra_rara" }
+    - { nome: "Simorgh, Lord of the Storm", passcode: 95192919, raridade: "super_rara" }
+    - { nome: "Smoke Mosquito", passcode: 28427869, raridade: "super_rara" }
+    - { nome: "Some Summer Summoner", passcode: 38406364, raridade: "super_rara" }
+    - { nome: "Thunderclap Monk", passcode: 66722103, raridade: "super_rara" }
+    - { nome: "Battlewasp - Ballista the Armageddon", passcode: 26443791, raridade: "super_rara" }
+    - { nome: "Danger! Chupacabra!", passcode: 16209941, raridade: "super_rara" }
+    - { nome: "Danger! Excitement! Mystery!", passcode: 57433966, raridade: "super_rara" }
+    - { nome: "Danger! Nessie!", passcode: 70711847, raridade: "super_rara" }
+    - { nome: "Danger!? Tsuchinoko?", passcode: 99745551, raridade: "super_rara" }
+    - { nome: "Battlewasp - Azusa the Ghost Bow", passcode: 27565379, raridade: "super_rara" }
+    - { nome: "Battlewasp - Sting the Poison", passcode: 28388927, raridade: "rara" }
+    - { nome: "Danger! Thunderbird!", passcode: 90807199, raridade: "rara" }
+    - { nome: "Danger! Zone", passcode: 15083304, raridade: "rara" }
+    - { nome: "Gokipole", passcode: 17535764, raridade: "rara" }
+    - { nome: "Hop Ear Squadron", passcode: 1980574, raridade: "rara" }
+    - { nome: "Parasite Paranoid", passcode: 14457896, raridade: "rara" }
+    - { nome: "Plunder Patroll Shipyarrrd", passcode: 93031067, raridade: "rara" }
+    - { nome: "Plunder Patrollship Brann", passcode: 94253655, raridade: "rara" }
+    - { nome: "Plunder Patrollship Moerk", passcode: 20248754, raridade: "rara" }
+    - { nome: "Seraphim Papillion", passcode: 91140491, raridade: "rara" }
+    - { nome: "Whitebeard, the Plunder Patroll Helm", passcode: 31374201, raridade: "rara" }
+    - { nome: "Fire Fighting Daruma Doll", passcode: 64514892, raridade: "rara" }
+    - { nome: "Simorgh Repulsion", passcode: 64002884, raridade: "rara" }
+    - { nome: "Simorgh, Bird of Bringing", passcode: 96214561, raridade: "rara" }
+    - { nome: "Battlewasp - Arbalest the Rapidfire", passcode: 90161770, raridade: "comum" }
+    - { nome: "Battlewasp - Dart the Hunter", passcode: 91283212, raridade: "comum" }
+    - { nome: "Battlewasp - Halberd the Charge", passcode: 53950487, raridade: "comum" }
+    - { nome: "Battlewasp - Nest", passcode: 25221249, raridade: "comum" }
+    - { nome: "Battlewasp - Pin the Bullseye", passcode: 65899613, raridade: "comum" }
+    - { nome: "Battlewasp - Twinbow the Attacker", passcode: 54772065, raridade: "comum" }
+    - { nome: "Cross-Sheep", passcode: 50277355, raridade: "comum" }
+    - { nome: "Danger! Dogman!", passcode: 26302107, raridade: "comum" }
+    - { nome: "Danger! Mothman!", passcode: 52350806, raridade: "comum" }
+    - { nome: "Danger! Ogopogo!", passcode: 83518674, raridade: "comum" }
+    - { nome: "Danger! Response Team", passcode: 25140659, raridade: "comum" }
+    - { nome: "Hraesvelgr, the Desperate Doom Eagle", passcode: 49105782, raridade: "comum" }
+    - { nome: "Realm of Danger!", passcode: 79698395, raridade: "comum" }
+    - { nome: "Redbeard, the Plunder Patroll Matey", passcode: 68769900, raridade: "comum" }
+    - { nome: "Aloof Lupine", passcode: 92998610, raridade: "comum" }
+    - { nome: "Contact \"C\"", passcode: 87170768, raridade: "comum" }
+    - { nome: "Second Expedition into Danger!", passcode: 52534264, raridade: "comum" }
+    - { nome: "Danger! Feets of Strength!", passcode: 83928661, raridade: "comum" }
+    - { nome: "Desmanian Devil", passcode: 42908201, raridade: "comum" }
+    - { nome: "Ghost Bird of Bewitchment", passcode: 15419596, raridade: "comum" }
+    - { nome: "Plunder Patroll Booty", passcode: 20426176, raridade: "comum" }
+    - { nome: "Star Staring Starling", passcode: 34244455, raridade: "comum" }
+    - { nome: "You're in Danger!", passcode: 10312660, raridade: "comum" }
+    - { nome: "Assault Sentinel", passcode: 39015, raridade: "comum" }
+    - { nome: "Desert Locusts", passcode: 63410069, raridade: "comum" }
+    - { nome: "Duck Dummy", passcode: 43803845, raridade: "comum" }
+    - { nome: "Elborz, the Sacred Lands of Simorgh", passcode: 92223430, raridade: "comum" }
+    - { nome: "Handigallop", passcode: 97637162, raridade: "comum" }
+    - { nome: "Kikinagashi Fucho", passcode: 27240101, raridade: "comum" }
+    - { nome: "Mahjong Munia Maidens", passcode: 53620899, raridade: "comum" }
+    - { nome: "Red Hared Hasty Horse", passcode: 19636995, raridade: "comum" }
+    - { nome: "Reversible Beetle", passcode: 45702357, raridade: "comum" }
+    - { nome: "Self-Destruct Ant", passcode: 6783559, raridade: "comum" }
+    - { nome: "Shinobi Insect Hagakuremino", passcode: 70709488, raridade: "comum" }
+    - { nome: "Simorgh Onslaught", passcode: 28617139, raridade: "comum" }
+    - { nome: "Simorgh Sky Battle", passcode: 57823578, raridade: "comum" }
+    - { nome: "Simorgh, Bird of Beginning", passcode: 50820852, raridade: "comum" }
+    - { nome: "Simorgh, Bird of Calamity", passcode: 23619206, raridade: "comum" }
+    - { nome: "Simorgh, Bird of Protection", passcode: 59707204, raridade: "comum" }
+    - { nome: "Super Armored Robot Armed Black Iron \"C\"", passcode: 77754169, raridade: "comum" }
+    - { nome: "The Accumulator", passcode: 70410002, raridade: "comum" }
+    - { nome: "The Ascended of Thunder", passcode: 70493141, raridade: "comum" }
+    - { nome: "Three Trolling Trolls", passcode: 43464884, raridade: "comum" }
+    - { nome: "Transcicada", passcode: 1799464, raridade: "comum" }
+    - { nome: "Treasure Panda", passcode: 45221020, raridade: "comum" }
+    - { nome: "Voltester", passcode: 18585765, raridade: "comum" }
+    - { nome: "Watch Cat", passcode: 70975131, raridade: "comum" }
+- nome: "Arena das Engrenagens"
+  ordem: 195
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Contos de Bruxas", porcentagem: 50 }
+  cartas:
+    - { nome: "Alien Shocktrooper M-Frame", passcode: 74974229, raridade: "ultra_rara" }
+    - { nome: "Ancient Gear Ballista", passcode: 10547580, raridade: "ultra_rara" }
+    - { nome: "Ancient Gear Megaton Golem", passcode: 37663536, raridade: "ultra_rara" }
+    - { nome: "Condemned Darklord", passcode: 35306215, raridade: "ultra_rara" }
+    - { nome: "Curious, the Lightsworn Dominion", passcode: 98095162, raridade: "ultra_rara" }
+    - { nome: "Dhampir Vampire Sheridan", passcode: 32302078, raridade: "ultra_rara" }
+    - { nome: "Gladiator Beast Domitianus", passcode: 33652635, raridade: "ultra_rara" }
+    - { nome: "Karakuri Super Shogun mdl 00N \"Bureibu\"", passcode: 25904894, raridade: "super_rara" }
+    - { nome: "Lumina, Twilightsworn Shaman", passcode: 56166150, raridade: "super_rara" }
+    - { nome: "Machina Citadel", passcode: 87074380, raridade: "super_rara" }
+    - { nome: "Machina Possesstorage", passcode: 85136114, raridade: "super_rara" }
+    - { nome: "Platinum Gadget", passcode: 40216089, raridade: "super_rara" }
+    - { nome: "Sandaion, the Timelord", passcode: 33015627, raridade: "super_rara" }
+    - { nome: "Timelord Progenitor Vorpgate", passcode: 67508932, raridade: "super_rara" }
+    - { nome: "White Aura Bihamut", passcode: 89907227, raridade: "super_rara" }
+    - { nome: "White Aura Monoceros", passcode: 63731062, raridade: "super_rara" }
+    - { nome: "White Aura Whale", passcode: 5614808, raridade: "rara" }
+    - { nome: "White Howling", passcode: 62487836, raridade: "rara" }
+    - { nome: "White Mirror", passcode: 19885332, raridade: "rara" }
+    - { nome: "White Stingray", passcode: 49930315, raridade: "rara" }
+    - { nome: "Whitefish Salvage", passcode: 63509474, raridade: "rara" }
+    - { nome: "Ancient Gear Fusion", passcode: 64061284, raridade: "rara" }
+    - { nome: "Vampire Domination", passcode: 68688135, raridade: "rara" }
+    - { nome: "Vampire Fraulein", passcode: 6039967, raridade: "rara" }
+    - { nome: "White Aura Dolphin", passcode: 78229193, raridade: "rara" }
+    - { nome: "Gladiator Beast Dragases", passcode: 62000467, raridade: "rara" }
+    - { nome: "Machina Air Raider", passcode: 23469398, raridade: "rara" }
+    - { nome: "Machina Redeployment", passcode: 86852702, raridade: "rara" }
+    - { nome: "Gabrion, the Timelord", passcode: 6616912, raridade: "rara" }
+    - { nome: "Gladiator Beast Vespasius", passcode: 88996322, raridade: "comum" }
+    - { nome: "Gladiator Rejection", passcode: 93684009, raridade: "comum" }
+    - { nome: "The Sanctified Darklord", passcode: 48152161, raridade: "comum" }
+    - { nome: "Vampire Sucker", passcode: 37129797, raridade: "comum" }
+    - { nome: "D.D. Seeker", passcode: 89015998, raridade: "comum" }
+    - { nome: "Gladiator Beast Charge", passcode: 16990348, raridade: "comum" }
+    - { nome: "Karakuri Gama Oil", passcode: 11699941, raridade: "comum" }
+    - { nome: "Karakuri Gama mdl 4624 \"Shirokunishi\"", passcode: 75690317, raridade: "comum" }
+    - { nome: "Ancient Gear Frame", passcode: 1278431, raridade: "comum" }
+    - { nome: "Gladiator Beast Andabata", passcode: 3779662, raridade: "comum" }
+    - { nome: "Gladiator Beast Noxious", passcode: 67385964, raridade: "comum" }
+    - { nome: "Gladiator Beast Tamer Editor", passcode: 30864377, raridade: "comum" }
+    - { nome: "Hailon, the Timelord", passcode: 34137269, raridade: "comum" }
+    - { nome: "Kamion, the Timelord", passcode: 91712985, raridade: "comum" }
+    - { nome: "Lazion, the Timelord", passcode: 92435533, raridade: "comum" }
+    - { nome: "Michion, the Timelord", passcode: 7733560, raridade: "comum" }
+    - { nome: "Raphion, the Timelord", passcode: 60222213, raridade: "comum" }
+    - { nome: "Sadion, the Timelord", passcode: 65314286, raridade: "comum" }
+    - { nome: "Vampire Awakening", passcode: 31189536, raridade: "comum" }
+    - { nome: "Vampire Scarlet Scourge", passcode: 79523365, raridade: "comum" }
+    - { nome: "Vampire's Desire", passcode: 69700783, raridade: "comum" }
+    - { nome: "Vampire's Domain", passcode: 5795882, raridade: "comum" }
+    - { nome: "White Moray", passcode: 32825095, raridade: "comum" }
+    - { nome: "Zaphion, the Timelord", passcode: 28929131, raridade: "comum" }
+    - { nome: "Lyla, Twilightsworn Enchantress", passcode: 10071151, raridade: "comum" }
+    - { nome: "Vampire Familiar", passcode: 34250214, raridade: "comum" }
+    - { nome: "Vampire Grimson", passcode: 33438666, raridade: "comum" }
+    - { nome: "Vampire Red Baron", passcode: 6917479, raridade: "comum" }
+    - { nome: "Vampire Retainer", passcode: 70645913, raridade: "comum" }
+    - { nome: "Gladiator Beast Attorix", passcode: 52502677, raridade: "comum" }
+    - { nome: "Gladiator Beast Sagittarii", passcode: 16003979, raridade: "comum" }
+    - { nome: "Gladiator Beast United", passcode: 66290900, raridade: "comum" }
+    - { nome: "Ryko, Twilightsworn Fighter", passcode: 83550869, raridade: "comum" }
+    - { nome: "D.D. Patrol Plane", passcode: 75991479, raridade: "comum" }
+    - { nome: "Dark World Brainwashing", passcode: 10131855, raridade: "comum" }
+    - { nome: "Gladiator Beast's Comeback", passcode: 20201255, raridade: "comum" }
+    - { nome: "Gladiator Naumachia", passcode: 52394047, raridade: "comum" }
+    - { nome: "Jain, Twilightsworn General", passcode: 84673417, raridade: "comum" }
+    - { nome: "Karakuri Bonze mdl 9763 \"Kunamzan\"", passcode: 49296203, raridade: "comum" }
+    - { nome: "Karakuri Cash Inn", passcode: 3693034, raridade: "comum" }
+    - { nome: "Machina Defense Perimeter", passcode: 13247801, raridade: "comum" }
+    - { nome: "Machina Irradiator", passcode: 50863093, raridade: "comum" }
+    - { nome: "Machina Overdrive", passcode: 59741415, raridade: "comum" }
+    - { nome: "Restoration of the Monarchs", passcode: 98552723, raridade: "comum" }
+- nome: "Rodovia das Estrelas"
+  ordem: 196
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Noite sem Fim", porcentagem: 50 }
+  cartas:
+    - { nome: "Blackwing Full Armor Master", passcode: 54082269, raridade: "ultra_rara" }
+    - { nome: "Crossrose Dragon", passcode: 72218246, raridade: "ultra_rara" }
+    - { nome: "Dragunity Knight - Ascalon", passcode: 48891960, raridade: "ultra_rara" }
+    - { nome: "Dragunity Knight - Romulus", passcode: 11969228, raridade: "ultra_rara" }
+    - { nome: "Earthbound Greater Linewalker", passcode: 45836982, raridade: "ultra_rara" }
+    - { nome: "Fortune Lady Every", passcode: 70252926, raridade: "ultra_rara" }
+    - { nome: "Gaia Saber, the Lightning Shadow", passcode: 67598234, raridade: "super_rara" }
+    - { nome: "Garden Rose Maiden", passcode: 53325667, raridade: "super_rara" }
+    - { nome: "Gullveig of the Nordic Ascendant", passcode: 90207654, raridade: "super_rara" }
+    - { nome: "Junk Connector", passcode: 37337327, raridade: "super_rara" }
+    - { nome: "Junk Speeder", passcode: 77075360, raridade: "super_rara" }
+    - { nome: "Malefic Divide", passcode: 81384993, raridade: "super_rara" }
+    - { nome: "Malefic Paradox Gear", passcode: 48829461, raridade: "super_rara" }
+    - { nome: "Malefic Selector", passcode: 18378992, raridade: "super_rara" }
+    - { nome: "Malefic Territory", passcode: 75223115, raridade: "rara" }
+    - { nome: "Malefic Tune", passcode: 44763696, raridade: "rara" }
+    - { nome: "Red Supernova Dragon", passcode: 99585850, raridade: "rara" }
+    - { nome: "Reptilianne Echidna", passcode: 8602351, raridade: "rara" }
+    - { nome: "Rose Princess", passcode: 58062306, raridade: "rara" }
+    - { nome: "Shooting Star Dragon T.G. EX", passcode: 63180841, raridade: "rara" }
+    - { nome: "Stardust Mirage", passcode: 13556444, raridade: "rara" }
+    - { nome: "Stardust Wish", passcode: 35129241, raridade: "rara" }
+    - { nome: "Synchro Transcend", passcode: 57246528, raridade: "rara" }
+    - { nome: "T.G. Halberd Cannon/Assault Mode", passcode: 47027714, raridade: "rara" }
+    - { nome: "T.G. Star Guardian", passcode: 99937842, raridade: "rara" }
+    - { nome: "T.G. Trident Launcher", passcode: 50750868, raridade: "rara" }
+    - { nome: "White Rose Cloister", passcode: 84335863, raridade: "comum" }
+    - { nome: "White Rose Dragon", passcode: 12213463, raridade: "comum" }
+    - { nome: "Blackwing - Simoon the Poison Wind", passcode: 81470373, raridade: "comum" }
+    - { nome: "Frozen Rose", passcode: 53503015, raridade: "comum" }
+    - { nome: "Junk Converter", passcode: 11069680, raridade: "comum" }
+    - { nome: "Rampaging Smashtank Rhynosaber", passcode: 82197831, raridade: "comum" }
+    - { nome: "T.G. Gear Zombie", passcode: 94350039, raridade: "comum" }
+    - { nome: "Dark Rose Fairy", passcode: 90724272, raridade: "comum" }
+    - { nome: "Earthbound Geoglyph", passcode: 44710391, raridade: "comum" }
+    - { nome: "Ascator, Dawnwalker", passcode: 71821687, raridade: "comum" }
+    - { nome: "Blackbird Close", passcode: 80254726, raridade: "comum" }
+    - { nome: "Blooming of the Darkest Rose", passcode: 99092624, raridade: "comum" }
+    - { nome: "Dragunity Knight - Luin", passcode: 12496261, raridade: "comum" }
+    - { nome: "Performapal Odd-Eyes Synchron", passcode: 82224646, raridade: "comum" }
+    - { nome: "Red Rose Dragon", passcode: 26118970, raridade: "comum" }
+    - { nome: "Supay, Duskwalker", passcode: 17315396, raridade: "comum" }
+    - { nome: "Synchro Chase", passcode: 23442438, raridade: "comum" }
+    - { nome: "T.G. Drill Fish", passcode: 30348744, raridade: "comum" }
+    - { nome: "T.G. Screw Serpent", passcode: 11234702, raridade: "comum" }
+    - { nome: "Dragunity Senatus", passcode: 92868896, raridade: "comum" }
+    - { nome: "Satellite Synchron", passcode: 57458399, raridade: "comum" }
+    - { nome: "Blackwing - Auster the South Wind", passcode: 17465972, raridade: "comum" }
+    - { nome: "Fortune Lady Past", passcode: 57869175, raridade: "comum" }
+    - { nome: "Ultimate Earthbound Immortal", passcode: 70109009, raridade: "comum" }
+    - { nome: "Crimson Resonator", passcode: 34761841, raridade: "comum" }
+    - { nome: "Fortune Lady Calling", passcode: 27895597, raridade: "comum" }
+    - { nome: "Reptilianne Lamia", passcode: 57647597, raridade: "comum" }
+    - { nome: "T.G. Booster Raptor", passcode: 48633301, raridade: "comum" }
+    - { nome: "T.G. Metal Skeleton", passcode: 66733743, raridade: "comum" }
+    - { nome: "T.G. Tank Grub", passcode: 74627016, raridade: "comum" }
+    - { nome: "Fortune Lady Rewind", passcode: 84218527, raridade: "comum" }
+    - { nome: "Alviss of the Nordic Alfar", passcode: 27024795, raridade: "comum" }
+    - { nome: "Dragunity Couse", passcode: 29253591, raridade: "comum" }
+    - { nome: "Dragunity Legion", passcode: 28927782, raridade: "comum" }
+    - { nome: "Flip Frozen", passcode: 32176662, raridade: "comum" }
+    - { nome: "Resonator Command", passcode: 8559524, raridade: "comum" }
+    - { nome: "Wattkinetic Puppeteer", passcode: 88392300, raridade: "comum" }
+    - { nome: "Wattrain", passcode: 56577312, raridade: "comum" }
+- nome: "Números Reencontrados"
+  ordem: 197
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Ases do Céu", porcentagem: 50 }
+  cartas:
+    - { nome: "Artifact Dagda", passcode: 7480763, raridade: "ultra_rara" }
+    - { nome: "Crowley, the First Propheseer", passcode: 50756327, raridade: "ultra_rara" }
+    - { nome: "Day-Breaker the Shining Magical Warrior", passcode: 91336701, raridade: "ultra_rara" }
+    - { nome: "Gagagaga Magician", passcode: 86331741, raridade: "ultra_rara" }
+    - { nome: "Galaxy Satellite Dragon", passcode: 92362073, raridade: "ultra_rara" }
+    - { nome: "Galaxy-Eyes Afterglow Dragon", passcode: 62968263, raridade: "ultra_rara" }
+    - { nome: "Galaxy-Eyes Solflare Dragon", passcode: 3356494, raridade: "ultra_rara" }
+    - { nome: "Gimmick Puppet Chimera Doll", passcode: 97520532, raridade: "super_rara" }
+    - { nome: "Gimmick Puppet Gigantes Doll", passcode: 7593748, raridade: "super_rara" }
+    - { nome: "Hieratic Seal of the Heavenly Spheres", passcode: 24361622, raridade: "super_rara" }
+    - { nome: "Hyper Galaxy", passcode: 83512285, raridade: "super_rara" }
+    - { nome: "Keeper of Dragon Magic", passcode: 48048590, raridade: "super_rara" }
+    - { nome: "Left-Hand Shark", passcode: 47840168, raridade: "super_rara" }
+    - { nome: "Mecha Phantom Beast Auroradon", passcode: 44097050, raridade: "super_rara" }
+    - { nome: "Number 39: Utopia Double", passcode: 62517849, raridade: "super_rara" }
+    - { nome: "Number 5: Doom Chimera Dragon", passcode: 90126061, raridade: "super_rara" }
+    - { nome: "Number 60: Dugares the Timeless", passcode: 66011101, raridade: "rara" }
+    - { nome: "Number 89: Diablosis the Mind Hacker", passcode: 95474755, raridade: "rara" }
+    - { nome: "Number 90: Galaxy-Eyes Photon Lord", passcode: 8165596, raridade: "rara" }
+    - { nome: "Number 97: Draglubion", passcode: 28400508, raridade: "rara" }
+    - { nome: "Number F0: Utopic Draco Future", passcode: 26973555, raridade: "rara" }
+    - { nome: "Number XX: Utopic Dark Infinity", passcode: 21858819, raridade: "rara" }
+    - { nome: "Pendulum Xyz", passcode: 46005939, raridade: "rara" }
+    - { nome: "Photon Advancer", passcode: 98881931, raridade: "rara" }
+    - { nome: "Right-Hand Shark", passcode: 11845050, raridade: "rara" }
+    - { nome: "Spellbook of Knowledge", passcode: 23314220, raridade: "rara" }
+    - { nome: "Starliege Photon Blast Dragon", passcode: 16643334, raridade: "rara" }
+    - { nome: "Utopic Onomatopoeia", passcode: 8512558, raridade: "rara" }
+    - { nome: "Valiant Shark Lancer", passcode: 23672629, raridade: "rara" }
+    - { nome: "Madolche Fresh Sistart", passcode: 96150936, raridade: "comum" }
+    - { nome: "Mermail Abyssalacia", passcode: 23545031, raridade: "comum" }
+    - { nome: "Number 27: Dreadnought Dreadnoid", passcode: 8387138, raridade: "comum" }
+    - { nome: "Number 76: Harmonizer Gradielle", passcode: 92015800, raridade: "comum" }
+    - { nome: "Onomatopickup", passcode: 85119159, raridade: "comum" }
+    - { nome: "Photon Orbital", passcode: 89132148, raridade: "comum" }
+    - { nome: "Gimmick Puppet Bisque Doll", passcode: 79086452, raridade: "comum" }
+    - { nome: "Buzzsaw Shark", passcode: 7150545, raridade: "comum" }
+    - { nome: "Dodododwarf Gogogoglove", passcode: 59724555, raridade: "comum" }
+    - { nome: "Galaxy Trance", passcode: 63956833, raridade: "comum" }
+    - { nome: "Madolche Petingcessoeur", passcode: 77848740, raridade: "comum" }
+    - { nome: "Madolche Salon", passcode: 71348837, raridade: "comum" }
+    - { nome: "Madolche Teacher Glassouffle", passcode: 20343502, raridade: "comum" }
+    - { nome: "Number 41: Bagooska the Terribly Tired Tapir", passcode: 90590303, raridade: "comum" }
+    - { nome: "Number 71: Rebarian Shark", passcode: 59479050, raridade: "comum" }
+    - { nome: "Number 75: Bamboozling Gossip Shadow", passcode: 71166481, raridade: "comum" }
+    - { nome: "Photon Hand", passcode: 15520842, raridade: "comum" }
+    - { nome: "Photon Vanisher", passcode: 43147039, raridade: "comum" }
+    - { nome: "Zubababancho Gagagacoat", passcode: 23720856, raridade: "comum" }
+    - { nome: "Condolence Puppet", passcode: 57093995, raridade: "comum" }
+    - { nome: "Gimmick Puppet Terror Baby", passcode: 43598843, raridade: "comum" }
+    - { nome: "Mecha Phantom Beast Raiten", passcode: 44026393, raridade: "comum" }
+    - { nome: "Perform Puppet", passcode: 6471156, raridade: "comum" }
+    - { nome: "Photon Change", passcode: 42925441, raridade: "comum" }
+    - { nome: "Puppet Parade", passcode: 32875265, raridade: "comum" }
+    - { nome: "Eternal Galaxy", passcode: 82162616, raridade: "comum" }
+    - { nome: "Ghostrick Fairy", passcode: 36239585, raridade: "comum" }
+    - { nome: "Ghostrick Renovation", passcode: 61818176, raridade: "comum" }
+    - { nome: "Glorious Numbers", passcode: 60944809, raridade: "comum" }
+    - { nome: "Madolche Promenade", passcode: 68159562, raridade: "comum" }
+    - { nome: "Number 26: Spaceway Octobypass", passcode: 39622156, raridade: "comum" }
+    - { nome: "Number 29: Mannequin Cat", passcode: 54191698, raridade: "comum" }
+    - { nome: "Number 67: Pair-a-Dice Smasher", passcode: 35772782, raridade: "comum" }
+    - { nome: "Number 68: Sanaphond the Sky Prison", passcode: 23085002, raridade: "comum" }
+    - { nome: "Resurgam Xyz", passcode: 49082032, raridade: "comum" }
+    - { nome: "Lantern Shark", passcode: 70156946, raridade: "comum" }
+    - { nome: "Artifact Mjollnir", passcode: 80237445, raridade: "comum" }
+    - { nome: "Charged-Up Heraldry", passcode: 84482694, raridade: "comum" }
+    - { nome: "Galaxy Brave", passcode: 55168550, raridade: "comum" }
+    - { nome: "Galaxy Cleric", passcode: 28770951, raridade: "comum" }
+    - { nome: "Mermail Abyssnerei", passcode: 71133680, raridade: "comum" }
+    - { nome: "Tachyon Spiral Galaxy", passcode: 89789152, raridade: "comum" }
+    - { nome: "Xyz Revive Splash", passcode: 32764863, raridade: "comum" }
+    - { nome: "Xyz Slidolphin", passcode: 7850740, raridade: "comum" }
+- nome: "Dimensões Reunidas"
+  ordem: 198
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Cruzada e Sinfonia", porcentagem: 50 }
+  cartas:
+    - { nome: "Abyss Actor - Hyper Director", passcode: 2368215, raridade: "ultra_rara" }
+    - { nome: "Abyss Actor - Mellow Madonna", passcode: 78310590, raridade: "ultra_rara" }
+    - { nome: "All-Eyes Phantom Dragon", passcode: 70335319, raridade: "ultra_rara" }
+    - { nome: "D/D Ark", passcode: 36614113, raridade: "ultra_rara" }
+    - { nome: "D/D Evil", passcode: 55415564, raridade: "ultra_rara" }
+    - { nome: "D/D/D Abyss King Gilgamesh", passcode: 9024198, raridade: "ultra_rara" }
+    - { nome: "D/D/D Destiny King Zero Laplace", passcode: 21686473, raridade: "ultra_rara" }
+    - { nome: "D/D/D Super Doom King Purple Armageddon", passcode: 84569886, raridade: "ultra_rara" }
+    - { nome: "D/D/D Supersight King Zero Maxwell", passcode: 76029419, raridade: "super_rara" }
+    - { nome: "D/D/D Vice King Requiem", passcode: 25857977, raridade: "super_rara" }
+    - { nome: "D/D/D Wave High King Caesar", passcode: 79559912, raridade: "super_rara" }
+    - { nome: "Dangerous Frightfur Nightmary", passcode: 58468105, raridade: "super_rara" }
+    - { nome: "Frightfur Meister", passcode: 77522571, raridade: "super_rara" }
+    - { nome: "Go! - D/D/D Divine Zero King Rage", passcode: 40227329, raridade: "super_rara" }
+    - { nome: "Hi-Speedroid Kitedrake", passcode: 5772618, raridade: "super_rara" }
+    - { nome: "Hi-Speedroid Rubber Band Shooter", passcode: 72813401, raridade: "super_rara" }
+    - { nome: "Lunalight Sabre Dancer", passcode: 88753594, raridade: "super_rara" }
+    - { nome: "Magician of Hope", passcode: 67865534, raridade: "super_rara" }
+    - { nome: "Odd-Eyes Advance Dragon", passcode: 61391302, raridade: "super_rara" }
+    - { nome: "Odd-Eyes Arc Pendulum Dragon", passcode: 14105623, raridade: "rara" }
+    - { nome: "Odd-Eyes Phantasma Dragon", passcode: 21770839, raridade: "rara" }
+    - { nome: "Odd-Eyes Rebellion Dragon Overlord", passcode: 98452268, raridade: "rara" }
+    - { nome: "Odd-Eyes Revolution Dragon", passcode: 16306932, raridade: "rara" }
+    - { nome: "Odd-Eyes Venom Dragon", passcode: 45014450, raridade: "rara" }
+    - { nome: "Odd-Eyes Wing Dragon", passcode: 58074177, raridade: "rara" }
+    - { nome: "Pendulum Halt", passcode: 36111775, raridade: "rara" }
+    - { nome: "Pendulum Transfer", passcode: 19501924, raridade: "rara" }
+    - { nome: "Performapal Card Gardna", passcode: 37256334, raridade: "rara" }
+    - { nome: "Performapal Celestial Magician", passcode: 58092907, raridade: "rara" }
+    - { nome: "Performapal Clay Breaker", passcode: 8820526, raridade: "rara" }
+    - { nome: "Performapal Five-Rainbow Magician", passcode: 19619755, raridade: "rara" }
+    - { nome: "Performapal Miss Director", passcode: 92932860, raridade: "rara" }
+    - { nome: "Performapal Smile Sorcerer", passcode: 7799906, raridade: "rara" }
+    - { nome: "Performapal Turn Trooper", passcode: 220414, raridade: "rara" }
+    - { nome: "Predaplant Spider Orchid", passcode: 30537973, raridade: "comum" }
+    - { nome: "Predaplant Triphyoverutum", passcode: 79864860, raridade: "comum" }
+    - { nome: "Predaplant Verte Anaconda", passcode: 70369116, raridade: "comum" }
+    - { nome: "Raidraptor - Wise Strix", passcode: 36429703, raridade: "comum" }
+    - { nome: "Soul Pendulum", passcode: 34884015, raridade: "comum" }
+    - { nome: "Speedroid Hexasaucer", passcode: 23792058, raridade: "comum" }
+    - { nome: "Speedroid Marble Machine", passcode: 96708940, raridade: "comum" }
+    - { nome: "Starliege Seyfert", passcode: 15381421, raridade: "comum" }
+    - { nome: "Superheavy Samurai Scarecrow", passcode: 33918636, raridade: "comum" }
+    - { nome: "The Phantom Knights of Rusty Bardiche", passcode: 26692769, raridade: "comum" }
+    - { nome: "Gem-Knight Phantom Quartz", passcode: 24484270, raridade: "comum" }
+    - { nome: "Predapractice", passcode: 31643613, raridade: "comum" }
+    - { nome: "Raidraptor - Final Fortress Falcon", passcode: 43047672, raridade: "comum" }
+    - { nome: "Superheavy Samurai Steam Train King", passcode: 17775525, raridade: "comum" }
+    - { nome: "Lunalight Fusion", passcode: 87931906, raridade: "comum" }
+    - { nome: "Odd-Eyes Wizard Dragon", passcode: 85497611, raridade: "comum" }
+    - { nome: "Predaplant Heliamphorhynchus", passcode: 5259518, raridade: "comum" }
+    - { nome: "Abyss Actor - Curtain Raiser", passcode: 44179224, raridade: "comum" }
+    - { nome: "D/D/D Super Doom King Bright Armageddon", passcode: 72402069, raridade: "comum" }
+    - { nome: "D/D/D Super Doom King Dark Armageddon", passcode: 18897163, raridade: "comum" }
+    - { nome: "Lunalight Emerald Bird", passcode: 14152693, raridade: "comum" }
+    - { nome: "Lunalight Serenade Dance", passcode: 13935001, raridade: "comum" }
+    - { nome: "Lunalight Yellow Marten", passcode: 50546208, raridade: "comum" }
+    - { nome: "Odd-Eyes Lancer Dragon", passcode: 83347294, raridade: "comum" }
+    - { nome: "Pendulum Paradox", passcode: 38203732, raridade: "comum" }
+    - { nome: "Predaplanning", passcode: 44536921, raridade: "comum" }
+    - { nome: "Supreme King Dragon Clear Wing", passcode: 70771599, raridade: "comum" }
+    - { nome: "Supreme King Dragon Starving Venom", passcode: 43387895, raridade: "comum" }
+    - { nome: "Abyss Actor - Comic Relief", passcode: 15308295, raridade: "comum" }
+    - { nome: "Abyss Actors' Curtain Call", passcode: 4682617, raridade: "comum" }
+    - { nome: "Abyss Script - Romantic Terror", passcode: 41803903, raridade: "comum" }
+    - { nome: "D/D/D Gust High King Alexander", passcode: 6766208, raridade: "comum" }
+    - { nome: "Pendulum Dimension", passcode: 84274024, raridade: "comum" }
+    - { nome: "Performapal Popperup", passcode: 11481610, raridade: "comum" }
+    - { nome: "Predaprime Fusion", passcode: 8148322, raridade: "comum" }
+    - { nome: "Smile Action", passcode: 47870325, raridade: "comum" }
+    - { nome: "Supreme King Dragon Dark Rebellion", passcode: 42160203, raridade: "comum" }
+    - { nome: "Supreme King Dragon Odd-Eyes", passcode: 96733134, raridade: "comum" }
+    - { nome: "Abyss Script - Abysstainment", passcode: 70564929, raridade: "comum" }
+    - { nome: "Performapal Odd-Eyes Dissolver", passcode: 46136942, raridade: "comum" }
+    - { nome: "Performapal Odd-Eyes Minitaurus", passcode: 10731333, raridade: "comum" }
+    - { nome: "Raidraptor - Rudder Strix", passcode: 6552938, raridade: "comum" }
+    - { nome: "Superheavy Samurai Fist", passcode: 71386411, raridade: "comum" }
+    - { nome: "Superheavy Samurai Helper", passcode: 44891812, raridade: "comum" }
+    - { nome: "Smile Potion", passcode: 16720314, raridade: "comum" }
+    - { nome: "Supreme Rage", passcode: 84869738, raridade: "comum" }
+    - { nome: "D/D Vice Typhon", passcode: 59123937, raridade: "comum" }
+    - { nome: "Predaplant Banksiogre", passcode: 22138839, raridade: "comum" }
+    - { nome: "Smile Universe", passcode: 35259350, raridade: "comum" }
+- nome: "Trilhas Antigas"
+  ordem: 199
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Legado do Mundo", porcentagem: 50 }
+  cartas:
+    - { nome: "Aromaseraphy Sweet Marjoram", passcode: 79656239, raridade: "ultra_rara" }
+    - { nome: "Cubic Ascension", passcode: 2434862, raridade: "ultra_rara" }
+    - { nome: "Cubic Causality", passcode: 38606913, raridade: "ultra_rara" }
+    - { nome: "Cubic Dharma", passcode: 1218214, raridade: "ultra_rara" }
+    - { nome: "El Shaddoll Apkallone", passcode: 50907446, raridade: "ultra_rara" }
+    - { nome: "Ghost Belle \u0026 Haunted Mansion", passcode: 73642296, raridade: "ultra_rara" }
+    - { nome: "Ghost Mourner \u0026 Moonlit Chill", passcode: 52038441, raridade: "ultra_rara" }
+    - { nome: "Ghost Sister \u0026 Spooky Dogwood", passcode: 60643553, raridade: "super_rara" }
+    - { nome: "Infernoble Knight - Renaud", passcode: 56824871, raridade: "super_rara" }
+    - { nome: "Isolde, Two Tales of the Noble Knights", passcode: 59934749, raridade: "super_rara" }
+    - { nome: "Mayosenju Hitot", passcode: 21364070, raridade: "super_rara" }
+    - { nome: "PSY-Framelord Lambda", passcode: 8802510, raridade: "super_rara" }
+    - { nome: "SPYRAL Double Helix", passcode: 1322368, raridade: "super_rara" }
+    - { nome: "Shiranui Skillsaga Supremacy", passcode: 86926989, raridade: "super_rara" }
+    - { nome: "Subterror Behemoth Fiendess", passcode: 74937659, raridade: "super_rara" }
+    - { nome: "Subterror Guru", passcode: 16428514, raridade: "super_rara" }
+    - { nome: "Traptrix Allomerus", passcode: 59071624, raridade: "rara" }
+    - { nome: "Traptrix Sera", passcode: 73639099, raridade: "rara" }
+    - { nome: "Aromaseraphy Jasmine", passcode: 21200905, raridade: "rara" }
+    - { nome: "Cherubini, Ebon Angel of the Burning Abyss", passcode: 58699500, raridade: "rara" }
+    - { nome: "Conquistador of the Golden Land", passcode: 20590515, raridade: "rara" }
+    - { nome: "Glow-Up Bloom", passcode: 92964816, raridade: "rara" }
+    - { nome: "Naelshaddoll Ariel", passcode: 97518132, raridade: "rara" }
+    - { nome: "Ninja Grandmaster Saizo", passcode: 37354507, raridade: "rara" }
+    - { nome: "Qadshaddoll Keios", passcode: 24635329, raridade: "rara" }
+    - { nome: "Reeshaddoll Wendi", passcode: 51023024, raridade: "rara" }
+    - { nome: "Resh Shaddoll Incarnation", passcode: 23912837, raridade: "rara" }
+    - { nome: "Shaddoll Construct", passcode: 86938484, raridade: "rara" }
+    - { nome: "Tatsunecro", passcode: 3096468, raridade: "rara" }
+    - { nome: "Power Angel Valkyria", passcode: 89055154, raridade: "comum" }
+    - { nome: "Zefra Metaltron", passcode: 85216896, raridade: "comum" }
+    - { nome: "Ghost Meets Girl - A Shiranui's Story", passcode: 13965201, raridade: "comum" }
+    - { nome: "Sacred Noble Knight of King Custennin", passcode: 78876707, raridade: "comum" }
+    - { nome: "Neo Super Quantal Mech King Blaster Magna", passcode: 95493471, raridade: "comum" }
+    - { nome: "Shiranui Spectralsword Shade", passcode: 79783880, raridade: "comum" }
+    - { nome: "Super Quantal Mech Beast Lusterrex", passcode: 57450198, raridade: "comum" }
+    - { nome: "Super Quantum White Layer", passcode: 73422829, raridade: "comum" }
+    - { nome: "Yosenju Izna", passcode: 85970321, raridade: "comum" }
+    - { nome: "Yosenju Sabu", passcode: 58981727, raridade: "comum" }
+    - { nome: "Aromage Laurel", passcode: 14169843, raridade: "comum" }
+    - { nome: "Guardian of the Golden Land", passcode: 67007102, raridade: "comum" }
+    - { nome: "Hidden Village of Ninjitsu Arts", passcode: 26232916, raridade: "comum" }
+    - { nome: "Huaquero of the Golden Land", passcode: 93191801, raridade: "comum" }
+    - { nome: "Infernoble Knight - Roland", passcode: 81570454, raridade: "comum" }
+    - { nome: "Ninjitsu Art of Mirage-Transformation", passcode: 63626024, raridade: "comum" }
+    - { nome: "Shiranui Squiresaga", passcode: 52711246, raridade: "comum" }
+    - { nome: "Traptrix Mantis", passcode: 82738277, raridade: "comum" }
+    - { nome: "Twilight Ninja Jogen", passcode: 79441381, raridade: "comum" }
+    - { nome: "Twilight Ninja Kagen", passcode: 6830480, raridade: "comum" }
+    - { nome: "Until Noble Arms are Needed Once Again", passcode: 87800375, raridade: "comum" }
+    - { nome: "Yellow Dragon Ninja", passcode: 90247311, raridade: "comum" }
+    - { nome: "Noble Knight Custennin", passcode: 42472002, raridade: "comum" }
+    - { nome: "Noble Knight Iyvanne", passcode: 88923963, raridade: "comum" }
+    - { nome: "Noble Knight Pellinore", passcode: 5361816, raridade: "comum" }
+    - { nome: "Powerhold the Moving Battery", passcode: 35100834, raridade: "comum" }
+    - { nome: "Shiranui Squire", passcode: 41562624, raridade: "comum" }
+    - { nome: "Yellow Ninja", passcode: 64749612, raridade: "comum" }
+    - { nome: "Glory of the Noble Knights", passcode: 75719089, raridade: "comum" }
+    - { nome: "Aroma Gardening", passcode: 29189613, raridade: "comum" }
+    - { nome: "Aromage Marjoram", passcode: 40663548, raridade: "comum" }
+    - { nome: "Dwimmered Glimmer", passcode: 46984349, raridade: "comum" }
+    - { nome: "Minerva, Scholar of the Sky", passcode: 53666449, raridade: "comum" }
+    - { nome: "Noble Arms - Clarent", passcode: 41359411, raridade: "comum" }
+    - { nome: "Shiranui Style Solemnity", passcode: 40364916, raridade: "comum" }
+    - { nome: "Shiranui Style Success", passcode: 74798297, raridade: "comum" }
+    - { nome: "Shiranui Swordmaster", passcode: 5177985, raridade: "comum" }
+    - { nome: "Shiranui Swordsaga", passcode: 26326541, raridade: "comum" }
+    - { nome: "Subterror Succession", passcode: 73575650, raridade: "comum" }
+    - { nome: "Super Quantal Alphancall Appeal", passcode: 15721392, raridade: "comum" }
+    - { nome: "Super Quantal Union - Magnaformation", passcode: 1825445, raridade: "comum" }
+    - { nome: "Yosenju Wind Worship", passcode: 54880296, raridade: "comum" }
+    - { nome: "Yosenjus' Sword Sting", passcode: 10612222, raridade: "comum" }
+- nome: "Alta Velocidade"
+  ordem: 200
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Estante de Feitiços", porcentagem: 50 }
+  cartas:
+    - { nome: "Amphibious Swarmship Amblowhale", passcode: 20665527, raridade: "ultra_rara" }
+    - { nome: "Barricadeborg Blocker", passcode: 13117073, raridade: "ultra_rara" }
+    - { nome: "Cracking Dragon", passcode: 60349525, raridade: "ultra_rara" }
+    - { nome: "Double Headed Anger Knuckle", passcode: 146746, raridade: "ultra_rara" }
+    - { nome: "F.A. Dawn Dragster", passcode: 33158448, raridade: "ultra_rara" }
+    - { nome: "F.A. Shining Star GT", passcode: 37414347, raridade: "ultra_rara" }
+    - { nome: "Infinitrack Earth Slicer", passcode: 97584719, raridade: "super_rara" }
+    - { nome: "Inspector Boarder", passcode: 15397015, raridade: "super_rara" }
+    - { nome: "Striker Dragon", passcode: 73539069, raridade: "super_rara" }
+    - { nome: "Superdreadnought Rail Cannon Juggernaut Liebe", passcode: 26096328, raridade: "super_rara" }
+    - { nome: "Union Carrier", passcode: 83152482, raridade: "super_rara" }
+    - { nome: "Flying Pegasus Railroad Stampede", passcode: 88875132, raridade: "super_rara" }
+    - { nome: "Infinitrack Fortress Megaclops", passcode: 69073023, raridade: "super_rara" }
+    - { nome: "Infinitrack River Stormer", passcode: 24701066, raridade: "rara" }
+    - { nome: "Urgent Schedule", passcode: 25274141, raridade: "rara" }
+    - { nome: "Ahrima, the Wicked Warden", passcode: 86377375, raridade: "rara" }
+    - { nome: "F.A. Dark Dragster", passcode: 6764709, raridade: "rara" }
+    - { nome: "Infinitrack Crab Crane", passcode: 98439949, raridade: "rara" }
+    - { nome: "Barrage Blast", passcode: 51369889, raridade: "rara" }
+    - { nome: "Super Express Bullet Train", passcode: 52481437, raridade: "rara" }
+    - { nome: "Samurai Destroyer", passcode: 40509732, raridade: "rara" }
+    - { nome: "Arcjet Lightcraft", passcode: 38173725, raridade: "rara" }
+    - { nome: "BM-4 Blast Spider", passcode: 40634253, raridade: "rara" }
+    - { nome: "F.A. Auto Navigator", passcode: 39271553, raridade: "comum" }
+    - { nome: "F.A. Hang On Mach", passcode: 93449450, raridade: "comum" }
+    - { nome: "F.A. Motorhome Transport", passcode: 75676192, raridade: "comum" }
+    - { nome: "F.A. Pit Stop", passcode: 38532954, raridade: "comum" }
+    - { nome: "F.A. Test Run", passcode: 38459905, raridade: "comum" }
+    - { nome: "Fantastic Striborg", passcode: 79176962, raridade: "comum" }
+    - { nome: "Monster Express", passcode: 637216, raridade: "comum" }
+    - { nome: "Infinitrack Anchor Drill", passcode: 62034800, raridade: "comum" }
+    - { nome: "Infinitrack Brutal Dozer", passcode: 76830505, raridade: "comum" }
+    - { nome: "Infinitrack Goliath", passcode: 23689428, raridade: "comum" }
+    - { nome: "Infinitrack Harvester", passcode: 35645105, raridade: "comum" }
+    - { nome: "Infinitrack Mountain Smasher", passcode: 60195675, raridade: "comum" }
+    - { nome: "Infinitrack Trencher", passcode: 61912252, raridade: "comum" }
+    - { nome: "Martial Metal Marcher", passcode: 81846453, raridade: "comum" }
+    - { nome: "Union Driver", passcode: 99249638, raridade: "comum" }
+    - { nome: "Infinitrack Drag Shovel", passcode: 34923554, raridade: "comum" }
+    - { nome: "Infinitrack Tunneller", passcode: 97316367, raridade: "comum" }
+    - { nome: "Magical Hound", passcode: 51916853, raridade: "comum" }
+    - { nome: "F.A. Overheat", passcode: 32036866, raridade: "comum" }
+    - { nome: "F.A. Winners", passcode: 69553552, raridade: "comum" }
+    - { nome: "Bellcat Fighter", passcode: 22953211, raridade: "comum" }
+    - { nome: "F.A. Circuit Grand Prix", passcode: 39838559, raridade: "comum" }
+    - { nome: "F.A. City Grand Prix", passcode: 1061200, raridade: "comum" }
+    - { nome: "F.A. Dead Heat", passcode: 5641251, raridade: "comum" }
+    - { nome: "F.A. Downforce", passcode: 66322203, raridade: "comum" }
+    - { nome: "F.A. Off-Road Grand Prix", passcode: 2144946, raridade: "comum" }
+    - { nome: "F.A. Sonic Meister", passcode: 67045745, raridade: "comum" }
+    - { nome: "F.A. Turbo Charger", passcode: 75059201, raridade: "comum" }
+    - { nome: "F.A. Whip Crosser", passcode: 49655592, raridade: "comum" }
+    - { nome: "Goldilocks the Battle Landscaper", passcode: 24521754, raridade: "comum" }
+    - { nome: "Jack Wyvern", passcode: 23850421, raridade: "comum" }
+    - { nome: "Orbital Hydralander", passcode: 44009443, raridade: "comum" }
+    - { nome: "Prometeor, the Burning Star", passcode: 75713017, raridade: "comum" }
+- nome: "Salões de Rocha"
+  ordem: 201
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Espelho dos Sonhos", porcentagem: 50 }
+  cartas:
+    - { nome: "Adamancipator Risen - Dragite", passcode: 9464441, raridade: "ultra_rara" }
+    - { nome: "Ancient Warriors - Masterful Sun Mou", passcode: 40140448, raridade: "ultra_rara" }
+    - { nome: "Ancient Warriors - Virtuous Liu Xuan", passcode: 40428851, raridade: "ultra_rara" }
+    - { nome: "Gallant Granite", passcode: 32530043, raridade: "ultra_rara" }
+    - { nome: "Harr, Generaider Boss of Storms", passcode: 68199168, raridade: "ultra_rara" }
+    - { nome: "Jormungandr, Generaider Boss of Eternity", passcode: 2665273, raridade: "ultra_rara" }
+    - { nome: "Megalith Aratron", passcode: 25726386, raridade: "ultra_rara" }
+    - { nome: "Megalith Ophiel", passcode: 63056220, raridade: "super_rara" }
+    - { nome: "Nephthys, the Sacred Flame", passcode: 87054946, raridade: "super_rara" }
+    - { nome: "Nibiru, the Primal Being", passcode: 27204311, raridade: "super_rara" }
+    - { nome: "Primineral Kongreat", passcode: 49729312, raridade: "super_rara" }
+    - { nome: "Adamancipator Researcher", passcode: 85914562, raridade: "super_rara" }
+    - { nome: "Adamancipator Risen - Leonite", passcode: 47674738, raridade: "super_rara" }
+    - { nome: "Adamancipator Risen - Raptite", passcode: 73079836, raridade: "super_rara" }
+    - { nome: "Adamancipator Signs", passcode: 72957245, raridade: "super_rara" }
+    - { nome: "Cerulean Sacred Phoenix of Nephthys", passcode: 24175232, raridade: "super_rara" }
+    - { nome: "Devotee of Nephthys", passcode: 88176533, raridade: "rara" }
+    - { nome: "Disciple of Nephthys", passcode: 98999181, raridade: "rara" }
+    - { nome: "Dovelgus, Generaider Boss of Iron", passcode: 76382116, raridade: "rara" }
+    - { nome: "Hela, Generaider Boss of Doom", passcode: 75660578, raridade: "rara" }
+    - { nome: "Mardel, Generaider Boss of Light", passcode: 13903402, raridade: "rara" }
+    - { nome: "Nephthys, the Sacred Preserver", passcode: 50669347, raridade: "rara" }
+    - { nome: "Frodi, Generaider Boss of Swords", passcode: 40998517, raridade: "rara" }
+    - { nome: "Generaider Boss Fight", passcode: 37931734, raridade: "rara" }
+    - { nome: "Ancient Warriors Saga - Three Visits", passcode: 11711438, raridade: "rara" }
+    - { nome: "Loptr, Shadow of the Generaider Bosses", passcode: 94183877, raridade: "rara" }
+    - { nome: "Ancient Warriors - Ambitious Cao De", passcode: 33545259, raridade: "rara" }
+    - { nome: "Ancient Warriors - Ingenious Zhuge Kong", passcode: 32422602, raridade: "rara" }
+    - { nome: "Ancient Warriors - Loyal Guan Yun", passcode: 76416959, raridade: "comum" }
+    - { nome: "Utgarda, Generaider Boss of Delusion", passcode: 744887, raridade: "comum" }
+    - { nome: "Ancient Warriors - Valiant Zhang De", passcode: 2801664, raridade: "comum" }
+    - { nome: "Megalith Bethor", passcode: 99628747, raridade: "comum" }
+    - { nome: "Adamancipator Analyzer", passcode: 11302671, raridade: "comum" }
+    - { nome: "Adamancipator Relief", passcode: 9341993, raridade: "comum" }
+    - { nome: "Adamancipator Seeker", passcode: 48519867, raridade: "comum" }
+    - { nome: "Generaider Boss Quest", passcode: 75448086, raridade: "comum" }
+    - { nome: "Generaider Boss Stage", passcode: 38053381, raridade: "comum" }
+    - { nome: "Naglfar, Generaider Boss of Fire", passcode: 2881864, raridade: "comum" }
+    - { nome: "Nidhogg, Generaider Boss of Ice", passcode: 49275969, raridade: "comum" }
+    - { nome: "Adamancipator Crystal - Dragite", passcode: 10286023, raridade: "comum" }
+    - { nome: "Adamancipator Crystal - Leonite", passcode: 47897376, raridade: "comum" }
+    - { nome: "Adamancipator Crystal - Raptite", passcode: 74891384, raridade: "comum" }
+    - { nome: "Adamancipator Laputite", passcode: 46552140, raridade: "comum" }
+    - { nome: "Adamancipator Resonance", passcode: 45730592, raridade: "comum" }
+    - { nome: "Awakening of Nephthys", passcode: 82832464, raridade: "comum" }
+    - { nome: "Chronicler of Nephthys", passcode: 25397880, raridade: "comum" }
+    - { nome: "Defender of Nephthys", passcode: 51782995, raridade: "comum" }
+    - { nome: "Generaider Boss Bite", passcode: 720147, raridade: "comum" }
+    - { nome: "Generaider Boss Loot", passcode: 1942635, raridade: "comum" }
+    - { nome: "Generaider Boss Room", passcode: 64325438, raridade: "comum" }
+    - { nome: "Last Hope of Nephthys", passcode: 50847759, raridade: "comum" }
+    - { nome: "Matriarch of Nephthys", passcode: 52904476, raridade: "comum" }
+    - { nome: "Rebirth of Nephthys", passcode: 23459650, raridade: "comum" }
+    - { nome: "Ancient Warriors - Eccentric Lu Jing", passcode: 13923256, raridade: "comum" }
+    - { nome: "Ancient Warriors - Graceful Zhou Gong", passcode: 77539547, raridade: "comum" }
+    - { nome: "Ancient Warriors Saga - Defense of Changban", passcode: 4810585, raridade: "comum" }
+    - { nome: "Ancient Warriors Saga - Sun-Liu Alliance", passcode: 58116537, raridade: "comum" }
+    - { nome: "Megalith Promotion", passcode: 40204620, raridade: "comum" }
+    - { nome: "Amano-Iwato", passcode: 32181268, raridade: "comum" }
+    - { nome: "Ancient Warriors - Deceptive Jia Wen", passcode: 6438003, raridade: "comum" }
+    - { nome: "Ancient Warriors - Fearsome Zhang Yuan", passcode: 60033398, raridade: "comum" }
+    - { nome: "Ancient Warriors Saga - Borrowing of Arrows", passcode: 33609093, raridade: "comum" }
+    - { nome: "Megalith Emergence", passcode: 76209339, raridade: "comum" }
+    - { nome: "Megalith Hagith", passcode: 90444325, raridade: "comum" }
+    - { nome: "Megalith Och", passcode: 36849933, raridade: "comum" }
+    - { nome: "Megalith Phaleg", passcode: 63233638, raridade: "comum" }
+    - { nome: "Megalith Portal", passcode: 84504242, raridade: "comum" }
+    - { nome: "Megalith Unformed", passcode: 69003792, raridade: "comum" }
+    - { nome: "Primineral Mandstrong", passcode: 37021315, raridade: "comum" }
+- nome: "Casa dos Dragões"
+  ordem: 202
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Feras à Solta", porcentagem: 50 }
+  cartas:
+    - { nome: "Archnemeses Eschatos", passcode: 33212663, raridade: "ultra_rara" }
+    - { nome: "Archnemeses Protos", passcode: 6728559, raridade: "ultra_rara" }
+    - { nome: "Chamber Dragonmaid", passcode: 32600024, raridade: "ultra_rara" }
+    - { nome: "Chaos Dragon Levianeer", passcode: 55878038, raridade: "ultra_rara" }
+    - { nome: "Dark Armed, the Dragon of Annihilation", passcode: 78144171, raridade: "ultra_rara" }
+    - { nome: "Darkness Metal, the Dragon of Dark Steel", passcode: 79266769, raridade: "ultra_rara" }
+    - { nome: "Deep Sea Aria", passcode: 72060415, raridade: "ultra_rara" }
+    - { nome: "Deep Sea Prima Donna", passcode: 50793215, raridade: "super_rara" }
+    - { nome: "Draco Berserker of the Tenyi", passcode: 5041348, raridade: "super_rara" }
+    - { nome: "Draco Masters of the Tenyi", passcode: 23935886, raridade: "super_rara" }
+    - { nome: "Dragonmaid Sheou", passcode: 24799107, raridade: "super_rara" }
+    - { nome: "Fantastical Dragon Phantazmay", passcode: 78661338, raridade: "super_rara" }
+    - { nome: "House Dragonmaid", passcode: 41232647, raridade: "super_rara" }
+    - { nome: "Iron Dragon Tiamaton", passcode: 46247282, raridade: "super_rara" }
+    - { nome: "Judgment, the Dragon of Heaven", passcode: 41659072, raridade: "super_rara" }
+    - { nome: "Mana Dragon Zirnitron", passcode: 11074235, raridade: "super_rara" }
+    - { nome: "Omni Dragon Brotaur", passcode: 8972398, raridade: "rara" }
+    - { nome: "Shaman of the Tenyi", passcode: 78917791, raridade: "rara" }
+    - { nome: "Tenyi Spirit - Sahasrara", passcode: 38030232, raridade: "rara" }
+    - { nome: "Thunder Dragon Colossus", passcode: 15291624, raridade: "rara" }
+    - { nome: "Thunder Dragon Thunderstormech", passcode: 12081875, raridade: "rara" }
+    - { nome: "Thunder Dragon Titan", passcode: 41685633, raridade: "rara" }
+    - { nome: "Trishula, the Dragon of Icy Imprisonment", passcode: 15661378, raridade: "rara" }
+    - { nome: "Water Dragon Cluster", passcode: 6022371, raridade: "rara" }
+    - { nome: "Citadel Whale", passcode: 46290741, raridade: "rara" }
+    - { nome: "Dragonmaid Ernus", passcode: 76782778, raridade: "rara" }
+    - { nome: "Dragonmaid Hospitality", passcode: 78231355, raridade: "rara" }
+    - { nome: "Dragonmaid Lorpar", passcode: 15848542, raridade: "rara" }
+    - { nome: "Kitchen Dragonmaid", passcode: 16960120, raridade: "comum" }
+    - { nome: "Nurse Dragonmaid", passcode: 40398073, raridade: "comum" }
+    - { nome: "Nemeses Flag", passcode: 19211362, raridade: "comum" }
+    - { nome: "Tenyi Spirit - Adhara", passcode: 98159737, raridade: "comum" }
+    - { nome: "Tenyi Spirit - Ashuna", passcode: 87052196, raridade: "comum" }
+    - { nome: "Tenyi Spirit - Vishuda", passcode: 23431858, raridade: "comum" }
+    - { nome: "Thunder Dragondark", passcode: 56713174, raridade: "comum" }
+    - { nome: "Thunder Dragonduo", passcode: 55591586, raridade: "comum" }
+    - { nome: "Agave Dragon", passcode: 2411269, raridade: "comum" }
+    - { nome: "Berserker of the Tenyi", passcode: 5402805, raridade: "comum" }
+    - { nome: "Deep Sea Artisan", passcode: 8495780, raridade: "comum" }
+    - { nome: "Lappis Dragon", passcode: 3111207, raridade: "comum" }
+    - { nome: "Thunder Dragons' Hundred Thunders", passcode: 82045034, raridade: "comum" }
+    - { nome: "Dragonmaid Changeover", passcode: 40110009, raridade: "comum" }
+    - { nome: "Dragonmaid Downtime", passcode: 77515704, raridade: "comum" }
+    - { nome: "Dragonmaid Nudyarl", passcode: 49575521, raridade: "comum" }
+    - { nome: "Dragonmaid Send-Off", passcode: 15754711, raridade: "comum" }
+    - { nome: "Dragonmaid Tinkhec", passcode: 42055234, raridade: "comum" }
+    - { nome: "Dragonmaid Welcome", passcode: 14625090, raridade: "comum" }
+    - { nome: "Fists of the Unrivaled Tenyi", passcode: 21834870, raridade: "comum" }
+    - { nome: "Laundry Dragonmaid", passcode: 13171876, raridade: "comum" }
+    - { nome: "Nemeses Corridor", passcode: 72090076, raridade: "comum" }
+    - { nome: "Parlor Dragonmaid", passcode: 88453933, raridade: "comum" }
+    - { nome: "Ravenous Crocodragon Archethys", passcode: 87188910, raridade: "comum" }
+    - { nome: "Tenyi Spirit - Mapura", passcode: 60942444, raridade: "comum" }
+    - { nome: "Tenyi Spirit - Nahata", passcode: 97036149, raridade: "comum" }
+    - { nome: "Tenyi Spirit - Shthana", passcode: 24557335, raridade: "comum" }
+    - { nome: "Thunder Dragon Fusion", passcode: 95238394, raridade: "comum" }
+    - { nome: "Thunder Dragonhawk", passcode: 83107873, raridade: "comum" }
+    - { nome: "Thunder Dragonmatrix", passcode: 20318029, raridade: "comum" }
+    - { nome: "Thunder Dragonroar", passcode: 29596581, raridade: "comum" }
+    - { nome: "Flawless Perfection of the Tenyi", passcode: 39730727, raridade: "comum" }
+    - { nome: "Monk of the Tenyi", passcode: 32519092, raridade: "comum" }
+    - { nome: "Nemeses Umbrella", passcode: 46606977, raridade: "comum" }
+    - { nome: "Thunder Dragon Discharge", passcode: 18444733, raridade: "comum" }
+    - { nome: "Brinegir", passcode: 2102065, raridade: "comum" }
+    - { nome: "Deep Sea Minstrel", passcode: 71978434, raridade: "comum" }
+    - { nome: "Deep Sea Sentry", passcode: 45483489, raridade: "comum" }
+    - { nome: "Flying Red Carp", passcode: 33314479, raridade: "comum" }
+    - { nome: "Nemeses Adrastea", passcode: 45666710, raridade: "comum" }
+    - { nome: "Thunder Dragonlord", passcode: 5206415, raridade: "comum" }
+- nome: "Olhar Maligno"
+  ordem: 203
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "porcentagem_de_pacote", pacote: "Arena das Engrenagens", porcentagem: 50 }
+  cartas:
+    - { nome: "Abominable Unchained Soul", passcode: 1966438, raridade: "ultra_rara" }
+    - { nome: "Curse Necrofear", passcode: 14509651, raridade: "ultra_rara" }
+    - { nome: "Demise, Supreme King of Armageddon", passcode: 59913418, raridade: "ultra_rara" }
+    - { nome: "Eldlich the Golden Lord", passcode: 95440946, raridade: "ultra_rara" }
+    - { nome: "Linkmail Archfiend", passcode: 68295149, raridade: "ultra_rara" }
+    - { nome: "Red Blossoms from Underroot", passcode: 71521025, raridade: "ultra_rara" }
+    - { nome: "Unchained Abomination", passcode: 29479265, raridade: "super_rara" }
+    - { nome: "Unchained Soul of Disaster", passcode: 89019964, raridade: "super_rara" }
+    - { nome: "Vector Scare Archfiend", passcode: 13452889, raridade: "super_rara" }
+    - { nome: "Zerrziel, Ruler of the Evil Eyed", passcode: 17739335, raridade: "super_rara" }
+    - { nome: "Eldlixir of Scarlet Sanguine", passcode: 20612097, raridade: "super_rara" }
+    - { nome: "Evil Eye Domain - Pareidolia", passcode: 70122149, raridade: "super_rara" }
+    - { nome: "Evil Eye Mesmerism", passcode: 42899204, raridade: "super_rara" }
+    - { nome: "Evil Eye Repose", passcode: 79400597, raridade: "rara" }
+    - { nome: "Evil Eye of Selene", passcode: 44133040, raridade: "rara" }
+    - { nome: "Serziel, Watcher of the Evil Eye", passcode: 82466274, raridade: "rara" }
+    - { nome: "Golden Land Forever!", passcode: 56984514, raridade: "rara" }
+    - { nome: "Masterking Archfiend", passcode: 35606858, raridade: "rara" }
+    - { nome: "Tlakalel, His Malevolent Majesty", passcode: 82319644, raridade: "rara" }
+    - { nome: "Unchained Soul of Anguish", passcode: 93084621, raridade: "rara" }
+    - { nome: "Unchained Soul of Rage", passcode: 67680512, raridade: "rara" }
+    - { nome: "Dark Spirit of Banishment", passcode: 51993760, raridade: "rara" }
+    - { nome: "Dark Spirit of Malice", passcode: 87988305, raridade: "rara" }
+    - { nome: "Evil Eye of Gorgoneio", passcode: 28957126, raridade: "comum" }
+    - { nome: "Gorgon, Empress of the Evil Eyed", passcode: 29357687, raridade: "comum" }
+    - { nome: "Call of the Archfiend", passcode: 97803170, raridade: "comum" }
+    - { nome: "Capshell", passcode: 76722334, raridade: "comum" }
+    - { nome: "Dark Beckoning Beast", passcode: 81034083, raridade: "comum" }
+    - { nome: "Eldlixir of Black Awakening", passcode: 68829754, raridade: "comum" }
+    - { nome: "Eldlixir of White Destiny", passcode: 94224458, raridade: "comum" }
+    - { nome: "Escape of the Unchained", passcode: 53417695, raridade: "comum" }
+    - { nome: "Evil Eye Awakening", passcode: 17616743, raridade: "comum" }
+    - { nome: "Evil Eye Defeat", passcode: 6494106, raridade: "comum" }
+    - { nome: "Evil Eye Retribution", passcode: 79383919, raridade: "comum" }
+    - { nome: "Hallohallo", passcode: 77994337, raridade: "comum" }
+    - { nome: "Medusa, Watcher of the Evil Eye", passcode: 18551923, raridade: "comum" }
+    - { nome: "Red Familiar", passcode: 8372133, raridade: "comum" }
+    - { nome: "Token Collector", passcode: 43534808, raridade: "comum" }
+    - { nome: "Unchained Twins - Aruha", passcode: 26236560, raridade: "comum" }
+    - { nome: "Unchained Twins - Rakea", passcode: 53624265, raridade: "comum" }
+    - { nome: "Unchained Twins - Sarama", passcode: 31588572, raridade: "comum" }
+    - { nome: "Wailing of the Unchained Souls", passcode: 54807656, raridade: "comum" }
+    - { nome: "Basilius, Familiar of the Evil Eye", passcode: 81344637, raridade: "comum" }
+    - { nome: "Catoblepas, Familiar of the Evil Eye", passcode: 45955628, raridade: "comum" }
+    - { nome: "Chaos Summoning Beast", passcode: 27439792, raridade: "comum" }
+    - { nome: "Evil Eye Confrontation", passcode: 43011492, raridade: "comum" }
+    - { nome: "Annihilator Archfiend", passcode: 29603180, raridade: "comum" }
+    - { nome: "Bearblocker", passcode: 80141055, raridade: "comum" }
+    - { nome: "Abominable Chamber of the Unchained", passcode: 80801743, raridade: "comum" }
+    - { nome: "Baba Barber", passcode: 67073561, raridade: "comum" }
+    - { nome: "Demise, Agent of Armageddon", passcode: 86124104, raridade: "comum" }
+    - { nome: "Duke Shade, the Sinister Shadow Lord", passcode: 12766474, raridade: "comum" }
+    - { nome: "Evil Eye Reemergence", passcode: 7610394, raridade: "comum" }
+    - { nome: "Mimikuril", passcode: 74879881, raridade: "comum" }
+    - { nome: "Obsessive Uvualoop", passcode: 98806751, raridade: "comum" }
+    - { nome: "Terrifying Toddler of Torment", passcode: 48468330, raridade: "comum" }
+- nome: "Lendas Conectadas"
+  ordem: 204
+  era: "vrains"
+  preco: 225
+  cartas_por_pacote: 5
+  regra: { regra: "missao", missao: "sem_fio" }
+  cartas:
+    - { nome: "Amazoness Princess", passcode: 84539520, raridade: "ultra_rara" }
+    - { nome: "Ankuriboh", passcode: 595626, raridade: "ultra_rara" }
+    - { nome: "Aussa the Earth Charmer, Immovable", passcode: 97661969, raridade: "ultra_rara" }
+    - { nome: "Battle Shogun of the Six Samurai", passcode: 74752631, raridade: "ultra_rara" }
+    - { nome: "Black Luster Soldier - Soldier of Chaos", passcode: 49202162, raridade: "ultra_rara" }
+    - { nome: "Blue-Eyes Abyss Dragon", passcode: 64202399, raridade: "ultra_rara" }
+    - { nome: "Blue-Eyes Alternative Ultimate Dragon", passcode: 43228023, raridade: "ultra_rara" }
+    - { nome: "Blue-Eyes Chaos Dragon", passcode: 20654247, raridade: "ultra_rara" }
+    - { nome: "Chaos Emperor, the Dragon of Armageddon", passcode: 4538826, raridade: "super_rara" }
+    - { nome: "Dark Magician the Dragon Knight", passcode: 41721210, raridade: "super_rara" }
+    - { nome: "Eria the Water Charmer, Gentle", passcode: 73309655, raridade: "super_rara" }
+    - { nome: "Exodia, the Legendary Defender", passcode: 5008836, raridade: "super_rara" }
+    - { nome: "Harpie Conductor", passcode: 85696777, raridade: "super_rara" }
+    - { nome: "Harpie Perfumer", passcode: 39392286, raridade: "super_rara" }
+    - { nome: "Hiita the Fire Charmer, Ablaze", passcode: 48815792, raridade: "super_rara" }
+    - { nome: "Immortal Phoenix Gearfried", passcode: 22091647, raridade: "super_rara" }
+    - { nome: "Legendary Secret of the Six Samurai", passcode: 15327215, raridade: "super_rara" }
+    - { nome: "Magician of Black Chaos MAX", passcode: 79613121, raridade: "super_rara" }
+    - { nome: "Magician of Chaos", passcode: 47963370, raridade: "rara" }
+    - { nome: "Millennium-Eyes Restrict", passcode: 41578483, raridade: "rara" }
+    - { nome: "Performapal Kuribohble", passcode: 69181753, raridade: "rara" }
+    - { nome: "Phantasm Emperor Trilojig", passcode: 95463814, raridade: "rara" }
+    - { nome: "Raviel, Lord of Phantasms - Shimmering Scraper", passcode: 28651380, raridade: "rara" }
+    - { nome: "Red-Eyes Alternative Black Dragon", passcode: 18491580, raridade: "rara" }
+    - { nome: "Red-Eyes Dark Dragoon", passcode: 37818794, raridade: "rara" }
+    - { nome: "Red-Eyes Slash Dragon", passcode: 21140872, raridade: "rara" }
+    - { nome: "Red-Eyes Zombie Necro Dragon", passcode: 28240337, raridade: "rara" }
+    - { nome: "Ride of the Valkyries", passcode: 65687442, raridade: "rara" }
+    - { nome: "Secret Six Samurai - Rihan", passcode: 33964637, raridade: "rara" }
+    - { nome: "The Dark Magicians", passcode: 50237654, raridade: "rara" }
+    - { nome: "Valkyrie Sigrun", passcode: 97854941, raridade: "rara" }
+    - { nome: "Wynn the Wind Channeler", passcode: 86395581, raridade: "rara" }
+    - { nome: "Wynn the Wind Charmer, Verdant", passcode: 30674956, raridade: "comum" }
+    - { nome: "Archfiend's Ascent", passcode: 61248471, raridade: "comum" }
+    - { nome: "Archfiend's Awakening", passcode: 95825679, raridade: "comum" }
+    - { nome: "Archfiend's Call", passcode: 64635042, raridade: "comum" }
+    - { nome: "Archfiend's Manifestation", passcode: 32775808, raridade: "comum" }
+    - { nome: "Awakening of the Possessed", passcode: 62256492, raridade: "comum" }
+    - { nome: "Blue-Eyes Solid Dragon", passcode: 57043986, raridade: "comum" }
+    - { nome: "Gearfried the Red-Eyes Iron Knight", passcode: 85651167, raridade: "comum" }
+    - { nome: "Harpie Oracle", passcode: 66386380, raridade: "comum" }
+    - { nome: "Relinquished Fusion", passcode: 78063197, raridade: "comum" }
+    - { nome: "Secret Six Samurai - Fuma", passcode: 71207871, raridade: "comum" }
+    - { nome: "Secret Six Samurai - Hatsume", passcode: 44686185, raridade: "comum" }
+    - { nome: "Secret Skills of the Six Samurai", passcode: 79968632, raridade: "comum" }
+    - { nome: "Valkyrie Brunhilde", passcode: 2204038, raridade: "comum" }
+    - { nome: "Amazoness Empress", passcode: 4591250, raridade: "comum" }
+    - { nome: "Valkyrie Dritte", passcode: 3026686, raridade: "comum" }
+    - { nome: "Amazoness Baby Tiger", passcode: 10928224, raridade: "comum" }
+    - { nome: "Amazoness Call", passcode: 57312333, raridade: "comum" }
+    - { nome: "Harpie's Feather Rest", passcode: 39275698, raridade: "comum" }
+    - { nome: "Millennium-Eyes Illusionist", passcode: 89785779, raridade: "comum" }
+    - { nome: "Red-Eyes Baby Dragon", passcode: 58257569, raridade: "comum" }
+    - { nome: "Red-Eyes Fang with Chain", passcode: 57135971, raridade: "comum" }
+    - { nome: "Valkyrie Erda", passcode: 83705073, raridade: "comum" }
+    - { nome: "Valkyrie Sechste", passcode: 44163252, raridade: "comum" }
+    - { nome: "Valkyrie's Embrace", passcode: 45584727, raridade: "comum" }
+    - { nome: "Amazoness Onslaught", passcode: 83407038, raridade: "comum" }
+    - { nome: "Chaos Betrayer", passcode: 34966096, raridade: "comum" }
+    - { nome: "Gravekeeper's Supernaturalist", passcode: 79206925, raridade: "comum" }
+    - { nome: "Harpie Lady Elegance", passcode: 65664792, raridade: "comum" }
+    - { nome: "Relinquished Anima", passcode: 94259633, raridade: "comum" }
+    - { nome: "Secret Six Samurai - Doji", passcode: 70180284, raridade: "comum" }
+    - { nome: "Secret Six Samurai - Kizaru", passcode: 6579928, raridade: "comum" }
+    - { nome: "Fortune Chariot", passcode: 39299733, raridade: "comum" }
+    - { nome: "Necrovalley Throne", passcode: 37561138, raridade: "comum" }
+    - { nome: "Secret Six Samurai - Genba", passcode: 7291576, raridade: "comum" }
+    - { nome: "Valkyrie Erste", passcode: 66809920, raridade: "comum" }
+    - { nome: "Valkyrie Vierte", passcode: 81558967, raridade: "comum" }
+    - { nome: "Valkyrie Zweite", passcode: 30411385, raridade: "comum" }
+    - { nome: "Gravekeeper's Headman", passcode: 21663205, raridade: "comum" }
+    - { nome: "Necrovalley Temple", passcode: 56773577, raridade: "comum" }
+    - { nome: "Valkyrie Funfte", passcode: 46701379, raridade: "comum" }
+    - { nome: "Amazoness Pet Liger", passcode: 68507541, raridade: "comum" }
+    - { nome: "Amazoness Spy", passcode: 31102447, raridade: "comum" }
+    - { nome: "Awakening of the Sacred Beasts", passcode: 53701259, raridade: "comum" }
+    - { nome: "Chaos Core", passcode: 54040484, raridade: "comum" }
+    - { nome: "Gravekeeper's Spiritualist", passcode: 58657303, raridade: "comum" }
+    - { nome: "True Exodia", passcode: 37984331, raridade: "comum" }
+    - { nome: "Valkyrie Chariot", passcode: 19190082, raridade: "comum" }
+- nome: "Códigos do Playmaker"
+  ordem: 205
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "playmaker" }
+  cartas:
+    - { nome: "Accesscode Talker", passcode: 86066372, raridade: "ultra_rara" }
+    - { nome: "Backup Supervisor", passcode: 97677329, raridade: "ultra_rara" }
+    - { nome: "Code Talker Inverted", passcode: 45462149, raridade: "ultra_rara" }
+    - { nome: "Cyberse Clock Dragon", passcode: 42717221, raridade: "ultra_rara" }
+    - { nome: "Cyberse Gadget", passcode: 645087, raridade: "super_rara" }
+    - { nome: "Cyberse Magician", passcode: 24731391, raridade: "super_rara" }
+    - { nome: "Cyberse Quantum Dragon", passcode: 63533837, raridade: "super_rara" }
+    - { nome: "Cyberse Wizard", passcode: 36033786, raridade: "super_rara" }
+    - { nome: "Cynet Mining", passcode: 57160136, raridade: "super_rara" }
+    - { nome: "Decode Talker", passcode: 1861629, raridade: "rara" }
+    - { nome: "Decode Talker Extended", passcode: 30822527, raridade: "rara" }
+    - { nome: "Decode Talker Heatsoul", passcode: 61245672, raridade: "rara" }
+    - { nome: "Encode Talker", passcode: 6622715, raridade: "rara" }
+    - { nome: "Excode Talker", passcode: 40669071, raridade: "rara" }
+    - { nome: "Firewall Dragon", passcode: 5043010, raridade: "rara" }
+    - { nome: "Firewall Dragon Darkfluid", passcode: 68934651, raridade: "rara" }
+    - { nome: "Firewall eXceed Dragon", passcode: 21065189, raridade: "comum" }
+    - { nome: "Powercode Talker", passcode: 15844566, raridade: "comum" }
+    - { nome: "Shootingcode Talker", passcode: 33897356, raridade: "comum" }
+    - { nome: "Transcode Talker", passcode: 46947713, raridade: "comum" }
+    - { nome: "Cynet Codec", passcode: 60018643, raridade: "comum" }
+    - { nome: "Cynet Backdoor", passcode: 43839002, raridade: "comum" }
+    - { nome: "Cynet Optimization", passcode: 34010534, raridade: "comum" }
+    - { nome: "Cynet Recovery", passcode: 73558460, raridade: "comum" }
+    - { nome: "Backup Operator", passcode: 97947705, raridade: "comum" }
+    - { nome: "Cyberse Synchron", passcode: 86784733, raridade: "comum" }
+    - { nome: "Cynet Fusion", passcode: 65801012, raridade: "comum" }
+    - { nome: "Cynet Ritual", passcode: 34767865, raridade: "comum" }
+    - { nome: "Backup Secretary", passcode: 63528891, raridade: "comum" }
+    - { nome: "Cynet Conflict", passcode: 7403341, raridade: "comum" }
+    - { nome: "Linkuriboh", passcode: 41999284, raridade: "comum" }
+    - { nome: "Code Talker", passcode: 53413628, raridade: "comum" }
+    - { nome: "Cynet Regression", passcode: 19943114, raridade: "comum" }
+    - { nome: "Codebreaker Virus Berserker", passcode: 48736598, raridade: "comum" }
+    - { nome: "Codebreaker Virus Swordsman", passcode: 84121193, raridade: "comum" }
+    - { nome: "Codebreaker Zero Day", passcode: 8662794, raridade: "comum" }
+    - { nome: "Cynet Cascade", passcode: 4433488, raridade: "comum" }
+    - { nome: "Cynet Crosswipe", passcode: 77449773, raridade: "comum" }
+    - { nome: "Cynet Refresh", passcode: 36368606, raridade: "comum" }
+    - { nome: "Cynet Storm", passcode: 42461852, raridade: "comum" }
+    - { nome: "Firewall Guardian", passcode: 86605184, raridade: "comum" }
+- nome: "Torre de Hanoi"
+  ordem: 206
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "varis" }
+  cartas:
+    - { nome: "Booster Dragon", passcode: 12023931, raridade: "ultra_rara" }
+    - { nome: "Boot-Up Admiral - Destroyer Dynamo", passcode: 36322312, raridade: "ultra_rara" }
+    - { nome: "Borrelend Dragon", passcode: 98630720, raridade: "ultra_rara" }
+    - { nome: "Borreload Dragon", passcode: 31833038, raridade: "ultra_rara" }
+    - { nome: "Borreload Furious Dragon", passcode: 92892239, raridade: "ultra_rara" }
+    - { nome: "Borreload Savage Dragon", passcode: 27548199, raridade: "ultra_rara" }
+    - { nome: "Borreload eXcharge Dragon", passcode: 6247535, raridade: "ultra_rara" }
+    - { nome: "Borrelsword Dragon", passcode: 85289965, raridade: "super_rara" }
+    - { nome: "Dark Anthelion Dragon", passcode: 95685352, raridade: "super_rara" }
+    - { nome: "Darkest Diabolos, Lord of the Lair", passcode: 50383626, raridade: "super_rara" }
+    - { nome: "Destruction Dragon", passcode: 44373896, raridade: "super_rara" }
+    - { nome: "Duel Link Dragon, the Duel Dragon", passcode: 60025883, raridade: "super_rara" }
+    - { nome: "Five-Headed Link Dragon", passcode: 10669138, raridade: "super_rara" }
+    - { nome: "Gateway Dragon", passcode: 91482773, raridade: "super_rara" }
+    - { nome: "Neo Kaiser Glider", passcode: 45885288, raridade: "super_rara" }
+    - { nome: "Overburst Dragon", passcode: 15627227, raridade: "super_rara" }
+    - { nome: "Primal Dragon, the Primordial", passcode: 64025981, raridade: "rara" }
+    - { nome: "Punishment Dragon", passcode: 19959563, raridade: "rara" }
+    - { nome: "Quadborrel Dragon", passcode: 29296344, raridade: "rara" }
+    - { nome: "Saryuja Skull Dread", passcode: 74997493, raridade: "rara" }
+    - { nome: "Shooting Riser Dragon", passcode: 68431965, raridade: "rara" }
+    - { nome: "Starving Venemy Lethal Dose Dragon", passcode: 22070401, raridade: "rara" }
+    - { nome: "Ten Thousand Dragon", passcode: 10000, raridade: "rara" }
+    - { nome: "Topologic Bomber Dragon", passcode: 5821478, raridade: "rara" }
+    - { nome: "Topologic Gumblar Dragon", passcode: 22593417, raridade: "rara" }
+    - { nome: "Topologic Trisbaena", passcode: 72529749, raridade: "rara" }
+    - { nome: "Topologic Zeroboros", passcode: 66403530, raridade: "rara" }
+    - { nome: "Triple Burst Dragon", passcode: 49725936, raridade: "rara" }
+    - { nome: "Twin Triangle Dragon", passcode: 66015185, raridade: "rara" }
+    - { nome: "Vorticular Drumgon", passcode: 739444, raridade: "comum" }
+    - { nome: "Absorouter Dragon", passcode: 67748760, raridade: "comum" }
+    - { nome: "Armillyre, the Starleader Dragon", passcode: 36768783, raridade: "comum" }
+    - { nome: "Borrelguard Dragon", passcode: 68987122, raridade: "comum" }
+    - { nome: "Rokket Tracer", passcode: 68464358, raridade: "comum" }
+    - { nome: "Seleglare the Luminous Lunar Dragon", passcode: 29303524, raridade: "comum" }
+    - { nome: "Silverrokket Dragon", passcode: 32476603, raridade: "comum" }
+    - { nome: "Destrudo the Lost Dragon's Frisson", passcode: 5560911, raridade: "comum" }
+    - { nome: "Flash Charge Dragon", passcode: 95372220, raridade: "comum" }
+    - { nome: "Hibernation Dragon", passcode: 69109764, raridade: "comum" }
+    - { nome: "Noctovision Dragon", passcode: 70333910, raridade: "comum" }
+    - { nome: "Rokket Synchron", passcode: 48355999, raridade: "comum" }
+    - { nome: "Nebula Dragon", passcode: 51786039, raridade: "comum" }
+    - { nome: "Boot-Up Order - Gear Force", passcode: 9715126, raridade: "comum" }
+    - { nome: "Borrel Regenerator", passcode: 6556178, raridade: "comum" }
+    - { nome: "Dillingerous Dragon", passcode: 23732205, raridade: "comum" }
+    - { nome: "Magnarokket Dragon", passcode: 26655293, raridade: "comum" }
+    - { nome: "Ranryu", passcode: 44680819, raridade: "comum" }
+    - { nome: "Rokket Recharger", passcode: 5969957, raridade: "comum" }
+    - { nome: "Triggering Wurm", passcode: 95504778, raridade: "comum" }
+    - { nome: "Autorokket Dragon", passcode: 80250185, raridade: "comum" }
+    - { nome: "Boot-Up Corporal - Command Dynamo", passcode: 938717, raridade: "comum" }
+    - { nome: "Boot-Up Order - Gear Charge", passcode: 63717421, raridade: "comum" }
+    - { nome: "Galactic Spiral Dragon", passcode: 88774734, raridade: "comum" }
+    - { nome: "Metalrokket Dragon", passcode: 32472237, raridade: "comum" }
+    - { nome: "Shelrokket Dragon", passcode: 5087128, raridade: "comum" }
+    - { nome: "Speedburst Dragon", passcode: 12950294, raridade: "comum" }
+    - { nome: "Anesthrokket Dragon", passcode: 53266486, raridade: "comum" }
+    - { nome: "Background Dragon", passcode: 84976088, raridade: "comum" }
+    - { nome: "Borrel Cooling", passcode: 62753201, raridade: "comum" }
+    - { nome: "Borrel Supplier", passcode: 30131474, raridade: "comum" }
+    - { nome: "Checksum Dragon", passcode: 94136469, raridade: "comum" }
+    - { nome: "Chobham Armor Dragon", passcode: 27352108, raridade: "comum" }
+    - { nome: "DMZ Dragon", passcode: 98371278, raridade: "comum" }
+    - { nome: "Defrag Dragon", passcode: 58582979, raridade: "comum" }
+    - { nome: "Exploderokket Dragon", passcode: 31353051, raridade: "comum" }
+    - { nome: "Feedran, the Winds of Mischief", passcode: 92597893, raridade: "comum" }
+    - { nome: "Leng Ling", passcode: 70298454, raridade: "comum" }
+    - { nome: "Linkbelt Wall Dragon", passcode: 63092423, raridade: "comum" }
+    - { nome: "Miniborrel Dragon", passcode: 73341839, raridade: "comum" }
+    - { nome: "Overflow Dragon", passcode: 76589546, raridade: "comum" }
+    - { nome: "Sniffer Dragon", passcode: 27877771, raridade: "comum" }
+    - { nome: "Soldier Dragons", passcode: 7805147, raridade: "comum" }
+- nome: "Fogo Compartilhado"
+  ordem: 207
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "soulburner" }
+  cartas:
+    - { nome: "Brotherhood of the Fire Fist - Eagle", passcode: 46241344, raridade: "ultra_rara" }
+    - { nome: "Brotherhood of the Fire Fist - Swan", passcode: 93877990, raridade: "ultra_rara" }
+    - { nome: "Salamangreat Almiraj", passcode: 60303245, raridade: "ultra_rara" }
+    - { nome: "Salamangreat Balelynx", passcode: 14812471, raridade: "ultra_rara" }
+    - { nome: "Salamangreat Blaze Dragon", passcode: 9608555, raridade: "ultra_rara" }
+    - { nome: "Salamangreat Coyote", passcode: 71861848, raridade: "super_rara" }
+    - { nome: "Salamangreat Heatleo", passcode: 41463181, raridade: "super_rara" }
+    - { nome: "Salamangreat Miragestallio", passcode: 87327776, raridade: "super_rara" }
+    - { nome: "Salamangreat Pyro Phoenix", passcode: 31313405, raridade: "super_rara" }
+    - { nome: "Salamangreat Sunlight Wolf", passcode: 87871125, raridade: "super_rara" }
+    - { nome: "Firebrand Hymnist", passcode: 373085, raridade: "super_rara" }
+    - { nome: "Salamangreat Circle", passcode: 52155219, raridade: "super_rara" }
+    - { nome: "Salamangreat Gazelle", passcode: 26889158, raridade: "rara" }
+    - { nome: "Salamangreat Roar", passcode: 51339637, raridade: "rara" }
+    - { nome: "Salamangreat Spinny", passcode: 52277807, raridade: "rara" }
+    - { nome: "Brotherhood of the Fire Fist - Eland", passcode: 61472381, raridade: "rara" }
+    - { nome: "Brotherhood of the Fire Fist - Peacock", passcode: 20265095, raridade: "rara" }
+    - { nome: "Brotherhood of the Fire Fist - Ram", passcode: 62694833, raridade: "rara" }
+    - { nome: "Salamangreat Jack Jaguar", passcode: 56003780, raridade: "rara" }
+    - { nome: "Salamangreat Recureance", passcode: 83554231, raridade: "rara" }
+    - { nome: "Salamangreat Violet Chimera", passcode: 37261776, raridade: "rara" }
+    - { nome: "Will of the Salamangreat", passcode: 64178424, raridade: "comum" }
+    - { nome: "Fusion of Fire", passcode: 25800447, raridade: "comum" }
+    - { nome: "Rising Fire", passcode: 66947913, raridade: "comum" }
+    - { nome: "Salamangreat Emerald Eagle", passcode: 16313112, raridade: "comum" }
+    - { nome: "Salamangreat Transcendence", passcode: 54529134, raridade: "comum" }
+    - { nome: "Brotherhood of the Fire Fist - Elephant", passcode: 98093548, raridade: "comum" }
+    - { nome: "Brotherhood of the Fire Fist - Panda", passcode: 35488287, raridade: "comum" }
+    - { nome: "Burning Draw", passcode: 46898368, raridade: "comum" }
+    - { nome: "Fire Formation - Domei", passcode: 93754402, raridade: "comum" }
+    - { nome: "Fire Formation - Ingen", passcode: 29143457, raridade: "comum" }
+    - { nome: "Fire Fortress atop Liang Peak", passcode: 66750703, raridade: "comum" }
+    - { nome: "Salamangreat Falco", passcode: 20618081, raridade: "comum" }
+    - { nome: "Salamangreat Fowl", passcode: 89662401, raridade: "comum" }
+    - { nome: "Salamangreat Foxy", passcode: 94620082, raridade: "comum" }
+    - { nome: "Salamangreat Rage", passcode: 14934922, raridade: "comum" }
+    - { nome: "Salamangreat Sanctuary", passcode: 1295111, raridade: "comum" }
+    - { nome: "Ultimate Fire Formation - Sinto", passcode: 55538156, raridade: "comum" }
+    - { nome: "Fury of Fire", passcode: 92345028, raridade: "comum" }
+    - { nome: "Salamangreat Mole", passcode: 89484053, raridade: "comum" }
+    - { nome: "Rise of the Salamangreat", passcode: 38784726, raridade: "comum" }
+    - { nome: "Salamangreat Beat Bison", passcode: 25166510, raridade: "comum" }
+    - { nome: "Salamangreat Burning Shell", passcode: 28534130, raridade: "comum" }
+    - { nome: "Salamangreat Claw", passcode: 88540324, raridade: "comum" }
+    - { nome: "Salamangreat Fennec", passcode: 49094491, raridade: "comum" }
+    - { nome: "Salamangreat Foxer", passcode: 86962245, raridade: "comum" }
+    - { nome: "Salamangreat Gift", passcode: 20788863, raridade: "comum" }
+    - { nome: "Salamangreat Meer", passcode: 67225377, raridade: "comum" }
+    - { nome: "Salamangreat Parro", passcode: 59577547, raridade: "comum" }
+    - { nome: "Salamangreat Raccoon", passcode: 53490455, raridade: "comum" }
+    - { nome: "Salamangreat Wolvie", passcode: 13173832, raridade: "comum" }
+    - { nome: "Salamangreat Zebroid X", passcode: 44161893, raridade: "comum" }
+- nome: "Anjo e Donzela"
+  ordem: 208
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "blue_maiden" }
+  cartas:
+    - { nome: "Marincess Great Bubble Reef", passcode: 47910940, raridade: "ultra_rara" }
+    - { nome: "Marincess Pascalus", passcode: 99885917, raridade: "ultra_rara" }
+    - { nome: "Trickstar Bella Madonna", passcode: 41302052, raridade: "ultra_rara" }
+    - { nome: "Trickstar Black Catbat", passcode: 94626871, raridade: "ultra_rara" }
+    - { nome: "Trickstar Corobane", passcode: 98169343, raridade: "ultra_rara" }
+    - { nome: "Trickstar Crimson Heart", passcode: 51011872, raridade: "super_rara" }
+    - { nome: "Trickstar Festival", passcode: 62481203, raridade: "super_rara" }
+    - { nome: "Trickstar Foxglove Witch", passcode: 86750474, raridade: "super_rara" }
+    - { nome: "Trickstar Holly Angel", passcode: 32448765, raridade: "super_rara" }
+    - { nome: "Trickstar Magical Laurel", passcode: 22159429, raridade: "super_rara" }
+    - { nome: "Marincess Blue Tang", passcode: 91953000, raridade: "super_rara" }
+    - { nome: "Marincess Marbled Rock", passcode: 5524387, raridade: "rara" }
+    - { nome: "Marincess Sea Horse", passcode: 36492575, raridade: "rara" }
+    - { nome: "Trickstar Candina", passcode: 61283655, raridade: "rara" }
+    - { nome: "Marincess Wonder Heart", passcode: 94207108, raridade: "rara" }
+    - { nome: "Trickstar Band Sweet Guitar", passcode: 91272072, raridade: "rara" }
+    - { nome: "Trickstar Rhodode", passcode: 59604521, raridade: "rara" }
+    - { nome: "Trickstar Bouquet", passcode: 99890852, raridade: "rara" }
+    - { nome: "Trickstar Delfiendium", passcode: 3792766, raridade: "rara" }
+    - { nome: "Trickstar Light Arena", passcode: 63492244, raridade: "comum" }
+    - { nome: "Marincess Battle Ocean", passcode: 91027843, raridade: "comum" }
+    - { nome: "Marincess Blue Slug", passcode: 43735670, raridade: "comum" }
+    - { nome: "Marincess Coral Anemone", passcode: 79130389, raridade: "comum" }
+    - { nome: "Marincess Mandarin", passcode: 28174796, raridade: "comum" }
+    - { nome: "Marincess Sea Angel", passcode: 30691817, raridade: "comum" }
+    - { nome: "Marincess Wave", passcode: 52945066, raridade: "comum" }
+    - { nome: "Trickstar Divaridis", passcode: 14365823, raridade: "comum" }
+    - { nome: "Trickstar Light Stage", passcode: 35371948, raridade: "comum" }
+    - { nome: "Trickstar Lilybell", passcode: 98700941, raridade: "comum" }
+    - { nome: "Trickstar Live Stage", passcode: 51208046, raridade: "comum" }
+    - { nome: "Trickstar Lycoris", passcode: 35199656, raridade: "comum" }
+    - { nome: "Trickstar Narkissus", passcode: 91505214, raridade: "comum" }
+    - { nome: "Trickstar Reincarnation", passcode: 21076084, raridade: "comum" }
+    - { nome: "Marincess Crystal Heart", passcode: 67712104, raridade: "comum" }
+    - { nome: "Trickstar Bloom", passcode: 77307161, raridade: "comum" }
+    - { nome: "Trickstar Fusion", passcode: 88693151, raridade: "comum" }
+    - { nome: "Marincess Basilalima", passcode: 33945211, raridade: "comum" }
+    - { nome: "Marincess Cascade", passcode: 27012990, raridade: "comum" }
+    - { nome: "Marincess Crown Tail", passcode: 54569495, raridade: "comum" }
+    - { nome: "Marincess Current", passcode: 84430165, raridade: "comum" }
+    - { nome: "Marincess Sea Star", passcode: 62886670, raridade: "comum" }
+    - { nome: "Marincess Snow", passcode: 80627281, raridade: "comum" }
+    - { nome: "Squirt Squid", passcode: 65500515, raridade: "comum" }
+    - { nome: "Trickstar Mandrake", passcode: 22219822, raridade: "comum" }
+    - { nome: "Trickstar Nightshade", passcode: 86825114, raridade: "comum" }
+- nome: "Ringue do Gore"
+  ordem: 209
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "gore" }
+  cartas:
+    - { nome: "Dinowrestler Giga Spinosavate", passcode: 58672736, raridade: "ultra_rara" }
+    - { nome: "Dinowrestler Iguanodraka", passcode: 61269611, raridade: "ultra_rara" }
+    - { nome: "Gouki Cage Match", passcode: 85638822, raridade: "ultra_rara" }
+    - { nome: "Gouki Destroy Ogre", passcode: 88406570, raridade: "ultra_rara" }
+    - { nome: "Gouki Finishing Move", passcode: 35870016, raridade: "ultra_rara" }
+    - { nome: "Gouki Jet Ogre", passcode: 59644128, raridade: "super_rara" }
+    - { nome: "Gouki The Great Ogre", passcode: 78437364, raridade: "super_rara" }
+    - { nome: "Gouki The Master Ogre", passcode: 30286474, raridade: "super_rara" }
+    - { nome: "Gouki Thunder Ogre", passcode: 30010480, raridade: "super_rara" }
+    - { nome: "Duoterion", passcode: 43017476, raridade: "super_rara" }
+    - { nome: "Overtex Qoatlus", passcode: 41782653, raridade: "super_rara" }
+    - { nome: "Reprodocus", passcode: 34989413, raridade: "rara" }
+    - { nome: "Gouki Riscorpio", passcode: 60461077, raridade: "rara" }
+    - { nome: "Gouki The Giant Ogre", passcode: 47946130, raridade: "rara" }
+    - { nome: "Gouki The Powerload Ogre", passcode: 11516241, raridade: "rara" }
+    - { nome: "Animadorned Archosaur", passcode: 98022050, raridade: "rara" }
+    - { nome: "Dinowrestler Pankratops", passcode: 82385847, raridade: "rara" }
+    - { nome: "Gouki Re-Match", passcode: 62376646, raridade: "rara" }
+    - { nome: "Gouki Suprex", passcode: 24073068, raridade: "rara" }
+    - { nome: "Gouki Twistcobra", passcode: 97688360, raridade: "rara" }
+    - { nome: "Beatraptor", passcode: 46924949, raridade: "comum" }
+    - { nome: "Dinowrestler Systegosaur", passcode: 56980148, raridade: "comum" }
+    - { nome: "Fire Opal Head", passcode: 28363749, raridade: "comum" }
+    - { nome: "Gouki Guts", passcode: 7540107, raridade: "comum" }
+    - { nome: "Gouki Headbatt", passcode: 54088068, raridade: "comum" }
+    - { nome: "Gouki Face Turn", passcode: 26285557, raridade: "comum" }
+    - { nome: "Re: EX", passcode: 18000338, raridade: "comum" }
+    - { nome: "Dinowrestler Capaptera", passcode: 93507434, raridade: "comum" }
+    - { nome: "Dinowrestler Capoeiraptor", passcode: 29996433, raridade: "comum" }
+    - { nome: "Dinowrestler Chimera T Wrextle", passcode: 22900219, raridade: "comum" }
+    - { nome: "Dinowrestler Coelasilat", passcode: 75366958, raridade: "comum" }
+    - { nome: "Dinowrestler Eskrimamenchi", passcode: 48372950, raridade: "comum" }
+    - { nome: "Dinowrestler King T Wrextle", passcode: 77967790, raridade: "comum" }
+    - { nome: "Dinowrestler Martial Ampelo", passcode: 54446813, raridade: "comum" }
+    - { nome: "Dinowrestler Martial Anga", passcode: 11755663, raridade: "comum" }
+    - { nome: "Dinowrestler Martial Ankylo", passcode: 35770983, raridade: "comum" }
+    - { nome: "Dinowrestler Rambrachio", passcode: 61764082, raridade: "comum" }
+    - { nome: "Dinowrestler Terra Parkourio", passcode: 69121954, raridade: "comum" }
+    - { nome: "Dinowrestler Valeonyx", passcode: 80831552, raridade: "comum" }
+    - { nome: "Gouki Bearhug", passcode: 12097275, raridade: "comum" }
+    - { nome: "Gouki Heel Ogre", passcode: 10552026, raridade: "comum" }
+    - { nome: "Gouki Iron Claw", passcode: 71555408, raridade: "comum" }
+    - { nome: "Gouki Moonsault", passcode: 20191720, raridade: "comum" }
+    - { nome: "Gouki Octostretch", passcode: 85008676, raridade: "comum" }
+    - { nome: "Gouki Ringtrainer", passcode: 93581434, raridade: "comum" }
+    - { nome: "Gouki Tagpartner", passcode: 67586735, raridade: "comum" }
+    - { nome: "Gouki The Blade Ogre", passcode: 95515058, raridade: "comum" }
+    - { nome: "Gouki The Solid Ogre", passcode: 22510667, raridade: "comum" }
+- nome: "Arquivos Roubados"
+  ordem: 210
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "ghost_gal" }
+  cartas:
+    - { nome: "Altergeist Failover", passcode: 98753320, raridade: "ultra_rara" }
+    - { nome: "Altergeist Fijialert", passcode: 85673903, raridade: "ultra_rara" }
+    - { nome: "Altergeist Hexstia", passcode: 1508649, raridade: "ultra_rara" }
+    - { nome: "Altergeist Marionetter", passcode: 53143898, raridade: "ultra_rara" }
+    - { nome: "Altergeist Memorygant", passcode: 23790299, raridade: "super_rara" }
+    - { nome: "Altergeist Multifaker", passcode: 42790071, raridade: "super_rara" }
+    - { nome: "Altergeist Pookuery", passcode: 59185998, raridade: "super_rara" }
+    - { nome: "Altergeist Primebanshee", passcode: 93503294, raridade: "super_rara" }
+    - { nome: "Time Thief Perpetua", passcode: 59208943, raridade: "super_rara" }
+    - { nome: "Time Thief Redoer", passcode: 55285840, raridade: "rara" }
+    - { nome: "Tindangle Acute Cerberus", passcode: 75119040, raridade: "rara" }
+    - { nome: "Tindangle Dholes", passcode: 12678601, raridade: "rara" }
+    - { nome: "Tindangle Jhrelth", passcode: 24158464, raridade: "rara" }
+    - { nome: "Time Thief Winder", passcode: 56308388, raridade: "rara" }
+    - { nome: "Altergeist Meluseek", passcode: 25533642, raridade: "rara" }
+    - { nome: "Time Thief Flyback", passcode: 18678554, raridade: "rara" }
+    - { nome: "Time Thief Regulator", passcode: 19891131, raridade: "comum" }
+    - { nome: "Tindangle Hound", passcode: 31759689, raridade: "comum" }
+    - { nome: "Altergeist Manifestation", passcode: 35146019, raridade: "comum" }
+    - { nome: "Altergeist Protocol", passcode: 27541563, raridade: "comum" }
+    - { nome: "Altergeist Silquitous", passcode: 89538537, raridade: "comum" }
+    - { nome: "Time Thief Bezel Ship", passcode: 82496097, raridade: "comum" }
+    - { nome: "Time Thief Chronocorder", passcode: 74578720, raridade: "comum" }
+    - { nome: "Time Thief Hack", passcode: 81670445, raridade: "comum" }
+    - { nome: "Time Thief Retrograde", passcode: 76587747, raridade: "comum" }
+    - { nome: "Time Thief Startup", passcode: 10877309, raridade: "comum" }
+    - { nome: "Altergeist Kunquery", passcode: 52927340, raridade: "comum" }
+    - { nome: "Tindangle Delaunay", passcode: 99157310, raridade: "comum" }
+    - { nome: "Altergeist Camouflage", passcode: 80143954, raridade: "comum" }
+    - { nome: "Altergeist Kidolga", passcode: 76685519, raridade: "comum" }
+    - { nome: "Altergeist Dragvirion", passcode: 21187631, raridade: "comum" }
+    - { nome: "Altergeist Emulatelf", passcode: 86885905, raridade: "comum" }
+    - { nome: "Altergeist Fifinellag", passcode: 12977245, raridade: "comum" }
+    - { nome: "Altergeist Haunted Rock", passcode: 2547033, raridade: "comum" }
+    - { nome: "Altergeist Pixiel", passcode: 57769391, raridade: "comum" }
+    - { nome: "Tindangle Angel", passcode: 68860936, raridade: "comum" }
+    - { nome: "Tindangle Base Gardna", passcode: 94365540, raridade: "comum" }
+    - { nome: "Tindangle Intruder", passcode: 94142993, raridade: "comum" }
+    - { nome: "Tindangle Protector", passcode: 67744384, raridade: "comum" }
+    - { nome: "Tindangle Trinity", passcode: 11375683, raridade: "comum" }
+- nome: "Inteligência Acesa"
+  ordem: 211
+  era: "vrains"
+  preco: 250
+  cartas_por_pacote: 5
+  regra: { regra: "vitoria", personagem: "ai" }
+  cartas:
+    - { nome: "Dark Templar @Ignister", passcode: 97383507, raridade: "ultra_rara" }
+    - { nome: "Gatchiri @Ignister", passcode: 82257671, raridade: "ultra_rara" }
+    - { nome: "Geomathmech Final Sigma", passcode: 42632209, raridade: "ultra_rara" }
+    - { nome: "Gussari @Ignister", passcode: 55762976, raridade: "ultra_rara" }
+    - { nome: "Light Dragon @Ignister", passcode: 61399402, raridade: "ultra_rara" }
+    - { nome: "Primathmech Alembertian", passcode: 85692042, raridade: "super_rara" }
+    - { nome: "The Arrival Cyberse @Ignister", passcode: 11738489, raridade: "super_rara" }
+    - { nome: "Wind Pegasus @Ignister", passcode: 98506199, raridade: "super_rara" }
+    - { nome: "Geomathmech Magma", passcode: 15248594, raridade: "super_rara" }
+    - { nome: "Mathmech Sigma", passcode: 27182739, raridade: "super_rara" }
+    - { nome: "Achichi @Ignister", passcode: 15808381, raridade: "super_rara" }
+    - { nome: "Fire Phoenix @Ignister", passcode: 24882256, raridade: "rara" }
+    - { nome: "Ignister A.I.Land", passcode: 59054773, raridade: "rara" }
+    - { nome: "Pikari @Ignister", passcode: 16020923, raridade: "rara" }
+    - { nome: "Psi-Reflector", passcode: 74644400, raridade: "rara" }
+    - { nome: "Gravity Controller", passcode: 23656668, raridade: "rara" }
+    - { nome: "A.I.dle Reborn", passcode: 22933016, raridade: "rara" }
+    - { nome: "Earth Golem @Ignister", passcode: 62111090, raridade: "rara" }
+    - { nome: "Hyper Psychic Riser", passcode: 99115354, raridade: "rara" }
+    - { nome: "A.I. Contact", passcode: 10493654, raridade: "comum" }
+    - { nome: "Bururu @Ignister", passcode: 42429678, raridade: "comum" }
+    - { nome: "Doyon @Ignister", passcode: 88413677, raridade: "comum" }
+    - { nome: "Mathmech Addition", passcode: 80965043, raridade: "comum" }
+    - { nome: "Mathmech Equation", passcode: 14025912, raridade: "comum" }
+    - { nome: "Mathmech Induction", passcode: 14393464, raridade: "comum" }
+    - { nome: "Mathmech Superfactorial", passcode: 87804365, raridade: "comum" }
+    - { nome: "Primathmech Laplacian", passcode: 88021907, raridade: "comum" }
+    - { nome: "Psychic Wheeleder", passcode: 3233859, raridade: "comum" }
+    - { nome: "Mathmech Billionblade Nayuta", passcode: 41410651, raridade: "comum" }
+    - { nome: "Mathmech Division", passcode: 89743495, raridade: "comum" }
+    - { nome: "Mathmech Multiplication", passcode: 52354896, raridade: "comum" }
+    - { nome: "Mathmech Nabla", passcode: 53577438, raridade: "comum" }
+    - { nome: "Mathmech Subtraction", passcode: 16360142, raridade: "comum" }
+    - { nome: "A.I. Love Fusion", passcode: 59332125, raridade: "comum" }
+    - { nome: "Psychic Tracker", passcode: 30227494, raridade: "comum" }
+    - { nome: "A.I. Shadow", passcode: 77421977, raridade: "comum" }
+    - { nome: "A.I.'s Ritual", passcode: 85327820, raridade: "comum" }
+    - { nome: "A.I.Q", passcode: 69381150, raridade: "comum" }
+    - { nome: "Donyoribo @Ignister", passcode: 14146794, raridade: "comum" }
+    - { nome: "Doshin @Ignister", passcode: 78751195, raridade: "comum" }
+    - { nome: "Hiyari @Ignister", passcode: 41306080, raridade: "comum" }
+    - { nome: "Psychic Ace", passcode: 84453939, raridade: "comum" }
+    - { nome: "TA.I. Strike", passcode: 86449372, raridade: "comum" }
+    - { nome: "Trancefamiliar", passcode: 7969770, raridade: "comum" }
+    - { nome: "Water Leviathan @Ignister", passcode: 37061511, raridade: "comum" }

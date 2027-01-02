@@ -7,6 +7,8 @@ module ChallengeRecipes
   TRAPS = [ "Solemn Wishes", "Gravity Bind", "Spirit Barrier" ].freeze
   SPELLS = [ "Messenger of Peace", "Level Limit - Area B", "Frontline Base" ].freeze
   FIENDS = [ "La Jinn the Mystical Genie of the Lamp", "Giant Orc", "Archfiend Soldier" ].freeze
+  CYBERSES = [ "Backup Secretary", "Lady Debug", "RAM Clouder", "Dual Assembwurm" ].freeze
+  LINKS = { field: [ "Dark Blade", "Lady Debug", "RAM Clouder", "Gemini Elf", "Luster Dragon" ], extra: [ "Link Spider", "Link Spider", "Link Spider", "Proxy Dragon", "Decode Talker" ] }.freeze
   URIA, HAMON, RAVIEL = Economy::Challenges::SACRED_BEASTS
 
   ALL = {
@@ -38,7 +40,14 @@ module ChallengeRecipes
     220 => { field: [ *FIENDS.first(2), "Junk Synchron", "Dark Resonator" ], extra: [ "Number 39: Utopia", "Number C39: Utopia Ray", "Number 17: Leviathan Dragon" ] },
     221 => { hand: [ "Galaxy-Eyes Photon Dragon" ], field: [ "Cyber Dragon", "Blue-Eyes White Dragon" ] },
     222 => { hand: [ "Odd-Eyes Pendulum Dragon" ], field: FIENDS.first(2) },
-    224 => { field: [ *FIENDS, "Junk Synchron" ], extra: [ "Dark Rebellion Xyz Dragon", "Clear Wing Synchro Dragon" ] }
+    224 => { field: [ *FIENDS, "Junk Synchron" ], extra: [ "Dark Rebellion Xyz Dragon", "Clear Wing Synchro Dragon" ] },
+    227 => LINKS,
+    228 => LINKS,
+    229 => { field: [ "Dark Blade", "Lady Debug", "Gemini Elf", "RAM Clouder" ], extra: [ "Brute Enforcer", "Link Spider", "Link Spider" ] },
+    230 => { field: CYBERSES, extra: [ "Borreload Dragon" ] },
+    231 => { field: CYBERSES.first(3), extra: [ "Decode Talker" ] },
+    232 => { field: CYBERSES, extra: [ "Borreload Dragon" ] },
+    233 => { hand: [ "ROM Cloudia", "RAM Clouder" ], field: CYBERSES.first(2), extra: [ "Code Talker", "Decode Talker", "Accesscode Talker" ], turns: 3 }
   }.freeze
 
   def self.cards(recipe) = recipe.values_at(:hand, :field, :spells, :extra).flatten.compact

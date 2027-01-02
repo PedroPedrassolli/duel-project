@@ -30,6 +30,19 @@ describe GameData::NewPacks do
     _(shop.summary).must_equal({ "5ds" => "4 pacotes, 5 cartas" })
   end
 
+  it "a carta citada pelo nome entra no pacote mesmo sem família, e o básico de um Tipo só leva a família e o Tipo dele" do
+    card("Linkuriboh", era: "vrains", type: "Monster", race: "Cyberse", series: %w[Kuriboh])
+    card("Cyberse Wizard", era: "vrains", type: "Monster", race: "Cyberse", series: %w[Cyber])
+    card("Lonely Cyberse", era: "vrains", type: "Monster", race: "Cyberse")
+    card("Lonely Warrior", era: "vrains", type: "Monster", race: "Warrior")
+
+    shop = packs({ nome: "Códigos", era: "vrains", faixa: "topo", dono: "playmaker", temas: %w[Code], cartas: %w[Linkuriboh] },
+                 { nome: "Rede", era: "vrains", faixa: "basico", temas: %w[Cyber], racas: %w[Cyberse] }, { nome: "Resto", era: "vrains", faixa: "basico" })
+
+    _(names(shop)).must_equal({ "Rede" => [ "Cyberse Wizard", "Lonely Cyberse" ], "Resto" => [ "Lonely Warrior" ], "Códigos" => [ "Linkuriboh" ] })
+    _(shop.packs.pluck(:price)).must_equal [ 175, 175, 250 ]
+  end
+
   it "abre o básico sempre, o de tema com 50% de um anterior e o do topo vencendo o dono, com o preço da era e da faixa" do
     themes = %w[A B C].map { |name| { nome: name, era: "5ds", faixa: "tema" } }
     shop = packs({ nome: "Topo", era: "arcv", faixa: "topo", dono: "yuya" }, { nome: "Da missão", era: "arcv", faixa: "missao", missao: "varrida" }, *themes, { nome: "Básico", era: "5ds", faixa: "basico", partes: 2 }).packs

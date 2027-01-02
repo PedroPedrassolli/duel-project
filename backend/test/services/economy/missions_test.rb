@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Economy::MissionsTest < ActiveSupport::TestCase
+  include OpenVrains
+
   SUNDAY = Time.zone.local(2026, 11, 15, 12)
   PRIZES = [ "Toon Kingdom", "Gemini Summoner", "Illusion Gate", "Sabatiel - The Philosopher's Stone", "Raigeki", "Pot of Greed", "Monster Reborn" ].freeze
 
@@ -31,8 +33,8 @@ class Economy::MissionsTest < ActiveSupport::TestCase
   it "toda época tem três campeonatos, e o maior pede menos onde há menos rivais" do
     tournaments = Economy::Missions.all.select { |mission| mission.dig("regra", "da_epoca") }.group_by { |mission| mission["regra"]["da_epoca"] }
 
-    assert_equal VrainsEra.eras(nil), tournaments.keys
-    assert_equal [ [ 5, 10, 20 ], [ 5, 10, 20 ], [ 5, 10, 15 ], [ 5, 10, 15 ], [ 5, 10, 15 ] ],
+    assert_equal Card::ERAS, tournaments.keys
+    assert_equal [ [ 5, 10, 20 ], [ 5, 10, 20 ], [ 5, 10, 15 ], [ 5, 10, 15 ], [ 5, 10, 15 ], [ 5, 10, 15 ] ],
                  tournaments.values.map { |list| list.map { |mission| mission["objetivo"]["vitorias_na_regra"] } }
     assert_equal "Torneio Slifer Vermelho", Economy::Missions.name_of("torneio_slifer_red")
   end
@@ -118,11 +120,11 @@ class Economy::MissionsTest < ActiveSupport::TestCase
     assert_equal [ 20, 20, true ], state("torneio_obelisk_blue").values_at(:progress, :target, :done)
   end
 
-  it "a carta da semana chega às cartas do 5D's, do ZEXAL e do Arc-V sem tirar nenhuma do jogo de referência" do
-    eras = YAML.safe_load_file(Rails.root.join("db/seeds/jogo/novas_eras.yml")).to_h { |card| card.values_at("nome", "era") }
+  it "a carta da semana chega às cartas do 5D's, do ZEXAL, do Arc-V e do VRAINS sem tirar nenhuma do jogo de referência" do
+    eras = %w[novas_eras vrains].flat_map { |file| YAML.safe_load_file(Rails.root.join("db/seeds/jogo/#{file}.yml")) }.to_h { |card| card.values_at("nome", "era") }
     turns = Economy::Missions.all.find { |mission| mission["id"] == "carta_da_semana" }.dig("premio", "carta_da_vez")
 
-    assert_equal({ nil => 13, "5ds" => 4, "zexal" => 4, "arcv" => 4 }, turns.map { |name| eras[name] }.tally)
+    assert_equal({ nil => 13, "5ds" => 4, "zexal" => 4, "arcv" => 4, "vrains" => 5 }, turns.map { |name| eras[name] }.tally)
     assert_equal [ nil ], turns.first(7).map { |name| eras[name] }.uniq
   end
 
@@ -179,13 +181,56 @@ class Economy::MissionsTest < ActiveSupport::TestCase
       assert_includes beat("tea", codes: [ 92 ], turn: 7), { name: "Varrida", card: nil }
     end
 
-    it "a de qualquer época sorteia entre as Super raras de todas as épocas novas" do
-      codes = VrainsEra.eras(nil).each_with_index.map { |era, index| Card.create!(engine_code: 95 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
-      prize = Card.create!(engine_code: 110, name: "Utopia", source_revision: 1, era: "zexal")
+    it "a de qualquer época sorteia entre as Super raras de todas as épocas novas, e pede 4 cartas de cada uma das seis épocas" do
+      open_vrains
+      codes = Card::ERAS.each_with_index.map { |era, index| Card.create!(engine_code: 200 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
+      prize = Card.create!(engine_code: 100, name: "Utopia", source_revision: 1, era: "zexal")
       new_card.pack_cards.sole.pack.pack_cards.create!(card: prize, rarity: "super_rare")
 
+      assert_empty beat("yugi", codes: codes * 3).pluck(:name) & [ "De ponta a ponta" ]
+      assert_equal "Vencer com 4 cartas de cada época no deck", state("de_ponta_a_ponta")[:goal]
+      assert_includes beat("yugi", codes: codes * 4), { name: "De ponta a ponta", card: "Utopia" }
+    end
+
+    it "com o VRAINS fechado, a de qualquer época pede 5 cartas de cada uma das cinco, e as do VRAINS nem contam nem aparecem" do
+      codes = Card::ERAS.without("vrains").each_with_index.map { |era, index| Card.create!(engine_code: 200 + index, name: "Carta #{era}", source_revision: 1, era:).engine_code }
+      new_card.pack_cards.sole.update!(rarity: "super_rare")
+
+      assert_equal "Vencer com 5 cartas de cada época no deck", state("de_ponta_a_ponta")[:goal]
       assert_empty beat("yugi", codes: codes * 4).pluck(:name) & [ "De ponta a ponta" ]
-      assert_includes beat("yugi", codes: codes * 5), { name: "De ponta a ponta", card: "Utopia" }
+      assert_includes beat("yugi", codes: codes * 5), { name: "De ponta a ponta", card: "Stardust Dragon" }
+      assert_empty Economy::Missions.new(user).progress.pluck(:id) & %w[copa_do_duelo_rapido cacada_aos_ignis final_do_link_vrains sem_fio desconectado sinal_do_futuro]
+      5.times { beat("playmaker") }
+      assert_empty user.player_record.mission_counts.keys & %w[copa_do_duelo_rapido sem_fio]
+    end
+
+    it "contra o Playmaker com deck velho, a Desconectado; contra o GX em até 7 turnos com um deck do VRAINS, a Sinal do futuro" do
+      open_vrains
+      pack = Pack.create!(name: "Rede", position: 102, price: 250, cards_per_pack: 5, era: "vrains")
+      [ [ 210, "Linkuriboh", "ultra_rare" ], [ 211, "Honeybot", "super_rare" ] ].each do |engine_code, name, rarity|
+        pack.pack_cards.create!(card: Card.create!(engine_code:, name:, source_revision: 1, era: "vrains"), rarity:)
+      end
+
+      assert_empty beat("playmaker", codes: [ 210 ]).pluck(:name) & [ "Desconectado" ]
+      assert_includes beat("playmaker"), { name: "Desconectado", card: "Linkuriboh" }
+      assert_empty beat("chumley", codes: [ 210 ], turn: 8).pluck(:name) & [ "Sinal do futuro" ]
+      assert_includes beat("chumley", codes: [ 210 ], turn: 7), { name: "Sinal do futuro", card: "Honeybot" }
+    end
+
+    it "Fora de época fecha linhas de três, com o VRAINS fechado ou aberto" do
+      shown = -> { Economy::Missions.new(user).progress.count { |mission| mission[:eras] } }
+
+      assert_equal 6, shown.call
+      open_vrains
+      assert_equal 9, shown.call
+    end
+
+    it "contra o VRAINS: 5 vitórias abrem a Copa do Duelo Rápido, e 3 com deck velho, a Sem fio" do
+      open_vrains
+      won = Array.new(5) { beat("hanoi").pluck(:name) }
+
+      assert_equal [ [], [], [ "Sem fio" ], [], [ "Copa do Duelo Rápido" ] ], won.map { |names| names & [ "Sem fio", "Copa do Duelo Rápido" ] }
+      assert_equal [ 5, 10 ], state("cacada_aos_ignis").values_at(:progress, :target)
     end
   end
 end

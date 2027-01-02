@@ -58,7 +58,7 @@ module Accounts
 
     def challenges
       @user.user_challenges.order(:number).map do |row|
-        { number: row.number, label: Economy::Challenges.label(row.number), completed_at: row.created_at }
+        { number: row.number, label: Economy::Challenges.label(row.number, @user), completed_at: row.created_at }
       end
     end
 

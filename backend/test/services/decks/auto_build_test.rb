@@ -2,6 +2,7 @@ require "test_helper"
 
 class Decks::AutoBuildTest < ActiveSupport::TestCase
   include PoolCards
+  include OpenVrains
 
   WARRIORS = [
     "Chamberlain of the Six Samurai", "X-Saber Anu Piranha", "Armed Ninja", "Command Knight", "Crimson Ninja", "D.D. Assailant", "D.D. Warrior",
@@ -28,7 +29,6 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   def starter = WARRIORS.index_with(2)
   def row(name, quantity = 1, section: "main", destiny: false) = { card_id: Card.find_by!(name:).id, section:, quantity:, destiny: }
   def build(*rows) = Decks::AutoBuild.new(user, rows).call
-  def open_vrains = Current.game_settings = GameSettings::DEFAULTS.merge("vrains" => { "access" => "everyone" })
   def names(ids) = Card.where(id: ids).order(:name).pluck(:name)
 
   def copies(built, section = "main")

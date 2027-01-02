@@ -393,6 +393,42 @@ Ninguém perdeu nada (`StartEraTournaments`): o que estava aberto continua abert
 recebeu cartas dele, e os campeonatos já nasceram com as vitórias de antes, todas para DM e GX e as da trilha
 para as outras. Numa cópia das 5 contas, nenhum pacote fechou e cada uma abriu de 1 a 37.
 
+## Os pacotes, as missões e os desafios do VRAINS (GXP-479, 01/01/2027)
+
+As 2.048 cartas do VRAINS entram em 34 pacotes, e a Bandeira da Rede, com todas elas, é o 35º. Tudo fica atrás da
+chave da época (ADR 0026).
+
+- **Preço e prêmio seguem a escada das outras épocas:** 175 no básico, 225 no de tema e no de missão, 250 no de vencer
+  personagem, e de 1.150 a 2.415 DP por rival. O último prêmio compra 11 pacotes da própria época; no Arc-V, 12.
+- **Os básicos são de Ciberso,** para quem começa com o Ciclone de Dados melhorar o deck já no primeiro pacote. Cada
+  família fica num pacote só, e carta nova de família antiga vai para o pacote da época dela.
+- **Seis missões:** os três campeonatos da época (5, 10 e 15 vitórias) e três em Fora de época, que passa de 6 para 9 e
+  fecha as linhas de três. Sem fio e Desconectado pedem um deck só de DM e GX, contra três duelistas do VRAINS e contra
+  Playmaker. Sinal do futuro pede vencer um do GX em até 7 turnos com um deck do VRAINS: saiu em 30 de 108 duelos do
+  robô. A carta da semana ganha cinco cartas no fim da fila.
+- **Dez desafios, do 227 ao 236.** Cinco Links num duelo saíram em 2 de 195 duelos do robô, então é difícil (1.500 DP). O
+  deck só de Ciberso sai sozinho com o deck inicial, então é fácil (200 DP).
+- **"Cartas de cada época" acompanha quantas épocas a pessoa vê:** 10 no desafio e 5 na missão com cinco épocas, 8 e 4
+  com seis. Assim cabe em 40 e em 20 cartas dos dois jeitos. O `before_vrains` do desafio e o `antes_do_vrains` da missão
+  saem do código junto com a chave.
+
+A conta foi refeita com seis épocas: 2.820 duelos novos, com os rivais e os robôs do VRAINS, somados aos 2.557 de antes.
+
+| Medida | Cinco épocas | Seis épocas |
+| --- | --- | --- |
+| Duelos até o nível 50, começando no DM | 75 | 73 |
+| Duelos até o nível 99, começando no DM | 155 | 163 |
+| Duelos até 90% de todas as cartas, seguindo as trilhas | 125 | 160 |
+| DP por duelo nos 20 primeiros, começando na época mais nova | 1.510 | 1.763 |
+| DP por duelo de quem só repete o rival que mais rende | 3.647 | 4.737 |
+
+O fim da trilha empata com o do Arc-V, com o mesmo robô e a mesma montagem de deck contra os seis últimos rivais: 69%
+e 72% de vitórias começando por uma carta forte, 58% e 60% por uma carta de qualquer arquétipo, e 40% e 44% com coleção
+média. A maior vitória possível, prêmio mais bônus de época, vai de 7.200 para 8.452 DP, e um teste segura em 8.500.
+
+Com a chave fechada, 80 contas inventadas viram a mesma loja, as mesmas missões, os mesmos desafios e os mesmos grupos do
+conversor de antes. Com ela aberta, nenhuma perdeu pacote, e cada uma abriu de 9 a 21 novos.
+
 ## Consequências
 
 - Testes primeiro (F4): um por bônus do Anexo A, o anti-farm em tabela de casos, o sorteio

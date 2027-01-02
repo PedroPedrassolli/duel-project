@@ -16,7 +16,7 @@ class GoalPuzzle < DuelPuzzle
     cards = PLACES.flat_map do |place, (team, location, position)|
       recipe[place].to_a.each_with_index.map { |name, index| [ team, GoalPuzzle.code(name), location, index, position ] }
     end
-    super(cards, starting_lp: recipe.fetch(:lp, 8000), seed: Array.new(4) { random.rand(2**63) })
+    super(cards, starting_lp: recipe.fetch(:lp, 8000), seed: Array.new(4) { random.rand(2**63) }, links: Duel::Engine.links?(@wanted))
   end
 
   def advance

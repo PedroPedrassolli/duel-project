@@ -5,6 +5,7 @@
 #             com uma missão) ou topo (abre vencendo o dono). A faixa e a era dão o preço (GameData::NewPacks);
 #   temas     as famílias de cartas (o campo series do yaml-yugi);
 #   racas     os Tipos dos monstros que não são de família nenhuma;
+#   cartas    cartas que entram neste pacote pelo nome, mesmo que a família seja de outro;
 #   tipo      nos básicos, só monstros (Monster), magias (Spell) ou armadilhas (Trap);
 #   eras      de quais épocas vêm as cartas, quando não é só a do pacote;
 #   partes    em quantos pacotes dividir, por ordem de lançamento da carta;
@@ -74,3 +75,33 @@
 - { nome: "Escalas Abertas", era: "arcv", faixa: "basico", partes: 3, tipo: "Monster" }
 - { nome: "Magias de Maiami", era: "arcv", faixa: "basico", partes: 2, tipo: "Spell" }
 - { nome: "Armadilhas de Maiami", era: "arcv", faixa: "basico", partes: 2, tipo: "Trap" }
+- { nome: "Códigos do Playmaker", era: "vrains", faixa: "topo", dono: "playmaker", temas: ["Code Talker", "Firewall", "Codebreaker", "Backup", "Cynet"], cartas: ["Linkuriboh", "Cyberse Synchron", "Cyberse Clock Dragon", "Cyberse Gadget", "Cyberse Magician", "Cyberse Quantum Dragon", "Cyberse Wizard"] }
+- { nome: "Torre de Hanoi", era: "vrains", faixa: "topo", dono: "varis", temas: ["Rokket", "Borrel", "Boot-Up", "Topologic", "Triggering"], racas: ["Dragon"] }
+- { nome: "Fogo Compartilhado", era: "vrains", faixa: "topo", dono: "soulburner", temas: ["Salamangreat", "Fire Fist", "Fire Formation"], racas: ["Pyro"] }
+- { nome: "Anjo e Donzela", era: "vrains", faixa: "topo", dono: "blue_maiden", temas: ["Trickstar", "Marincess"], racas: ["Aqua"] }
+- { nome: "Ringue do Gore", era: "vrains", faixa: "topo", dono: "gore", temas: ["Gouki", "Dinowrestler"], racas: ["Dinosaur"] }
+- { nome: "Arquivos Roubados", era: "vrains", faixa: "topo", dono: "ghost_gal", temas: ["Altergeist", "Tindangle", "Time Thief", "Topologina"] }
+- { nome: "Inteligência Acesa", era: "vrains", faixa: "topo", dono: "ai", temas: ["@Ignister", "A.I.", "Mathmech"], racas: ["Psychic"] }
+- { nome: "Lendas Conectadas", era: "vrains", faixa: "missao", missao: "sem_fio", temas: ["Blue-Eyes", "Red-Eyes", "Dark Magician", "Magician Girl", "Harpie", "Amazoness", "Toon", "Exodia", "Gaia", "Buster Blader", "Phantasm", "Gravekeeper's", "Valkyrie", "Six Samurai", "Possessed", "Charmer", "Dark counterpart", "Magnet Warrior", "Skull Archfiend", "Black Luster Soldier", "Chaos", "Summoned Skull", "Relinquished", "Gearfried", "Millennium", "Necrovalley", "Kuriboh"] }
+- { nome: "Heróis Renascidos", era: "vrains", faixa: "tema", temas: ["HERO", "Neos", "Neo-Spacian", "Neo Space", "Cyber Angel", "Cyber Dragon", "Cyberdark", "Cybernetic", "Machine Angel", "Crystal Beast", "Crystal", "Ojama", "Vehicroid"], cartas: ["Cyber Egg Angel", "Cyber Eternity Dragon", "Cyber Pharos", "Cyber Revsystem", "Cyberload Fusion", "Cybersal Cyclone", "Emergeroid Call", "Megaroid City", "Mixeroid"] }
+- { nome: "Contos de Bruxas", era: "vrains", faixa: "tema", temas: ["Witchcrafter", "Fairy Tale", "Prank-Kids"] }
+- { nome: "Noite sem Fim", era: "vrains", faixa: "tema", temas: ["Mayakashi", "Vendread", "Zombie"], racas: ["Zombie"] }
+- { nome: "Ases do Céu", era: "vrains", faixa: "tema", temas: ["Sky Striker", "Sky Striker Ace", "Magical Musket", "Fur Hire", "Metaphys", "Gizmek"], racas: ["Warrior"] }
+- { nome: "Cruzada e Sinfonia", era: "vrains", faixa: "tema", temas: ["Crusadia", "Guardragon", "Knightmare", "Orcust", "Orcustrated"] }
+- { nome: "Legado do Mundo", era: "vrains", faixa: "tema", temas: ["World Chalice", "Krawler", "Mekk-Knight", "World Legacy"] }
+- { nome: "Estante de Feitiços", era: "vrains", faixa: "tema", temas: ["Endymion", "Mythical Beast", "Ultimate Magical", "Impcantation", "Rikka"], racas: ["Spellcaster", "Plant"] }
+- { nome: "Espelho dos Sonhos", era: "vrains", faixa: "tema", temas: ["Dream Mirror", "The Weather", "Fortune Fairy", "Elementsaber", "Attribute Booster", "Cupid", "Parshath", "Star", "Elemental Lord", "Attribute Spirit"], racas: ["Fairy", "Reptile"] }
+- { nome: "Feras à Solta", era: "vrains", faixa: "tema", temas: ["Danger!", "Simorgh", "Battlewasp", "Plunder Patroll", "\"C\""], racas: ["Beast", "Beast-Warrior", "Winged Beast", "Insect", "Thunder"] }
+- { nome: "Arena das Engrenagens", era: "vrains", faixa: "tema", temas: ["Gladiator Beast", "Gladiator", "Machina", "Ancient Gear", "Karakuri", "Vampire", "Timelord", "White", "Volcanic", "Alien", "Darklord", "Lightsworn", "Twilightsworn", "Monarch", "Gadget", "D.D.", "Dark World"] }
+- { nome: "Rodovia das Estrelas", era: "vrains", faixa: "tema", temas: ["Rose", "Rose Dragon", "Synchron", "Junk", "Stardust", "Red Dragon Archfiend", "Resonator", "Signer Dragon", "T.G.", "Malefic", "Earthbound", "Inca", "Fortune Lady", "Blackwing", "Dragunity", "Saber", "Nordic", "Reptilianne", "Synchro", "Watt", "Ice Barrier", "Cosmic Synchro Monster"] }
+- { nome: "Números Reencontrados", era: "vrains", faixa: "tema", temas: ["Number", "Utopia", "Utopic", "Galaxy", "Photon", "Galaxy-Eyes", "Shark", "Mermail", "Abyss-", "Gimmick Puppet", "Puppet", "Gagaga", "Gogogo", "Dododo", "Zubaba", "Onomat", "Xyz", "Prophecy", "Madolche", "Hieratic", "Evilswarm", "Phantom Beast", "Mecha Phantom Beast", "Heraldry", "Ghostrick", "Artifact"] }
+- { nome: "Dimensões Reunidas", era: "vrains", faixa: "tema", temas: ["Performapal", "Odd-Eyes", "Supreme King", "Supreme King Dragon", "Smile", "Pendulum", "Magician", "D/D", "D/D/D", "Predap", "Predaplant", "Speedroid", "Lunalight", "Abyss Actor", "Abyss Script", "Raidraptor", "Phantom Knights", "Rebellion", "Superheavy Samurai", "Frightfur", "Performage", "Starliege", "Doom King"] }
+- { nome: "Trilhas Antigas", era: "vrains", faixa: "tema", temas: ["Shiranui", "Shaddoll", "Yosenju", "Super Quant", "Ninja", "Ninjitsu Art", "Aroma", "Cubic", "Subterror", "SPYRAL", "Zefra", "Kozmo", "Deskbot", "PSY-Frame", "Burning Abyss", "Yo-kai Girl", "Zombie counterpart", "Counter Fairy", "Trap Monster", "Yang Zing", "Phantasm Spiral", "Noble Knight", "Noble Arms", "Infernoble Knight", "Traptrix"] }
+- { nome: "Alta Velocidade", era: "vrains", faixa: "tema", temas: ["F.A.", "Infinitrack", "Train", "Field Searcher"], racas: ["Machine"] }
+- { nome: "Salões de Rocha", era: "vrains", faixa: "tema", temas: ["Generaider", "Adamancipator", "Megalith", "Ancient Warriors", "Triamid", "Ruin & Demise", "Nephthys"], racas: ["Rock"] }
+- { nome: "Casa dos Dragões", era: "vrains", faixa: "tema", temas: ["Dragonmaid", "Tenyi", "Thunder Dragon", "Nemeses", "-Eyes Dragon", "White Aura", "Deep Sea", "Mythical Dragon", "The Dragon of"], racas: ["Wyrm", "Sea Serpent", "Fish"] }
+- { nome: "Olhar Maligno", era: "vrains", faixa: "tema", temas: ["Evil Eye", "Unchained", "Unchained Soul", "Golden Land", "Eldlixir", "Eldlich", "Archfiend"], racas: ["Fiend"] }
+- { nome: "Rede Cibersa", era: "vrains", faixa: "basico", partes: 2, temas: ["Cyber"], racas: ["Cyberse"] }
+- { nome: "Avatares da Rede", era: "vrains", faixa: "basico", tipo: "Monster" }
+- { nome: "Magias da Rede", era: "vrains", faixa: "basico", partes: 3, tipo: "Spell" }
+- { nome: "Armadilhas da Rede", era: "vrains", faixa: "basico", partes: 2, tipo: "Trap" }

@@ -44,9 +44,9 @@ class StartEraTournamentsTest < ActiveSupport::TestCase
     assert_equal %w[batalha_da_cidade copa_da_fortuna reino_dos_duelistas torneio_ra_yellow torneio_slifer_red], user.mission_completions.pluck(:mission).sort
   end
 
-  it "os campeonatos e as vitórias que a migração usa são os da lista de missões" do
+  it "a migração usa os campeonatos da lista de missões, menos os do VRAINS, que nascem do zero" do
     listed = Economy::Missions.all.select { |mission| mission.dig("regra", "da_epoca") }.group_by { |mission| mission.dig("regra", "da_epoca") }
 
-    assert_equal listed.transform_values { |missions| missions.pluck("id") }, StartEraTournaments::TOURNAMENTS
+    assert_equal listed.except("vrains").transform_values { |missions| missions.pluck("id") }, StartEraTournaments::TOURNAMENTS
   end
 end

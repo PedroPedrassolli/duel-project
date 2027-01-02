@@ -297,11 +297,12 @@ module Duel
       add(team, "extra_summons")
       add(team, "synchro_summons") if type.anybits?(SYNCHRO)
       add(team, "xyz_summons") if type.anybits?(XYZ)
-      count_link_summon(team) if type.anybits?(LINK)
+      count_link_summon(team, code) if type.anybits?(LINK)
     end
 
-    def count_link_summon(team)
+    def count_link_summon(team, code)
       add(team, "link_summons")
+      max(team, "biggest_link", @arrows.call(code).digits(2).sum)
       @state["turn_links"][team] += 1
       max(team, "max_turn_links", @state["turn_links"][team])
     end

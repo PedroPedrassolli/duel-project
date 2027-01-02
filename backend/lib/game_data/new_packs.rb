@@ -6,7 +6,8 @@ module GameData
       "gx" => { "basico" => 100 },
       "5ds" => { "basico" => 100, "tema" => 150, "topo" => 175 },
       "zexal" => { "basico" => 125, "tema" => 175, "topo" => 200 },
-      "arcv" => { "basico" => 150, "tema" => 200, "missao" => 200, "topo" => 225 }
+      "arcv" => { "basico" => 150, "tema" => 200, "missao" => 200, "topo" => 225 },
+      "vrains" => { "basico" => 175, "tema" => 225, "missao" => 225, "topo" => 250 }
     }.freeze
     TIERS = %w[basico tema missao topo].freeze
     SHARES = { "ultra_rara" => 0.10, "super_rara" => 0.13, "rara" => 0.18 }.freeze
@@ -63,7 +64,8 @@ module GameData
 
     def fits?(theme, card)
       return false unless theme.fetch("eras", [ theme["era"] ]).include?(card["era"])
-      return theme.fetch("tipo", card["tipo"]) == card["tipo"] if theme["faixa"] == "basico"
+      return true if theme["cartas"].to_a.include?(card["nome"])
+      return theme.fetch("tipo", card["tipo"]) == card["tipo"] if theme["faixa"] == "basico" && !theme.key?("racas")
 
       series = series_of(card)
       series.intersect?(theme.fetch("temas", [])) || (series.empty? && theme.fetch("racas", []).include?(card["raca"]))

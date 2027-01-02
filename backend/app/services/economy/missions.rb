@@ -8,7 +8,12 @@ module Economy
               "vitorias_na_semana" => "Vencer %d duelos na mesma semana", "vitorias_seguidas" => "Vencer %d duelos seguidos" }.freeze
 
     def self.all = @all ||= YAML.safe_load_file(FILE)
-    def self.shown_to(user) = all.reject { |mission| mission["regra"].to_h.values.intersect?(Card::ERAS - VrainsEra.eras(user)) }
+    def self.shown_to(user)
+      hidden = Card::ERAS - VrainsEra.eras(user)
+      shown = all.reject { |mission| mission["regra"].to_h.values.intersect?(hidden) }
+      hidden.empty? ? shown : shown.map { |mission| mission.merge(mission["antes_do_vrains"].to_h) }
+    end
+
     def self.name_of(id) = all.find { |mission| mission["id"] == id }&.fetch("nome")
 
     def initialize(user)

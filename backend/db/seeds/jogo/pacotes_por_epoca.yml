@@ -149,3 +149,31 @@
 - { nome: "Fusão Voraz", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: yuri }, { regra: nivel, nivel: 30 }] } }
 - { nome: "Quatro Dimensões", era: arcv, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: leo_akaba }, { regra: nivel, nivel: 45 }] } }
 - { nome: "Bandeira de Maiami", era: arcv, regra: { regra: qualquer, regras: [{ regra: porcentagem_da_epoca, epoca: arcv, porcentagem: 60 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, capa: "Supreme King Z-ARC", ordem: 177, preco: 225, junta: true }
+
+# VRAINS
+- { nome: "Heróis Renascidos", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Avatares da Rede", porcentagem: 50 } }
+- { nome: "Contos de Bruxas", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Magias da Rede 1", porcentagem: 50 } }
+- { nome: "Noite sem Fim", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Armadilhas da Rede 1", porcentagem: 50 } }
+- { nome: "Ases do Céu", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Rede Cibersa 2", porcentagem: 50 } }
+- { nome: "Legado do Mundo", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Rede Cibersa 1", porcentagem: 50 } }
+- { nome: "Estante de Feitiços", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Magias da Rede 2", porcentagem: 50 } }
+- { nome: "Espelho dos Sonhos", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Magias da Rede 3", porcentagem: 50 } }
+- { nome: "Feras à Solta", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Armadilhas da Rede 2", porcentagem: 50 } }
+- { nome: "Arena das Engrenagens", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Noite sem Fim", porcentagem: 50 } }
+- { nome: "Rodovia das Estrelas", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Heróis Renascidos", porcentagem: 50 } }
+- { nome: "Trilhas Antigas", era: vrains, regra: { regra: porcentagem_de_pacote, pacote: "Contos de Bruxas", porcentagem: 50 } }
+- { nome: "Cruzada e Sinfonia", era: vrains, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Legado do Mundo", porcentagem: 50 }, { regra: nivel, nivel: 10 }] } }
+- { nome: "Números Reencontrados", era: vrains, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Rodovia das Estrelas", porcentagem: 50 }, { regra: nivel, nivel: 15 }] } }
+- { nome: "Dimensões Reunidas", era: vrains, regra: { regra: qualquer, regras: [{ regra: porcentagem_de_pacote, pacote: "Arena das Engrenagens", porcentagem: 50 }, { regra: nivel, nivel: 18 }] } }
+- { nome: "Alta Velocidade", era: vrains, regra: { regra: missao, missao: copa_do_duelo_rapido } }
+- { nome: "Salões de Rocha", era: vrains, regra: { regra: missao, missao: cacada_aos_ignis } }
+- { nome: "Casa dos Dragões", era: vrains, regra: { regra: qualquer, regras: [{ regra: missao, missao: final_do_link_vrains }, { regra: nivel, nivel: 35 }] } }
+- { nome: "Olhar Maligno", era: vrains, regra: { regra: qualquer, regras: [{ regra: missao, missao: campeonato_de_domingo }, { regra: desafios, quantos: 15 }] } }
+- { nome: "Códigos do Playmaker", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: playmaker }, { regra: nivel, nivel: 45 }] } }
+- { nome: "Torre de Hanoi", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: varis }, { regra: nivel, nivel: 40 }] } }
+- { nome: "Fogo Compartilhado", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: soulburner }, { regra: nivel, nivel: 36 }] } }
+- { nome: "Anjo e Donzela", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: blue_maiden }, { regra: nivel, nivel: 32 }] } }
+- { nome: "Ringue do Gore", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: gore }, { regra: nivel, nivel: 24 }] } }
+- { nome: "Arquivos Roubados", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: ghost_gal }, { regra: nivel, nivel: 20 }] } }
+- { nome: "Inteligência Acesa", era: vrains, regra: { regra: qualquer, regras: [{ regra: vitoria, personagem: ai }, { regra: nivel, nivel: 28 }] } }
+- { nome: "Bandeira da Rede", era: vrains, regra: { regra: qualquer, regras: [{ regra: porcentagem_da_epoca, epoca: vrains, porcentagem: 60 }, { regra: desafios, quantos: 40 }, { regra: nivel, nivel: 50 }] }, capa: "Firewall Dragon", ordem: 212, preco: 250, junta: true }

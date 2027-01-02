@@ -43,11 +43,23 @@ class Characters::ProgressTest < ActiveSupport::TestCase
     assert_equal "mokuba", suggested.call(kite).id
   end
 
-  it "com a trilha da última vitória completa, sugere a primeira que ainda tem rival; com todas, ninguém" do
-    zexal = Characters::Roster.trail("zexal").map(&:id)
-    everyone = Characters::Roster.all.map(&:id)
+  it "com o VRAINS escondido, a trilha completa volta para a primeira que ainda tem rival, e com todas as outras ninguém" do
+    zexal, arcv = %w[zexal arcv].map { |era| Characters::Roster.trail(era).map(&:id) }
+    everyone = Characters::Roster.shown_to(nil).map(&:id)
 
     assert_equal "tea", Characters::Progress.new(player("Yuma", beaten: zexal)).suggested.id
+    assert_equal "tea", Characters::Progress.new(player("Yuya", beaten: arcv)).suggested.id
+    assert_nil Characters::Progress.new(player("Campeao", beaten: everyone)).suggested
+  end
+
+  it "com o VRAINS aberto, a trilha completa leva à da época seguinte; depois da última, à primeira; com todas, ninguém" do
+    VrainsEra.stubs(:open?).returns(true)
+    beaten = ->(era) { Characters::Roster.trail(era).map(&:id) }
+    everyone = Characters::Roster.all.map(&:id)
+
+    assert_equal "gong", Characters::Progress.new(player("Yuma", beaten: beaten.call("zexal"))).suggested.id
+    assert_equal "hanoi", Characters::Progress.new(player("Yuya", beaten: beaten.call("arcv"))).suggested.id
+    assert_equal "tea", Characters::Progress.new(player("Yusaku", beaten: beaten.call("vrains"))).suggested.id
     assert_nil Characters::Progress.new(player("Campeao", beaten: everyone)).suggested
   end
 end

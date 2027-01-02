@@ -1,6 +1,6 @@
 module Characters
   module Roster
-    FILES = %w[personagens_dm personagens novos_personagens].map { |name| Rails.root.join("db/seeds/jogo/#{name}.yml") }.freeze
+    FILES = %w[personagens_dm personagens novos_personagens personagens_vrains].map { |name| Rails.root.join("db/seeds/jogo/#{name}.yml") }.freeze
     PRIZES = { "dm" => [ 200, 90 ], "gx" => [ 450, 75 ], "5ds" => [ 750, 180 ], "zexal" => [ 850, 170 ], "arcv" => [ 1_025, 125 ], "vrains" => [ 1_150, 115 ] }.freeze
 
     Group = Data.define(:id, :name, :short, :skill, :era, :rehearses)

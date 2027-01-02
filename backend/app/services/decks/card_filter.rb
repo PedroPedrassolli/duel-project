@@ -1,6 +1,6 @@
 module Decks
   class CardFilter
-    RACES = [ "Beast-Warrior", "Winged Beast", "Divine-Beast", "Sea Serpent", "Spellcaster", "Aqua", "Beast", "Dinosaur", "Dragon", "Fairy",
+    RACES = [ "Beast-Warrior", "Cyberse", "Winged Beast", "Divine-Beast", "Sea Serpent", "Spellcaster", "Aqua", "Beast", "Dinosaur", "Dragon", "Fairy",
               "Fiend", "Fish", "Insect", "Machine", "Plant", "Psychic", "Pyro", "Reptile", "Rock", "Thunder", "Warrior", "Wyrm", "Zombie" ].freeze
     ATTRIBUTES = %w[DARK EARTH FIRE LIGHT WATER WIND].freeze
     RACE = /\b(?:#{RACES.join("|")})\b/
@@ -25,7 +25,7 @@ module Decks
     def named?(traits) = names.empty? || names.any? { |name| traits.in_family?(name) }
 
     def fits?(card)
-      (races.empty? || races.include?(card.race)) && (attributes.empty? || attributes.include?(card.card_attribute)) && (levels.nil? || levels.cover?(card.level.to_i))
+      (races.empty? || races.include?(card.race)) && (attributes.empty? || attributes.include?(card.card_attribute)) && (levels.nil? || (!card.level.nil? && levels.cover?(card.level)))
     end
 
     def levels_in(text)

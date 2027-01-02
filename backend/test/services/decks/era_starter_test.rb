@@ -57,11 +57,19 @@ class Decks::EraStarterTest < ActiveSupport::TestCase
     assert_equal [ 0, {} ], [ user.starter_deck_receipts.count, copies ]
   end
 
-  it "a lista traz os cinco, na ordem das épocas, com a capa e quais a conta já recebeu" do
+  it "a lista traz os cinco de hoje, e o do VRAINS só com a época aberta" do
+    assert_equal %w[dm gx 5ds zexal arcv], Decks::EraStarter.listing(user).pluck(:era)
+
+    VrainsEra.stubs(:open?).returns(true)
+    assert_equal %w[dm gx 5ds zexal arcv vrains], Decks::EraStarter.listing(user).pluck(:era)
+  end
+
+  it "a lista segue a ordem das épocas, com a capa e quais a conta já recebeu" do
+    VrainsEra.stubs(:open?).returns(true)
     junk.give_to(user)
     listing = Decks::EraStarter.listing(user)
 
-    assert_equal %w[dm gx 5ds zexal arcv], listing.pluck(:era)
+    assert_equal %w[dm gx 5ds zexal arcv vrains], listing.pluck(:era)
     assert_equal %w[5ds], listing.select { |starter| starter[:received] }.pluck(:era)
     assert_equal({ era: "5ds", name: "Sucata e Sincro", owner: "Yusei", mechanic: junk.mechanic, steps: junk.steps,
                    cover: Card.where(name: junk.cover).pluck(:name, :image_code).to_h.values_at(*junk.cover), received: true }, listing.third)
@@ -88,17 +96,18 @@ class Decks::EraStarterContentTest < ActiveSupport::TestCase
 
   def copies(starter, &) = traits(starter.main).sum { |card, amount| yield(card) ? amount : 0 }
 
-  it "os cinco valem nas duas banlists, com 40 cartas no Main, e a mesma conta pode receber todos" do
+  it "os cinco de hoje valem nas duas banlists, o do VRAINS vale com a época aberta, e a mesma conta pode receber todos" do
     user = User.create!(email: "yuma@example.com", password: "duelista123", nickname: "Yuma", age_group: "18+")
     Catalog::BanlistImport.new(CharacterCards::SEEDS).call
     decks = starters.to_h { |starter| [ starter.name, starter.give_to(user) ] }
 
-    [ false, true ].each do |open|
-      VrainsEra.stubs(:open?).returns(open)
-      assert_equal starters.map(&:name).index_with([]), decks.transform_values { |deck| Decks::Validator.for(deck).errors }
-    end
+    errors = -> { decks.transform_values { |deck| Decks::Validator.for(deck).errors } }
+
+    assert_empty errors.call.except("Ciclone de Dados").reject { |_name, problems| problems.empty? }
+    VrainsEra.stubs(:open?).returns(true)
+    assert_empty errors.call.reject { |_name, problems| problems.empty? }
     assert_equal [ 40 ], starters.map { |starter| starter.main.values.sum }.uniq
-    assert_equal 5, user.decks.count
+    assert_equal 6, user.decks.count
   end
 
   it "nenhum tem carta de uma época depois da sua, e cada um tem cartas da própria época" do
@@ -109,7 +118,7 @@ class Decks::EraStarterContentTest < ActiveSupport::TestCase
       [ starter.era, Decks::Era.newest(eras) ]
     end
 
-    assert_equal({ "dm" => "dm", "gx" => "gx", "5ds" => "5ds", "zexal" => "zexal", "arcv" => "arcv" }, newest)
+    assert_equal({ "dm" => "dm", "gx" => "gx", "5ds" => "5ds", "zexal" => "zexal", "arcv" => "arcv", "vrains" => "vrains" }, newest)
   end
 
   it "a capa e as Destiny são três cartas do próprio deck" do
@@ -130,7 +139,7 @@ class Decks::EraStarterContentTest < ActiveSupport::TestCase
   end
 
   it "cada um tem cópias de sobra da mecânica que ensina" do
-    dm, gx, synchro, xyz, pendulum = starters
+    dm, gx, synchro, xyz, pendulum, link = starters
 
     assert_operator copies(dm, &:tribute?), :>=, 5
     assert_operator copies(gx, &:fusion_spell?), :>=, 4
@@ -138,6 +147,7 @@ class Decks::EraStarterContentTest < ActiveSupport::TestCase
     assert_operator copies(xyz) { |card| card.level == 4 }, :>=, 14
     assert_operator copies(pendulum) { |card| card.scale&.low? }, :>=, 4
     assert_operator copies(pendulum) { |card| card.scale && !card.scale.low? }, :>=, 4
+    assert_operator copies(link) { |card| card.race == "Cyberse" && !card.tribute? }, :>=, 18
   end
 end
 

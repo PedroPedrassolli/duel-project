@@ -27,6 +27,11 @@ class Decks::CardFilterTest < ActiveSupport::TestCase
     assert_equal [ false, true, true ], [ 4, 5, 8 ].map { |level| accepts?("1 Level 5 or higher monster", monster(level:)) }
   end
 
+  it "Link não tem Nível, então não passa por Nível 4 ou menos" do
+    refute accepts?("1 Level 4 or lower monster", monster(level: nil))
+    assert accepts?("1 Warrior monster", monster(level: nil))
+  end
+
   it "todas as condições valem juntas, e sem condição aceita qualquer carta" do
     refute accepts?("1 Level 4 or lower Dragon monster", monster)
     assert accepts?("1 monster", monster)

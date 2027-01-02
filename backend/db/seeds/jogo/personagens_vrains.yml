@@ -1,0 +1,473 @@
+# Personagens do VRAINS. Os doze são uma trilha, na ordem em que são liberados, e a ordem foi medida em duelos
+# com o deck inicial da época. Decks montados à mão com as cartas que cada um usa no anime; o formato é o do personagens.yml.
+# computador e ensaia, num personagem, valem no lugar dos do grupo dele.
+grupos:
+  - { id: link_vrains, nome: "Avatares da LINK VRAINS", curto: "LINK VRAINS", computador: 2, era: "vrains", ensaia: true }
+  - { id: ignis, nome: "A caçada aos Ignis", curto: "Ignis", computador: 3, era: "vrains", ensaia: true }
+personagens:
+  - id: hanoi
+    nome: "Cavaleiro de Hanoi"
+    grupo: link_vrains
+    descricao: "Um dragão que corta o ATK de cada monstro que você invoca."
+    carta_simbolo: "Cracking Dragon"
+    computador: 1
+    deck:
+      nome: "Dragão Crack"
+      nivel: 5
+      principal:
+        - { nome: "Cracking Dragon", quantidade: 3 }
+        - { nome: "Jack Wyvern", quantidade: 3 }
+        - { nome: "Hack Worm", quantidade: 3 }
+        - { nome: "Mystery Shell Dragon", quantidade: 3 }
+        - { nome: "Mechanicalchaser", quantidade: 3 }
+        - { nome: "Twin-Barrel Dragon", quantidade: 2 }
+        - { nome: "Cyber Dragon", quantidade: 2 }
+        - { nome: "Foolish Burial", quantidade: 1 }
+        - { nome: "Double Summon", quantidade: 2 }
+        - { nome: "Limiter Removal", quantidade: 1 }
+        - { nome: "Air Cracking Storm", quantidade: 2 }
+        - { nome: "Big Bang Shot", quantidade: 2 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Smashing Ground", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Pulse Mines", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Dimensional Prison", quantidade: 1 }
+        - { nome: "Call of the Haunted", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+      extra:
+        - { nome: "Link Spider", quantidade: 1 }
+        - { nome: "Qliphort Genius", quantidade: 2 }
+        - { nome: "Proxy Dragon", quantidade: 1 }
+        - { nome: "Gaia Saber, the Lightning Shadow", quantidade: 1 }
+  - id: akira_zaizen
+    nome: "Akira Zaizen"
+    grupo: link_vrains
+    descricao: "Monstros virados para baixo, à espera de um cão de três cabeças."
+    carta_simbolo: "Tindangle Acute Cerberus"
+    computador: 1
+    deck:
+      nome: "Tindângulo"
+      nivel: 6
+      principal:
+        - { nome: "Tindangle Angel", quantidade: 3 }
+        - { nome: "Tindangle Base Gardna", quantidade: 3 }
+        - { nome: "Tindangle Hound", quantidade: 3 }
+        - { nome: "Tindangle Protector", quantidade: 3 }
+        - { nome: "Tindangle Intruder", quantidade: 3 }
+        - { nome: "Tindangle Trinity", quantidade: 3 }
+        - { nome: "Tindangle Jhrelth", quantidade: 3 }
+        - { nome: "Tindangle Dholes", quantidade: 2 }
+        - { nome: "Man-Eater Bug", quantidade: 1 }
+        - { nome: "Euler's Circuit", quantidade: 2 }
+        - { nome: "Nagel's Protection", quantidade: 3 }
+        - { nome: "Pot of Duality", quantidade: 1 }
+        - { nome: "Tsukuyomi", quantidade: 1 }
+        - { nome: "Book of Moon", quantidade: 1 }
+        - { nome: "Book of Eclipse", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Tindangle Delaunay", quantidade: 2 }
+        - { nome: "Gergonne's End", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+      extra:
+        - { nome: "Tindangle Acute Cerberus", quantidade: 3 }
+        - { nome: "Proxy Dragon", quantidade: 1 }
+        - { nome: "Akashic Magician", quantidade: 1 }
+        - { nome: "Topologic Trisbaena", quantidade: 1 }
+  - id: brave_battler
+    nome: "Brave Battler"
+    grupo: link_vrains
+    descricao: "Babuínos que voltam ao campo sempre que uma fera cai."
+    carta_simbolo: "Green Baboon, Defender of the Forest"
+    computador: 1
+    deck:
+      nome: "Babuínos da Floresta"
+      nivel: 6
+      principal:
+        - { nome: "Green Baboon, Defender of the Forest", quantidade: 3 }
+        - { nome: "Yellow Baboon, Archer of the Forest", quantidade: 3 }
+        - { nome: "Scrap Kong", quantidade: 2 }
+        - { nome: "Berserk Gorilla", quantidade: 3 }
+        - { nome: "Enraged Battle Ox", quantidade: 2 }
+        - { nome: "Nimble Momonga", quantidade: 3 }
+        - { nome: "Chain Dog", quantidade: 2 }
+        - { nome: "Gene-Warped Warwolf", quantidade: 2 }
+        - { nome: "Cyberse Wizard", quantidade: 1 }
+        - { nome: "Beast King Barbaros", quantidade: 2 }
+        - { nome: "Double Summon", quantidade: 1 }
+        - { nome: "Wild Nature's Release", quantidade: 2 }
+        - { nome: "Smashing Ground", quantidade: 2 }
+        - { nome: "Fissure", quantidade: 1 }
+        - { nome: "Dark Hole", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Horn of the Phantom Beast", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Dimensional Prison", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Evenly Matched", quantidade: 1 }
+      extra:
+        - { nome: "Missus Radiant", quantidade: 2 }
+        - { nome: "Decode Talker", quantidade: 1 }
+        - { nome: "Binary Sorceress", quantidade: 1 }
+        - { nome: "Link Spider", quantidade: 1 }
+  - id: ghost_gal
+    nome: "Ghost Gal"
+    grupo: link_vrains
+    descricao: "Fantasmas digitais que jogam com armadilhas no seu turno."
+    carta_simbolo: "Altergeist Primebanshee"
+    deck:
+      nome: "Fantasmas Altergeist"
+      nivel: 7
+      principal:
+        - { nome: "Altergeist Marionetter", quantidade: 3 }
+        - { nome: "Altergeist Silquitous", quantidade: 3 }
+        - { nome: "Altergeist Meluseek", quantidade: 2 }
+        - { nome: "Altergeist Kunquery", quantidade: 3 }
+        - { nome: "Altergeist Multifaker", quantidade: 1 }
+        - { nome: "Altergeist Fifinellag", quantidade: 1 }
+        - { nome: "Altergeist Pixiel", quantidade: 1 }
+        - { nome: "Altergeist Pookuery", quantidade: 2 }
+        - { nome: "Altergeist Fijialert", quantidade: 3 }
+        - { nome: "Personal Spoofing", quantidade: 2 }
+        - { nome: "Altergeist Protocol", quantidade: 3 }
+        - { nome: "Altergeist Manifestation", quantidade: 3 }
+        - { nome: "Altergeist Camouflage", quantidade: 2 }
+        - { nome: "Altergeist Haunted Rock", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Pot of Duality", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Solemn Strike", quantidade: 2 }
+        - { nome: "Infinite Impermanence", quantidade: 2 }
+      extra:
+        - { nome: "Altergeist Primebanshee", quantidade: 3 }
+        - { nome: "Altergeist Hexstia", quantidade: 3 }
+        - { nome: "Altergeist Kidolga", quantidade: 2 }
+        - { nome: "Altergeist Memorygant", quantidade: 2 }
+        - { nome: "Linkuriboh", quantidade: 1 }
+  - id: gore
+    nome: "The Gore"
+    grupo: link_vrains
+    descricao: "Lutadores que caem e já chamam o próximo para o ringue."
+    carta_simbolo: "Gouki The Great Ogre"
+    deck:
+      nome: "Ringue dos Gouki"
+      nivel: 7
+      principal:
+        - { nome: "Gouki Twistcobra", quantidade: 3 }
+        - { nome: "Gouki Suprex", quantidade: 3 }
+        - { nome: "Gouki Riscorpio", quantidade: 2 }
+        - { nome: "Gouki Headbatt", quantidade: 3 }
+        - { nome: "Gouki Octostretch", quantidade: 2 }
+        - { nome: "Gouki Bearhug", quantidade: 1 }
+        - { nome: "Gouki Moonsault", quantidade: 2 }
+        - { nome: "Gouki Tagpartner", quantidade: 3 }
+        - { nome: "Gouki Ringtrainer", quantidade: 2 }
+        - { nome: "Gouki Iron Claw", quantidade: 1 }
+        - { nome: "Gouki Re-Match", quantidade: 3 }
+        - { nome: "Gouki Face Turn", quantidade: 2 }
+        - { nome: "Gouki Cage Match", quantidade: 1 }
+        - { nome: "Reinforcement of the Army", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Forbidden Lance", quantidade: 2 }
+        - { nome: "Gouki Finishing Move", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Dimensional Prison", quantidade: 2 }
+        - { nome: "Call of the Haunted", quantidade: 2 }
+      extra:
+        - { nome: "Gouki The Great Ogre", quantidade: 2 }
+        - { nome: "Gouki Thunder Ogre", quantidade: 2 }
+        - { nome: "Gouki Destroy Ogre", quantidade: 1 }
+        - { nome: "Gouki Jet Ogre", quantidade: 2 }
+        - { nome: "Gouki The Master Ogre", quantidade: 1 }
+        - { nome: "Gouki Heel Ogre", quantidade: 2 }
+        - { nome: "Gouki The Giant Ogre", quantidade: 1 }
+        - { nome: "Gouki The Blade Ogre", quantidade: 1 }
+        - { nome: "Gouki The Solid Ogre", quantidade: 1 }
+        - { nome: "Gouki The Powerload Ogre", quantidade: 1 }
+  - id: blue_angel
+    nome: "Blue Angel"
+    grupo: link_vrains
+    descricao: "Fadas que tiram um pouco dos seus PV a cada passo."
+    carta_simbolo: "Trickstar Holly Angel"
+    ensaia: false
+    deck:
+      nome: "Trapestrela"
+      nivel: 7
+      principal:
+        - { nome: "Trickstar Candina", quantidade: 1 }
+        - { nome: "Trickstar Lycoris", quantidade: 3 }
+        - { nome: "Trickstar Lilybell", quantidade: 3 }
+        - { nome: "Trickstar Narkissus", quantidade: 3 }
+        - { nome: "Trickstar Corobane", quantidade: 1 }
+        - { nome: "Trickstar Mandrake", quantidade: 2 }
+        - { nome: "Trickstar Nightshade", quantidade: 3 }
+        - { nome: "Trickstar Rhodode", quantidade: 2 }
+        - { nome: "Trickstar Light Stage", quantidade: 2 }
+        - { nome: "Trickstar Light Arena", quantidade: 2 }
+        - { nome: "Trickstar Bouquet", quantidade: 2 }
+        - { nome: "Trickstar Magical Laurel", quantidade: 2 }
+        - { nome: "Trickstar Reincarnation", quantidade: 1 }
+        - { nome: "Terraforming", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Dimensional Prison", quantidade: 2 }
+        - { nome: "Swords of Revealing Light", quantidade: 1 }
+        - { nome: "Trickstar Festival", quantidade: 2 }
+        - { nome: "Trickstar Live Stage", quantidade: 1 }
+        - { nome: "Trap Hole", quantidade: 1 }
+      extra:
+        - { nome: "Trickstar Holly Angel", quantidade: 2 }
+        - { nome: "Trickstar Black Catbat", quantidade: 2 }
+        - { nome: "Trickstar Crimson Heart", quantidade: 2 }
+        - { nome: "Trickstar Foxglove Witch", quantidade: 1 }
+        - { nome: "Trickstar Bella Madonna", quantidade: 1 }
+        - { nome: "Trickstar Bloom", quantidade: 2 }
+        - { nome: "Trickstar Divaridis", quantidade: 1 }
+  - id: ai
+    nome: "Ai"
+    grupo: ignis
+    descricao: "Seis atributos e um jeito de invocar para cada um deles."
+    carta_simbolo: "Dark Templar @Ignister"
+    computador: 2
+    deck:
+      nome: "Seis @Ignister"
+      nivel: 8
+      principal:
+        - { nome: "Achichi @Ignister", quantidade: 3 }
+        - { nome: "Pikari @Ignister", quantidade: 3 }
+        - { nome: "Doyon @Ignister", quantidade: 3 }
+        - { nome: "Hiyari @Ignister", quantidade: 2 }
+        - { nome: "Doshin @Ignister", quantidade: 3 }
+        - { nome: "Bururu @Ignister", quantidade: 3 }
+        - { nome: "Donyoribo @Ignister", quantidade: 2 }
+        - { nome: "Gatchiri @Ignister", quantidade: 2 }
+        - { nome: "Gussari @Ignister", quantidade: 1 }
+        - { nome: "Ignister A.I.Land", quantidade: 3 }
+        - { nome: "TA.I. Strike", quantidade: 2 }
+        - { nome: "A.I.dle Reborn", quantidade: 1 }
+        - { nome: "A.I. Love Fusion", quantidade: 1 }
+        - { nome: "A.I.'s Ritual", quantidade: 1 }
+        - { nome: "Water Leviathan @Ignister", quantidade: 1 }
+        - { nome: "Cynet Mining", quantidade: 3 }
+        - { nome: "Terraforming", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "A.I. Shadow", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+      extra:
+        - { nome: "Dark Templar @Ignister", quantidade: 3 }
+        - { nome: "Fire Phoenix @Ignister", quantidade: 3 }
+        - { nome: "The Arrival Cyberse @Ignister", quantidade: 1 }
+        - { nome: "Light Dragon @Ignister", quantidade: 2 }
+        - { nome: "Wind Pegasus @Ignister", quantidade: 1 }
+        - { nome: "Earth Golem @Ignister", quantidade: 1 }
+        - { nome: "Linkuriboh", quantidade: 1 }
+        - { nome: "Transcode Talker", quantidade: 1 }
+        - { nome: "Splash Mage", quantidade: 1 }
+        - { nome: "Linguriboh", quantidade: 1 }
+  - id: blue_maiden
+    nome: "Blue Maiden"
+    grupo: ignis
+    descricao: "Criaturas do mar que voltam do Cemitério para o próximo Link."
+    carta_simbolo: "Marincess Marbled Rock"
+    computador: 2
+    deck:
+      nome: "Marincesa"
+      nivel: 8
+      principal:
+        - { nome: "Marincess Sea Horse", quantidade: 3 }
+        - { nome: "Marincess Sea Star", quantidade: 3 }
+        - { nome: "Marincess Mandarin", quantidade: 3 }
+        - { nome: "Marincess Crown Tail", quantidade: 2 }
+        - { nome: "Marincess Blue Tang", quantidade: 3 }
+        - { nome: "Marincess Pascalus", quantidade: 3 }
+        - { nome: "Marincess Basilalima", quantidade: 3 }
+        - { nome: "Marincess Battle Ocean", quantidade: 3 }
+        - { nome: "Marincess Wave", quantidade: 3 }
+        - { nome: "Marincess Current", quantidade: 2 }
+        - { nome: "Marincess Cascade", quantidade: 2 }
+        - { nome: "Terraforming", quantidade: 1 }
+        - { nome: "Salvage", quantidade: 2 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Solemn Strike", quantidade: 2 }
+      extra:
+        - { nome: "Marincess Blue Slug", quantidade: 3 }
+        - { nome: "Marincess Coral Anemone", quantidade: 3 }
+        - { nome: "Marincess Marbled Rock", quantidade: 3 }
+        - { nome: "Marincess Crystal Heart", quantidade: 2 }
+        - { nome: "Marincess Wonder Heart", quantidade: 2 }
+        - { nome: "Marincess Sea Angel", quantidade: 1 }
+        - { nome: "Marincess Great Bubble Reef", quantidade: 1 }
+  - id: specter
+    nome: "Specter"
+    grupo: ignis
+    descricao: "Plantas que ficam mais fortes enquanto têm mais PV que você."
+    carta_simbolo: "Aromaseraphy Jasmine"
+    ensaia: false
+    deck:
+      nome: "Aromágico"
+      nivel: 8
+      principal:
+        - { nome: "Aromage Jasmine", quantidade: 3 }
+        - { nome: "Aromage Cananga", quantidade: 2 }
+        - { nome: "Aromage Rosemary", quantidade: 3 }
+        - { nome: "Aromage Bergamot", quantidade: 2 }
+        - { nome: "Aromaseraphy Angelica", quantidade: 3 }
+        - { nome: "Aromage Laurel", quantidade: 3 }
+        - { nome: "Aromage Marjoram", quantidade: 2 }
+        - { nome: "Lonefire Blossom", quantidade: 2 }
+        - { nome: "Aroma Garden", quantidade: 3 }
+        - { nome: "Aroma Gardening", quantidade: 2 }
+        - { nome: "Miracle Fertilizer", quantidade: 2 }
+        - { nome: "Terraforming", quantidade: 1 }
+        - { nome: "Humid Winds", quantidade: 2 }
+        - { nome: "Dried Winds", quantidade: 3 }
+        - { nome: "Blessed Winds", quantidade: 2 }
+        - { nome: "One for One", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+      extra:
+        - { nome: "Aromaseraphy Jasmine", quantidade: 3 }
+        - { nome: "Aromaseraphy Rosemary", quantidade: 3 }
+        - { nome: "Aromaseraphy Sweet Marjoram", quantidade: 2 }
+        - { nome: "Linkuriboh", quantidade: 1 }
+        - { nome: "Black Rose Dragon", quantidade: 1 }
+  - id: soulburner
+    nome: "Soulburner"
+    grupo: ignis
+    descricao: "Feras de fogo que renascem mais fortes do próprio Link."
+    carta_simbolo: "Salamangreat Heatleo"
+    computador: 2
+    deck:
+      nome: "Salamagrande"
+      nivel: 9
+      principal:
+        - { nome: "Salamangreat Gazelle", quantidade: 1 }
+        - { nome: "Salamangreat Spinny", quantidade: 3 }
+        - { nome: "Salamangreat Jack Jaguar", quantidade: 3 }
+        - { nome: "Salamangreat Foxy", quantidade: 3 }
+        - { nome: "Salamangreat Falco", quantidade: 2 }
+        - { nome: "Salamangreat Fowl", quantidade: 3 }
+        - { nome: "Salamangreat Raccoon", quantidade: 2 }
+        - { nome: "Salamangreat Meer", quantidade: 2 }
+        - { nome: "Salamangreat Wolvie", quantidade: 2 }
+        - { nome: "Salamangreat Beat Bison", quantidade: 1 }
+        - { nome: "Lady Debug", quantidade: 2 }
+        - { nome: "Fusion of Fire", quantidade: 1 }
+        - { nome: "Salamangreat Sanctuary", quantidade: 2 }
+        - { nome: "Salamangreat Circle", quantidade: 2 }
+        - { nome: "Cynet Mining", quantidade: 1 }
+        - { nome: "Will of the Salamangreat", quantidade: 1 }
+        - { nome: "Salamangreat Claw", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Salamangreat Rage", quantidade: 2 }
+        - { nome: "Salamangreat Roar", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+      extra:
+        - { nome: "Salamangreat Heatleo", quantidade: 3 }
+        - { nome: "Salamangreat Sunlight Wolf", quantidade: 3 }
+        - { nome: "Salamangreat Balelynx", quantidade: 3 }
+        - { nome: "Salamangreat Pyro Phoenix", quantidade: 2 }
+        - { nome: "Salamangreat Miragestallio", quantidade: 2 }
+        - { nome: "Salamangreat Violet Chimera", quantidade: 1 }
+        - { nome: "Salamangreat Almiraj", quantidade: 1 }
+  - id: varis
+    nome: "Varis"
+    grupo: ignis
+    descricao: "Projéteis que explodem e dragões que recarregam na hora."
+    carta_simbolo: "Borreload Dragon"
+    ensaia: false
+    deck:
+      nome: "Foguette e Callibre"
+      nivel: 9
+      principal:
+        - { nome: "Magnarokket Dragon", quantidade: 3 }
+        - { nome: "Autorokket Dragon", quantidade: 3 }
+        - { nome: "Shelrokket Dragon", quantidade: 2 }
+        - { nome: "Anesthrokket Dragon", quantidade: 2 }
+        - { nome: "Metalrokket Dragon", quantidade: 2 }
+        - { nome: "Silverrokket Dragon", quantidade: 3 }
+        - { nome: "Rokket Tracer", quantidade: 3 }
+        - { nome: "Rokket Recharger", quantidade: 1 }
+        - { nome: "Exploderokket Dragon", quantidade: 2 }
+        - { nome: "Rokket Synchron", quantidade: 1 }
+        - { nome: "Absorouter Dragon", quantidade: 2 }
+        - { nome: "Quick Launch", quantidade: 3 }
+        - { nome: "Boot Sector Launch", quantidade: 2 }
+        - { nome: "Squib Draw", quantidade: 3 }
+        - { nome: "Terraforming", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+        - { nome: "Borrel Regenerator", quantidade: 2 }
+      extra:
+        - { nome: "Borreload Dragon", quantidade: 2 }
+        - { nome: "Borrelsword Dragon", quantidade: 1 }
+        - { nome: "Borrelguard Dragon", quantidade: 1 }
+        - { nome: "Borrelend Dragon", quantidade: 1 }
+        - { nome: "Triple Burst Dragon", quantidade: 2 }
+        - { nome: "Quadborrel Dragon", quantidade: 1 }
+        - { nome: "Miniborrel Dragon", quantidade: 1 }
+        - { nome: "Booster Dragon", quantidade: 2 }
+        - { nome: "Borreload Savage Dragon", quantidade: 1 }
+        - { nome: "Topologic Zeroboros", quantidade: 1 }
+        - { nome: "Topologic Bomber Dragon", quantidade: 1 }
+        - { nome: "Striker Dragon", quantidade: 1 }
+  - id: playmaker
+    nome: "Playmaker"
+    grupo: ignis
+    descricao: "Um Link puxa o outro até o ataque que decide."
+    carta_simbolo: "Decode Talker"
+    deck:
+      nome: "Transmissores"
+      nivel: 10
+      principal:
+        - { nome: "Cyberse Gadget", quantidade: 3 }
+        - { nome: "Backup Secretary", quantidade: 3 }
+        - { nome: "Lady Debug", quantidade: 2 }
+        - { nome: "Balancer Lord", quantidade: 3 }
+        - { nome: "Linkslayer", quantidade: 2 }
+        - { nome: "Micro Coder", quantidade: 2 }
+        - { nome: "Code Generator", quantidade: 2 }
+        - { nome: "Code Radiator", quantidade: 1 }
+        - { nome: "Dotscaper", quantidade: 2 }
+        - { nome: "ROM Cloudia", quantidade: 2 }
+        - { nome: "Parallel eXceed", quantidade: 3 }
+        - { nome: "Cynet Mining", quantidade: 3 }
+        - { nome: "Cynet Codec", quantidade: 1 }
+        - { nome: "Monster Reborn", quantidade: 1 }
+        - { nome: "Mystical Space Typhoon", quantidade: 2 }
+        - { nome: "One for One", quantidade: 1 }
+        - { nome: "Mirror Force", quantidade: 1 }
+        - { nome: "Recoded Alive", quantidade: 3 }
+        - { nome: "Cynet Conflict", quantidade: 2 }
+        - { nome: "Torrential Tribute", quantidade: 1 }
+      extra:
+        - { nome: "Firewall Dragon", quantidade: 1 }
+        - { nome: "Decode Talker", quantidade: 1 }
+        - { nome: "Encode Talker", quantidade: 1 }
+        - { nome: "Excode Talker", quantidade: 1 }
+        - { nome: "Powercode Talker", quantidade: 1 }
+        - { nome: "Transcode Talker", quantidade: 2 }
+        - { nome: "Shootingcode Talker", quantidade: 1 }
+        - { nome: "Code Talker", quantidade: 1 }
+        - { nome: "Accesscode Talker", quantidade: 1 }
+        - { nome: "Decode Talker Heatsoul", quantidade: 1 }
+        - { nome: "Splash Mage", quantidade: 2 }
+        - { nome: "Firewall eXceed Dragon", quantidade: 1 }
+        - { nome: "Linkuriboh", quantidade: 1 }

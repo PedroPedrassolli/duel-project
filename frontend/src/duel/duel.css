@@ -1587,8 +1587,11 @@ button.pile {
   content: "";
 }
 
-.duel-settings-open {
-  justify-self: start;
+.duel-tools {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .duel-side {
@@ -1657,8 +1660,8 @@ button.pile {
 .duel-log ol {
   max-height: 12rem;
 
-  @media (width >= 72rem) {
-    max-height: calc(100dvh - 10rem);
+  @media (width >= 72rem), (orientation: landscape) and (height < 30rem) {
+    max-height: none;
   }
 
   margin: 0;
@@ -2864,7 +2867,7 @@ button.pile {
   }
 
   .zone > .card.defense {
-    width: calc(var(--zone) * 0.76);
+    width: calc(var(--zone) * 0.7);
   }
 }
 

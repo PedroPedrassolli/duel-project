@@ -417,15 +417,13 @@ export function DuelPage() {
       {sideColumn && (
         <div className="duel-side">
           <PhaseTrack {...boardProps} track={false} slot={false} />
+          <div className="duel-tools">
+            <button type="button" className="secondary" onClick={() => setSettingsOpen(true)}>
+              Ajustes
+            </button>
+            <ReportLink label="Reportar problema" />
+          </div>
           {history}
-          <button
-            type="button"
-            className="secondary duel-settings-open"
-            onClick={() => setSettingsOpen(true)}
-          >
-            Ajustes
-          </button>
-          <ReportLink label="Reportar problema" />
         </div>
       )}
       {sideColumn && (

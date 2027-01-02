@@ -38,7 +38,7 @@ export function PacksPage() {
   const catalog = useCatalog({ prefetchDetails: false });
   const collection = useCollection(Boolean(user));
   const [filters, setFilters] = useState(() => shelfFilters(currentQuery()));
-  const era = ifShown(filters.era, useEras());
+  const eras = useEras();
   const deferred = useDeferredValue(filters);
   useEffect(() => replaceQuery("/colecao/pacotes", shelfQuery(deferred)), [deferred]);
 
@@ -49,6 +49,7 @@ export function PacksPage() {
   if (user && collection.isPending) return <CollectionLoading />;
 
   const meta = collection.data?.meta;
+  const era = ifShown(deferred.era, eras);
   const shown =
     catalog.data && meta ? shelf(catalog.data.packs, meta.packs, { ...deferred, era }) : undefined;
   const change = (part: Partial<ShelfFilters>) => setFilters((old) => ({ ...old, ...part }));
@@ -68,7 +69,12 @@ export function PacksPage() {
         aria-label="Filtrar pacotes"
         onSubmit={(event) => event.preventDefault()}
       >
-        <EraTabs all value={era} notes={notes} onChange={(value) => change({ era: value })} />
+        <EraTabs
+          all
+          value={ifShown(filters.era, eras)}
+          notes={notes}
+          onChange={(value) => change({ era: value })}
+        />
         <PackSearch
           label="Buscar pacote"
           placeholder="Buscar pacote"

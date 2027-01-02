@@ -1,15 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LINK_CARDS } from "./linkCards.ts";
 import { TABLES } from "./linkTables.ts";
+import { layoutProblems } from "./layoutCheck.ts";
 import { mockApi } from "./layoutMocks.ts";
 import { expectAccessible, mockSession } from "./support.ts";
 
 type Table = keyof typeof TABLES;
 
-async function openTable(page: Page, table: Table, replies: Table[] = []) {
+async function openTable(page: Page, table: Table, replies: Table[] = [], view: object = {}) {
   const sent: unknown[] = [];
+  const match = { ...TABLES[table], view: { ...TABLES[table].view, ...view } };
   await mockSession(page, { loggedIn: true });
-  await mockApi(page, 0, { "/api/matches/8": TABLES[table], "/api/cards": LINK_CARDS });
+  await mockApi(page, 0, { "/api/matches/8": match, "/api/cards": LINK_CARDS });
   await page.route("**/api/matches/8/responses", (route) => {
     sent.push((route.request().postDataJSON() as { response: unknown }).response);
     const next = TABLES[replies.shift() ?? table];
@@ -277,6 +279,50 @@ test("o marcador e o selo de negada não cobrem o ATK do Link, nem no celular de
       }),
     );
     expect(covered, `${width}x${height}`).toEqual([]);
+  }
+});
+
+test("histórico comprido rola junto com a coluna do lado, sem uma rolagem dentro da outra", async ({
+  page,
+}) => {
+  const events = Array.from({ length: 40 }, (_, index) => ({
+    id: index + 1,
+    type: "turn",
+    team: index % 2,
+  }));
+  await openTable(page, "cheia", [], { events });
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator(".duel-side .duel-log li")).toHaveCount(40);
+    expect(await layoutProblems(page), `${width}x${height}`).toEqual([]);
+  }
+});
+
+test("monstros em defesa lado a lado não se encostam", async ({ page }) => {
+  const defender = { code: 60018643, face_down: false, defense: true, atk: 1000, def: 1000 };
+  const sides = TABLES.cheia.view.sides.map((side) => ({
+    ...side,
+    monsters: Array(7).fill(defender, 0, 5).fill(null, 5),
+  }));
+  await openTable(page, "cheia", [], { sides });
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const cards = await page
+      .locator(".side:not(.opponent) .monster-row .card.defense")
+      .evaluateAll((all) =>
+        all.map((card) => card.getBoundingClientRect()).map(({ left, right }) => [left, right]),
+      );
+    expect(cards).toHaveLength(5);
+    for (const [index, [left = 0]] of cards.entries())
+      expect(left, `${width}x${height}`).toBeGreaterThanOrEqual(cards[index - 1]?.[1] ?? 0);
   }
 });
 

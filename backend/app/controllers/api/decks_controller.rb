@@ -3,8 +3,6 @@ class Api::DecksController < Api::BaseController
   before_action :set_deck, only: %i[show update destroy export]
   around_action :within_deck_limit, only: %i[create import]
 
-  ONE_BUILD_AT_A_TIME = Mutex.new
-
   class InvalidCards < StandardError; end
   rescue_from InvalidCards do
     render_error(:unprocessable_content, "Confira o deck.", { cards: [ "precisa ser uma lista de até #{Decks::Editor::MAX_ROWS} cartas" ] })
@@ -41,9 +39,11 @@ class Api::DecksController < Api::BaseController
 
   def build
     rows = Decks::Editor.merge(card_params.to_a)
-    render json: { data: ONE_BUILD_AT_A_TIME.synchronize { Decks::AutoBuild.new(current_user, rows).call } }
+    render json: { data: Decks::BuildLine.wait { Decks::AutoBuild.new(current_user, rows).call } }
   rescue Decks::AutoBuild::Refused => error
     render_error(:unprocessable_content, error.message)
+  rescue Decks::BuildLine::Full
+    render_error(:service_unavailable, "Muita gente está montando deck agora. Tente de novo em alguns segundos.")
   end
 
   def import

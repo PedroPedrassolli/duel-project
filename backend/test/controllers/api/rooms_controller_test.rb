@@ -436,6 +436,15 @@ class Api::RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 422, "A sala está cheia.", 1 ], [ guest.response.status, guest.response.parsed_body.dig("error", "message"), room.players.count ]
   end
 
+  it "entrar na sala no instante em que o dono a fecha diz que ela não existe mais" do
+    room = room_for(jaden)
+    guest = session_for(syrus)
+    Rooms::Departure.stubs(:of).with { Room.find(room.id).destroy! }
+    guest.post join_api_room_path(room.code), as: :json
+
+    assert_equal [ 404, "Não encontrado." ], [ guest.response.status, guest.response.parsed_body.dig("error", "message") ]
+  end
+
   it "código desconhecido e sala de que não faz parte dão 404" do
     session = session_for(jaden)
     session.get api_room_path("ZZZZZZ")

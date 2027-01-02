@@ -20,6 +20,7 @@ module Bots
     def in(prompt)
       return if prompt[:type].to_sym != type
       return @choice if @cards.empty?
+      return if type == :select_card && !@cards.size.between?(prompt[:min], prompt[:max])
 
       list = list(prompt)
       taken = []

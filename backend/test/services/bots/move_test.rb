@@ -3,6 +3,8 @@ require "test_helper"
 class Bots::MoveTest < ActiveSupport::TestCase
   def card(code, controller: 0, location: 2, sequence: 0) = { code:, controller:, location:, sequence: }
 
+  def pick_of(*cards, min: 1, max: 2) = { type: :select_card, min:, max:, cards: }
+
   def move(prompt, choice) = Bots::Move.new(prompt, choice, 0)
 
   it "acha a mesma carta na pergunta de outro ensaio, mesmo em outra posição da lista" do
@@ -22,17 +24,25 @@ class Bots::MoveTest < ActiveSupport::TestCase
   end
 
   it "duas cópias da mesma carta são duas escolhas" do
-    pick = move({ type: :select_card, cards: [ card(1), card(2), card(1) ] }, { indexes: [ 0, 2 ] })
+    pick = move(pick_of(card(1), card(2), card(1)), { indexes: [ 0, 2 ] })
 
-    assert_equal({ indexes: [ 1, 2 ] }, pick.in({ type: :select_card, cards: [ card(2), card(1), card(1) ] }))
-    assert_nil pick.in({ type: :select_card, cards: [ card(1), card(2) ] })
+    assert_equal({ indexes: [ 1, 2 ] }, pick.in(pick_of(card(2), card(1), card(1))))
+    assert_nil pick.in(pick_of(card(1), card(2)))
+  end
+
+  it "a escolha ensaiada só vale se a pergunta de agora aceita essa quantidade de cartas" do
+    both = move(pick_of(card(1), card(2)), { indexes: [ 0, 1 ] })
+
+    assert_nil both.in(pick_of(card(1), card(2), max: 1))
+    assert_nil both.in(pick_of(card(1), card(2), card(3), min: 3, max: 3))
+    assert_equal({ indexes: [ 1, 0 ] }, both.in(pick_of(card(2), card(1), min: 2)))
   end
 
   it "a carta do outro é reconhecida pelo lugar, nunca pelo código" do
-    target = move({ type: :select_card, cards: [ card(7, controller: 1, location: 4, sequence: 2) ] }, { indexes: [ 0 ] })
+    target = move(pick_of(card(7, controller: 1, location: 4, sequence: 2)), { indexes: [ 0 ] })
 
-    assert_equal({ indexes: [ 0 ] }, target.in({ type: :select_card, cards: [ card(0, controller: 1, location: 4, sequence: 2) ] }))
-    assert_nil target.in({ type: :select_card, cards: [ card(7, controller: 1, location: 4, sequence: 3) ] })
+    assert_equal({ indexes: [ 0 ] }, target.in(pick_of(card(0, controller: 1, location: 4, sequence: 2))))
+    assert_nil target.in(pick_of(card(7, controller: 1, location: 4, sequence: 3)))
   end
 
   it "vale para material, opção e para a resposta que não aponta carta" do

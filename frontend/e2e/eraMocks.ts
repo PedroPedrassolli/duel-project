@@ -1,5 +1,7 @@
 import type { CardSummary } from "../src/catalog/api.ts";
 import { expect, type Page } from "@playwright/test";
+import { LINK_CARDS } from "./linkCards.ts";
+import { TABLES } from "./linkTables.ts";
 import { DECK, DETAIL, MATCH, PACKS, PROFILE, ROOM, SHOP, type OpenState } from "./layoutMocks.ts";
 
 const monster = {
@@ -603,7 +605,25 @@ export const copyDeck = async (page: Page) => {
   await expect(page.getByRole("button", { name: "Criar o deck" })).toBeEnabled();
 };
 
+const linkState = (name: string, table: keyof typeof TABLES): OpenState => ({
+  name: `Duelo com Link: ${name}`,
+  path: "/duelo/8",
+  overrides: { "/api/matches/8": TABLES[table], "/api/cards": LINK_CARDS },
+  open: (page) => expect(page.locator(".extra-zones")).toBeVisible(),
+});
+
 export const ERA_STATES: OpenState[] = [
+  linkState("mesa cheia", "cheia"),
+  linkState("escolhendo as matérias", "materias1"),
+  linkState("escolhendo a zona do Link", "zonaLinkDuas"),
+  linkState("escolhendo a zona de um monstro comum", "zonaComum"),
+  linkState("escolhendo a zona de uma magia", "zonaMagia"),
+  linkState("zonas travadas", "zonasTravadas"),
+  linkState("Pêndulo do Extra sem zona", "penduloSemZona"),
+  linkState("nove elos na corrente", "corrente9"),
+  linkState("resultado do ataque", "ataque"),
+  linkState("carta com todos os selos", "selos"),
+  linkState("junto com Pêndulo", "pendulo"),
   {
     name: "Copiar deck de personagem, com as épocas",
     path: "/decks",

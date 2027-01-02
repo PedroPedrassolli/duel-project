@@ -12,6 +12,25 @@ export type CombatSummary = {
   survived?: DuelEvent;
 };
 
+export function combatResult(
+  combat: CombatSummary,
+  name: (code: number) => string,
+  who: (team: number) => string,
+  protection?: string | null,
+) {
+  const parts = [
+    ...(combat.destroyed.length > 0
+      ? [`Destruída: ${combat.destroyed.map(name).join(" e ")}.`]
+      : []),
+    ...(protection ? [protection] : []),
+    ...combat.damage.map(
+      (hit) => `${who(hit.team)} perdeu ${hit.amount.toLocaleString("pt-BR")} PV.`,
+    ),
+  ];
+  if (parts.length > 0) return parts.join(" ");
+  return `${name(combat.attacker)} atacou ${combat.target === null ? "diretamente" : name(combat.target)}.`;
+}
+
 export function lastCombat(events: DuelEvent[] = []): CombatSummary | undefined {
   const start = events.findLastIndex((event) => event.type === "attack");
   if (start < 0) return undefined;

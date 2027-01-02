@@ -46,6 +46,14 @@ test("na sua fase principal, a barra diz a fase, o que fazer e leva à Batalha; 
   );
 });
 
+test("um aviso da mesa toma a linha da barra, que só tem lugar para duas", () => {
+  const events = [{ id: 1, type: "turn", team: 0 }];
+  const state = match({ prompt: idle({ to_ep: true }), events });
+  assert.equal(turnBar(state, NAMES, PLAIN).note, "Invocação normal: livre.");
+  const bar = turnBar(state, NAMES, { ...PLAIN, note: "Pêndulo sem lugar." });
+  assert.deepEqual([bar.line, bar.note], ["Pêndulo sem lugar.", undefined]);
+});
+
 test("no primeiro turno, sem Batalha, o botão principal encerra o turno", () => {
   const bar = turnBar(match({ prompt: idle({ to_ep: true }) }), NAMES, PLAIN);
   assert.equal(bar.line, "Nenhuma carta pode ser jogada agora.");
@@ -119,4 +127,23 @@ test("sem conexão, a barra avisa e mantém o botão principal", () => {
   assert.equal(bar.line, "A mesa volta sozinha quando a conexão voltar.");
   assert.equal(bar.alert, true);
   assert.deepEqual(bar.main, { kind: "chain" });
+});
+
+test("escolhendo na mesa, a barra diz a tarefa no lugar do Responder", () => {
+  const prompt = { type: "select_place", player: 0, count: 1, placing: 1 };
+  const task = { heading: "Escolha a zona", line: "Toque em outra zona." };
+  const bar = turnBar(match({ prompt }), NAMES, { ...PLAIN, task });
+  assert.equal(bar.heading, "Escolha a zona");
+  assert.equal(bar.line, "Toque em outra zona.");
+  assert.equal(bar.main.kind, "task");
+});
+
+test("no duelo com Link, o lance do rival e o combate aparecem na linha da barra", () => {
+  const news = "Destruída: Kuriboh. Você perdeu 800 PV.";
+  const waiting = turnBar(match({ turn_team: 1, waiting_for: 1 }), NAMES, { ...PLAIN, news });
+  assert.equal(waiting.line, news);
+  assert.equal(
+    turnBar(match({ turn_team: 1, waiting_for: 1 }), NAMES, PLAIN).line,
+    "Esperando Syrus…",
+  );
 });

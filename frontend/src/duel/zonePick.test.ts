@@ -43,3 +43,15 @@ test("só vale para escolher uma zona; duas ou mais continuam na lista", () => {
   assert.equal(zonePick({ type: "select_card", player: 0, count: 1 }), undefined);
   assert.equal(zonePick(undefined), undefined);
 });
+
+test("a zona que o servidor sugere vence o meio, seja de monstro, extra ou de magia", () => {
+  const prompt = { type: "select_place", player: 1, count: 1, flag: free(2, 4, 5, 8 + 2, 8 + 4) };
+  assert.equal(zonePick(prompt)?.suggested, "1-4-2");
+  assert.equal(zonePick({ ...prompt, suggested: [1, 4, 5] })?.suggested, "1-4-5");
+  assert.equal(zonePick({ ...prompt, suggested: [1, 8, 4] })?.suggested, "1-8-4");
+});
+
+test("sugestão que não está livre volta para o meio", () => {
+  const prompt = { type: "select_place", player: 0, count: 1, flag: free(1, 4) };
+  assert.equal(zonePick({ ...prompt, suggested: [0, 4, 2] })?.suggested, "0-4-1");
+});

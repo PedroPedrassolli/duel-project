@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lastCombat } from "./combatSummary.ts";
+import { combatResult, lastCombat } from "./combatSummary.ts";
 
 const ATTACK = {
   id: 1,
@@ -59,4 +59,16 @@ test("o resumo vale só para o último ataque e some quando a fase ou o turno mu
   assert.equal(lastCombat([ATTACK, { id: 6, type: "turn", team: 1 }]), undefined);
   assert.equal(lastCombat([]), undefined);
   assert.equal(lastCombat(undefined), undefined);
+});
+
+test("o resultado do combate cabe numa linha: quem caiu e quanto doeu", () => {
+  const name = (code: number) => `Carta ${code}`;
+  const who = (team: number) => (team === 0 ? "Você" : "Syrus");
+  const combat = { attacker: 1, target: 2, destroyed: [2], damage: [{ team: 1, amount: 1100 }] };
+  assert.equal(combatResult(combat, name, who), "Destruída: Carta 2. Syrus perdeu 1.100 PV.");
+  const quiet = { attacker: 1, target: null, destroyed: [], damage: [] };
+  assert.equal(combatResult(quiet, name, who), "Carta 1 atacou diretamente.");
+  assert.equal(combatResult({ ...quiet, target: 2 }, name, who), "Carta 1 atacou Carta 2.");
+  const held = "Nada foi destruído em batalha.";
+  assert.equal(combatResult({ ...quiet, target: 2 }, name, who, held), held);
 });

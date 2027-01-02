@@ -96,3 +96,13 @@ test("avisa quando nenhum monstro pode atacar na batalha", () => {
   assert.equal(noAttackers({ type: "select_idlecmd", player: 0 }), false);
   assert.equal(noAttackers(undefined), false);
 });
+
+test("monstro Link no Extra vira Invocação-Link; os outros do Extra seguem como estavam", () => {
+  const extra = (code: number) => ({ code, controller: 0, location: 64, sequence: code });
+  const cards = new Map([[1, { id: 1, code: 1, name: "Decode Talker", link: 3 }]]);
+  const prompt = { type: "select_idlecmd", player: 0, spsummonable: [extra(1), extra(2)] };
+  assert.deepEqual(
+    commands(prompt, cards).map((item) => item.verb),
+    ["Fazer a Invocação-Link", "Invocar por Invocação-Especial"],
+  );
+});

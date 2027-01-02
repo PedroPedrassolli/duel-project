@@ -85,8 +85,8 @@ test("monstro que muda de zona e monstros que trocam de lugar (GXP-469)", () => 
       reason: 0,
     });
   assert.equal(
-    moved(46986414, 0, 3),
-    "A carta Mago Negro mudou de zona: sua zona de monstro, 4ª da esquerda.",
+    moved(46986414, 0, 5),
+    "A carta Mago Negro mudou de zona: Zona de Monstros Adicional da esquerda.",
   );
   assert.equal(
     moved(0, 1, 3),

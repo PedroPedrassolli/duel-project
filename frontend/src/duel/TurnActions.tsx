@@ -3,6 +3,8 @@ import { type MatchState } from "./api.ts";
 import { isCommandPrompt, phaseCommands } from "./commands.ts";
 import { BusyButton } from "../BusyButton.tsx";
 import { normalSummonNote } from "./normalSummon.ts";
+import type { TableTask } from "./tableTask.ts";
+import { TaskButton } from "./TaskButton.tsx";
 
 export function TurnActions(props: {
   state: MatchState;
@@ -11,6 +13,8 @@ export function TurnActions(props: {
   error?: string;
   title?: string;
   attackNote?: string;
+  note?: string;
+  task?: TableTask;
   onAnswer: (response: Record<string, unknown>) => void;
   onAllCommands: () => void;
   onRespond: () => void;
@@ -32,6 +36,7 @@ export function TurnActions(props: {
       <>
         <TurnNote text={props.attackNote} />
         <TurnNote text={normalSummonNote(prompt, state.view.events, state.you)} />
+        <TurnNote text={props.note} />
         {phaseCommands(prompt).map((item) => (
           <BusyButton
             key={item.command}
@@ -50,6 +55,26 @@ export function TurnActions(props: {
         <button type="button" className="secondary" onClick={props.onAllCommands}>
           Todas as ações
         </button>
+      </>
+    );
+  } else if (prompt && props.task) {
+    const { heading, line, back } = props.task;
+    content = (
+      <>
+        <p className="turn-task" role="status">
+          <strong>{heading}</strong> {line}
+        </p>
+        <TaskButton task={props.task} pending={props.pending} />
+        {back && (
+          <button
+            type="button"
+            className="secondary"
+            disabled={props.pending || back.disabled}
+            onClick={back.run}
+          >
+            {back.label}
+          </button>
+        )}
       </>
     );
   } else if (prompt && props.title) {

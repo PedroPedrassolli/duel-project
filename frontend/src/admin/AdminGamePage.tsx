@@ -16,8 +16,7 @@ import { displayName } from "../catalog/cards.ts";
 import { queryKeys } from "../queryKeys.ts";
 import { BusyButton } from "../BusyButton.tsx";
 
-const BANLIST_FILE =
-  "https://github.com/PedroPedrassolli/duel-project/blob/main/backend/db/seeds/jogo/banlist.yml";
+const SEEDS = "https://github.com/PedroPedrassolli/duel-project/blob/main/backend/db/seeds/jogo/";
 
 const NUMBERS: Record<string, string> = {
   ...RARITIES,
@@ -52,6 +51,7 @@ function GameSettings() {
   const settings = useSettings();
   const [notices, setNotices] = useState<Record<string, string>>({});
   const find = (key: string) => settings.data?.find((item) => item.key === key);
+  const access = find("vrains")?.value.access ?? "off";
   const notice = (key: string) => (message: string) => setNotices({ ...notices, [key]: message });
 
   return (
@@ -73,7 +73,7 @@ function GameSettings() {
             )
           );
         })}
-      <Banlists />
+      <Banlists file={access === "off" ? "banlist.yml" : "banlist_vrains.yml"} />
     </main>
   );
 }
@@ -283,7 +283,7 @@ function Chances(props: { values: Values; sum: number }) {
   );
 }
 
-function Banlists() {
+function Banlists(props: { file: string }) {
   const catalog = useCatalog({ prefetchDetails: false });
   const groups = Object.entries(BANLIST).map(([status, label]) => ({
     label,
@@ -297,8 +297,8 @@ function Banlists() {
       <h2 id="admin-banlists">Banlist</h2>
       <p className="hint">
         Só leitura: mudar a banlist é por PR no{" "}
-        <ExternalLink href={BANLIST_FILE}>arquivo da banlist no GitHub</ExternalLink>, porque a
-        importação do banco sobrescreveria uma mudança feita aqui.
+        <ExternalLink href={SEEDS + props.file}>arquivo da banlist no GitHub</ExternalLink>, porque
+        a importação do banco sobrescreveria uma mudança feita aqui.
       </p>
       {groups.map((group) => (
         <BanlistGroup key={group.label} label={group.label}>

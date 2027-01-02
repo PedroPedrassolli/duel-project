@@ -158,7 +158,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
   it "respeita a banlist" do
     own(user, starter.merge("Pot of Greed" => 3, "Dark Hole" => 3))
-    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).tap do |banlist|
+    Banlist.find_or_create_by!(name: Banlist::DEFAULT).tap do |banlist|
       banlist.entries.create!(card: Card.find_by!(name: "Pot of Greed"), status: "forbidden")
       banlist.entries.create!(card: Card.find_by!(name: "Dark Hole"), status: "limited")
     end

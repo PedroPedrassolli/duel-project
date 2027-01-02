@@ -50,3 +50,24 @@ impeça ninguém de copiar o deck de um personagem.
 - Personagem novo ou deck mudado afrouxa a lista sozinho, na importação. Quem escolhe o deck decide
   também o que os jogadores podem usar.
 - Mudar a lista é trocar o `banlist.yml` num PR; o admin só mostra.
+
+## Época VRAINS: a lista de janeiro de 2020 (31/12/2026)
+
+A lista de 2017 é anterior às cartas do VRAINS. Quando a época abrir, a base passa a ser a **lista oficial do OCG de
+1º de janeiro de 2020**, a última antes de a Konami mudar a regra da mesa: 77 proibidas, 62 limitadas e 32
+semi-limitadas (`banlist_vrains.yml`). As 171 estão no pool, e 32 são do VRAINS. Conferida na
+[página da Konami do Japão](https://www.yugioh-card.com/japan/event/limitregulation/index.php?list=202001),
+na [Yugipedia](https://yugipedia.com/wiki/January_2020_Lists_(OCG)) e no yaml-yugi-limit-regulation.
+
+- **16 cartas de texto antigo seguem proibidas**, e não 14: a Destiny HERO - Disk Commander e a Witch of the Black
+  Forest só foram liberadas depois de 2017, também com um texto mais fraco. Um teste não deixa nenhuma carta de texto
+  antigo ficar mais solta do que na lista de 2017.
+- **A regra dos personagens é a mesma.** Com os 82 decks de hoje, 41 cartas ficam mais soltas que a
+  base, e 15 delas ficam livres. Dos 12 rivais do VRAINS só virá uma mudança: a Firewall Dragon, proibida na oficial,
+  passa a valer 1 cópia quando o deck do Playmaker entrar.
+- **As duas listas ficam no repositório até a abertura.** Com a chave fechada vale a de 2017, para todo mundo, e os
+  decks dos rivais do VRAINS não a afrouxam. Com a chave em "Admins", a de 2020 vale só para o admin, e a sala segue a de
+  2017, porque o outro jogador também a veria. A de 2020 entra junto com as cartas, porque 44 cartas antigas ficam mais
+  presas nela. A de 2017 sai quando a chave sair.
+- Dos 24 decks salvos em 31/12/2026, 5 têm carta a tirar: a Divine Sword - Phoenix Blade em 4 e duas cópias da Gold
+  Sarcophagus em 1. O editor já diz qual carta passou do limite.

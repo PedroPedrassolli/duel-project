@@ -53,7 +53,7 @@ class Api::DecksControllerTest < ActionDispatch::IntegrationTest
 
   it "a banlist vale na lista, no editor e na conferência sem salvar" do
     _(valid_everywhere).must_equal [ true, true, true ]
-    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).entries.create!(card: starter.deck_cards.first.card, status: "forbidden")
+    Banlist.find_or_create_by!(name: Banlist::DEFAULT).entries.create!(card: starter.deck_cards.first.card, status: "forbidden")
     _(valid_everywhere).must_equal [ false, false, false ]
   end
 

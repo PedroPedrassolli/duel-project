@@ -198,7 +198,7 @@ test("o prêmio por época mostra a porcentagem de hoje e manda a nova", async (
   });
 });
 
-test("a chave do VRAINS nasce desligada, tem três posições e manda a escolhida", async ({
+test("a chave do VRAINS nasce desligada, tem três posições, manda a escolhida e troca o arquivo da banlist", async ({
   page,
 }) => {
   await mockSession(page, { loggedIn: true, admin: true });
@@ -221,6 +221,10 @@ test("a chave do VRAINS nasce desligada, tem três posições e manda a escolhid
 
   await expect(era).toContainText("Mudado por Crowler em");
   await expect(era.getByRole("radio", { name: "Admins" })).toBeChecked();
+  await expect(page.getByRole("region", { name: "Banlist" }).getByRole("link")).toHaveAttribute(
+    "href",
+    /banlist_vrains\.yml$/,
+  );
   expect(sent.find((item) => item.method === "PUT")).toEqual({
     method: "PUT",
     path: "/api/admin/settings/vrains",

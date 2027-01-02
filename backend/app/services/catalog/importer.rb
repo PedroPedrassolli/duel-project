@@ -6,7 +6,6 @@ module Catalog
                  "semi_limitada" => "semi_limited" }.freeze
     ARROWS = { "↙" => 0x1, "⬇" => 0x2, "↘" => 0x4, "⬅" => 0x8, "➡" => 0x20, "↖" => 0x40, "⬆" => 0x80, "↗" => 0x100 }.freeze
     MIX = 4
-    DEFAULT_BANLIST = "Padrão do jogo".freeze
     CARDS_PER_PACK = 5
 
     def initialize(directory = Rails.root.join("db/seeds/jogo"))

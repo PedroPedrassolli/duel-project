@@ -1,3 +1,4 @@
+import { LinkRating } from "../catalog/LinkRating.tsx";
 import { type PromptProps, type PromptCard, cardLabel, cardName } from "./promptParts.ts";
 import { CardThumb } from "./CardThumb.tsx";
 
@@ -30,6 +31,7 @@ export function PickList(
               />
               <CardThumb card={card} cards={props.cards} />
               <span className="pick-name">{cardLabel(card, props)}</span>
+              <PickRating code={card.code} cards={props.cards} />
               {props.detail?.(card) && <span className="pick-detail">{props.detail(card)}</span>}
             </label>
           </li>
@@ -43,11 +45,21 @@ export function PickList(
               <input type={props.type} name="pick" disabled />
               <CardThumb card={card} cards={props.cards} />
               <span className="pick-name">{cardName(card, props)}</span>
+              <PickRating code={code} cards={props.cards} />
               <span className="pick-detail">não dá agora</span>
             </label>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+function PickRating({ code, cards }: Pick<PromptProps, "cards"> & { code: number }) {
+  const card = cards.get(code);
+  return card?.link === undefined ? null : (
+    <span className="pick-detail">
+      <LinkRating card={card} />
+    </span>
   );
 }

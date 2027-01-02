@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CardImage } from "../catalog/CardImage.tsx";
 import { displayName } from "../catalog/cards.ts";
+import { LinkRating } from "../catalog/LinkRating.tsx";
 import { pickVerb } from "./actionable.ts";
 import type { Props } from "./boardTypes.ts";
 import { LitMark } from "./LitMark.tsx";
@@ -79,6 +80,7 @@ function PileRow(props: PileListProps & { item: PileCard; note?: string }) {
       <CardImage card={data} size="p" width={44} height={64} />
       <span className="pile-text">
         {data ? displayName(data, props.language) : `Carta ${code}`}
+        {data?.link !== undefined && <LinkRating card={data} />}
         {props.note && <span className="pile-note">{props.note}</span>}
       </span>
       {chosen ? (

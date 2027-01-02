@@ -103,6 +103,15 @@ test("no empate de ATK, só cai quem não está protegido", () => {
   );
 });
 
+test("contra um Link a conta é só de ATK, porque ele não tem DEF", () => {
+  const link = { code: 2, face_down: false, defense: false, atk: 2300 };
+  const attacker = { code: 1, face_down: false, defense: false, atk: 2500, def: 0 };
+  assert.equal(
+    combatPreview(attacker, link),
+    "Seu 2500 contra ATK 2300: ele é destruído e o oponente perde 200 PV.",
+  );
+});
+
 test("virado para baixo não revela a DEF, e sem atacante ou alvo não há prévia", () => {
   assert.equal(
     combatPreview(card({ atk: 1000 }), { face_down: true, defense: true }),

@@ -98,6 +98,7 @@ const SYSTEM: Record<number, string> = {
   1068: "Equipar",
   1073: "Xyz",
   1074: "Pêndulo",
+  1076: "Link",
   1105: "Devolver à mão",
   1150: "Ativar",
   1151: "Invocação-Normal",
@@ -109,6 +110,7 @@ const SYSTEM: Record<number, string> = {
   1171: "Invocação-Ritual",
   1172: "Invocação-Sincro",
   1173: "Invocação-Xyz",
+  1174: "Invocação-Link",
   1213: "Sim",
   1214: "Não",
 };

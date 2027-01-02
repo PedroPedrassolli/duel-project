@@ -9,6 +9,7 @@ import {
 import { normalSummonNote } from "./normalSummon.ts";
 import { phaseName } from "./phases.ts";
 import { resultTitle } from "./status.ts";
+import type { TableTask } from "./tableTask.ts";
 
 export type BarMain =
   | { kind: "result" }
@@ -16,7 +17,8 @@ export type BarMain =
   | { kind: "phase"; command: PhaseCommand }
   | { kind: "all" }
   | { kind: "respond" }
-  | { kind: "chain" };
+  | { kind: "chain" }
+  | { kind: "task" };
 
 export type TurnBarState = {
   heading: string;
@@ -28,7 +30,15 @@ export type TurnBarState = {
   more: PhaseCommand[];
 };
 
-type Options = { title?: string; attackNote?: string; offline: boolean; playback: boolean };
+type Options = {
+  title?: string;
+  attackNote?: string;
+  offline: boolean;
+  playback: boolean;
+  task?: Pick<TableTask, "heading" | "line">;
+  news?: string;
+  note?: string;
+};
 
 export function turnBar(state: MatchState, names: string[], options: Options): TurnBarState {
   const bar = barFor(state, names, options);
@@ -63,12 +73,15 @@ function barFor(state: MatchState, names: string[], options: Options): TurnBarSt
     return {
       heading: phase ?? "Sua vez",
       yours: true,
-      line: guidance(prompt, options.attackNote),
-      note: normalSummonNote(prompt, view.events, state.you),
+      line: options.note ?? options.news ?? guidance(prompt, options.attackNote),
+      note: options.note ? undefined : normalSummonNote(prompt, view.events, state.you),
       alert: false,
       main: first ? { kind: "phase", command: first } : { kind: "all" },
       more: rest,
     };
+  }
+  if (prompt && options.task) {
+    return { ...options.task, yours: false, alert: false, main: { kind: "task" }, more: [] };
   }
   if (prompt) {
     return {
@@ -84,7 +97,8 @@ function barFor(state: MatchState, names: string[], options: Options): TurnBarSt
   return {
     heading: yourTurn ? (phase ?? "Sua vez") : `Vez de ${name(view.turn_team)}`,
     yours: yourTurn,
-    line: waiting === state.you ? "Esperando a mesa…" : `Esperando ${name(waiting)}…`,
+    line:
+      options.news ?? (waiting === state.you ? "Esperando a mesa…" : `Esperando ${name(waiting)}…`),
     alert: false,
     main: options.playback ? { kind: "skip" } : { kind: "chain" },
     more: [],

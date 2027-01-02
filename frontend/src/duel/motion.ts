@@ -1,3 +1,4 @@
+import { sameZone } from "./linkArrows.ts";
 import { useState } from "react";
 import type { DuelEvent, Place } from "./api.ts";
 import type { Motion } from "./motionSetting.ts";
@@ -41,15 +42,21 @@ function lastByTeam(events: DuelEvent[], type: string) {
 const MONSTERS = 0x04;
 const GRAVE = 0x10;
 
+const monsterZone = (root: HTMLElement, { controller, sequence }: Place) => {
+  const place = `${controller}-${MONSTERS}-${sequence}`;
+  return (
+    root.querySelector(`[data-place="${place}"]`) ??
+    root.querySelector(`[data-place="${sameZone(place)}"]`)
+  );
+};
+
 type Table = { root: HTMLElement; you: number; duration: number; still: boolean };
 
 export function play(events: DuelEvent[], { root, you, duration, still }: Table) {
   for (const event of events) {
     if (event.type === "attack") {
       const attacker = event.attacker as Place;
-      const zone = root.querySelector(
-        `[data-place="${attacker.controller}-${MONSTERS}-${attacker.sequence}"]`,
-      );
+      const zone = monsterZone(root, attacker);
       const step = attacker.controller === you ? "-0.75rem" : "0.75rem";
       if (!still)
         zone
@@ -60,7 +67,7 @@ export function play(events: DuelEvent[], { root, you, duration, still }: Table)
           });
       const target = event.target as Place | null;
       const aim = target
-        ? root.querySelector(`[data-place="${target.controller}-${MONSTERS}-${target.sequence}"]`)
+        ? monsterZone(root, target)
         : root.querySelector(`[data-lp="${1 - attacker.controller}"]`);
       drawArrow(zone, aim, duration * 3);
     }

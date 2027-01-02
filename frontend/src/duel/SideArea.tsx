@@ -10,8 +10,11 @@ import { Portrait } from "./Portrait.tsx";
 import { lpPercent } from "./lpGauge.ts";
 import { sleeveLook } from "../sleeve.ts";
 import { LitMark } from "./LitMark.tsx";
-import { LockedMark } from "./LockedMark.tsx";
 import { SideNotes } from "./SideNotes.tsx";
+import { ZoneButton } from "./ZoneButton.tsx";
+import { ChainBadge } from "./ChainBadge.tsx";
+import { MonsterZone } from "./MonsterZone.tsx";
+import { SpellZone } from "./SpellZone.tsx";
 import { cardKeys } from "./cardKeys.ts";
 
 export function SideArea(
@@ -30,7 +33,6 @@ export function SideArea(
   const aimed = (place: string) => targets.has(`${team}-${place}`) || undefined;
   const free = (place: string) => props.zones?.free.has(`${team}-${place}`) || undefined;
   const suggested = (place: string) => props.zones?.suggested === `${team}-${place}` || undefined;
-  const locked = new Set(side.locked?.map(([location, sequence]) => `${location}-${sequence}`));
   const pick = (place: string) => <ZoneButton {...props} place={`${team}-${place}`} />;
   const links = chainLinksByPlace(props.chain);
   const linkBadge = (place: string) => <ChainBadge links={links.get(`${team}-${place}`)} />;
@@ -58,46 +60,19 @@ export function SideArea(
         {linkBadge("8-5")}
       </div>
       <ol className="zones monster-row" aria-label={`Monstros de ${name}`}>
-        {side.monsters.map((card, index) => (
-          <li
-            key={index}
-            className="zone"
-            data-place={`${team}-4-${index}`}
-            data-fresh={props.freshPlace === `${team}-4-${index}` || undefined}
-            data-actionable={lit(`4-${index}`)}
-            data-target={aimed(`4-${index}`)}
-            data-free={free(`4-${index}`)}
-            data-suggested={suggested(`4-${index}`)}
-          >
-            {card && (
-              <CardView key={card.code} {...props} card={card} place={`${team}-4-${index}`} />
-            )}
-            {!card && locked.has(`4-${index}`) && <LockedMark />}
-            {pick(`4-${index}`)}
-            {linkBadge(`4-${index}`)}
-          </li>
+        {side.monsters.slice(0, 5).map((card, index) => (
+          <MonsterZone key={index} {...props} place={`${team}-4-${index}`} card={card} />
         ))}
       </ol>
       <ol className="zones spell-row" aria-label={`Magias e armadilhas de ${name}`}>
         {side.spells.map((card, index) => (
-          <li
+          <SpellZone
             key={index}
-            className="zone"
-            data-place={`${team}-8-${index}`}
-            data-scale={(props.view.pendulum && (index === 0 || index === 4)) || undefined}
-            data-fresh={props.freshPlace === `${team}-8-${index}` || undefined}
-            data-actionable={lit(`8-${index}`)}
-            data-target={aimed(`8-${index}`)}
-            data-free={free(`8-${index}`)}
-            data-suggested={suggested(`8-${index}`)}
-          >
-            {card && (
-              <CardView key={card.code} {...props} card={card} place={`${team}-8-${index}`} />
-            )}
-            {!card && locked.has(`8-${index}`) && <LockedMark />}
-            {pick(`8-${index}`)}
-            {linkBadge(`8-${index}`)}
-          </li>
+            {...props}
+            place={`${team}-8-${index}`}
+            card={card}
+            scale={index === 0 || index === 4}
+          />
         ))}
       </ol>
       <PileButton
@@ -361,30 +336,6 @@ function LpChange({ event }: { event?: DuelEvent }) {
     <span key={event.id} className={`lp-change ${kind}`} aria-hidden="true">
       {LP_SIGNS[kind] ?? ""}
       {Number(event.amount).toLocaleString("pt-BR")}
-    </span>
-  );
-}
-
-function ZoneButton(props: Props & { place: string }) {
-  const zone = props.zones?.free.get(props.place);
-  if (!zone || !props.onZone) return null;
-  const suggested = props.zones?.suggested === props.place;
-  return (
-    <button
-      type="button"
-      className="zone-pick"
-      aria-label={suggested ? `${zone.label} (sugerida)` : zone.label}
-      onClick={() => props.onZone?.(props.place)}
-    />
-  );
-}
-
-function ChainBadge({ links }: { links?: number[] }) {
-  if (!links) return null;
-  return (
-    <span className="chain-badge">
-      <span className="visually-hidden">{links.length === 1 ? "Elo " : "Elos "}</span>
-      {links.join(" e ")}
     </span>
   );
 }

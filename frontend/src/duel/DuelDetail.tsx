@@ -5,6 +5,7 @@ import { CardPanel } from "../catalog/CardPanel.tsx";
 import { useMediaQuery } from "../catalog/useMediaQuery.ts";
 import { engineDetail } from "./engineCards.ts";
 import type { FieldCard } from "./api.ts";
+import type { ArrowNote } from "./linkArrows.ts";
 import { levelLabel, materialNames } from "./overlay.ts";
 
 export function DuelDetail(props: {
@@ -12,6 +13,7 @@ export function DuelDetail(props: {
   cards: Map<number, CardSummary>;
   packs: Map<number, string>;
   field: FieldCard[];
+  arrows?: ArrowNote[];
   language: Language;
   lastPlay?: { code: number; who: string; text: string } | null;
   onCard?: (code: number) => void;
@@ -24,7 +26,8 @@ export function DuelDetail(props: {
     const levels = new Set(props.field.flatMap((copy) => copy.level ?? []));
     const notes = new Set(props.field.flatMap((copy) => copy.notes ?? []));
     const blockers = new Set(props.field.flatMap((copy) => copy.cannot_attack ?? []));
-    const now = materials.length + levels.size + notes.size + blockers.size > 0 && (
+    const arrows = props.arrows ?? [];
+    const now = materials.length + levels.size + notes.size + blockers.size + arrows.length > 0 && (
       <div className="detail-now">
         {materials.length > 0 && (
           <p>
@@ -41,6 +44,11 @@ export function DuelDetail(props: {
             <strong>Não pode atacar agora:</strong> efeito de {materialNames([...blockers], props)}
           </p>
         )}
+        {arrows.map(({ title, text }, index) => (
+          <p key={index}>
+            <strong>{title}:</strong> {text}.
+          </p>
+        ))}
         {[...notes].map((note) => (
           <p key={note}>
             <strong>Em vigor:</strong> {note}

@@ -3,20 +3,20 @@ import { freeZones, type Zone } from "./announce.ts";
 
 export type ZonePick = { free: Map<string, Zone>; suggested?: string };
 
-const MIDDLE_FIRST = [2, 1, 3, 0, 4, 5];
+const MIDDLE_FIRST = [2, 1, 3, 0, 4, 5, 6];
 
-function zonePlace(zone: Zone) {
-  return `${zone.player}-${zone.location}-${zone.sequence}`;
-}
+const zonePlace = (player: number, location: number, sequence: number) =>
+  `${player}-${location}-${sequence}`;
+
+const placeOf = (zone: Zone) => zonePlace(zone.player, zone.location, zone.sequence);
 
 export function suggestedZone(prompt: Prompt, zones: Zone[]): Zone | undefined {
   if (prompt.type !== "select_place") return undefined;
+  const [player = -1, location = -1, sequence = -1] = (prompt.suggested as number[]) ?? [];
+  const chosen = zones.find((zone) => placeOf(zone) === zonePlace(player, location, sequence));
+  const order = (zone: Zone) => MIDDLE_FIRST.indexOf(zone.sequence);
   const own = zones.filter((zone) => zone.player === prompt.player);
-  for (const sequence of MIDDLE_FIRST) {
-    const zone = own.find((item) => item.sequence === sequence);
-    if (zone) return zone;
-  }
-  return undefined;
+  return chosen ?? own.sort((a, b) => order(a) - order(b))[0];
 }
 
 export function zonePick(prompt?: Prompt): ZonePick | undefined {
@@ -25,7 +25,7 @@ export function zonePick(prompt?: Prompt): ZonePick | undefined {
   const zones = freeZones(prompt);
   const suggested = suggestedZone(prompt, zones);
   return {
-    free: new Map(zones.map((zone) => [zonePlace(zone), zone])),
-    suggested: suggested && zonePlace(suggested),
+    free: new Map(zones.map((zone) => [placeOf(zone), zone])),
+    suggested: suggested && placeOf(suggested),
   };
 }

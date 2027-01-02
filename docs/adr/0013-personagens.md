@@ -46,7 +46,7 @@ aqui deve ser possível vencer."
 6. **Prêmio:** o DP do duelo como contra um amigo, sem o bônus "vitória em rede", mais um bônus na
    vitória que sobe um degrau igual a cada personagem da trilha (`Roster::PRIZES`): no DM, de 200 a
    2.270 DP; no GX, de 450 a 2.325; no 5D's, de 750 a 2.370; no ZEXAL, de 850 a 2.380; no Arc-V, de
-   1.025 a 2.400. O porquê está no ADR 0005. Até 13/12/2026 eram 60 vezes a posição; depois, até
+   1.025 a 2.400; no VRAINS, de 1.150 a 2.415. O porquê está no ADR 0005. Até 13/12/2026 eram 60 vezes a posição; depois, até
    28/12/2026, a posição vezes um multiplicador que começava em 40 (Chumley 40, Kagemaru 742), com o
    prêmio das lendas e das épocas novas escrito no arquivo delas. Na primeira vitória contra cada
    personagem, a carta-símbolo dele vai para a coleção, uma vez só. **Desistir ou deixar o tempo

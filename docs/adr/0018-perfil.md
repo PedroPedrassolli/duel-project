@@ -40,5 +40,5 @@ contada nelas na hora de mostrar.
   ela, e a conta (dados, sair, baixar os dados e excluir) virou a última seção. O avatar é
   trocado num modal: os bloqueados ficam desativados com "Vença X para liberar", e o topo muda
   na hora. Desde o GXP-457, as cores se chamam só pela cor (eram os dormitórios da Academia) e os
-  82 personagens ficam em abas de época, no avatar e no verso do deck. Os resultados contra jogadores e contra personagens saem em frases, porque a tabela
+  personagens ficam em abas de época, no avatar e no verso do deck. Os resultados contra jogadores e contra personagens saem em frases, porque a tabela
   não cabia em 320 px. No celular, o nível continua aparecendo no perfil (só o topo o esconde).

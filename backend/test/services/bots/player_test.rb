@@ -30,6 +30,7 @@ class Bots::PlayerTest < ActiveSupport::TestCase
   TORRENTIAL_TRIBUTE = 53582587
   WABOKU = 12607053
   CANNON_SOLDIER = 11384280
+  UTOPIA = 84013237
 
   def bot(skill: 3, random: FixedRandom.new(0.99)) = Bots::Player.new(team: 0, skill:, random:, codes: [ DARK_MAGICIAN ])
 
@@ -343,6 +344,27 @@ class Bots::PlayerTest < ActiveSupport::TestCase
       _(bot.choose(table(waboku, events: [ summon ]))).must_equal({ index: -1 })
       _(bot.choose(table(waboku, events: [ attack ], phase: "end"))).must_equal({ index: -1 })
       _(bot.choose(table(waboku, events: [ attack ], phase: "battle"))).must_equal({ index: 0 })
+    end
+
+    it "não anula o próprio ataque, nem errando de propósito, mas anula o do oponente (GXP-470)" do
+      mine = attack.merge(attacker: attack[:attacker].merge(controller: 0))
+      ask = { type: "select_effectyn", player: 0, code: UTOPIA }
+      clumsy = bot(skill: 1, random: FixedRandom.new(0.1))
+
+      _(bot.choose(table(ask, events: [ mine ], phase: "battle"))).must_equal({ yes: false })
+      _(clumsy.choose(table(ask, events: [ mine ], phase: "battle"))).must_equal({ yes: false })
+      _(bot.choose(table(ask.merge(code: STONE), events: [ mine ], phase: "battle"))).must_equal({ yes: true })
+      _(bot.choose(table(ask, events: [ attack ], phase: "battle"))).must_equal({ yes: true })
+      _(bot.choose(table(ask, events: [ mine, { type: "chain", code: UTOPIA, controller: 1 } ], phase: "battle"))).must_equal({ yes: false })
+      _(bot.choose(table(ask, events: [ mine ], phase: "main2"))).must_equal({ yes: true })
+    end
+
+    it "com dois gatilhos no próprio ataque, usa só o que não o anula (GXP-470)" do
+      mine = attack.merge(attacker: attack[:attacker].merge(controller: 0))
+      both = [ UTOPIA, STONE ].map { |code| card(code, location: 0x04, description: 1) }
+
+      _(bot.choose(table(chain(both, spe_count: 2), events: [ mine ], phase: "battle"))).must_equal({ index: 1 })
+      _(bot.choose(table(chain(both.first(1), spe_count: 1), events: [ mine ], phase: "battle"))).must_equal({ index: -1 })
     end
 
     it "deixa passar no próprio lance, depois que a corrente resolveu, sem lance e quando o nível falha" do

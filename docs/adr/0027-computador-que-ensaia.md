@@ -3,7 +3,8 @@
 - **Data:** 22/12/2026
 - **Situação:** aceita (GXP-331). Os itens 1 a 3 mudaram em 24/12/2026 (GXP-364), no fim deste ADR.
   As regras simples mudaram em 26/12/2026 (GXP-378 e GXP-386), e todos passaram a ensaiar (GXP-388).
-  Os chefes do GX foram para o nível 3 em 28/12/2026 (GXP-463).
+  Os chefes do GX foram para o nível 3 em 28/12/2026 (GXP-463), e o robô deixou de anular o próprio
+  ataque em 01/01/2027 (GXP-470).
 
 ## Contexto
 
@@ -231,3 +232,27 @@ chefe em cada nível, com as mesmas mãos:
 
 **No servidor**, a vez deles gasta uns 0,2 s de processador, e a mais longa que medimos em 60 duelos, menos
 de 1 s. O limite por turno é de 3 s.
+
+## Mudança de 01/01/2027: o robô não anula o próprio ataque (GXP-470)
+
+No report 24, o Dennis atacou com o Número 39: Utopia e usou o efeito do próprio Utopia para anular esse
+ataque. Ninguém pediu: a engine pergunta "ativar?" a cada ataque, dos dois lados, e a regra dizia sim a
+quase toda carta. Acontecia com qualquer carta que anula ataques, em uns 5% dos ataques dos personagens
+que têm uma.
+
+- No meio do próprio ataque, carta que anula ataques não é usada. Quem diz que ela anula é o script da
+  carta (`Duel.NegateAttack`), então vale para as cartas que ainda vão entrar.
+- Nessa pergunta, nem o erro de propósito dos níveis mais fáceis nem a ousadia do ensaio valem.
+- A corrente do oponente no meio do ataque não esconde de quem é o ataque, nem no duelo nem no ensaio.
+- O ensaio guarda a resposta junto com a carta: o "sim" para uma não serve mais para outra.
+
+Antes e depois, com as mesmas mãos, 11 personagens do ZEXAL e do Arc-V contra rivais da época e do mesmo
+nível ou acima, 205 duelos de cada lado:
+
+| | Antes | Depois |
+| --- | --- | --- |
+| Ataques que o robô anulou nele mesmo | 48 de 1.021 | 0 de 978 |
+| Vitórias | 49% | 52% (margem de 5) |
+
+Numa rodada maior, de 530 duelos, sem o item da corrente, as vitórias ficaram iguais (52%): a
+jogada estranha some, e a força do robô não muda de forma que dê para medir.

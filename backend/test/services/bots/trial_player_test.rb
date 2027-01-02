@@ -3,6 +3,7 @@ require "test_helper"
 class Bots::TrialPlayerTest < ActiveSupport::TestCase
   POT_OF_GREED = 55_144_522
   MIRROR_FORCE = 44_095_762
+  UTOPIA = 84_013_237
 
   let(:random) { Random.new(1) }
   let(:rules) { Bots::Player.new(team: 0, skill: 3, random:, codes: []) }
@@ -34,6 +35,14 @@ class Bots::TrialPlayerTest < ActiveSupport::TestCase
 
     assert_equal [ :pela_regra ], answers(:select_effectyn, daring: 0).uniq
     assert_equal [ :pela_regra ], answers(:select_battlecmd).uniq
+  end
+
+  it "ousado ou não, responde pela regra no meio do próprio ataque (GXP-470)" do
+    attack = { type: "attack", attacker: { controller: 0, location: 4, sequence: 0 }, target: nil }
+    asked = { prompt: { type: :select_effectyn, code: UTOPIA }, turn: 3, phase: "battle", events: [ attack ] }
+    player = trial(1)
+
+    assert_equal [ { yes: false } ], Array.new(50) { player.choose(asked) }.uniq
   end
 
   it "na fase principal, tenta de tudo e às vezes para, mas não baixa a magia que só usaria no próprio turno" do

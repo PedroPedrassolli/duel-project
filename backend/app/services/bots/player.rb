@@ -18,6 +18,7 @@ module Bots
     TO_HAND = 506
     ATTACK_TARGET = 549
     MOMENTS = %w[attack summon chain chain_solved].freeze
+    NEGATE_ATTACK = "Duel.NegateAttack(".freeze
     GOOD_FOR_OWNER = [ TO_HAND, 508, 509, 518, 527 ].freeze
 
     RULES = %i[select_idlecmd select_battlecmd select_card select_unselect_card select_tribute select_chain
@@ -107,9 +108,14 @@ module Bots
       @view = view
       prompt = view[:prompt]
       type = prompt[:type].to_sym
-      return guess(prompt) if RULES.exclude?(type) || @random.rand < MISTAKES.fetch(@skill)
+      return guess(prompt) if RULES.exclude?(type) || mistaken?
 
       send(type, prompt)
+    end
+
+    def may_stop_own_attack?(view)
+      @view = view
+      my_attack? && asked_about(view[:prompt]).any? { |code| stops_attacks?(code) }
     end
 
     def guess(prompt) = @guesser.choose(prompt)
@@ -117,6 +123,8 @@ module Bots
     def ambush?(code) = type?(code, TRAP | QUICKPLAY)
 
     private
+
+    def mistaken? = @random.rand < MISTAKES.fetch(@skill) && !may_stop_own_attack?(@view)
 
     def new_turn(turn)
       return if turn == @turn
@@ -155,6 +163,7 @@ module Bots
 
     def worth_it?(code)
       return monsters(mine).any? { |card| !card[:face_down] } if type?(code, EQUIP)
+      return false if my_attack? && stops_attacks?(code)
 
       case CAREFUL[code]
       when :behind_in_monsters then monsters(theirs).size > monsters(mine).size
@@ -316,7 +325,10 @@ module Bots
       index
     end
 
-    def last_event = @view[:events].to_a.reverse.find { |item| MOMENTS.include?(item[:type]) }
+    def asked_about(prompt) = [ prompt[:code], *prompt[:chains]&.pluck(:code) ].compact
+
+    def moments = @view[:events].to_a.reverse.select { |item| MOMENTS.include?(item[:type]) }
+    def last_event = moments.first
 
     def mover
       event = last_event
@@ -326,6 +338,11 @@ module Bots
     def my_move? = mover == @team
     def their_move? = mover == 1 - @team
     def under_attack? = their_move? && last_event[:type] == "attack" && @view[:phase] == "battle"
+
+    def my_attack?
+      cause = moments.find { |item| item[:type] != "chain" }
+      @view[:phase] == "battle" && cause&.dig(:attacker, :controller) == @team
+    end
 
     def response_types
       return unless their_move?
@@ -385,5 +402,6 @@ module Bots
     def defense_of(code) = [ card(code)&.defense || 0, 0 ].max
     def level_of(code) = card(code)&.level || 0
     def type?(code, flags) = (card(code)&.type || 0).anybits?(flags)
+    def stops_attacks?(code) = Duel::Engine.scripts.read("c#{code}.lua").to_s.include?(NEGATE_ATTACK)
   end
 end

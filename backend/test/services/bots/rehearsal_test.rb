@@ -78,4 +78,11 @@ class Bots::RehearsalTest < ActiveSupport::TestCase
     question = Bots::Rehearsal.question({ type: "select_card", cards: [ mine, theirs ] }, 0)
     assert_equal [ :select_card, [ 11, [ 1, 8, 3 ] ] ], [ question.first, question[1].compact.sole ]
   end
+
+  it "a resposta sobre o efeito de uma carta não serve para o de outra (GXP-470)" do
+    first, same, other = [ 11, 11, 22 ].map { |code| Bots::Rehearsal.question({ type: "select_effectyn", code: }, 0) }
+
+    assert_equal first, same
+    assert_not_equal first, other
+  end
 end

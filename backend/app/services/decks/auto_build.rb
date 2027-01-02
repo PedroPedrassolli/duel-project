@@ -30,6 +30,6 @@ module Decks
 
     def picked = @picked ||= best.cards
     def best = @best ||= Theme.options(seeds, @stock, @ready).map { |theme| Composition.new(seeds, theme, @stock, @ready) }.max_by(&:total)
-    def destiny = @destiny ||= @given.select { |row| row[:destiny] }.pluck(:card_id)
+    def destiny = @destiny ||= @given.select { |row| row[:destiny] }.pluck(:card_id).presence || best.destiny.map { |traits| traits.card.id }
   end
 end

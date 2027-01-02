@@ -707,7 +707,7 @@ const BUILD = {
       card_id: card.id,
       section: card.id === 37 ? "extra" : "main",
       quantity: 1,
-      destiny: false,
+      destiny: card.id <= 3,
     })),
     matching: 4,
     weak: true,

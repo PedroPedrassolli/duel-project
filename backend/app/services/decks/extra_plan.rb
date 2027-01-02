@@ -16,9 +16,9 @@ module Decks
     def worth = @worth ||= groups.flatten.index_with { |traits| @theme.ours?(traits) || @needed.include?(traits) ? SUMMON : 0 }
 
     def picks(deck, room)
-      main = ExtraPicks.new(deck)
-      ready = groups.select { |cards| main.likely?(cards.first) }.flatten.without(*@seeds).sort_by { |traits| rank(traits) }.reverse
-      best(@theme.bases | deck.keys.flat_map { |traits| asked_by(traits, ready) } | ready, room)
+      ready = invoked(deck)
+      plan = @theme.bases | deck.keys.flat_map { |traits| asked_by(traits, ready) } | ready.select { |traits| @theme.ours?(traits) }
+      best(plan | ExtraTools.new(@theme, deck).best(ready - plan, plan.size + @seeds.size), room)
     end
 
     def pendulum
@@ -39,6 +39,11 @@ module Decks
 
     def invocable = pendulum&.enough? && @seeds.none?(&:link) ? @cards.reject(&:link) : @cards
     def groups = @groups ||= ExtraPicks.new(@stock).then { |all| invocable.group_by(&:summoning).values.select { |cards| all.possible?(cards.first) } }
+
+    def invoked(deck)
+      main = ExtraPicks.new(deck)
+      groups.select { |cards| main.likely?(cards.first) }.flatten.without(*@seeds).sort_by { |traits| rank(traits) }.reverse
+    end
 
     def best(cards, room)
       picked = cards.first(room)

@@ -131,6 +131,52 @@ class Decks::ThemeTest < ActiveSupport::TestCase
     assert_equal %w[Escolhida Nova], theme({ traits("Escolhida") => 3 }, traits("Nova", era: "arcv")).candidates.map(&:name)
   end
 
+  it "a carta da mesma raça combina com a escolhida, e a da raça que é de outro arquétipo combina pela metade" do
+    seed, mate, borrowed = [ [], [], [ CRYSTAL ] ].each_with_index.map { |families, number| traits("Robô #{number}", families:, race: "Machine") }
+    theme = theme({ seed => 3 }, mate, borrowed, strangers)
+
+    assert_equal [ 1, 0.5, 0 ], [ mate, borrowed, strangers.first ].map { |card| theme.kinship(card) }
+  end
+
+  it "três monstros sem família dizem a raça que o jogador quer, e um só não diz" do
+    dinos = group("Dino", 4, race: "Dinosaur")
+
+    assert_equal [ true, false ], [ 3, 1 ].map { |size| theme(dinos.first(size).index_with(1), dinos.drop(size)).asked?(dinos.last) }
+  end
+
+  it "a coleção é rica quando as cartas do plano enchem o deck, e as da mesma raça só contam quando são boas" do
+    seed = traits("Escolhida", families: [ MACHINA ], race: "Machine")
+    weak, good = [ 300, 2400 ].map { |attack| group("Robô #{attack}", 6, race: "Machine", attack:) }
+    richness = [ weak, good, machina.first(3), machina ].map { |cards| theme({ seed => 3 }, cards, strangers).richness }
+
+    assert_equal [ 0.02, 0.47, 0.36, 1 ], richness.map { |share| share.round(2) }
+  end
+
+  it "a carta do grupo que completa o deck combina pela metade, e por inteiro quando a escolhida é uma magia" do
+    partner = traits("Par")
+    monster, spell = [ traits("Escolhida"), traits("Magia", type: "Spell", race: nil) ].map { |seed| Decks::Theme.new({ seed => 3 }, shelf(seed, partner), Decks::Group.new([ partner ], 1)) }
+
+    assert_equal [ 0.5, 1 ], [ monster, spell ].map { |theme| theme.kinship(partner) }
+  end
+
+  it "a magia de um arquétipo de duas famílias segue a família que os monstros dela têm em comum" do
+    smile = traits("Sorriso", families: [ 0x125 ], type: "Spell", race: nil)
+    smiling = group("Artista Sorridente", 2, families: [ 0x125, 0x9f ])
+    artists = group("Artista", 6, families: [ 0x9f ])
+
+    assert theme({ smile => 3 }, smiling, artists).ours?(artists.first)
+    refute theme({ smile => 3 }, artists).ours?(artists.first)
+  end
+
+  it "quem dá a raça do plano é a escolhida, ou os monstros do arquétipo quando ela é uma magia" do
+    seed, spell = traits("Escolhida", race: "Dragon"), traits("Magia", families: [ MACHINA ], type: "Spell", race: nil)
+    machines, stranger = group("Machina", 3, families: [ MACHINA ], race: "Machine"), traits("Robô", race: "Machine")
+    led = theme({ spell => 3 }, machines, stranger, traits("Fã da Magia", text: "Add 1 \"Magia\" from your Deck to your hand."))
+
+    assert_equal [ [ seed ], machines ], [ theme({ seed => 3, spell => 1 }, machines), led ].map { |plan| plan.leaders.keys }
+    assert_equal 1, led.kinship(stranger)
+  end
+
   it "a escolhida faz parte do próprio plano, e o material que vai com ela numa Fusão também" do
     neos, dolphin, avian = [ "Neos", "Dolphin", "Avian" ].map { |name| traits(name) }
     fusion = Decks::Traits.new(Card.new(name: "Aqua Neos", card_type: "Monster", monster_types: %w[Fusion], era: "gx", text: "\"Neos\" + \"Dolphin\""), [])

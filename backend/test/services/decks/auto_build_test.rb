@@ -21,12 +21,18 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
   NEOS = [ "Elemental HERO Neos", "Elemental HERO Neos Alius", "Neo-Spacian Aqua Dolphin", "Neo-Spacian Flare Scarab" ].freeze
 
+  CYBERSES = [ "Backup Secretary", "Balancer Lord", "ROM Cloudia", "Widget Kid", "Cyberse Gadget", "Lady Debug", "Dotscaper", "Leotron" ].freeze
+  FILLER = [ "White Knight Lord", "The Fiend Megacyber", "Lord Gaia the Fierce Knight", "Palladium Oracle Mahad", "Legendary Jujitsu Master" ].freeze
+  EXTRA_FILLER = [ "Magician of Hope", "Tornado Dragon", "Cairngorgon, Antiluminescent Knight", "Ghostrick Angel of Mischief", "Number 69: Heraldry Crest", "Stellarknight Delteros",
+                   "Starliege Paladynamo", "Gagaga Samurai", "Maestroke the Symphony Djinn", "Number 50: Blackship of Corn", "Gagaga Cowboy", "Castel, the Skyblaster Musketeer" ].freeze
+
   PERFORMAPALS = [ "Monkeyboard", "Skullcrobat Joker", "Pendulum Sorcerer", "Lizardraw", "Guitartle", "Silver Claw", "Gold Fang", "Salutiger", "Whip Snake", "Longphone Bull" ].map { |name| "Performapal #{name}" }.freeze
   PERFORMAGES = [ "Damage Juggler", "Plushfire", "Mirror Conductor", "Trick Clown", "Hat Tricker" ].map { |name| "Performage #{name}" }.freeze
 
   let(:user) { User.create!(email: "jaden@example.com", password: "duelista123", nickname: "Jaden", age_group: "18+") }
 
   def starter = WARRIORS.index_with(2)
+  def family(prefix) = PoolCards.pool.keys.select { |name| name.start_with?(prefix) }
   def row(name, quantity = 1, section: "main", destiny: false) = { card_id: Card.find_by!(name:).id, section:, quantity:, destiny: }
   def build(*rows) = Decks::AutoBuild.new(user, rows).call
   def names(ids) = Card.where(id: ids).order(:name).pluck(:name)
@@ -157,6 +163,16 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     end
   end
 
+  it "a escolhida que pede qualquer Fusão em campo leva a do arquétipo dela, e não a mais forte da coleção" do
+    open_vrains
+    lunalights = [ "Lunalight Blue Cat", "Lunalight Purple Butterfly", "Lunalight White Rabbit", "Lunalight Black Sheep", "Lunalight Cat Dancer" ]
+    own(user, starter.merge([ *STRONG, *NEOS, *lunalights, "Lunalight Serenade Dance", "Polymerization", "Elemental HERO Aqua Neos" ].index_with(3)))
+    built = build(row("Lunalight Serenade Dance", 3))
+
+    assert_equal [ "Lunalight Cat Dancer" ], copies(built, "extra").keys
+    assert_empty copies(built).keys & NEOS
+  end
+
   it "o monstro que se destrói ao lado dos de fora da família só entra no deck dela" do
     burning = %w[Barbar Cagna Calcab Libic Rubic Scarm Graff Cir].map { |name| "#{name}, Malebranche of the Burning Abyss" }
     own(user, starter.merge((STRONG + burning).index_with(3)))
@@ -173,6 +189,15 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal [ 2, true ], avian.values_at(:quantity, :destiny)
     assert_includes copies(built), "Command Knight"
     assert_equal 40, copies(built).values.sum
+  end
+
+  it "sem marca de Destiny, escolhe três cartas do Main Deck para ela, e respeita as que o jogador já marcou" do
+    own(user, starter.merge(CRYSTALS.index_with(3), STRONG.index_with(3)))
+    marked = ->(*rows) { build(*rows)[:cards].select { |card| card[:destiny] } }
+    chosen = marked.call(row("Crystal Beast Topaz Tiger", 3))
+
+    assert_equal [ [ "main" ], 3, 1 ], [ chosen.pluck(:section).uniq, chosen.size, names(chosen.pluck(:card_id)).grep(/Crystal Beast/).size ]
+    assert_equal [ "Crystal Beast Amber Mammoth" ], names(marked.call(row("Crystal Beast Topaz Tiger", 3), row("Crystal Beast Amber Mammoth", 1, destiny: true)).pluck(:card_id))
   end
 
   it "respeita a banlist" do
@@ -207,6 +232,38 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_equal 3, built["Mirror Force"]
   end
 
+  it "carta filler não entra: nem monstro forte de fora do plano, nem Xyz que só está ali porque o deck consegue invocar" do
+    own(user, starter.merge([ *STRONG, *FILLER, *family("Blackwing - "), *family("Gravekeeper's") ].index_with(3), EXTRA_FILLER.index_with(1)))
+    built = [ "Blackwing - Bora the Spear", "Gravekeeper's Spy" ].map { |name| build(row(name, 3)) }
+
+    assert_empty built.flat_map { |deck| copies(deck).keys & FILLER }
+    assert_equal [ [], [ "Castel, the Skyblaster Musketeer" ] ], built.map { |deck| copies(deck, "extra").keys & [ "Castel, the Skyblaster Musketeer" ] }
+    assert(built.all? { |deck| (copies(deck, "extra").keys & EXTRA_FILLER).size <= 3 })
+  end
+
+  it "a carta forte de fora entra quando é o jogador que põe" do
+    own(user, starter.merge([ *family("Blackwing - "), *STRONG, "White Knight Lord" ].index_with(3)))
+    started = build(row("Blackwing - Bora the Spear", 3), row("White Knight Lord"))
+
+    assert_operator copies(started)["White Knight Lord"], :>=, 1
+  end
+
+  it "com poucas cartas do plano na coleção, os monstros fortes completam o deck" do
+    own(user, starter.merge([ *CRYSTALS.first(3), *STRONG, "White Knight Lord" ].index_with(3)))
+    built = copies(build(row("Crystal Beast Topaz Tiger", 3)))
+
+    assert_equal [ 3 ], built.values_at(*CRYSTALS.first(3), "White Knight Lord").uniq
+  end
+
+  it "o Cyberse que não tem família leva os outros Cyberses e os Links deles" do
+    open_vrains
+    own(user, starter.merge([ "Digitron", *CYBERSES, *STRONG ].index_with(3), "Decode Talker" => 1, "Honeybot" => 1))
+    built = build(row("Digitron", 3))
+
+    assert_operator copies(built).slice(*CYBERSES).values.sum, :>=, 17
+    assert_equal [ "Decode Talker", "Honeybot" ], copies(built, "extra").keys.sort
+  end
+
   it "a magia que só serve para um HERO monta um deck de HERO" do
     own(user, starter.merge(STRONG.index_with(3), HEROES.transform_values { 3 }, "Spark Blaster" => 3))
     deck = copies(build(row("Spark Blaster", 3)))
@@ -223,7 +280,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
   it "das cartas do arquétipo, prefere as centrais dele" do
     center = Decks::Archetypes.center([], [ 0x33 ], [])
-    blackwings = PoolCards.pool.keys.grep(/\ABlackwing - /) | center.to_a
+    blackwings = family("Blackwing - ") | center.to_a
     own(user, starter.merge((STRONG + blackwings).index_with(3)))
     deck = copies(build(row("Blackwing - Bora the Spear", 3)))
 
@@ -240,12 +297,12 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     assert_operator built["Drowning Mirror Force"], :>, built["Widespread Ruin"].to_i
   end
 
-  it "entre os monstros que servem em qualquer deck, leva os que mais vencem em coleção de todo tamanho" do
-    learned = [ "Learning Elf", "Strong Wind Dragon", "Banisher of the Radiance", "Tasuke Knight" ]
-    own(user, starter.merge([ "Kuriboh", "Luster Dragon", "La Jinn the Mystical Genie of the Lamp", *learned ].index_with(3)))
+  it "entre os monstros de fora, leva os que mais vencem em coleção de todo tamanho" do
+    learned = [ "Learning Elf", "Strong Wind Dragon", "Banisher of the Radiance" ]
+    own(user, starter.merge([ "Kuriboh", "Luster Dragon", "Giant Soldier of Stone", *learned ].index_with(3)))
     built = copies(build(row("Kuriboh")))
 
-    assert_equal [ 3, 3, 3, 3, nil ], built.values_at(*learned, "La Jinn the Mystical Genie of the Lamp")
+    assert_equal [ 3, 3, 3, nil ], built.values_at(*learned, "Giant Soldier of Stone")
   end
 
   it "com magia e armadilha fracas na coleção, põe mais monstros no lugar delas" do
@@ -280,7 +337,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     own(user, starter.merge(spells.index_with(1), citing.index_with(3), STRONG.index_with(3)))
     built = copies(build(*spells.map { |name| row(name) }))
 
-    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :>=, 14
+    assert_operator Card.where(name: built.keys, card_type: "Monster").sum { |card| built[card.name] }, :>=, 18
     assert_empty built.keys & citing
   end
 
@@ -290,7 +347,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
     built = copies(build(row("Moray of Greed"), row("Mirror Force"), row("Smashing Ground")))
 
     assert_includes 8..14, built.values_at(*water).compact.sum
-    assert_operator built.values_at(*STRONG_MONSTERS).compact.sum, :>=, 8
+    assert_operator Card.where(name: built.keys - water, card_type: "Monster").sum { |card| built[card.name] }, :>=, 8
   end
 
   it "leva as cartas que precisam da escolhida, mesmo sem família na engine" do
@@ -375,7 +432,7 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
 
   it "o material fraco entra com as cópias de que a Fusão precisa, e o resto fica com os monstros fortes da família" do
     spacians = [ "Neo-Spacian Aqua Dolphin", "Neo-Spacian Glow Moss" ]
-    heroes = [ "Elemental HERO Stratos", "Elemental HERO Wildheart", "Elemental HERO Sparkman", "Elemental HERO Prisma" ]
+    heroes = %w[Stratos Wildheart Sparkman Prisma Bladedge Woodsman Ocean Captain\ Gold].map { |name| "Elemental HERO #{name}" }
     own(user, starter.merge([ *NEOS, *spacians, *heroes ].index_with(3), [ "Elemental HERO Aqua Neos", "Elemental HERO Glow Neos" ].index_with(1)))
     built = copies(build(row("Elemental HERO Neos")))
 
@@ -422,10 +479,10 @@ class Decks::AutoBuildTest < ActiveSupport::TestCase
   end
 
   it "carta de era mais nova entra quando ajuda" do
-    own(user, starter.merge("Gagaga Samurai" => 1, "Heroic Challenger - Assault Halberd" => 3))
-    built = build(row("Command Knight"))
+    own(user, starter.merge("Castel, the Skyblaster Musketeer" => 1, "Reinforcement of the Army" => 3, "Heroic Challenger - Assault Halberd" => 3))
+    built = build(row("Heroic Challenger - Assault Halberd"))
 
-    assert_equal [ 3, 1 ], [ copies(built)["Heroic Challenger - Assault Halberd"], copies(built, "extra")["Gagaga Samurai"] ]
+    assert_equal [ 2, 1 ], [ copies(built)["Command Knight"], copies(built, "extra")["Castel, the Skyblaster Musketeer"] ]
   end
 
   it "a carta que impede a escolhida de entrar em campo fica de fora" do

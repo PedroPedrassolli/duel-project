@@ -13,10 +13,13 @@ module Decks
     ALLY = 0.5
     GROUP = 0.3
     HELPS = 0.4
+    BORROWED = 0.5
+    GOOD = 1.5
+    PLENTY = 20.0
+    PLENTY_OF_MATES = 40.0
     SAME_RACE = 0.15
     MOST_GROUPS = 4
     TRIBE = 3
-    MOSTLY = 0.7
 
     def self.options(seeds, stock, ready)
       theme = new(seeds, stock)
@@ -39,27 +42,35 @@ module Decks
       @group = group
       @shares = (stock.playable | seeds.keys).index_with { |traits| share(traits) }
       @follows = {}
+      @kinship = {}
     end
 
     def enough? = usual(ENOUGH).positive? && usual(ENOUGH) >= CLOSE * whole
     def candidates = @stock.playable
     def follows(traits) = @follows[traits] ||= [ linked(traits), @group.include?(traits) ? GROUP * @group.closeness : 0, kin(traits) ].max
     def heart?(traits) = @seeds.sum { |seed, copies| link(seed, traits) >= LINKED ? copies : 0 } >= half
-    def family?(traits) = @seeds.sum { |seed, copies| codes(seed).map { |code| code & Traits::FAMILY }.intersect?(traits.families) ? copies : 0 } >= half
+    def family?(traits) = @seeds.sum { |seed, copies| codes(seed).map { |code| Traits.family_of(code) }.intersect?(traits.families) ? copies : 0 } >= half
     def ours?(traits) = follows(traits) >= LINKED || family?(traits)
     def families
       @families ||= @seeds.flat_map { |seed, copies| codes(seed).map { |code| [ code, copies ] } }.group_by(&:first)
                           .select { |_code, pairs| pairs.sum(&:last) >= PART * @seeds.values.sum }.keys
     end
 
-    def asked?(traits) = @seeds.keys.any? { |seed| seed.scale.nil? && seed.wants?(traits) } || (traits.monster? && traits.race == tribe)
+    def asked?(traits) = wanted?(traits) || (tribe? && kind.include?(traits))
+
+    def kinship(traits) = @kinship[traits] ||= ours?(traits) ? 1 : [ nearness(traits), companionship(traits), closeness(traits) ].max
+    def richness = @richness ||= (fullness + (copies(good_mates) / PLENTY_OF_MATES)).clamp(0, 1)
+    def leaders = @leaders ||= @seeds.select { |seed, _copies| seed.monster? }.presence || monsters_of_plan.index_with { |traits| @stock.copies(traits) }
     def matches?(traits) = !@seeds.key?(traits) && (follows(traits).positive? || asked?(traits))
     def bases = @bases ||= candidates.select { |extra| extra.extra? && @seeds.keys.any? { |seed| !seed.extra? && seed.needs_all? && seed.names?(extra) } }
-    def central?(traits) = (@center ||= Archetypes.center(@seeds.keys.map(&:name), families, candidates.map { |card| card.card.era }.uniq)).include?(traits.name)
+    def central?(traits) = center.include?(traits.name)
     def pull(traits) = [ follows(traits), asked?(traits) ? ASKED : 0 ].max
 
     private
 
+    def archetypes = @archetypes ||= Archetypes.played(@seeds.keys.map(&:name), families, candidates.map { |card| card.card.era }.uniq, races: @seeds.keys.filter_map(&:race).uniq)
+    def center = @center ||= Archetypes.cards(archetypes)
+    def of_archetype_race?(traits) = traits.monster? && archetypes.any? { |archetype| archetype["raca"] == traits.race }
     def linked(traits) = [ (@shares.fetch(traits) + own(traits)) / whole, CITED ].min.clamp((chosen?(traits) ? LINKED : 0)..)
 
     def chosen?(traits) = @seeds.keys.any?(&:scale) && families.intersect?(traits.codes)
@@ -67,13 +78,21 @@ module Decks
     def everyone = [ @seeds.values.sum, 1 ].max.to_f
     def half = @seeds.any? ? HALF * @seeds.values.sum : Float::INFINITY
 
-    def tribe
-      return @tribe if defined?(@tribe)
+    def copies(cards) = cards.sum { |traits| @stock.copies(traits) }
+    def fullness = (copies(main_monsters.select { |traits| ours?(traits) }) / PLENTY)**2
+    def good_mates = main_monsters.select { |traits| !ours?(traits) && kinship(traits) >= HALF && Strength.of(traits) >= GOOD }
+    def main_monsters = @main_monsters ||= candidates.select { |traits| traits.monster? && !traits.extra? }
 
-      races = @seeds.keys.select(&:monster?).map(&:race)
-      race, times = races.tally.max_by(&:last)
-      @tribe = race if families.empty? && races.size >= TRIBE && times >= MOSTLY * races.size
+    def monsters_of_plan
+      main_monsters.select { |traits| family?(traits) }.presence || main_monsters.select { |traits| ours?(traits) }
     end
+
+    def nearness(traits) = ([ linked(traits), traits.asks_for_kind? ? kin(traits) : 0 ].max / ALLY).clamp(0, 1)
+    def wanted?(traits) = @seeds.keys.any? { |seed| seed.scale.nil? && seed.wants?(traits) }
+    def tribe? = families.empty? && @seeds.keys.count(&:monster?) >= TRIBE
+    def closeness(traits) = wanted?(traits) || kind.include?(traits) ? (traits.archetypal? ? BORROWED : 1) : 0
+    def companionship(traits) = @group.include?(traits) ? @group.closeness * (leaders.any? ? BORROWED : 1) : 0
+    def kind = @kind ||= Kind.new(leaders.keys)
     def whole = @whole ||= @seeds.size > 1 && usual(1).positive? ? most_linked : LINKED
 
     def most_linked
@@ -90,14 +109,20 @@ module Decks
 
     def link(seed, traits)
       return CITED if seed.names?(traits) || traits.names?(seed)
-      return LINKED if family(seed).intersect?(traits.codes) || together?(seed, traits) || central?(traits)
+      return LINKED if family(seed).intersect?(traits.codes) || together?(seed, traits) || central?(traits) || of_archetype_race?(traits)
       return seed.scale ? ALLY : LINKED if seed.cites?(traits) || helps_family?(seed, traits)
 
-      [ family(seed).map { |code| code & Traits::FAMILY }.intersect?(traits.families) ? RELATED : 0, seed.scale && seed.wants?(traits) ? asked(seed) : 0 ].max
+      [ family(seed).map { |code| Traits.family_of(code) }.intersect?(traits.families) ? RELATED : 0, seed.scale && seed.wants?(traits) ? asked(seed) : 0 ].max
     end
 
     def family(seed) = (@family ||= {})[seed] ||= codes(seed) & families
-    def codes(seed) = (@codes ||= {})[seed] ||= seed.codes.presence || @stock.playable.select { |traits| traits.monster? && seed.names?(traits) }.flat_map(&:codes).uniq
+    def codes(seed) = (@codes ||= {})[seed] ||= seed.monster? ? seed.codes : seed.codes | codes_of_monsters(seed)
+
+    def codes_of_monsters(seed)
+      monsters = @stock.playable.select(&:monster?)
+      named = monsters.select { |traits| seed.names?(traits) }.flat_map(&:codes)
+      named | monsters.select { |traits| seed.codes.intersect?(traits.codes) }.map(&:codes).reduce([]) { |shared, codes| shared.empty? ? codes : shared & codes }
+    end
     def asked(seed) = seed.codes.any? ? HELPS : ASKED
 
     def together?(seed, traits)

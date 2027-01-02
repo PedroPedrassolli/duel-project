@@ -59,8 +59,11 @@ async function mockBuild(page: Page, built: unknown) {
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Montar deck automático" });
 
-test("escolhe uma carta da coleção, vê o deck montado em volta dela e cria", async ({ page }) => {
-  const asked = await mockBuild(page, strong);
+test("escolhe uma carta da coleção, vê o deck montado em volta dela e cria com as marcas de Destiny", async ({
+  page,
+}) => {
+  const cards = [row(1, 3), { ...row(5, 37), destiny: true }];
+  const asked = await mockBuild(page, { ...strong, cards });
   let created: { name: string; cards: unknown[] } | undefined;
   await page.route("**/api/decks", (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { data: [] } });
@@ -84,6 +87,9 @@ test("escolhe uma carta da coleção, vê o deck montado em volta dela e cria", 
   await expect(dialog(page).getByText("Deck montado em volta de Mago Negro.")).toBeVisible();
   expect(asked).toEqual([[row(1, 3)]]);
   await expect(dialog(page).getByRole("list", { name: "Monstros 3" })).toBeVisible();
+  await expect(
+    dialog(page).getByRole("button", { name: "Força Espelho (37 cópias, Destiny)" }),
+  ).toBeVisible();
   await expect(dialog(page).getByRole("list", { name: "O que saber deste deck" })).toHaveCount(0);
   await expectAccessible(page);
   await dialog(page).getByRole("button", { name: "Mago Negro (3 cópias)" }).click();
@@ -93,7 +99,7 @@ test("escolhe uma carta da coleção, vê o deck montado em volta dela e cria", 
   await dialog(page).getByRole("button", { name: "Criar este deck" }).click();
 
   await expect(page).toHaveURL(/\/decks\/7$/);
-  expect(created).toEqual({ name: "Deck de Mago Negro", cards: strong.cards });
+  expect(created).toEqual({ name: "Deck de Mago Negro", cards });
 });
 
 test("avisa o que falta e o que está fraco, e deixa escolher outra carta", async ({ page }) => {

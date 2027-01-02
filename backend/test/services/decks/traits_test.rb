@@ -23,6 +23,12 @@ class Decks::TraitsTest < ActiveSupport::TestCase
     refute traits("Sogen").wants?(traits("Reinforcement of the Army"))
   end
 
+  it "pedir nível 8 é pedir um tipo de monstro, e pedir de 2 para cima é pedir quase todos" do
+    wishes = [ "Trade-In", "Predaplanning" ].map { |name| [ "Gemini Elf", "Blue-Eyes White Dragon" ].map { |other| traits(name).wants?(traits(other)) } }
+
+    assert_equal [ [ false, true ], [ false, false ] ], wishes
+  end
+
   it "na montagem automática, DM e GX contam como a mesma época" do
     dm, gx, synchro = %w[dm gx 5ds].map { |era| Decks::Traits.new(Card.new(name: "Carta", era:, card_type: "Spell", monster_types: []), []).era }
 
@@ -155,6 +161,30 @@ class Decks::TraitsTest < ActiveSupport::TestCase
   it "palavra que aparece em muitos nomes sem ser arquétipo não faz família" do
     refute traits("Cross Counter").codes.intersect?(traits("Counter Cleaner").codes)
     assert_empty traits("Instant Fusion").codes
+  end
+
+  it "a palavra solta no nome não junta arquétipos, e o arquétipo que nasceu dela continua junto" do
+    alike = ->(*names) { names.map { |name| traits(name).families }.reduce(:&).any? }
+
+    refute alike.call("Cyber Dragon", "Cyber Harpie Lady")
+    refute alike.call("Junk Synchron", "Clear Wing Synchro Dragon")
+    refute alike.call("Number 50: Blackship of Corn", "Number 39: Utopia")
+    refute alike.call("Worm Hope", "Number 39: Utopia")
+    refute alike.call("Sabersaurus", "X-Saber Airbellum")
+    assert alike.call("Cyber Dragon", "Proto-Cyber Dragon")
+    assert alike.call("Junk Synchron", "Quickdraw Synchron")
+  end
+
+  it "a carta que avisa que não é de um arquétipo não leva o nome dele" do
+    assert_equal [ "Cyber-Tech Alligator" ], traits("Cyber-Tech Alligator").titles
+  end
+
+  it "ganhar força contra um atributo, ou deixar de ser dele, não é ajudar quem tem o atributo" do
+    assert_equal [ [], [] ], [ "Luminous Soldier", "Clear Cube" ].map { |name| traits(name).attributes }
+  end
+
+  it "a carta com família ou que cita outra é de um arquétipo, e a que não tem nada disso não é" do
+    assert_equal [ true, true, false ], [ "Cyber Dragon", "Fusion Sage", "Gemini Elf" ].map { |name| traits(name).archetypal? }
   end
 
   it "sabe qual monstro se destrói ao lado de quem não é da família dele" do

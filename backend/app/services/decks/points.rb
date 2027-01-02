@@ -2,6 +2,8 @@ module Decks
   class Points
     NAMED = 2
     CENTRAL = 0.7
+    OUTSIDER = 2
+    BEST_OUTSIDER = 3
     PENDULUM_FOLLOWS = { "Monster" => 4, "Spell" => 0.5, "Trap" => 0.5 }.freeze
     STRANGER = 1.5
     SEARCHER = 3
@@ -11,11 +13,17 @@ module Decks
       @pendulum = pendulum
     end
 
-    def of(traits) = Strength.of(traits, pendulum: @pendulum) + (@pendulum ? in_pendulum(traits, @theme.follows(traits)) : close(traits))
+    def of(traits) = strength(traits) + (@pendulum ? in_pendulum(traits, @theme.follows(traits)) : close(traits))
 
     private
 
-    def close(traits) = near(traits) + (@theme.central?(traits) ? CENTRAL : 0)
+    def close(traits) = near(traits) + (@theme.central?(traits) ? CENTRAL : 0) - distance(traits)
+    def distance(traits) = traits.extra? || fits_anywhere?(traits) ? 0 : OUTSIDER * @theme.richness * (1 - @theme.kinship(traits))
+
+    def strength(traits)
+      measured = Strength.of(traits, pendulum: @pendulum)
+      @pendulum || traits.extra? || traits.support? || @theme.ours?(traits) ? measured : [ measured, BEST_OUTSIDER ].min
+    end
 
     def near(traits)
       follows = @theme.follows(traits)

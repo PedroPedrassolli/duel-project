@@ -5,14 +5,17 @@ module Decks
     module_function
 
     def all = @all ||= YAML.safe_load_file(FILE).freeze
-    def center(names, families, eras)
-      all.select { |archetype| [ nil, *eras ].include?(archetype["epoca"]) && played?(archetype, names, families) }.flat_map { |archetype| archetype["centrais"] }.to_set
+    def played(names, families, eras, races: [])
+      all.select { |archetype| [ nil, *eras ].include?(archetype["epoca"]) && played?(archetype, names, families, races) }
     end
 
-    def played?(archetype, names, families)
-      return FamilyCodes.include?(archetype["codigos"], families) if archetype["codigos"].any?
+    def cards(archetypes) = archetypes.flat_map { |archetype| archetype["centrais"] + archetype["extra"].to_a }.to_set
+    def center(...) = cards(played(...))
 
-      archetype["centrais"].intersect?(names)
+    def played?(archetype, names, families, races)
+      return true if families.empty? && races.include?(archetype["raca"])
+
+      archetype["codigos"].any? ? FamilyCodes.include?(archetype["codigos"], families) : archetype["centrais"].intersect?(names)
     end
   end
 end

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { type MatchState } from "./api.ts";
-import { isCommandPrompt, noAttackers, phaseCommands } from "./commands.ts";
+import { isCommandPrompt, phaseCommands } from "./commands.ts";
 import { BusyButton } from "../BusyButton.tsx";
 import { normalSummonNote } from "./normalSummon.ts";
 
@@ -10,6 +10,7 @@ export function TurnActions(props: {
   pending: boolean;
   error?: string;
   title?: string;
+  attackNote?: string;
   onAnswer: (response: Record<string, unknown>) => void;
   onAllCommands: () => void;
   onRespond: () => void;
@@ -29,8 +30,8 @@ export function TurnActions(props: {
   } else if (prompt && isCommandPrompt(prompt)) {
     content = (
       <>
-        {noAttackers(prompt) && <p className="turn-note">Nenhum monstro seu pode atacar agora.</p>}
-        <NormalSummonNote text={normalSummonNote(prompt, state.view.events, state.you)} />
+        <TurnNote text={props.attackNote} />
+        <TurnNote text={normalSummonNote(prompt, state.view.events, state.you)} />
         {phaseCommands(prompt).map((item) => (
           <BusyButton
             key={item.command}
@@ -87,6 +88,6 @@ export function TurnActions(props: {
   );
 }
 
-function NormalSummonNote({ text }: { text?: string }) {
+function TurnNote({ text }: { text?: string }) {
   return text ? <p className="turn-note">{text}</p> : null;
 }

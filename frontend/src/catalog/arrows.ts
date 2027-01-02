@@ -1,3 +1,5 @@
+import { listNames } from "../format.ts";
+
 export const ARROWS = [
   [0x40, -1, 1, "cima à esquerda"],
   [0x80, 0, 1, "cima"],
@@ -14,9 +16,8 @@ export function arrowTurn(right: number, up: number) {
   return right ? right * 90 : up > 0 ? 0 : 180;
 }
 
-const LIST = new Intl.ListFormat("pt-BR");
-
-export const arrowsText = (arrows = 0) =>
-  LIST.format(ARROWS.flatMap(([bit, , , name]) => (arrows & bit ? [name] : [])));
+export function arrowsText(arrows = 0) {
+  return listNames(ARROWS.flatMap(([bit, , , name]) => (arrows & bit ? [name] : [])));
+}
 
 export const hasArrows = (arrows = 0, wanted: number) => (arrows & wanted) === wanted;

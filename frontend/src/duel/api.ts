@@ -41,6 +41,7 @@ export type FieldCard = {
   hint?: CardHint;
   control?: ControlNote;
   notes?: string[];
+  cannot_attack?: number;
 };
 
 export type HandCard = { code?: number; hidden?: boolean; public?: boolean; up?: boolean };

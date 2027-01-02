@@ -658,6 +658,8 @@ button.pile {
 }
 
 .hand {
+  --hand-card: calc(var(--zone) * 1.05);
+
   display: flex;
   justify-content: center;
   margin: 0;
@@ -669,12 +671,18 @@ button.pile {
   margin-inline-start: calc(var(--zone) * -0.3);
 }
 
-.hand .card {
-  width: calc(var(--zone) * 1.05);
+.hand .card,
+.hand:empty::before {
+  width: var(--hand-card);
 }
 
-.opponent .hand .card {
-  width: calc(var(--zone) * 0.6);
+.hand:empty::before {
+  aspect-ratio: 59 / 86;
+  content: "";
+}
+
+.opponent .hand {
+  --hand-card: calc(var(--zone) * 0.6);
 }
 
 .opponent .hand li + li {
@@ -1593,7 +1601,9 @@ button.pile {
   }
 
   .turn-actions {
+    align-content: start;
     width: 100%;
+    min-height: 9rem;
   }
 
   .turn-actions > * {
@@ -2664,11 +2674,9 @@ button.pile {
       margin-inline-start: auto;
     }
 
-    .opponent .hand .card {
-      width: calc(var(--zone) * 0.42);
-    }
-
     .opponent .hand {
+      --hand-card: calc(var(--zone) * 0.42);
+
       padding: 0;
     }
 
@@ -2743,8 +2751,8 @@ button.pile {
       border-color: var(--color-rival);
     }
 
-    .hand .card {
-      width: calc(var(--zone) * 1.25);
+    .hand {
+      --hand-card: calc(var(--zone) * 1.25);
     }
 
     .hand li + li {
@@ -2778,11 +2786,9 @@ button.pile {
 
 @media (orientation: portrait) and (height < 36rem) {
   .duel-page > .board .side:not(.opponent) .hand {
-    padding-top: 0;
-  }
+    --hand-card: calc(var(--zone) * 1.05);
 
-  .duel-page > .board .side:not(.opponent) .hand .card {
-    width: calc(var(--zone) * 1.05);
+    padding-top: 0;
   }
 }
 
@@ -2859,9 +2865,7 @@ button.pile {
     }
 
     .duel-page:has(> .turn-bar) > .board .side:not(.opponent) .hand {
-      .card {
-        width: calc(var(--zone) * 1.1);
-      }
+      --hand-card: calc(var(--zone) * 1.1);
 
       li + li {
         margin-inline-start: min(

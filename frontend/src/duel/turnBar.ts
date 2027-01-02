@@ -28,7 +28,7 @@ export type TurnBarState = {
   more: PhaseCommand[];
 };
 
-type Options = { title?: string; offline: boolean; playback: boolean };
+type Options = { title?: string; attackNote?: string; offline: boolean; playback: boolean };
 
 export function turnBar(state: MatchState, names: string[], options: Options): TurnBarState {
   const bar = barFor(state, names, options);
@@ -63,7 +63,7 @@ function barFor(state: MatchState, names: string[], options: Options): TurnBarSt
     return {
       heading: phase ?? "Sua vez",
       yours: true,
-      line: guidance(prompt),
+      line: guidance(prompt, options.attackNote),
       note: normalSummonNote(prompt, view.events, state.you),
       alert: false,
       main: first ? { kind: "phase", command: first } : { kind: "all" },
@@ -91,10 +91,10 @@ function barFor(state: MatchState, names: string[], options: Options): TurnBarSt
   };
 }
 
-function guidance(prompt: Prompt) {
+function guidance(prompt: Prompt, attackNote?: string) {
   if (prompt.type === "select_battlecmd") {
-    return noAttackers(prompt)
-      ? "Nenhum monstro seu pode atacar agora."
+    return noAttackers(prompt) && attackNote
+      ? attackNote
       : "Toque num monstro que brilha para atacar.";
   }
   return commands(prompt).length > 0

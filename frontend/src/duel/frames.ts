@@ -1,16 +1,31 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Frame, MatchState } from "./api.ts";
 import type { Motion } from "./motionSetting.ts";
+import { animationTime, DURATION } from "./motion.ts";
 import { SEEN_STEP } from "../browserData.ts";
 
 const STEP_MS: Record<Motion, number> = { normal: 1000, fast: 500, off: 0 };
+const UNHURRIED_STEPS = 6;
+const SHORTEST_STEP = 0.4;
 
 const NO_FRAMES: Frame[] = [];
 
-export function playFrames(frames: Frame[], delay: number, show: (frame: Frame | null) => void) {
-  const timers = [...frames, null].map((frame, index) =>
-    setTimeout(() => show(frame), index * delay),
-  );
+export function stepTimes(frames: Frame[], motion: Motion) {
+  const step = STEP_MS[motion];
+  const pace = step * Math.max(SHORTEST_STEP, UNHURRIED_STEPS / frames.length);
+  return frames.map((frame) => {
+    const animation = animationTime(frame.view.events ?? [], DURATION[motion]);
+    return Math.min(step, Math.max(pace, animation));
+  });
+}
+
+export function playFrames(frames: Frame[], times: number[], show: (frame: Frame | null) => void) {
+  let start = 0;
+  const timers = [...frames, null].map((frame, index) => {
+    const timer = setTimeout(() => show(frame), start);
+    start += times[index] ?? 0;
+    return timer;
+  });
   return () => timers.forEach((timer) => clearTimeout(timer));
 }
 
@@ -58,7 +73,7 @@ export function usePlayback(state: MatchState | undefined, motion: Motion) {
 
   const play = useEffectEvent(() => {
     if (state) saveSeen(state.id, latest);
-    return playFrames(queue, STEP_MS[motion], (next) => {
+    return playFrames(queue, stepTimes(queue, motion), (next) => {
       if (next) {
         setShown(next.step);
       } else {

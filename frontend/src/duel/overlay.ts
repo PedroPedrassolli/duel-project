@@ -2,7 +2,7 @@ import type { CardSummary } from "../catalog/api.ts";
 import { displayName, isXyz, type Language } from "../catalog/cards.ts";
 import type { FieldCard, Side } from "./api.ts";
 
-type Names = { cards: Map<number, CardSummary>; language: Language };
+export type Names = { cards: Map<number, CardSummary>; language: Language };
 
 export function materialCount(card: Partial<FieldCard>, data: CardSummary | undefined) {
   if (card.overlay) return card.overlay.length;

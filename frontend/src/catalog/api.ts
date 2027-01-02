@@ -53,8 +53,10 @@ export type Pack = {
 
 const HOUR = 60 * 60 * 1000;
 
-async function data<T>(path: string, priority?: RequestPriority): Promise<T> {
-  return (await request<{ data: T }>("GET", path, undefined, { priority })).data;
+type Options = { priority?: RequestPriority; cache?: RequestCache };
+
+async function data<T>(path: string, options?: Options): Promise<T> {
+  return (await request<{ data: T }>("GET", path, undefined, options)).data;
 }
 
 const STORED_CATALOG = "/dados/catalogo.json";
@@ -68,21 +70,35 @@ function buildCatalog(cards: CardSummary[], packs: Pack[]) {
   return { cards, packs, byId, byCode, packNames };
 }
 
+async function loadCatalog(options?: Options) {
+  const [catalog, packs] = await Promise.all([
+    request<{ data: CardSummary[]; meta?: { version?: string } }>(
+      "GET",
+      "/api/cards",
+      undefined,
+      options,
+    ),
+    data<Pack[]>("/api/packs", options),
+  ]);
+  const version = catalog.meta?.version;
+  noteCatalogVersion(version);
+  writeStored(STORED_CATALOG, { cards: catalog.data, packs, version });
+  return buildCatalog(catalog.data, packs);
+}
+
 export const catalogQuery = queryOptions({
   queryKey: queryKeys.catalog,
-  queryFn: async () => {
-    const [catalog, packs] = await Promise.all([
-      request<{ data: CardSummary[]; meta?: { version?: string } }>("GET", "/api/cards"),
-      data<Pack[]>("/api/packs"),
-    ]);
-    const version = catalog.meta?.version;
-    noteCatalogVersion(version);
-    writeStored(STORED_CATALOG, { cards: catalog.data, packs, version });
-    return buildCatalog(catalog.data, packs);
-  },
+  queryFn: () => loadCatalog(),
   staleTime: HOUR,
   gcTime: Infinity,
 });
+
+export const downloadCatalogAgain = (client: QueryClient) =>
+  client.prefetchQuery({
+    ...catalogQuery,
+    queryFn: () => loadCatalog({ cache: "reload" }),
+    staleTime: 0,
+  });
 
 export const packsQuery = queryOptions({
   queryKey: queryKeys.packs,
@@ -130,7 +146,9 @@ const detailsQuery = (era: EraId) =>
   queryOptions({
     queryKey: queryKeys.cardDetails(era),
     queryFn: async () => {
-      const extras = await data<Record<string, CardExtra>>(`/api/cards/details?era=${era}`, "low");
+      const extras = await data<Record<string, CardExtra>>(`/api/cards/details?era=${era}`, {
+        priority: "low",
+      });
       writeStored(storedDetails(era), extras);
       return buildDetails(extras);
     },

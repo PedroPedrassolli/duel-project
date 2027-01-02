@@ -32,11 +32,9 @@ test("com a época fechada, nenhuma tela fala dela nem do Link", async ({ page }
 test("quem chega vê as seis épocas no leque e a frase que vai até o VRAINS", async ({ page }) => {
   await open(page, "/", { loggedIn: false });
   await expect(page.locator(".showcase img")).toHaveCount(6);
-  await expect(page.locator("main")).toContainText("do primeiro anime até o VRAINS");
+  await expect(page.getByText("do primeiro anime até o VRAINS")).toBeVisible();
   await page.goto("/entrar");
-  await expect(page.locator("main")).toContainText(
-    "Duele com as cartas do primeiro anime até o VRAINS",
-  );
+  await expect(page.getByText("Duele com as cartas do primeiro anime até o VRAINS")).toBeVisible();
   await expect(page.locator(".sign-in-fan img").last()).toHaveAttribute("src", /\/1861629\.webp$/);
 });
 

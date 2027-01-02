@@ -125,3 +125,15 @@ test("os filtros com as setas passam na checagem de acessibilidade", async ({ pa
   await openFilters(page);
   await expectAccessible(page);
 });
+
+test("no celular de 390 px, as setas do filtro aparecem inteiras, sem rolar", async ({ page }) => {
+  await mockSession(page, { loggedIn: true, eras: ALL_ERAS });
+  await mockApi(page, 0, VRAINS_DATA);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cartas");
+  await openFilters(page);
+  const hidden = await page
+    .getByRole("dialog", { name: "Filtros" })
+    .evaluate((sheet) => sheet.scrollHeight - sheet.clientHeight);
+  expect(hidden).toBe(0);
+});

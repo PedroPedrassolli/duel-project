@@ -285,7 +285,7 @@ for (const [width, height] of [
   [1280, 800],
   [1920, 1080],
 ] as const) {
-  test(`em ${width}x${height}, a linha entre as cartas acompanha o campo quando as mãos esvaziam e voltam`, async ({
+  test(`em ${width}x${height}, o campo não pula quando as mãos esvaziam e voltam, e a linha segue nas cartas (GXP-472)`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -300,6 +300,11 @@ for (const [width, height] of [
     match.set(linked);
     await page.goto("/duelo/5");
     await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+    const zones = () =>
+      page
+        .locator('[data-place="0-4-0"], [data-place="1-4-2"]')
+        .evaluateAll((found) => found.map((zone) => Math.round(zone.getBoundingClientRect().top)));
+    const before = await zones();
 
     const myHand = page.getByRole("list", { name: "Sua mão" }).getByRole("listitem");
     const empty = structuredClone(linked);
@@ -307,12 +312,46 @@ for (const [width, height] of [
     match.set(empty);
     await expect(myHand).toHaveCount(0);
     await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
+    expect(await zones()).toEqual(before);
 
     match.set(linked);
     await expect(myHand).toHaveCount(1);
     await expect.poll(() => lineIsOnCards(page, "1-4-2", "0-4-0")).toBe(true);
   });
 }
+
+test("no computador, o histórico fica no lugar quando a vez vai e volta (GXP-472)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const match = await mockMatch(page);
+  const prompt = {
+    type: "select_idlecmd",
+    player: 0,
+    summonable: [],
+    spsummonable: [],
+    repositionable: [],
+    msetable: [],
+    ssetable: [],
+    activatable: [],
+    to_bp: true,
+    to_ep: true,
+  };
+  const turn = (team: number) => ({
+    ...STATE,
+    view: { ...STATE.view, turn_team: team, waiting_for: team, prompt: team ? undefined : prompt },
+  });
+  const history = page.getByRole("region", { name: "Histórico" });
+  const top = async () => Math.round((await history.boundingBox())?.y ?? 0);
+  match.set(turn(0));
+  await page.goto("/duelo/5");
+  await expect(page.getByRole("button", { name: "Ir para a Batalha" })).toBeVisible();
+  const before = await top();
+
+  match.set(turn(1));
+  await expect(page.getByText("Esperando Syrus…")).toBeVisible();
+  expect(await top()).toBe(before);
+});
 
 test("a carta ligada duas vezes ao mesmo monstro tem uma linha só, que acompanha a tela ao girar", async ({
   page,
@@ -3577,6 +3616,19 @@ test("contra o computador, a jogada dele aparece um passo por vez, e a sua pergu
   await expect(history.first()).toHaveText("Novo turno: é a sua vez.");
   await expect(page.getByRole("button", { name: "Ir para a Batalha" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Pular/ })).toHaveCount(0);
+});
+
+test("a jogada longa do computador aperta o passo e termina em seis segundos (GXP-472)", async ({
+  page,
+}) => {
+  const long = Array.from({ length: 12 }, (_, index) => ({ ...BOT_FRAMES[0], step: index + 1 }));
+  await endTurnAgainstBot(page, { ...AGAINST_BOT, frames: long });
+
+  await expect(page.getByText("Esperando Chumley…")).toBeVisible();
+  await page.clock.runFor(5900);
+  await expect(page.getByText("Esperando Chumley…")).toBeVisible();
+  await page.clock.runFor(100);
+  await expect(page.getByRole("button", { name: "Ir para a Batalha" })).toBeVisible();
 });
 
 test("Pular vai direto para o fim, e recarregar não repete a jogada", async ({ page }) => {

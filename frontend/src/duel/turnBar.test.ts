@@ -58,15 +58,16 @@ test("no primeiro turno, sem Batalha, o botão principal encerra o turno", () =>
 
 test("na batalha sem quem ataque, a barra avisa e leva à Principal 2", () => {
   const prompt = { type: "select_battlecmd", player: 0, attackable: [], to_m2: true, to_ep: true };
-  const bar = turnBar(match({ phase: "battle", prompt }), NAMES, PLAIN);
+  const attackNote = "Ataque impedido por Performapal Partnaga.";
+  const bar = turnBar(match({ phase: "battle", prompt }), NAMES, { ...PLAIN, attackNote });
   assert.equal(bar.heading, "Batalha");
-  assert.equal(bar.line, "Nenhum monstro seu pode atacar agora.");
+  assert.equal(bar.line, attackNote);
   assert.equal(bar.main.kind === "phase" && bar.main.command.command, "main2");
 
   const attack = turnBar(
     match({ phase: "battle", prompt: { ...prompt, attackable: [card] } }),
     NAMES,
-    PLAIN,
+    { ...PLAIN, attackNote: "Ataque de 1 monstro seu impedido por Performapal Partnaga." },
   );
   assert.equal(attack.line, "Toque num monstro que brilha para atacar.");
 });

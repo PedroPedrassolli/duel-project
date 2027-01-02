@@ -818,7 +818,7 @@ progress::-moz-progress-bar {
 }
 
 .filter-sheet:modal:has(.arrow-picker) {
-  max-height: min(46rem, 100dvh - 2rem);
+  max-height: min(50rem, 100dvh - 2rem);
 
   .actions {
     position: sticky;

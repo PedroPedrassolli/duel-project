@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api.ts";
 import { useCatalog } from "../catalog/api.ts";
+import { Choices } from "../catalog/Choices.tsx";
 import { LoadError } from "../LoadError.tsx";
 import { PasswordDialog } from "./PasswordDialog.tsx";
 import { AdminNav } from "./AdminNav.tsx";
@@ -27,6 +28,8 @@ const NUMBERS: Record<string, string> = {
   percent: "Prêmio a mais por época de diferença (%)",
 };
 
+const WHO_SEES: Record<string, string> = { off: "Ninguém", admins: "Admins", everyone: "Todos" };
+
 const SWITCHES = ["shop", "characters", "rooms", "sign_up"];
 
 const BANLIST: Record<string, string> = {
@@ -34,8 +37,6 @@ const BANLIST: Record<string, string> = {
   limited: "Limitadas",
   semi_limited: "Semilimitadas",
 };
-
-const ACCESS = { off: "Ninguém", admins: "Só admins", everyone: "Todos" };
 
 type Values = Record<string, number | boolean | string>;
 
@@ -59,7 +60,7 @@ function GameSettings() {
       <AdminNav />
       <LoadError what="os valores do jogo" query={settings} />
       {settings.data &&
-        ["vrains", "rarity_weights", "anti_farm", "era_bonus", ...SWITCHES].map((key) => {
+        ["rarity_weights", "anti_farm", "era_bonus", "vrains", ...SWITCHES].map((key) => {
           const item = find(key);
           return (
             item && (
@@ -92,7 +93,7 @@ function SettingForm(props: {
       kind === "save" ? saveSetting(item, values, reason) : resetSetting(item, reason),
     onSuccess: (list) => {
       props.onNotice("");
-      if (item.key === "vrains") void client.invalidateQueries();
+      if (item.key === "vrains") void client.invalidateQueries({ queryKey: queryKeys.session });
       client.setQueryData(queryKeys.admin.settings, list);
     },
     onError: (error, kind) => {
@@ -216,25 +217,22 @@ function Fields(props: { item: Setting; values: Values; onChange: (values: Value
     );
   }
 
-  if (item.key === "vrains")
+  if (item.key === "vrains") {
     return (
-      <div className="field">
-        <span id="vrains-access">Quem vê a era VRAINS</span>
-        <div className="segmented" role="group" aria-labelledby="vrains-access">
-          {Object.entries(ACCESS).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={values.access === value}
-              onClick={() => set("access", value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <span className="hint">Vale para as cartas, os pacotes, os rivais e a mesa com Link.</span>
-      </div>
+      <>
+        <Choices
+          name={item.key}
+          title="Quem vê as cartas, os pacotes e os personagens do VRAINS"
+          value={String(values.access)}
+          options={WHO_SEES}
+          onChange={(access) => set("access", access)}
+        />
+        <p className="hint">
+          Nas salas, as cartas do VRAINS só valem com Todos, porque o outro jogador também as vê.
+        </p>
+      </>
     );
+  }
 
   return <Numbers item={item} names={Object.keys(item.default)} values={values} onChange={set} />;
 }

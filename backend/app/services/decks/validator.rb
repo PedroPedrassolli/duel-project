@@ -25,7 +25,7 @@ module Decks
     end
 
     def self.context(user, card_ids, banlist:, viewer:)
-      statuses = banlist ? BanlistEntry.joins(:banlist).where(banlists: { name: Catalog::Importer::DEFAULT_BANLIST }, card_id: card_ids) : BanlistEntry.none
+      statuses = banlist ? BanlistEntry.in_force(VrainsEra.open_to?(viewer)).where(card_id: card_ids) : BanlistEntry.none
       { cards: Card.shown_to(viewer).where(id: card_ids).index_by(&:id), banlist: statuses.pluck(:card_id, :status).to_h,
         collection: user.collection_cards.where(card_id: card_ids).pluck(:card_id, :quantity).to_h }
     end

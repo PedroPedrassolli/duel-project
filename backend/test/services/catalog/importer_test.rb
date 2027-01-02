@@ -197,6 +197,17 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
       .must_equal [ [ "Trap Hole", "limited" ], %w[Utopia forbidden], %w[Raigeki semi_limited] ]
   end
 
+  it "o personagem do VRAINS só afrouxa a banlist da época dele, e a de hoje não muda" do
+    Dir.mktmpdir do |dir|
+      FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), dir)
+      deck = { "principal" => [ { "nome" => "Trap Hole", "quantidade" => 3 } ], "extra" => [] }
+      File.write("#{dir}/personagens_vrains.yml", { "personagens" => [ { "deck" => deck } ] }.to_yaml)
+      Catalog::Importer.new(dir).run
+    end
+
+    _([ Banlist::DEFAULT, Banlist::VRAINS ].map { |name| Banlist.find_by!(name:).entries.map(&:status) }).must_equal [ [ "limited" ], [] ]
+  end
+
   it "a banlist deixa cada carta com as cópias que o personagem que mais a usa tem no deck" do
     Dir.mktmpdir do |dir|
       FileUtils.cp_r(Rails.root.join("test/fixtures/files/catalogo/."), dir)
@@ -233,7 +244,7 @@ class Catalog::ImporterTest < ActiveSupport::TestCase
     ConverterGroup.create!(amount: 50)
 
     _(importer.run).must_equal counts
-    _(counts).must_equal({ cards: 5, packs: 4, pack_cards: 9, banlist_entries: 1, converter_cards: 3 })
+    _(counts).must_equal({ cards: 5, packs: 4, pack_cards: 9, banlist_entries: 2, converter_cards: 3 })
     _(Card.order(:engine_code).pluck(:id)).must_equal ids
     _(ConverterGroup.exists?(amount: 50)).must_equal false
   end

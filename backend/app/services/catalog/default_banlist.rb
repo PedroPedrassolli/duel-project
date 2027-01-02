@@ -1,9 +1,11 @@
 module Catalog
   class DefaultBanlist
+    CHARACTERS = { "banlist.yml" => "{,novos_}personagens{,_dm}.yml", "banlist_vrains.yml" => "{,novos_}personagens{,_dm,_vrains}.yml" }.freeze
     COPIES = { "proibida" => 0, "limitada" => 1, "semi_limitada" => 2 }.freeze
 
-    def initialize(directory)
+    def initialize(directory, file_name = "banlist.yml")
       @directory = Pathname(directory)
+      @file_name = file_name
     end
 
     def source = file["fonte"]
@@ -14,7 +16,7 @@ module Catalog
 
     private
 
-    def file = @file ||= YAML.safe_load_file(@directory.join("banlist.yml"))
+    def file = @file ||= YAML.safe_load_file(@directory.join(@file_name))
     def listed = (file["cartas"] + file["texto_antigo"].to_a).to_h { |card| card.values_at("nome", "status") }
     def status_for_characters(status, copies) = copies > COPIES.fetch(status) ? COPIES.key(copies) : status
 
@@ -26,7 +28,7 @@ module Catalog
     end
 
     def character_decks
-      @directory.glob("{,novos_}personagens{,_dm}.yml").flat_map { |path| YAML.safe_load_file(path)["personagens"].pluck("deck") }
+      @directory.glob(CHARACTERS.fetch(@file_name)).flat_map { |path| YAML.safe_load_file(path)["personagens"].pluck("deck") }
     end
   end
 end

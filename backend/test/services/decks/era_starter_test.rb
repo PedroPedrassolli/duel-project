@@ -88,17 +88,15 @@ class Decks::EraStarterContentTest < ActiveSupport::TestCase
 
   def copies(starter, &) = traits(starter.main).sum { |card, amount| yield(card) ? amount : 0 }
 
-  it "os cinco valem na banlist do jogo, com 40 cartas no Main, e a mesma conta pode receber todos" do
+  it "os cinco valem nas duas banlists, com 40 cartas no Main, e a mesma conta pode receber todos" do
     user = User.create!(email: "yuma@example.com", password: "duelista123", nickname: "Yuma", age_group: "18+")
-    ids = Card.pluck(:name, :id).to_h
-    banlist = Banlist.create!(name: Catalog::Importer::DEFAULT_BANLIST)
-    Catalog::DefaultBanlist.new(CharacterCards::SEEDS).statuses.slice(*ids.keys).each do |name, status|
-      banlist.entries.create!(card_id: ids.fetch(name), status: Catalog::Importer::STATUSES.fetch(status))
+    Catalog::BanlistImport.new(CharacterCards::SEEDS).call
+    decks = starters.to_h { |starter| [ starter.name, starter.give_to(user) ] }
+
+    [ false, true ].each do |open|
+      VrainsEra.stubs(:open?).returns(open)
+      assert_equal starters.map(&:name).index_with([]), decks.transform_values { |deck| Decks::Validator.for(deck).errors }
     end
-
-    problems = starters.to_h { |starter| [ starter.name, Decks::Validator.for(starter.give_to(user)).errors ] }
-
-    assert_equal starters.map(&:name).index_with([]), problems
     assert_equal [ 40 ], starters.map { |starter| starter.main.values.sum }.uniq
     assert_equal 5, user.decks.count
   end

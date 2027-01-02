@@ -54,7 +54,7 @@ class Decks::ValidatorTest < ActiveSupport::TestCase
   it "na sala sem banlist, a carta proibida passa" do
     user = User.create!(email: "jaden@example.com", password: "duelista123", nickname: "JadenYuki", age_group: "18+")
     card = Card.create!(engine_code: 1, name: "Monstro Proibido", card_type: "Monster", monster_types: [ "Normal" ], source_revision: 1)
-    Banlist.find_or_create_by!(name: Catalog::Importer::DEFAULT_BANLIST).entries.create!(card:, status: "forbidden")
+    Banlist.find_or_create_by!(name: Banlist::DEFAULT).entries.create!(card:, status: "forbidden")
     user.collection_cards.create!(card:, quantity: 1, obtained_at: Time.current)
     rows = [ entry(card.id, "main", 1) ]
 

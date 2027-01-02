@@ -129,6 +129,11 @@ module Duel
       { target_survives: shields.anybits?(1), attacker_survives: shields.anybits?(2) }.select { |_name, survives| survives }
     end
 
+    def attack_blocker(team, sequence)
+      code = as_current { Native.attack_blocker(@handle, team, sequence) }
+      code unless code.zero?
+    end
+
     def close
       return unless @handle
 

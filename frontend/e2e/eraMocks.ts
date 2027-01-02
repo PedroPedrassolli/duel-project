@@ -517,6 +517,35 @@ export const ERA_LOCKED = {
   },
 };
 
+export const ERA_BLOCKED = {
+  ...ERA_MATCH,
+  view: {
+    ...ERA_MATCH.view,
+    phase: "battle",
+    prompt: {
+      type: "select_battlecmd",
+      player: 0,
+      attackable: [],
+      activatable: [],
+      to_m2: true,
+      to_ep: true,
+    },
+    sides: [
+      {
+        ...ERA_MATCH.view.sides[0]!,
+        monsters: [
+          field(ODD_EYES, { cannot_attack: STARDUST }),
+          null,
+          field(UTOPIA, { overlay, cannot_attack: UTOPIA }),
+          field(STARDUST, { cannot_attack: STARDUST }),
+          null,
+        ],
+      },
+      ERA_MATCH.view.sides[1]!,
+    ],
+  },
+};
+
 export const ERA_MATERIALS = {
   ...ERA_MATCH,
   view: {
@@ -646,6 +675,21 @@ export const ERA_STATES: OpenState[] = [
     path: "/duelo/5",
     overrides: { ...ERA_DATA, "/api/matches/5": ERA_LOCKED },
     open: (page) => expect(page.getByRole("img", { name: "Zona travada" })).toHaveCount(6),
+  },
+  {
+    name: "Duelo sem poder atacar, com a carta que impede",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_BLOCKED },
+    open: (page) => expect(page.getByText(/^Ataque impedido por Dragão/)).toBeVisible(),
+  },
+  {
+    name: "Duelo com o detalhe do monstro que não pode atacar",
+    path: "/duelo/5",
+    overrides: { ...ERA_DATA, "/api/matches/5": ERA_BLOCKED },
+    open: async (page) => {
+      await page.getByRole("button", { name: /não pode atacar: efeito de Número 39/ }).click();
+      await expect(page.getByText(/^Não pode atacar agora: efeito de Número 39/)).toBeVisible();
+    },
   },
   {
     name: "Duelo com o Extra do oponente aberto",

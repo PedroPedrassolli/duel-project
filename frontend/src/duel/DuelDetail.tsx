@@ -23,7 +23,8 @@ export function DuelDetail(props: {
     const materials = props.field.flatMap((copy) => copy.overlay ?? []);
     const levels = new Set(props.field.flatMap((copy) => copy.level ?? []));
     const notes = new Set(props.field.flatMap((copy) => copy.notes ?? []));
-    const now = (materials.length > 0 || levels.size > 0 || notes.size > 0) && (
+    const blockers = new Set(props.field.flatMap((copy) => copy.cannot_attack ?? []));
+    const now = materials.length + levels.size + notes.size + blockers.size > 0 && (
       <div className="detail-now">
         {materials.length > 0 && (
           <p>
@@ -35,6 +36,11 @@ export function DuelDetail(props: {
             <strong>{levelLabel(level, card)}</strong>
           </p>
         ))}
+        {blockers.size > 0 && (
+          <p>
+            <strong>Não pode atacar agora:</strong> efeito de {materialNames([...blockers], props)}
+          </p>
+        )}
         {[...notes].map((note) => (
           <p key={note}>
             <strong>Em vigor:</strong> {note}

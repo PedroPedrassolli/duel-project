@@ -9,6 +9,7 @@ module Matches
 
     def initialize(match, cache: Duel::Session::CACHE)
       @match = match
+      @answers = []
       decks = match.players.map { |player| player.deck.deep_symbolize_keys }
       @session = Duel::Session.new(id: "match-#{match.id}", seed: match.seed, decks:, cache:,
                                    responses: match.responses.map(&:bytes), destiny_draw: match.destiny_draw, pendulum: match.pendulum)
@@ -90,11 +91,19 @@ module Matches
       end
       @match.frames = frames.list if frames
       start_clock if @match.dueling?
-      @match.save!
+      save
       return if @match.dueling?
 
       reward
       reopen_room
+    end
+
+    def save
+      Match.transaction do
+        @match.save!
+        MatchResponse.insert_all!(@answers) if @answers.any?
+      end
+      @answers.clear
     end
 
     def start_clock
@@ -139,7 +148,9 @@ module Matches
 
     def answer(team, bytes)
       messages = @session.respond(bytes)
-      @match.responses.build(seq: @session.responses.size - 1, team:, bytes:)
+      answer = { seq: @session.responses.size - 1, team:, bytes: }
+      @match.responses.build(answer)
+      @answers << answer.merge(match_id: @match.id)
       messages
     end
 

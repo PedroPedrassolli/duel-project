@@ -1,7 +1,7 @@
 module Matches
   class Frames
     LIMIT = 60
-    QUIET = %w[phase turn].freeze
+    QUIET = %w[phase turn chain_solved chain_end].freeze
 
     attr_reader :list
 

@@ -1,7 +1,7 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import type { Frame, MatchState, View } from "./api.ts";
-import { playFrames, shownState } from "./frames.ts";
+import { playFrames, shownState, stepTimes } from "./frames.ts";
 
 const view = (events: number[]): View => ({
   you: 1,
@@ -18,7 +18,7 @@ test("cada quadro fica um passo na mesa, e no fim volta a mesa de agora", () => 
     { step: 4, view: view([10]) },
     { step: 6, view: view([11, 12]) },
   ];
-  playFrames(frames, 700, (frame) => shown.push(frame?.step ?? null));
+  playFrames(frames, [700, 300], (frame) => shown.push(frame?.step ?? null));
 
   mock.timers.tick(0);
   assert.deepEqual(shown, [4]);
@@ -26,15 +26,39 @@ test("cada quadro fica um passo na mesa, e no fim volta a mesa de agora", () => 
   assert.deepEqual(shown, [4]);
   mock.timers.tick(1);
   assert.deepEqual(shown, [4, 6]);
-  mock.timers.tick(700);
+  mock.timers.tick(299);
+  assert.deepEqual(shown, [4, 6]);
+  mock.timers.tick(1);
   assert.deepEqual(shown, [4, 6, null]);
   mock.timers.reset();
+});
+
+const steps = (count: number, type = "chain"): Frame[] =>
+  Array.from({ length: count }, (_, step) => ({
+    step,
+    view: { ...view([]), events: [{ id: step, type }] },
+  }));
+const total = (times: number[]) => times.reduce((sum, time) => sum + time, 0);
+
+test("até seis passos, cada um fica um segundo; na jogada longa o ritmo aperta (report 23)", () => {
+  assert.deepEqual(stepTimes(steps(3), "normal"), [1000, 1000, 1000]);
+  assert.equal(total(stepTimes(steps(6), "normal")), 6000);
+  assert.equal(total(stepTimes(steps(12), "normal")), 6000);
+  assert.equal(total(stepTimes(steps(20), "normal")), 8000);
+  assert.equal(total(stepTimes(steps(20), "fast")), 4000);
+});
+
+test("na jogada longa, o ataque continua na tela até a seta acabar", () => {
+  const [, attack] = [...steps(1), ...steps(1, "attack"), ...steps(18)].map((_, index, all) =>
+    Math.round(stepTimes(all, "normal")[index] ?? 0),
+  );
+  assert.equal(attack, 900);
 });
 
 test("pular cancela os passos que faltam", () => {
   mock.timers.enable({ apis: ["setTimeout"] });
   const shown: (number | null)[] = [];
-  const stop = playFrames([{ step: 4, view: view([10]) }], 350, (frame) =>
+  const stop = playFrames([{ step: 4, view: view([10]) }], [350], (frame) =>
     shown.push(frame?.step ?? null),
   );
   mock.timers.tick(0);

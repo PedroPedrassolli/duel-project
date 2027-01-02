@@ -24,6 +24,20 @@ class Matches::GameTest < ActiveSupport::TestCase
     assert(match.responses.all? { |response| response.bytes == Matches::ChainRules::PASS })
   end
 
+  it "grava as respostas de uma jogada numa ida só ao banco, sem repetir as de antes (report 23)" do
+    game = Matches::Game.new(match)
+    before = match.responses.count
+
+    assert_queries_match(/INSERT INTO "match_responses"/, count: 1) { game.respond!(0, command: "end") }
+    first = match.responses.count
+    assert_operator first, :>, before + 1
+
+    game.respond!(1, command: "end")
+    saved = Match.find(match.id).responses
+    assert_operator saved.size, :>, first + 1
+    assert_equal [ (0...saved.size).to_a, match.responses.map(&:bytes) ], [ saved.map(&:seq), saved.map(&:bytes) ]
+  end
+
   PANTHER_WARRIOR = 42_035_044
   CHAMBERLAIN = 44_430_454
 

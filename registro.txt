@@ -1,0 +1,101 @@
+
+Running 48 tests using 4 workers
+
+#inicio 390 {"problems":[],"bad":[],"broken":0}
+  ✓   1 [chromium] › fotos/era/era.spec.ts:47:7 › inicio 390 (5.5s)
+#jogar 390 {"problems":[],"bad":[],"broken":0}
+  ✓   4 [chromium] › fotos/era/era.spec.ts:47:7 › jogar 390 (5.6s)
+#rivais-2 390 {"problems":[],"bad":[],"broken":0}
+  ✓   2 [chromium] › fotos/era/era.spec.ts:47:7 › rivais-2 390 (6.3s)
+#rivais-1 390 {"problems":[],"bad":[],"broken":0}
+  ✓   3 [chromium] › fotos/era/era.spec.ts:47:7 › rivais-1 390 (6.5s)
+#rival-aberto 390 {"problems":[],"bad":[],"broken":0}
+  ✓   5 [chromium] › fotos/era/era.spec.ts:47:7 › rival-aberto 390 (4.1s)
+#avatar 390 {"problems":[],"bad":[],"broken":0}
+  ✓   6 [chromium] › fotos/era/era.spec.ts:47:7 › avatar 390 (4.3s)
+#perfil 390 {"problems":[],"bad":[],"broken":0}
+  ✓   7 [chromium] › fotos/era/era.spec.ts:47:7 › perfil 390 (5.4s)
+#chances 390 {"problems":[],"bad":[],"broken":0}
+  ✓   9 [chromium] › fotos/era/era.spec.ts:47:7 › chances 390 (4.6s)
+#loja 390 {"problems":[],"bad":[],"broken":0}
+  ✓   8 [chromium] › fotos/era/era.spec.ts:47:7 › loja 390 (8.4s)
+#por-pacote 390 {"problems":[],"bad":[],"broken":0}
+  ✓  10 [chromium] › fotos/era/era.spec.ts:47:7 › por-pacote 390 (5.1s)
+#colecao 390 {"problems":[],"bad":[],"broken":0}
+  ✓  11 [chromium] › fotos/era/era.spec.ts:47:7 › colecao 390 (4.4s)
+#decks 390 {"problems":[],"bad":[],"broken":0}
+  ✓  13 [chromium] › fotos/era/era.spec.ts:47:7 › decks 390 (4.0s)
+#deck-vrains 390 {"problems":[],"bad":[],"broken":0}
+  ✓  14 [chromium] › fotos/era/era.spec.ts:47:7 › deck-vrains 390 (4.2s)
+#verso 390 {"problems":[],"bad":[],"broken":0}
+  ✓  15 [chromium] › fotos/era/era.spec.ts:47:7 › verso 390 (4.4s)
+#desafios 390 {"problems":[],"bad":[],"broken":0}
+  ✓  12 [chromium] › fotos/era/era.spec.ts:47:7 › desafios 390 (8.1s)
+#copiar 390 {"problems":[],"bad":[],"broken":0}
+  ✓  16 [chromium] › fotos/era/era.spec.ts:47:7 › copiar 390 (4.1s)
+#salas 390 {"problems":[],"bad":[],"broken":0}
+  ✓  18 [chromium] › fotos/era/era.spec.ts:47:7 › salas 390 (3.4s)
+#conversor 390 {"problems":[],"bad":[],"broken":0}
+  ✓  17 [chromium] › fotos/era/era.spec.ts:47:7 › conversor 390 (5.4s)
+#inicio 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  20 [chromium] › fotos/era/era.spec.ts:47:7 › inicio 1280 (2.4s)
+#jogar 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  21 [chromium] › fotos/era/era.spec.ts:47:7 › jogar 1280 (2.1s)
+#rivais-1 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  22 [chromium] › fotos/era/era.spec.ts:47:7 › rivais-1 1280 (2.7s)
+#rivais-2 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  23 [chromium] › fotos/era/era.spec.ts:47:7 › rivais-2 1280 (2.7s)
+#rival-aberto 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  24 [chromium] › fotos/era/era.spec.ts:47:7 › rival-aberto 1280 (2.0s)
+#pacote-aberto 390 {"problems":[],"bad":[],"broken":0}
+  ✓  19 [chromium] › fotos/era/era.spec.ts:47:7 › pacote-aberto 390 (6.9s)
+#avatar 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  25 [chromium] › fotos/era/era.spec.ts:47:7 › avatar 1280 (2.4s)
+#chances 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  28 [chromium] › fotos/era/era.spec.ts:47:7 › chances 1280 (2.4s)
+#perfil 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  26 [chromium] › fotos/era/era.spec.ts:47:7 › perfil 1280 (3.7s)
+#por-pacote 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  29 [chromium] › fotos/era/era.spec.ts:47:7 › por-pacote 1280 (3.0s)
+#loja 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  27 [chromium] › fotos/era/era.spec.ts:47:7 › loja 1280 (5.2s)
+#colecao 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  30 [chromium] › fotos/era/era.spec.ts:47:7 › colecao 1280 (3.2s)
+#decks 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  32 [chromium] › fotos/era/era.spec.ts:47:7 › decks 1280 (2.3s)
+#deck-vrains 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  33 [chromium] › fotos/era/era.spec.ts:47:7 › deck-vrains 1280 (2.5s)
+#desafios 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  31 [chromium] › fotos/era/era.spec.ts:47:7 › desafios 1280 (4.6s)
+#copiar 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  35 [chromium] › fotos/era/era.spec.ts:47:7 › copiar 1280 (3.1s)
+#verso 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  34 [chromium] › fotos/era/era.spec.ts:47:7 › verso 1280 (3.8s)
+#conversor 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  36 [chromium] › fotos/era/era.spec.ts:47:7 › conversor 1280 (3.4s)
+#salas 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  37 [chromium] › fotos/era/era.spec.ts:47:7 › salas 1280 (3.0s)
+#novo-rivais 390 {"problems":[],"bad":[],"broken":0}
+  ✓  39 [chromium] › fotos/era/era.spec.ts:47:7 › novo-rivais 390 (4.0s)
+#novo-copiar 390 {"problems":[],"bad":[],"broken":0}
+  ✓  41 [chromium] › fotos/era/era.spec.ts:47:7 › novo-copiar 390 (3.6s)
+#pacote-aberto 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  38 [chromium] › fotos/era/era.spec.ts:47:7 › pacote-aberto 1280 (5.5s)
+#novo-loja 390 {"problems":[],"bad":[],"broken":0}
+  ✓  40 [chromium] › fotos/era/era.spec.ts:47:7 › novo-loja 390 (4.6s)
+#novo-avatar 390 {"problems":[],"bad":[],"broken":0}
+  ✓  42 [chromium] › fotos/era/era.spec.ts:47:7 › novo-avatar 390 (3.8s)
+#novo-loja 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  45 [chromium] › fotos/era/era.spec.ts:47:7 › novo-loja 1280 (2.8s)
+#novo-rivais 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  44 [chromium] › fotos/era/era.spec.ts:47:7 › novo-rivais 1280 (3.1s)
+#novo-deck-inicial 390 {"problems":[],"bad":[],"broken":0}
+  ✓  43 [chromium] › fotos/era/era.spec.ts:47:7 › novo-deck-inicial 390 (4.0s)
+#novo-copiar 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  46 [chromium] › fotos/era/era.spec.ts:47:7 › novo-copiar 1280 (2.6s)
+#novo-avatar 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  47 [chromium] › fotos/era/era.spec.ts:47:7 › novo-avatar 1280 (2.7s)
+#novo-deck-inicial 1280 {"problems":[],"bad":[],"broken":0}
+  ✓  48 [chromium] › fotos/era/era.spec.ts:47:7 › novo-deck-inicial 1280 (2.6s)
+
+  48 passed (1.0m)

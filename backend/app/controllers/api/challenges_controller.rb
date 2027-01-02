@@ -9,7 +9,7 @@ class Api::ChallengesController < Api::BaseController
   private
 
   def list(shown)
-    challenges = shown.map do |challenge|
+    challenges = Economy::Challenges.shown_to(current_user, shown).map do |challenge|
       number = challenge[:number]
       challenge.slice(:number, :label).merge(done: done.include?(number), dp: Economy::ChallengePrizes.of(number))
     end

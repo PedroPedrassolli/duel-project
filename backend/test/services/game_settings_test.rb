@@ -53,6 +53,21 @@ class GameSettingsTest < ActiveSupport::TestCase
     assert_raises(GameSettings::Invalid) { change("tema", {}) }
   end
 
+  it "o VRAINS nasce desligado e só aceita as três posições" do
+    user = User.new(role: "player")
+    seen = -> { [ nil, user, admin ].map { |viewer| VrainsEra.eras(viewer).include?("vrains") } }
+    assert_equal [ false, false, false ], seen.call
+
+    change("vrains", { "access" => "admins", "message" => "não entra" })
+    assert_equal [ false, false, true ], seen.call
+    change("vrains", { "access" => "everyone" }, version: 1)
+    assert_equal [ true, true, true ], seen.call
+    assert_equal({ "access" => "everyone" }, GameSetting.sole.value)
+
+    error = assert_raises(GameSettings::Invalid) { change("vrains", { "access" => "testers" }, version: 2) }
+    assert_equal "Escolha quem vê o VRAINS.", error.message
+  end
+
   it "o prêmio por época nasce em 50% e aceita de 0 a 200" do
     assert_equal 50, GameSettings.era_bonus
 

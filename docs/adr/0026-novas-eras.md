@@ -46,3 +46,18 @@ fim, e o jogo continua no ar enquanto isso.
   tira as duas depois da abertura.
 - O código e os nomes das cartas ficam à vista no GitHub, porque o repositório é público.
 - A linha do bônus por época fica em Valores do jogo, no admin (`era_bonus`).
+
+## Época VRAINS: a mesma receita, com menos peças (01/01/2027)
+
+A época VRAINS também entra escondida por uma chave no admin, com as três posições: ninguém, admins e todos.
+
+1. **O que esconde é a época de cada coisa**, que já está no banco (`era` da carta e do pacote, grupo do personagem,
+   regra da missão). Não volta a coluna `upcoming`. Abrir ou fechar não grava nada nas cartas.
+2. **`VrainsEra.eras(user)` diz as épocas que a pessoa vê**, e é dela que saem a lista baixada, a loja, a coleção, os
+   personagens, os desafios, as missões, o conversor, o deck inicial, a validação e o deck automático. A sessão manda
+   a mesma lista para o site.
+3. **Nas salas vale o que está aberto para todos**, porque o outro jogador também vê a carta.
+4. **Fechar não tira nada de ninguém.** O que a pessoa ganhou fica guardado, e um duelo no meio mostra a carta em
+   português e com imagem.
+5. O `vrains_era_test.rb` abre toda página do jogador nas três posições. Rota nova de leitura só passa depois de entrar
+   na lista dele.

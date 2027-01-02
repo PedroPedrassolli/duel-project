@@ -117,6 +117,7 @@ class Decks::ValidatorManyDecksTest < ActiveSupport::TestCase
       draft.deck_cards.create!(card: Card.first, section: "main", quantity: 1)
       decks = user.decks.includes(:deck_cards).order(:id).to_a
       Current.reset
+      GameSettings.all
 
       validators = assert_queries_count(3) { Decks::Validator.for_decks(user, decks) }
 

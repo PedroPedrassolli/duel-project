@@ -1,21 +1,23 @@
 module Collections
   class Progress
     def initialize(user)
+      @user = user
+      @cards = Card.shown_to(user)
       @owned_ids = user.collection_cards.select(:card_id)
     end
 
-    def total = progress(Card.all)
+    def total = progress(@cards)
 
     def eras
-      cards = Card.group(:era).count
-      owned = Card.where(id: @owned_ids).group(:era).count
-      Card::ERAS.filter_map { |era| { id: era, **counts(owned: owned.fetch(era, 0), cards: cards[era]) } if cards[era] }
+      cards = @cards.group(:era).count
+      owned = @cards.where(id: @owned_ids).group(:era).count
+      VrainsEra.eras(@user).filter_map { |era| { id: era, **counts(owned: owned.fetch(era, 0), cards: cards[era]) } if cards[era] }
     end
 
     def packs
       cards = PackCard.group(:pack_id).count
       owned = PackCard.where(card_id: @owned_ids).group(:pack_id).count
-      Pack.on_sale.order(:position, :id).ids.map { |id| { id:, **counts(owned: owned.fetch(id, 0), cards: cards.fetch(id)) } }
+      Pack.shown_to(@user).on_sale.order(:position, :id).ids.map { |id| { id:, **counts(owned: owned.fetch(id, 0), cards: cards.fetch(id)) } }
     end
 
     private

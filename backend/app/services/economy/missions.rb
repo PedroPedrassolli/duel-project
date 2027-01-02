@@ -2,12 +2,13 @@ module Economy
   class Missions
     FILE = Rails.root.join("db/seeds/missoes.yml")
     ONCE = "once"
-    NEW_ERAS = %w[5ds zexal arcv].freeze
+    NEW_ERAS = (Card::ERAS - %w[dm gx]).freeze
     RARITIES = { "super_rara" => "Super rara", "ultra_rara" => "Ultra rara" }.freeze
     GOALS = { "vitorias_no_mesmo_domingo" => "Vencer %d duelos no mesmo domingo",
               "vitorias_na_semana" => "Vencer %d duelos na mesma semana", "vitorias_seguidas" => "Vencer %d duelos seguidos" }.freeze
 
     def self.all = @all ||= YAML.safe_load_file(FILE)
+    def self.shown_to(user) = all.reject { |mission| mission["regra"].to_h.values.intersect?(Card::ERAS - VrainsEra.eras(user)) }
     def self.name_of(id) = all.find { |mission| mission["id"] == id }&.fetch("nome")
 
     def initialize(user)
@@ -36,7 +37,7 @@ module Economy
 
     private
 
-    def missions = self.class.all
+    def missions = @missions ||= self.class.shown_to(@user)
 
     def count_rules(match)
       ruled = missions.select { |mission| mission["regra"] }
@@ -77,12 +78,17 @@ module Economy
       return new_card(mission["premio"]) if mission.dig("premio", "raridade")
 
       turn = mission.dig("premio", "carta_da_vez")
-      name = turn ? turn[done.count { |id, _period| id == mission["id"] } % turn.size] : mission.dig("premio", "carta_sorteada_entre")&.sample(random: SecureRandom)
+      name = turn ? card_of_turn(mission, turn) : mission.dig("premio", "carta_sorteada_entre")&.sample(random: SecureRandom)
       Card.find_by!(name:) if name
     end
 
+    def card_of_turn(mission, names)
+      names &= Card.shown_to(@user).where(name: names).pluck(:name)
+      names[done.count { |id, _period| id == mission["id"] } % names.size]
+    end
+
     def new_card(prize)
-      cards = Card.where(era: prize["era"] || NEW_ERAS).joins(:pack_cards)
+      cards = Card.shown_to(@user).where(era: prize["era"] || NEW_ERAS).joins(:pack_cards)
                   .where(pack_cards: { rarity: Catalog::Importer::RARITIES.fetch(prize["raridade"]) }).order(:id)
       missing = cards.where.not(id: @user.collection_cards.select(:card_id))
       Card.find((missing.ids.presence || cards.ids).sample(random: SecureRandom))
@@ -91,7 +97,7 @@ module Economy
     def reward_text(mission)
       prize = mission["premio"].to_h
       return "Dá uma #{RARITIES.fetch(prize['raridade'])} #{prize['era'] ? "do #{Card::ERA_NAMES.fetch(prize['era'])}" : 'das épocas novas'}" if prize["raridade"]
-      return "Abre #{sentence(Pack.opened_by('missao' => mission['id']))} na loja" if prize.empty?
+      return "Abre #{sentence(Pack.shown_to(@user).opened_by('missao' => mission['id']))} na loja" if prize.empty?
       return "Dá a carta da vez, uma por semana" if mission.dig("premio", "carta_da_vez")
 
       "Dá uma carta sorteada entre #{sentence(Card.where(name: mission.dig('premio', 'carta_sorteada_entre')).order(:id).map(&:title))}"

@@ -16,6 +16,8 @@ class Match < ApplicationRecord
     Matches::Game.new(self).start!
   end
 
+  def vrains? = VrainsEra.open? || (VrainsEra.for_admins? && User.exists?(id: players.map(&:user_id), role: "admin"))
+
   def dueling? = status == "dueling"
 
   def bot = players.find { |player| player.character.present? }

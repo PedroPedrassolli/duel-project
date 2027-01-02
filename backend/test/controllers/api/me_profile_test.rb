@@ -34,7 +34,7 @@ class Api::MeProfileTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "red", "Vermelho", true ], [ "yellow", "Amarelo", true ], [ "blue", "Azul", true ] ],
                  data["avatars"].first(3).map { |avatar| avatar.values_at("key", "label", "unlocked") }
     assert_equal [ "Chumley", "gx", false ], data["avatars"].find { |avatar| avatar["key"] == "character:chumley" }.values_at("label", "era", "unlocked")
-    assert_equal Card::ERAS.sort, data["avatars"].filter_map { |avatar| avatar["era"] }.uniq.sort
+    assert_equal VrainsEra.eras(nil).sort, data["avatars"].filter_map { |avatar| avatar["era"] }.uniq.sort
   end
 
   it "mostra o histórico de duelos, os personagens vencidos com a carta e o avatar escolhido" do

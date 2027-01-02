@@ -1,7 +1,7 @@
 class Api::SessionsController < Api::BaseController
   def show
     render json: { user: current_user, csrf_token: form_authenticity_token, duel: current_duel, room: current_room,
-                   maintenance: GameSettings.maintenance }
+                   maintenance: GameSettings.maintenance, eras: VrainsEra.eras(current_user) }
   end
 
   def create

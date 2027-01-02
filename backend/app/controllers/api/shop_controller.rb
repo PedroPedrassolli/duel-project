@@ -39,7 +39,7 @@ class Api::ShopController < Api::BaseController
       return render_error(:unprocessable_content, "Compre 1 ou 10 pacotes.")
     end
 
-    openings = Shop::Purchase.new(current_user, Pack.on_sale.find(params.expect(:pack_id)), count:, key:).call
+    openings = Shop::Purchase.new(current_user, Pack.shown_to(current_user).on_sale.find(params.expect(:pack_id)), count:, key:).call
     render json: { data: { balance: Economy::Ledger.balance(current_user), openings: openings.map(&:cards) } }, status: :created
   end
 
@@ -72,7 +72,7 @@ class Api::ShopController < Api::BaseController
 
   private
 
-  def chosen_era = Card::ERA_GROUPS.key?(params[:era]) ? params[:era] : Shop::Converter::FIRST_GROUP
+  def chosen_era = VrainsEra.era_groups(current_user).key?(params[:era]) ? params[:era] : Shop::Converter::FIRST_GROUP
 
   def ultra_left
     with_ultra = PackCard.where(rarity: Shop::Pity::ULTRA).distinct.pluck(:pack_id)
@@ -90,6 +90,6 @@ class Api::ShopController < Api::BaseController
 
   def shelf
     availability = Shop::Availability.for(current_user)
-    Pack.on_sale.order(:position, :id).map { |pack| [ pack, availability.of(pack) ] }
+    Pack.shown_to(current_user).on_sale.order(:position, :id).map { |pack| [ pack, availability.of(pack) ] }
   end
 end

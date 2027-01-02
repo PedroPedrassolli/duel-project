@@ -5,12 +5,13 @@ module Decks
     SIZE = 40
 
     def initialize(user, rows)
+      @user = user
       @given = rows
       @stock = Stock.new(user)
-      @ready = ReadyDecks.all
+      @ready = ReadyDecks.for(user)
     end
 
-    def call = { cards: rows, **BuildReport.new(seeds: seeds.keys, picked:, theme: best.theme).to_h }
+    def call = { cards: rows, **BuildReport.new(user: @user, seeds: seeds.keys, picked:, theme: best.theme).to_h }
 
     def rows
       picked.map do |traits, copies|

@@ -12,14 +12,16 @@ module Catalog
 
     attr_reader :version, :stamp, :packs, :banlists, :codes
 
-    def self.current
+    def self.current(vrains: VrainsEra.open?)
       LOCK.synchronize do
-        next @current if @current&.checked_recently?
+        @current ||= {}
+        snapshot = @current[vrains]
+        next snapshot if snapshot&.checked_recently?
 
         stamp = self.stamp
-        next @current.checked! if @current && @current.stamp == stamp
+        next snapshot.checked! if snapshot && snapshot.stamp == stamp
 
-        @current = new(stamp)
+        @current[vrains] = new(stamp, vrains:)
       end
     end
 
@@ -33,14 +35,15 @@ module Catalog
       Rails.logger.warn("O catálogo não aqueceu: #{error.class}: #{error.message}")
     end
 
-    def initialize(stamp)
+    def initialize(stamp, vrains: true)
       @stamp = stamp
+      @eras = vrains ? Card::ERAS : Card::ERAS - [ VrainsEra::ID ]
       @checked_at = Time.current
-      @pack_cards = PackCard.order(:id).pluck(:card_id, :pack_id, :rarity).group_by(&:first)
+      @pack_cards = PackCard.joins(:card, :pack).where(cards: { era: @eras }, packs: { era: @eras }).order(:id).pluck(:card_id, :pack_id, :rarity).group_by(&:first)
       @statuses = default_banlist_statuses
       index_cards(card_rows)
       @used_covers = Set.new
-      @packs = Pack.on_sale.order(:position, :id).map { |pack| pack_row(pack) }
+      @packs = Pack.on_sale.where(era: @eras).order(:position, :id).map { |pack| pack_row(pack) }
       @banlists = Banlist.order(:id).includes(:entries).map { |banlist| banlist_row(banlist) }
       @version = Digest::SHA256.hexdigest(JSON.generate([ @cards, @extras, @packs, @banlists ]))[0, 16]
     end
@@ -75,7 +78,7 @@ module Catalog
       BanlistEntry.joins(:banlist).where(banlists: { name: Importer::DEFAULT_BANLIST }).pluck(:card_id, :status).to_h
     end
 
-    def card_rows = Card.order(:name, :id).pluck(*COLUMNS).map { |values| COLUMNS.zip(values).to_h }
+    def card_rows = Card.where(era: @eras).order(:name, :id).pluck(*COLUMNS).map { |values| COLUMNS.zip(values).to_h }
 
     def index_cards(rows)
       @cards = rows.map { |card| summary(card) }

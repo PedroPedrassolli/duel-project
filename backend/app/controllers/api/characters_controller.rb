@@ -6,7 +6,7 @@ class Api::CharactersController < Api::BaseController
 
   def index
     progress = Characters::Progress.new(current_user)
-    roster = Characters::Roster.all
+    roster = Characters::Roster.shown_to(current_user)
     signatures = Card.where(name: roster.map(&:signature)).index_by(&:name)
     suggested = progress.suggested
     characters = roster.map do |character|
@@ -16,7 +16,7 @@ class Api::CharactersController < Api::BaseController
   end
 
   def duel
-    character = Characters::Roster.find(params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
+    character = Characters::Roster.find_for(current_user, params.expect(:id)) || raise(ActiveRecord::RecordNotFound)
     deck = current_user.decks.find(params.expect(:deck_id))
     match = Characters::Challenge.new(current_user, character, deck, replace: replace?).call
     render json: { data: { match_id: match.id } }, status: :created

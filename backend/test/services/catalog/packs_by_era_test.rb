@@ -44,9 +44,9 @@ class Catalog::PacksByEraTest < ActiveSupport::TestCase
     ways = %w[sempre porcentagem_de_pacote nivel vitoria missao desafios porcentagem_da_epoca]
     rules = Pack.on_sale.to_a.group_by(&:era).transform_values { |packs| packs.flat_map { |pack| Pack.rules(pack.availability) } }
 
-    assert_equal Card::ERAS.index_with { [] }, Card::ERAS.index_with { |era| ways - rules.fetch(era).pluck("regra") }
-    assert_equal Card::ERAS.index_with { |era| [ era ] }, Card::ERAS.index_with { |era| rules.fetch(era).filter_map { |rule| rule["epoca"] }.uniq }
-    assert_equal [], Card::ERAS.flat_map { |era| rules.fetch(era).filter_map { |rule| rule["personagem"] } - Characters::Roster.trail(era).map(&:id) }
+    assert_equal VrainsEra.eras(nil).index_with { [] }, VrainsEra.eras(nil).index_with { |era| ways - rules.fetch(era).pluck("regra") }
+    assert_equal VrainsEra.eras(nil).index_with { |era| [ era ] }, VrainsEra.eras(nil).index_with { |era| rules.fetch(era).filter_map { |rule| rule["epoca"] }.uniq }
+    assert_equal [], VrainsEra.eras(nil).flat_map { |era| rules.fetch(era).filter_map { |rule| rule["personagem"] } - Characters::Roster.trail(era).map(&:id) }
   end
 
   it "vencer o dono abre um pacote só um degrau mais caro que o de tema, e o de missão do DM e do GX não passa de 150" do

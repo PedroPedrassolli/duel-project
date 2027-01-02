@@ -20,7 +20,7 @@ describe Characters::Roster do
   end
 
   it "o fim da trilha de toda época joga no nível mais forte" do
-    _(Card::ERAS.index_with { |era| Characters::Roster.trail(era).last.skill }).must_equal(Card::ERAS.index_with { 3 })
+    _(VrainsEra.eras(nil).index_with { |era| Characters::Roster.trail(era).last.skill }).must_equal(VrainsEra.eras(nil).index_with { 3 })
   end
 
   it "todos ensaiam o turno, menos os rivais do DM antes dos finalistas" do
@@ -45,7 +45,7 @@ describe Characters::Roster do
   end
 
   it "o prêmio sobe a cada personagem, e a época mais antiga começa e termina pagando um pouco menos" do
-    prizes = Card::ERAS.index_with { |era| Characters::Roster.trail(era).map(&:victory_bonus) }
+    prizes = VrainsEra.eras(nil).index_with { |era| Characters::Roster.trail(era).map(&:victory_bonus) }
 
     _(prizes.transform_values(&:minmax)).must_equal({ "dm" => [ 200, 2270 ], "gx" => [ 450, 2325 ], "5ds" => [ 750, 2370 ], "zexal" => [ 850, 2380 ], "arcv" => [ 1025, 2400 ] })
     _(prizes.values).must_equal prizes.values.map { |trail| trail.uniq.sort }
